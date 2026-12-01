@@ -123,6 +123,8 @@
 .formation .combatant{cursor:pointer}.combatant-action{position:absolute;inset:0;z-index:3;width:100%;height:100%;background:transparent!important;border:0!important;padding:0}.unit-status{gap:4px;flex-wrap:wrap}.unit-status .unit-status-chip{position:relative;z-index:4;display:inline-flex;gap:2px;align-items:center;justify-content:center;min-width:27px;min-height:23px;padding:2px 4px;border-radius:5px;background:#121c29;color:var(--status-color);border:1px solid currentColor;font-size:11px;font-weight:800;line-height:1;cursor:help;touch-action:manipulation}.unit-status-chip svg{width:13px;height:13px;fill:currentColor}.status-burn{--status-color:#ff9f68}.status-weak{--status-color:#e7b6fc}.status-strength{--status-color:#ffd880}.status-dodge{--status-color:#a6edba}.status-reduction{--status-color:#9fdbff}.status-tooltip{position:fixed;z-index:1000;width:min(255px,calc(100vw - 16px));padding:9px 11px;background:#142235;color:#eff4ff;border:1px solid #edc477;border-radius:7px;box-shadow:0 6px 18px #000a;font:13px/1.4 system-ui;pointer-events:none}.status-tooltip strong{display:block;color:#ffe1a1;margin-bottom:3px}@media(pointer:coarse){.unit-status .unit-status-chip{min-width:28px;min-height:28px}}
 .formation .unit-plate{z-index:4}.formation .unit-intent{pointer-events:auto;z-index:5;cursor:help;touch-action:manipulation}.formation .unit-intent:hover,.formation .unit-intent:focus-visible{border-color:var(--gold);color:#fff0c8}.formation .unit-status-chip{pointer-events:auto}
 .ascent-node.mart,.legend-mart{color:#9ce4d0}.mart-wallet{display:inline-block;border:1px solid #edc477;border-radius:7px;padding:6px 12px;color:#ffe2a3}.mart-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:14px;text-align:left;padding:8px}.mart-item{display:flex;flex-direction:column;gap:7px;min-width:0}.mart-item .game-card{width:100%;max-width:none;min-width:0}.mart-item button{min-height:44px;width:100%;font-size:13px}.mart-item button:disabled{opacity:.65}@media(max-width:390px){.mart-stock{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+
+.named-decks{padding:12px 14px;border:1px solid #4b4c4c;border-radius:8px;background:#111e2e;margin:0 0 12px}.named-decks h2{margin:0 0 8px;font-size:16px}.named-deck-controls{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.named-deck-controls label{flex:1 1 140px;display:grid;gap:3px;font-size:12px;color:#f2d5a0}.named-deck-controls select,.named-deck-controls input{margin:0;min-width:0;width:100%;padding:7px;border:1px solid #617186;background:#0c1522;color:#f4f6f9;border-radius:5px;font-size:16px}.named-deck-controls button{min-height:40px}.named-decks p{margin:8px 0 0;color:#efc77e;font-size:12px}.named-decks p:empty{display:none}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1334,10 +1336,11 @@ function event(s,option){
 return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
 let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','reward','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let menuOpen=false;let builderOpen=false;let starter='growlithe';
 let draft=game.getDefaultStarterDeck(starter);
+const availableStarters=['growlithe'];
 const DRAFT_KEY='pokemon-tacos-starter-draft';
 try{
   const saved=JSON.parse(localStorage.getItem(DRAFT_KEY));
-  if(starterIds.includes(saved?.starter)&&Array.isArray(saved.deck)){
+  if(availableStarters.includes(saved?.starter)&&Array.isArray(saved.deck)){
     starter=saved.starter;
     draft=[];
     for(const id of saved.deck)if(game.canAddStarterCard(id,starter,draft))draft.push(id);
@@ -1572,7 +1575,7 @@ function mainMenu(){
   return `<section class="choice-screen main-menu"><h1>Spire of Tacos</h1><div class="option-buttons">${button('Continue run','resume','primary')}${button('Build starter deck','builder')}${button('Cancel run','cancel-run')}${button('How to play','help')}</div></section>`;
 }
 function render(){if(resolvingTurn)return;closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -1991,9 +1994,58 @@ function filterDraftCards(ids){
     cards[x].name.localeCompare(cards[y].name));
 }
 
+const NAMED_DECK_KEY='spire-of-tacos-named-decks';
+const DECK_SLOTS=3;
+let namedDecks={};
+try{
+  const stored=JSON.parse(localStorage.getItem(NAMED_DECK_KEY));
+  if(stored&&typeof stored==='object'&&!Array.isArray(stored))namedDecks=stored;
+}catch{}
+let namedSlot=0;
+let namedInput='';
+let namedMessage='';
+function slotDeck(){
+  return namedDecks[starter]?.[namedSlot];
+}
+function escapeDeckName(value){
+  return String(value??'').replace(/[&<"]/g,ch=>({'&':'&amp;','<':'&lt;','"':'&quot;'}[ch]));
+}
+function namedDeckControls(){
+  const options=Array.from({length:DECK_SLOTS},(_,i)=>{
+    const saved=namedDecks[starter]?.[i];
+    return '<option value="'+i+'" '+(namedSlot===i?'selected':'')+'>'+(i+1)+' · '+escapeDeckName(saved?.name||'Empty')+'</option>';
+  }).join('');
+  return '<section class="named-decks"><h2>Saved decks</h2><div class="named-deck-controls"><label>Deck slot<select id="named-deck-slot">'+options+
+    '</select></label><label>Deck name<input id="named-deck-name" maxlength="32" placeholder="Name this deck" value="'+escapeDeckName(namedInput)+'"></label>'+
+    button(slotDeck()?'Replace saved deck':'Save deck','deck-slot-save','primary',!draft.length)+
+    button('Load deck','deck-slot-load','',!slotDeck())+'</div><p role="status">'+namedMessage+'</p></section>';
+}
+function saveNamedDeck(){
+  const name=namedInput.trim();
+  if(!name){namedMessage='Enter a deck name first.';return;}
+  if(!game.start(starter,draft)){namedMessage='Your deck must be valid and contain at least one card.';return;}
+  const slots=Array.isArray(namedDecks[starter])?[...namedDecks[starter]].slice(0,DECK_SLOTS):[];
+  slots[namedSlot]={name,deck:[...draft]};
+  const next={...namedDecks,[starter]:slots};
+  try{
+    localStorage.setItem(NAMED_DECK_KEY,JSON.stringify(next));
+    namedDecks=next;
+    namedMessage='Deck saved in this browser.';
+  }catch{namedMessage='This browser could not save your deck.';}
+}
+function loadNamedDeck(){
+  const saved=slotDeck();
+  if(!saved||!Array.isArray(saved.deck)||!game.start(starter,saved.deck)){
+    namedMessage='This deck is unavailable or no longer valid.';return;
+  }
+  draft=[...saved.deck];
+  namedInput=saved.name;
+  saveDraft();
+  namedMessage='Deck loaded.';
+}
 function starterBuilder(){
   const mon=pokemon[starter];
-  const options=starterIds.map(id=>'<option value="'+id+'" '+(id===starter?'selected':'')+'>'+pokemon[id].name+' · '+pokemon[id].type+'</option>').join('');
+  const options=availableStarters.map(id=>'<option value="'+id+'" '+(id===starter?'selected':'')+'>'+pokemon[id].name+' · '+pokemon[id].type+'</option>').join('');
   const tile=id=>{
     const definition=cards[id];
     const count=draft.filter(value=>value===id).length;
@@ -2014,6 +2066,7 @@ function starterBuilder(){
     '<p>'+mon.type+' · '+mon.hp+' HP</p><p><b>Passive</b> '+(mon.ability?mon.ability+' · '+mon.description:'None')+'<br><b>Signature</b> '+cards[mon.signature].name+' · '+cards[mon.signature].text+'</p>'+
     '<div class="builder-badges" aria-live="polite"><b>'+draft.length+' / '+game.MAX_STARTER_CARDS+' cards</b><b>'+points+' / '+game.MAX_STARTER_POINTS+' pts</b></div>'+
     '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+button('Begin Ascent','launch','primary',!draft.length)+button('Back','builder-back')+'</div>'+
+    namedDeckControls()+
     '<div class="draft-filters"><label>Search cards<input type="search" data-draft-view="query" value="'+draftView.query.replace(/[&<"]/g,ch=>({'&':'&amp;','<':'&lt;','"':'&quot;'}[ch]))+'"></label>'+
     draftSelect('type','Element',[['','All'],...[...new Set(available.map(id=>cards[id].type))].map(x=>[x,x])])+
     draftSelect('kind','Category',[['','All'],...[...new Set(available.map(id=>cards[id].kind))].map(x=>[x,x])])+
@@ -2023,10 +2076,13 @@ function starterBuilder(){
     '<div class="draft-gallery" aria-label="Starter cards">'+(matching.map(tile).join('')||'<p>No matching cards.</p>')+'</div></section>';
 }
 $.addEventListener('change',event=>{
+  if(event.target.id==='named-deck-slot'){
+    namedSlot=Number(event.target.value);namedInput=slotDeck()?.name||'';namedMessage='';render();$.querySelector('#named-deck-slot')?.focus();return;
+  }
   if(event.target.dataset.draftView&&event.target.dataset.draftView!=='query'){
     const key=event.target.dataset.draftView;draftView[key]=event.target.value;render();$.querySelector('[data-draft-view='+key+']')?.focus({preventScroll:true});return;
   }
-  if(event.target.id!=='starter-picker'||!starterIds.includes(event.target.value))return;
+  if(event.target.id!=='starter-picker'||!availableStarters.includes(event.target.value))return;
   starter=event.target.value;
   draftView.type='';draftView.kind='';
   draft=game.getDefaultStarterDeck(starter);
@@ -2036,6 +2092,7 @@ $.addEventListener('change',event=>{
 });
 
 $.addEventListener('input',event=>{
+  if(event.target.id==='named-deck-name'){namedInput=event.target.value;return;}
   if(event.target.dataset.draftView!=='query')return;
   draftView.query=event.target.value;
   render();
