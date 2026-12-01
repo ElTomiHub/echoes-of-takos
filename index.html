@@ -117,6 +117,8 @@
 .choosing-target .touch-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;color:var(--gold);font-size:13px}.choosing-target .card-preview{display:none}.formation .tap-target .unit-plate{outline:2px solid var(--gold);outline-offset:2px}.formation .tap-unreachable{opacity:.45}.command-dock .tap-card-selected{outline:2px solid var(--gold);outline-offset:2px}
 
 .route-quick-picks{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.route-quick-picks button{min-height:44px}.ascent-map{height:640px;max-width:650px;margin:12px auto;position:relative;background:radial-gradient(ellipse at 55% 10%,#2c3b4e,#101b2b 70%);border:1px solid #506178;border-radius:14px}.ascent-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ascent-map line{stroke:#6c8398;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}.ascent-map line.traveled,.ascent-map line.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-node,.ascent-level{position:absolute;top:var(--y);transform:translate(-50%,-50%)}.ascent-level{left:6%;color:#becddd;font-size:12px}.ascent-node{left:var(--x);width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#132031;color:#d5e2ec;border:1px solid #758a9c;padding:0;font-size:17px}.ascent-node:disabled{opacity:.65}.ascent-node.rest{color:#9fe0b1}.ascent-node.event{color:#c9b5ff}.ascent-node.trainer,.ascent-node.boss{color:#ffbe9c}.ascent-node.open,.ascent-node.traveled{border:2px solid #edc477;color:#ffe4a4;opacity:1}.ascent-node.open{width:44px;height:44px;box-shadow:0 0 0 3px #edc47735;z-index:1}.ascent-node.open:hover{background:#705634}.choice-screen details{padding:12px;background:#152238;border-radius:8px}.choice-screen details button{display:block;margin:6px auto}@media(max-width:600px){.ascent-map{height:590px}.route-quick-picks button{flex:1 1 110px}}
+.capturing .unit-intent{visibility:hidden}.capturing .sprite-bob{animation:capture-in .72s .18s ease-in both}.capture-ball{position:absolute;left:50%;top:60%;z-index:5;width:28px;height:28px;margin-left:-14px;border:2px solid #171e2b;border-radius:50%;background:linear-gradient(#ff6f70 0 43%,#182132 43% 57%,#fff0d2 57%);box-shadow:0 0 15px #ffdc87;animation:ball-arrive 1.35s ease both}.capture-ball:after{content:"";position:absolute;inset:8px;border:2px solid #192131;border-radius:50%;background:#fff}.capture-label{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#152133;color:#ffe3aa;border:1px solid #edc477;border-radius:5px;padding:4px 7px;font-size:11px;animation:caught-label .25s .85s both}@keyframes capture-in{40%{filter:brightness(2) drop-shadow(0 0 12px #ffe4a0)}100%{transform:translateY(24px) scale(.04);opacity:0}}@keyframes ball-arrive{0%{transform:translate(-100px,-42px) rotate(-120deg);opacity:0}28%{transform:translateY(0);opacity:1}57%{transform:rotate(0)}68%{transform:rotate(16deg)}79%{transform:rotate(-14deg)}90%,100%{transform:rotate(0)}}@keyframes caught-label{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.capturing .sprite-bob{animation:none;opacity:.25}.capture-ball,.capture-label{animation:none}}
+.command-dock .game-card.tactile-card{transform:none}.command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:translateY(-12px)}@media(hover:none),(pointer:coarse){.command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:none}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -948,7 +950,7 @@ function beginBattle(s,type,rng=Math.random) {
     return mon;
   });
   s.party.forEach(statuses);
-  s.combat={enemies:pack,target:0,draw:shuffle(s.deck,rng),hand:[],discard:[],exhaust:[],energy:3,turn:1,attackedBy:[]};
+  s.combat={enemies:pack,target:0,draw:shuffle(s.deck,rng),hand:[],discard:[],exhaust:[],energy:3,turn:1,attackedBy:[],partyOrder:s.party.map(mon=>mon.id)};
   s.log=[];
   s.phase='combat';
   turnStart(s);
@@ -979,13 +981,13 @@ function enemyTarget(s,enemy){
   return options.includes(s.party[enemy.target])?s.party[enemy.target]:options[0];
 }
 function lane(count,index){
-  return count===1?1:index;
+  return [1,2,0][index];
 }
 function inReach(fromCount,from,toCount,to){
   return from>=0&&to>=0&&Math.abs(lane(fromCount,from)-lane(toCount,to))<=1;
 }
 function switchAdjacent(s,from,to){
-  if(s.phase!=='combat'||s.combat.energy<1||Math.abs(from-to)!==1||
+  if(s.phase!=='combat'||s.combat.energy<1||Math.abs(lane(s.party.length,from)-lane(s.party.length,to))!==1||
      !living(s.party[from])||!living(s.party[to]))return false;
   [s.party[from],s.party[to]]=[s.party[to],s.party[from]];
   const swap=i=>i===from?to:i===to?from:i;
@@ -1050,8 +1052,9 @@ function cardTarget(card){
 }
 function captureProblem(s,enemy){
   if(!living(enemy)||s.node!=='wild'||!enemy.capturable)return 'Only wild Pokémon can be caught';
-  if(s.party.length>=3)return 'Your party is full';
-  if(s.party.some(mon=>mon.id===enemy.id))return 'That Pokémon is already in your party';
+  const team=[...s.party,...(s.combat?.captures??[])];
+  if(team.length>=3)return 'Your party is full';
+  if(team.some(mon=>mon.id===enemy.id))return 'That Pokémon is already in your party';
   if(enemy.hp*2>enemy.maxHp)return 'Weaken the Pokémon to 50% HP or less';
   return '';
 }
@@ -1073,8 +1076,7 @@ function play(s,index,actorSlot,allySlot,enemySlot){
     const caught=makeMon(enemy.id);
     caught.hp=enemy.hp;
     statuses(caught);
-    s.party.push(caught);
-    s.deck.push(...pokemon[enemy.id].deck);
+    (c.captures??=[]).push(caught);
     enemy.captured=true;
     enemy.hp=0;
     c.exhaust.push(id);
@@ -1230,7 +1232,17 @@ function chooseNode(s,index,rng=Math.random){
     if(type==='event')s.eventId=Math.floor(rng()*encounterEvents.length);
   }
 }
-function advance(s){s.floor++;s.phase=s.floor>=floors.length?'victory':'map';delete s.combat;}
+function advance(s){
+  const order=s.combat?.partyOrder;
+  if(order)s.party=order.map(id=>s.party.find(mon=>mon.id===id)).filter(Boolean);
+  for(const caught of s.combat?.captures??[]){
+    s.party.push(caught);
+    s.deck.push(...pokemon[caught.id].deck);
+  }
+  s.floor++;
+  s.phase=s.floor>=floors.length?'victory':'map';
+  delete s.combat;
+}
 function chooseReward(s,id){if(s.phase!=='reward'||id&&!s.reward.includes(id))return;if(id)s.deck.push(id);advance(s);}
 function rest(s,option){if(s.phase!=='rest')return;if(option==='heal')s.party.filter(p=>!p.ko).forEach(p=>p.hp=Math.min(p.maxHp,p.hp+Math.ceil(p.maxHp*.35)));if(option==='train')s.deck.push('research');advance(s);}
 function event(s,option){
@@ -1303,9 +1315,8 @@ function card(id,index=null,draftTile=false){
  const owner=pokemon[c.owner];
  const footer=owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
  const tag=draftTile?'div':'button';
- const fan=inHand?Math.max(-3,Math.min(3,index-(state.combat.hand.length-1)/2)):0;
  const artKey=c.capture?'Ball':c.heal&&!c.damage?'Potion':c.type;
- return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${c.kind==='Signature'?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" style="--fan-angle:${fan*2}deg;--fan-drop:${Math.abs(fan)*4}px" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
+ return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${c.kind==='Signature'?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
    <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${moveArt(c.type)}</span>
    <span class="card-name">${c.name}</span>
    <span class="card-art">${moveArt(artKey)}<span class="card-kind">${c.type} · ${c.kind}</span></span>
@@ -1406,12 +1417,12 @@ function fighter(mon,index,enemy,position,count){
     !enemy&&targetKind==='ally'?'tap-target':'';
   const selected=enemy&&index===state.combat.target;
   const swapping=!enemy&&index===swapFrom;
-  const adjacent=!enemy&&swapFrom!==null&&Math.abs(swapFrom-index)===1;
+  const adjacent=!enemy&&swapFrom!==null&&Math.abs(game.lane(count,swapFrom)-game.lane(count,index))===1;
   const label=mon.label||mon.name;
   const action=enemy?game.intent(state,mon):null;
   const ally=enemy?game.enemyTarget(state,mon):null;
   const intent=ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.incomingDamage(ally,game.attackDamage(mon,action.value)))+' → '+ally.name:enemy?intentLabel(mon):'';
-  return `<button class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(count,position)};--stagger:${count>1&&position===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}">
+  return `<button class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(count,position)};--stagger:${count>1&&game.lane(count,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}">
     ${enemy?`<span class="unit-intent">${intent}</span>`:''}
     <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
     <span class="unit-plate"><strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span></span>
@@ -1702,7 +1713,9 @@ function beginCast(index,drop={}){
     const issue=game.captureProblem(state,state.combat.enemies[enemy]);
     if(issue){notice=captureMessage=issue;return;}
     captureMessage='';
-    game.play(state,index,undefined,undefined,enemy);return;
+    const target=combatant('target',enemy);
+    if(game.play(state,index,undefined,undefined,enemy))animateCapture(target);
+    return;
   }
   captureMessage='';
   const actors=game.cardActors(state,card,drop.enemy??state.combat.target);
@@ -1713,6 +1726,24 @@ function beginCast(index,drop={}){
   if(actors.length===1||(!card.damage&&!card.burnSelf)){
     chooseActor(state.party.indexOf(actors[0]));
   }
+}
+async function animateCapture(target){
+  if(!target)return;
+  resolvingTurn=true;
+  saveCombatOutcome();
+  clearCardPreview();
+  const ball=document.createElement('span');
+  ball.className='capture-ball';
+  ball.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');
+  label.className='capture-label';
+  label.textContent='Caught! Joins after battle';
+  target.append(ball,label);
+  target.classList.add('capturing');
+  await wait(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?500:1550);
+  resolvingTurn=false;
+  notice=state.log[0];
+  render();
 }
 function chooseActor(slot){
   pendingCast.actor=slot;
