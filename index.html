@@ -122,6 +122,7 @@
 
 .formation .combatant{cursor:pointer}.combatant-action{position:absolute;inset:0;z-index:3;width:100%;height:100%;background:transparent!important;border:0!important;padding:0}.unit-status{gap:4px;flex-wrap:wrap}.unit-status .unit-status-chip{position:relative;z-index:4;display:inline-flex;gap:2px;align-items:center;justify-content:center;min-width:27px;min-height:23px;padding:2px 4px;border-radius:5px;background:#121c29;color:var(--status-color);border:1px solid currentColor;font-size:11px;font-weight:800;line-height:1;cursor:help;touch-action:manipulation}.unit-status-chip svg{width:13px;height:13px;fill:currentColor}.status-burn{--status-color:#ff9f68}.status-weak{--status-color:#e7b6fc}.status-strength{--status-color:#ffd880}.status-dodge{--status-color:#a6edba}.status-reduction{--status-color:#9fdbff}.status-tooltip{position:fixed;z-index:1000;width:min(255px,calc(100vw - 16px));padding:9px 11px;background:#142235;color:#eff4ff;border:1px solid #edc477;border-radius:7px;box-shadow:0 6px 18px #000a;font:13px/1.4 system-ui;pointer-events:none}.status-tooltip strong{display:block;color:#ffe1a1;margin-bottom:3px}@media(pointer:coarse){.unit-status .unit-status-chip{min-width:28px;min-height:28px}}
 .formation .unit-plate{z-index:4}.formation .unit-intent{pointer-events:auto;z-index:5;cursor:help;touch-action:manipulation}.formation .unit-intent:hover,.formation .unit-intent:focus-visible{border-color:var(--gold);color:#fff0c8}.formation .unit-status-chip{pointer-events:auto}
+.ascent-node.mart,.legend-mart{color:#9ce4d0}.mart-wallet{display:inline-block;border:1px solid #edc477;border-radius:7px;padding:6px 12px;color:#ffe2a3}.mart-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:14px;text-align:left;padding:8px}.mart-item{display:flex;flex-direction:column;gap:7px;min-width:0}.mart-item .game-card{width:100%;max-width:none;min-width:0}.mart-item button{min-height:44px;width:100%;font-size:13px}.mart-item button:disabled{opacity:.65}@media(max-width:390px){.mart-stock{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -835,6 +836,10 @@ const wildRoster=[
 ];
 const starterIds=['growlithe',...wildRoster.map(([id])=>id)];
 cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Catch a wild Pokémon at 50% HP or less if you have a free party slot. Exhaust for this battle.'};
+cards.superPotion={name:'Super Potion',type:'Incolor',kind:'Item',cost:1,heal:16,exhaust:true,shopOnly:true,text:'Restore 16 HP to an ally. Exhaust for this battle.'};
+cards.smokeBall={name:'Smoke Ball',type:'Incolor',kind:'Item',cost:1,dodge:2,exhaust:true,shopOnly:true,text:'Give an ally 2 Dodge. Each Dodge negates one incoming attack hit. Exhaust for this battle.'};
+cards.xAttack={name:'X Attack',type:'Incolor',kind:'Item',cost:0,teamStrength:1,exhaust:true,shopOnly:true,text:'All living allies gain 1 Strength for this turn. Exhaust for this battle.'};
+nodeMeta.mart={name:'Poké Mart',icon:'🛒'};
 for(const [id,name,number,type,hp,...moves] of wildRoster){
  const deck=moves.map(([name,cost,m],i)=>{
   const cardId=id+'Move'+i;
@@ -870,7 +875,7 @@ function getStarterDeckPoints(deckIds){
 }
 function starterCardAllowed(cardId,starterId){
   const card=cards[cardId], starter=pokemon[starterId];
-  if(!card||!starter)return false;
+  if(!card||!starter||card.shopOnly)return false;
   if(card.owner)return card.owner===starterId;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
@@ -1235,6 +1240,10 @@ function generateRoute(rng=Math.random){
     if(floor===0)return [0,1,2].map(lane=>({lane,type:'wild'}));
     const options=floor===10?['rest','wild','event']:shuffle(['wild','wild','rest','event'],rng).slice(0,3);
     if(!options.includes('wild'))options[1]='wild';
+    if(floor===3||floor===7){
+      options[1]='mart';
+      if(!options.includes('wild'))options[0]='wild';
+    }
     return options.map((type,lane)=>({lane,type}));
   });
 }
@@ -1267,6 +1276,7 @@ function chooseNode(s,index,rng=Math.random){
   else{
     s.phase=type;
     if(type==='event')s.eventId=Math.floor(rng()*encounterEvents.length);
+    if(type==='mart')s.martSold=[];
   }
 }
 function advance(s){
@@ -1279,6 +1289,24 @@ function advance(s){
   s.floor++;
   s.phase=s.floor>=floors.length?'victory':'map';
   delete s.combat;
+  delete s.martSold;
+}
+const martStock=[
+  {id:'potion',price:25},
+  {id:'pokeBall',price:30},
+  {id:'campSupplies',price:35},
+  {id:'smokeBall',price:40},
+  {id:'xAttack',price:45},
+  {id:'superPotion',price:50}
+];
+function buyMartCard(s,id){
+  const item=martStock.find(item=>item.id===id);
+  if(s.phase!=='mart'||!item||s.gold<item.price||s.martSold?.includes(id))return false;
+  s.gold-=item.price;
+  (s.martSold??=[]).push(id);
+  s.deck.push(id);
+  log(s,'Bought '+cards[id].name+' for '+item.price+' gold.');
+  return true;
 }
 function chooseReward(s,id){if(s.phase!=='reward'||id&&!s.reward.includes(id))return;if(id)s.deck.push(id);advance(s);}
 function rest(s,option){if(s.phase!=='rest')return;if(option==='heal')s.party.filter(p=>!p.ko).forEach(p=>p.hp=Math.min(p.maxHp,p.hp+Math.ceil(p.maxHp*.35)));if(option==='train')s.deck.push('research');advance(s);}
@@ -1303,8 +1331,8 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,chooseReward,rest,event};})();
-let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','reward','rest','event','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let menuOpen=false;let builderOpen=false;let starter='growlithe';
+return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
+let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','reward','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let menuOpen=false;let builderOpen=false;let starter='growlithe';
 let draft=game.getDefaultStarterDeck(starter);
 const DRAFT_KEY='pokemon-tacos-starter-draft';
 try{
@@ -1512,6 +1540,21 @@ function combat(){
 
 function reward(){return `<section class="choice-screen"><div class="eyebrow">ENCOUNTER COMPLETE · +25 GOLD</div><h1>A little stronger.<br><em>A little closer.</em></h1><p class="intro">Choose a card to add to your deck.<br>Rewards reflect the types of your surviving party.</p><div class="reward-cards">${state.reward.map(id=>`<div>${card(id)}${button('Choose '+cards[id].name,'reward:'+id,'primary')}</div>`).join('')}</div>${button('Skip card reward','reward:','text-button')}</section>`;}
 function rest(){return `<section class="choice-screen"><div class="large-symbol">✚</div><div class="eyebrow">A MOMENT TO BREATHE</div><h1>A welcome <em>rest.</em></h1><p class="intro">The highlands can wait. Take care of your companions.</p>${party()}<div class="option-buttons">${button('Rest · heal 35% max HP for every surviving Pokémon','rest:heal','primary')}${button('Study · add Professor’s Notes to your deck','rest:train')}</div><p class="muted">KO’d Pokémon cannot be revived.</p></section>`;}
+function mart(){
+  return `<section class="choice-screen mart-screen">
+    <div class="eyebrow">FLOOR ${state.floor+1}</div>
+    <h1>Poké Mart</h1>
+    <p class="intro">Cards you buy go into your run deck.</p>
+    <p class="mart-wallet" aria-live="polite">◈ ${state.gold} gold</p>
+    <div class="mart-stock">${game.martStock.map(({id,price})=>{
+      const sold=state.martSold?.includes(id);
+      const short=state.gold<price;
+      return `<article class="mart-item">${card(id,null,true)}
+      ${button(sold?'Sold':short?'Costs '+price+' gold':'Buy · '+price+' gold','mart-buy:'+id,'primary',sold||short)}</article>`;
+    }).join('')}</div>
+    <div class="option-buttons">${button('Leave Poké Mart','mart-leave')}</div>
+  </section>`;
+}
 function event(){
   const scene=game.encounterEvents[state.eventId]??game.encounterEvents[0];
   return '<section class="choice-screen"><div class="eyebrow">MYSTERY EVENT</div><h1>'+scene.title+'</h1><p>'+scene.text+'</p><div class="option-buttons">'+
@@ -1528,8 +1571,8 @@ function mainMenu(){
   if(state.phase==='setup')return setup();
   return `<section class="choice-screen main-menu"><h1>Spire of Tacos</h1><div class="option-buttons">${button('Continue run','resume','primary')}${button('Build starter deck','builder')}${button('Cancel run','cancel-run')}${button('How to play','help')}</div></section>`;
 }
-function render(){if(resolvingTurn)return;closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+function render(){if(resolvingTurn)return;closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
