@@ -83,6 +83,32 @@
 .unit-sprite .sprite-bob{position:absolute;inset:auto 0 0;height:var(--sprite-size,76%);max-height:100%;min-height:0;display:block}.unit-sprite .sprite-bob img{position:absolute;inset:0;margin:auto;width:92%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}.unit-sprite .sprite-bob .art-fallback{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:clamp(24px,4vw,45px);line-height:1}.unit-plate{position:relative;z-index:2}
 
 .formation .ally{cursor:pointer}.swap-origin .unit-plate{outline:2px solid var(--gold);outline-offset:2px}.swap-adjacent .unit-plate{outline:1px dashed var(--gold)}.battlefield[data-drag-target="enemy"] .out-of-reach{opacity:.42}.battlefield[data-drag-target="enemy"] .out-of-reach .unit-plate{outline:none}
+
+.touch-guide{display:none}
+@media (pointer:coarse),(max-width:700px){
+  .touch-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;font-size:13px;color:var(--gold);min-height:36px}
+  .command-dock .card-preview{display:none}
+  .command-dock{grid-template-columns:52px minmax(0,1fr);padding:8px;gap:7px}
+  .dock-energy{grid-column:1;grid-row:2}
+  .command-dock .hand{grid-column:2;grid-row:2;justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:6px 3px 9px}
+  .command-dock .game-card+.game-card{margin-left:0}
+  .command-dock [data-preview]{touch-action:pan-x pan-y;scroll-snap-align:start;flex:0 0 104px;min-height:168px;margin-right:6px}
+  .command-dock .game-card:hover,.command-dock .game-card:focus-visible{transform:none}
+  .tap-card-selected{outline:2px solid var(--gold);outline-offset:-3px}
+  .formation .tap-target .unit-plate{outline:2px solid var(--gold)}
+  .formation .tap-unreachable{opacity:.4}
+  .dock-controls{grid-column:1/-1;display:flex;align-items:stretch;gap:8px}
+  .dock-controls .primary{width:auto;min-width:88px;order:2}
+  .dock-controls .piles{display:flex;flex:1;margin:0;gap:4px}
+  .dock-controls .piles button{flex:1;display:grid;justify-items:center;align-content:center;padding:4px;min-height:44px}
+  .builder-row button,.builder-actions button,.option-buttons button,.touch-guide button{min-height:44px}
+}
+@media(max-width:520px){
+  .formation .combatant{width:min(112px,72%)}
+  .arena-vaults{gap:3%}
+  .unit-intent{max-width:calc(50vw - 16px);font-size:9px}
+  .battle-layout main{min-height:0}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1175,7 +1201,7 @@ try{
 }catch{}
 function saveDraft(){
   try{localStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft}));}catch{}
-}let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
+}let tapCardIndex=null;let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
 const $=document.querySelector('#app');
 const icon=(name)=>({fire:'♨',map:'◇',deck:'▱',heart:'♥',energy:'ϟ',coin:'◈',shield:'⬡'}[name]||name);
 function art(number,cls=''){return `<img class="pokemon-art ${cls}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${number}.png" alt="${Object.values(pokemon).find(p=>p.number===number)?.name||'Opponent Pokémon'}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="art-fallback" hidden>◉</span>`;}
@@ -1185,10 +1211,11 @@ function statuses(p){return `<div class="statuses">${p.dodge?`<span title="Each 
 const typeMarks={Fire:'♨',Water:'◈',Grass:'❧',Thunder:'ϟ',Dark:'◒',Psychic:'◎',Steel:'⬡',Incolor:'✧',Dragon:'✦',Fight:'✊'};
 function card(id,index=null){
  const c=cards[id],inHand=index!==null;
+ const chosen=inHand&&index===tapCardIndex;
  const disabled=inHand&&(state.combat.energy<c.cost||!game.cardActor(state,c));
- const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-disabled="${disabled}"`:`data-action="inspect:${id}"`;
+ const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${disabled}"`:`data-action="inspect:${id}"`;
  const footer=c.owner?pokemon[c.owner].name:c.kind==='Item'?'Party / Item':inHand?cardUserLabel(c):'Party';
- return `<button class="game-card type-${c.type.toLowerCase()} ${disabled?'unplayable':''}" ${attrs}>
+ return `<button class="game-card type-${c.type.toLowerCase()} ${disabled?'unplayable':''} ${chosen?'tap-card-selected':''}" ${attrs}>
    <span class="card-top"><b class="cost" aria-label="${c.cost} Energy">${c.cost}</b><span class="element-badge">${c.type}</span></span>
    <span class="card-art" aria-hidden="true"><span class="card-medallion">${c.capture?'◉':typeMarks[c.type]||'✧'}</span></span>
    <span class="card-name">${c.name}</span><span class="card-kind">${c.kind}</span><span class="card-effect">${c.text}</span>
@@ -1239,6 +1266,12 @@ function unitStatuses(mon){
   return icons.filter(([key])=>mon[key]>0).map(([key,icon,label])=>`<span title="${label}: ${mon[key]}" aria-label="${label}: ${mon[key]}">${icon}${mon[key]}</span>`).join('');
 }
 function fighter(mon,index,enemy,position,count){
+  const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
+  const targetKind=tapped?game.cardTarget(tapped):null;
+  const legal=enemy&&targetKind==='enemy'&&game.cardActors(state,tapped,index).length>0&&
+    (!tapped.capture||!game.captureProblem(state,mon));
+  const tapClass=enemy&&targetKind==='enemy'?(legal?'tap-target':'tap-unreachable'):
+    !enemy&&targetKind==='ally'?'tap-target':'';
   const selected=enemy&&index===state.combat.target;
   const swapping=!enemy&&index===swapFrom;
   const adjacent=!enemy&&swapFrom!==null&&Math.abs(swapFrom-index)===1;
@@ -1246,7 +1279,7 @@ function fighter(mon,index,enemy,position,count){
   const action=enemy?game.intent(state,mon):null;
   const ally=enemy?game.enemyTarget(state,mon):null;
   const intent=ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.incomingDamage(ally,game.attackDamage(mon,action.value)))+' → '+ally.name:enemy?intentLabel(mon):'';
-  return `<button class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(count,position)};--stagger:${count>1&&position===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}">
+  return `<button class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(count,position)};--stagger:${count>1&&position===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}">
     ${enemy?`<span class="unit-intent">${intent}</span>`:''}
     <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
     <span class="unit-plate"><strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span></span>
@@ -1272,12 +1305,14 @@ function chronicle(){
 }
 function combat(){
   const c=state.combat;
+  const tapped=tapCardIndex===null?null:cards[c.hand[tapCardIndex]];
+  const instruction=tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':'an ally'):'Tap a card, then its target. Swipe to browse your hand.';
   return `<section class="battle"><div class="battlefield">${colosseum()}
     <div class="battle-heading"><div><span class="eyebrow">FLOOR ${state.floor+1} · ${nodeMeta[state.node].name}</span><h1>Tacos Battle Colosseum</h1></div><span class="turn-badge">TURN ${c.turn}</span></div>
     <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true)}</div>
   </div><div class="command-dock">
-    <div class="card-preview" role="status">${captureMessage||'Hover or focus a card to preview its effect.'}</div>
+    <div class="touch-guide" role="status"><span>${captureMessage||instruction}</span>${tapped?button('Cancel','tap-cancel','text-button'):''}</div><div class="card-preview" role="status">${captureMessage||'Hover or focus a card to preview its effect.'}</div>
     <div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ 3</small></div><span>Energy</span></div>
     <div class="hand">${c.hand.map((id,i)=>card(id,i)).join('')||'<p class="empty-hand">No cards in hand</p>'}</div>
     <div class="dock-controls">${button('End turn','end','primary')}<div class="piles">${['draw','discard','exhaust'].map(pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile)).join('')}</div></div>
@@ -1296,8 +1331,8 @@ function mainMenu(){
   if(state.phase==='setup')return setup();
   return `<section class="choice-screen main-menu"><h1>Spire of Tacos</h1><div class="option-buttons">${button('Continue run','resume','primary')}${button('Build starter deck','builder')}${button('Cancel run','cancel-run')}${button('How to play','help')}</div></section>`;
 }
-function render(){if(resolvingTurn)return;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='map'){if(state.phase!=='map'&&state.phase!=='setup')overlay='map';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;game.chooseNode(state,Number(arg));}else if(action==='play'){beginCast(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){selectSwap(Number(arg));}else if(action==='target')game.selectEnemy(state,Number(arg));else if(action==='actor')chooseActor(Number(arg));else if(action==='recipient')finishCast(Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);render();});
+function render(){if(resolvingTurn)return;const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+$.addEventListener('click',e=>{if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action))tapCardIndex=null;if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='map'){if(state.phase!=='map'&&state.phase!=='setup')overlay='map';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel'){tapCardIndex=null;captureMessage='';}else if(action==='play'){if(useTapControls())selectTapCard(Number(arg));else beginCast(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='actor')chooseActor(Number(arg));else if(action==='recipient')finishCast(Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);render();});
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
 function combatant(side,index){
@@ -1464,6 +1499,32 @@ for(const [enter,leave] of [['pointerover','pointerout'],['focusin','focusout']]
 
 let captureMessage='';
 let pendingCast;
+function useTapControls(){
+  return Boolean(globalThis.matchMedia?.('(pointer: coarse), (max-width: 700px)').matches);
+}
+function selectTapCard(index){
+  const card=cards[state.combat.hand[index]];
+  if(!card||state.combat.energy<card.cost||!game.cardActors(state,card).length)return;
+  swapFrom=null;
+  captureMessage='';
+  if(game.cardTarget(card)==='field'){
+    tapCardIndex=null;
+    beginCast(index);
+  }else tapCardIndex=tapCardIndex===index?null:index;
+}
+function playTapTarget(kind,slot){
+  const card=cards[state.combat.hand[tapCardIndex]];
+  if(!card||game.cardTarget(card)!==kind)return;
+  if(kind==='enemy'){
+    const enemy=state.combat.enemies[slot];
+    const issue=card.capture?game.captureProblem(state,enemy):
+      !game.cardActors(state,card,slot).length?'Target out of reach. Tap a highlighted opponent.':'';
+    if(issue){captureMessage=issue;return;}
+  }
+  const index=tapCardIndex;
+  tapCardIndex=null;
+  beginCast(index,kind==='enemy'?{enemy:slot}:{ally:slot});
+}
 function selectSwap(slot){
   if(!game.living(state.party[slot]))return;
   if(swapFrom===slot){swapFrom=null;captureMessage='';return;}
@@ -1585,7 +1646,7 @@ function clearDrag(){
 }
 $.addEventListener('pointerdown',event=>{
   const element=event.target.closest('[data-preview]');
-  if(!element||event.button!==0||!event.isPrimary||overlay||resolvingTurn||state.phase!=='combat'||element.getAttribute('aria-disabled')==='true')return;
+  if(event.pointerType==='touch'||useTapControls()||!element||event.button!==0||!event.isPrimary||overlay||resolvingTurn||state.phase!=='combat'||element.getAttribute('aria-disabled')==='true')return;
   const index=Number(element.dataset.preview);
   drag={element,index,pointer:event.pointerId,x:event.clientX,y:event.clientY};
 });
