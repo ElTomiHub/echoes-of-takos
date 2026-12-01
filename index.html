@@ -111,6 +111,7 @@
 }
 .draft-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:13px;align-items:stretch;padding-bottom:14px}.draft-tile{position:relative;min-width:0;padding-bottom:19px;display:flex}.draft-tile>.game-card{width:100%;min-width:0;max-width:none;min-height:205px;padding-bottom:24px;text-align:left;cursor:default;transform:none}.draft-tile.in-draft>.game-card{box-shadow:inset 0 0 0 3px #101825,0 0 0 1px var(--gold)}.draft-tile .card-art{height:56px}.draft-tile .card-name{font-size:13px}.draft-tile .card-effect{font-size:11px}.draft-overlay{position:absolute;z-index:2;bottom:5px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:36px 38px 36px;gap:4px;align-items:center}.draft-overlay output{display:grid;place-items:center;min-height:35px;background:#742432;color:#fff;border:1px solid #e5a282;border-radius:8px;font-weight:800;box-shadow:0 2px 6px #0009}.draft-tile:not(.in-draft) output{background:#1c2939;border-color:#778492}.draft-overlay button{padding:0;width:36px;height:36px;border-radius:50%;background:#111b2b;color:#fff;border:1px solid #edc477;font-size:20px;opacity:0}.draft-tile:hover .draft-overlay button,.draft-tile:focus-within .draft-overlay button{opacity:1}.draft-overlay button[aria-disabled=true]{color:#a7afba;border-color:#68777e;cursor:not-allowed}.draft-tile .draft-limit{position:absolute;bottom:-8px;left:0;right:0;text-align:center;color:#e6c98e;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gallery-builder .builder-actions{margin-bottom:17px}@media(hover:none),(pointer:coarse),(max-width:700px){.draft-overlay button{opacity:1;width:44px;height:44px}.draft-overlay{grid-template-columns:44px 32px 44px;gap:3px}.draft-tile>.game-card{min-height:205px}.draft-gallery{gap:12px 8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}}
 .gallery-builder{max-width:760px}.gallery-builder .draft-gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.draft-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:var(--muted);font-size:12px}.draft-pages button:disabled{opacity:.4}.draft-tile>.game-card{min-height:178px;padding-bottom:10px}.draft-tile .card-art{height:48px}.draft-tile{padding-bottom:40px}.draft-overlay{bottom:5px}.draft-overlay button{opacity:1}.draft-tile .draft-limit{bottom:-7px}@media(max-width:600px){.gallery-builder .draft-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}.draft-tile{padding-bottom:48px}.draft-pages button{min-height:44px}}
+.draft-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0 14px}.draft-filters label{display:grid;gap:3px;font-size:11px;color:#e4cfaa;flex:1 1 100px}.starter-builder .draft-filters select,.draft-filters input{display:block;margin:0;width:100%;min-width:0;border:1px solid #586371;border-radius:6px;background:#142235;color:#fff;padding:8px;font:inherit;font-size:14px}.draft-filters button{padding:8px;font-size:12px}.game-card.tactile-card,.draft-tile>.game-card.tactile-card{overflow:visible;min-height:245px;padding:13px 8px 7px;gap:7px;background:linear-gradient(155deg,var(--element),var(--frame) 25%,#101a29 55%) border-box;border:2px solid transparent;box-shadow:inset 0 0 0 3px #121827,0 6px 10px #0008;isolation:isolate}.game-card.tactile-card:before{content:"";position:absolute;inset:4px;border:1px solid var(--element);border-radius:6px;opacity:.45;pointer-events:none;z-index:-1}.game-card.signature-card:before{border-color:#ffe0a1;opacity:.95;box-shadow:inset 0 0 0 2px #cba0575c,inset 10px 0 25px #ffe0a11d}.tactile-card .cost,.tactile-card .type-seal{position:absolute;top:-8px;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;border:2px solid #fff0b0;z-index:2;box-shadow:0 3px 5px #0009,inset 0 0 0 2px #72431955}.tactile-card .cost{left:-7px;clip-path:none;background:radial-gradient(circle at 34% 22%,#fff9d4,#edbd61 45%,#8d5128 90%);color:#182032}.tactile-card .type-seal{right:-6px;background:#192032;color:var(--element);border-color:var(--element)}.type-seal svg{width:25px;height:25px}.tactile-card .card-name{display:grid;place-items:center;text-align:center;width:100%;min-height:34px;padding:4px;background:linear-gradient(#29384b,#101626);border:1px solid #ecdbb05c;border-radius:4px;font-size:12px}.game-card.tactile-card .card-art{height:72px;width:100%;position:relative;margin:0 0 5px;background:radial-gradient(ellipse,var(--frame) 14%,#101625 80%);box-shadow:inset 0 0 0 2px #050d18}.card-art .move-illustration{width:95%;height:92%;filter:drop-shadow(0 0 5px currentColor)}.tactile-card .card-kind{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;border:1px solid var(--element);border-radius:12px;background:#151e2c;color:var(--element);font-size:8px;font-weight:800}.tactile-card .card-effect{display:block;align-content:center;text-align:center;width:100%;padding:4px;min-height:39px;background:#101a28a8;border:1px solid #ffffff20;border-radius:4px}.card-effect strong{color:#ffda91}.tactile-card .card-footer{display:flex;gap:4px;align-items:center;justify-content:center;width:100%;min-height:22px;text-align:center;background:#0c1522;border-radius:4px;padding:2px;color:#f1ddb6}.card-owner-icon{width:22px;height:22px;image-rendering:pixelated;object-fit:contain}.tactile-card.unplayable .card-footer{background:#581f31;color:#ffd3d9}.tactile-card .card-footer small{display:block;font-size:8px;margin:0;color:inherit}.command-dock .game-card.tactile-card{transform:translateY(var(--fan-drop)) rotate(var(--fan-angle));transition:transform .2s;flex-basis:clamp(94px,21%,173px)}.command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:translateY(-22px) scale(1.08);z-index:8}.command-dock .hand{padding:36px 9px 20px}.draft-gallery{padding:8px}.gallery-builder{max-width:820px}@media(hover:none),(pointer:coarse),(max-width:700px){.command-dock .game-card.tactile-card,.command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:none;flex-basis:112px;min-height:214px}.command-dock .hand{padding:12px 9px}.game-card.tactile-card .card-art{height:61px}}@media(prefers-reduced-motion:reduce){.command-dock .game-card.tactile-card{transition:none}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1210,19 +1211,42 @@ function art(number,cls=''){return `<img class="pokemon-art ${cls}" src="https:/
 function button(label,action,cls='',disabled=false){return `<button class="${cls}" data-action="${action}" ${disabled?'disabled':''}>${label}</button>`;}
 function health(p){return `<div class="health-label"><span>♥ HP</span><b>${p.hp}<small> / ${p.maxHp}</small></b></div><div class="health"><i style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></i></div>`;}
 function statuses(p){return `<div class="statuses">${p.dodge?`<span title="Each token negates one attack hit. Lasts until consumed or battle ends. Burn does not consume Dodge.">◌ ${p.dodge} Dodge</span>`:''}${p.reduction?`<span title="Subtract this amount from each attack hit after Weak. Expires at your next turn; not spent on hit. Does not reduce Burn.">◆ ${p.reduction} Damage Reduction</span>`:''}${p.burn?`<span class="burn" title="End of turn: take damage equal to Burn, then reduce it by 1. Ignores Dodge and Damage Reduction.">♨ ${p.burn} Burn</span>`:''}${p.weak?`<span title="Attacks deal 25% less damage. Decreases after acting.">◒ ${p.weak} Weak</span>`:''}${p.strength?`<span title="Adds damage to every attack this battle.">✦ ${p.strength} Strength</span>`:''}</div>`;}
-const typeMarks={Fire:'♨',Water:'◈',Grass:'❧',Thunder:'ϟ',Dark:'◒',Psychic:'◎',Steel:'⬡',Incolor:'✧',Dragon:'✦',Fight:'✊'};
+
+const moveShapes={
+ Fire:'<path d="M52 56C31 54 27 43 36 32c3 5 5 7 8 8-3-13 7-24 13-32-1 13 11 19 12 32 9-4 9-10 10-13 14 20 0 30-15 30Z"/><path d="M54 54c-7-4-4-11 2-17 1 7 11 9 7 17" fill="#fff1b8" stroke="none"/>',
+ Water:'<path d="M11 45c21 8 27-23 49-23 15 0 26 9 26 19-9-9-20-5-17 3 5 11 24 9 39 5M12 54c21 7 35-13 52-9 5 12 23 13 43 8" fill="none" stroke-width="5"/><path d="M59 12q8 10 0 12-8-2 0-12Z"/>',
+ Grass:'<path d="M34 45Q23 18 70 12 75 43 34 45ZM60 48Q69 27 99 28 93 49 60 48Z"/><path d="M26 55 62 20M53 55l35-20" fill="none" stroke-width="3"/>',
+ Thunder:'<path d="M62 5 35 36h22l-7 22 37-34H64l9-19Z"/><path d="m18 45 9-9m65 5 13-10M29 17l9 4" fill="none" stroke-width="3"/>',
+ Dark:'<path d="M71 8C49 13 43 42 73 49 51 67 29 49 33 30 36 13 53 5 71 8Z"/><path d="m81 19 4 8 8 2-8 4-4 8-3-8-8-4 8-2Z"/>',
+ Psychic:'<g fill="none" stroke-width="3"><ellipse cx="60" cy="33" rx="45" ry="21"/><ellipse cx="60" cy="33" rx="33" ry="15"/><ellipse cx="60" cy="33" rx="19" ry="8"/></g><circle cx="60" cy="33" r="5"/>',
+ Steel:'<path d="m60 8 26 9-4 23q-9 13-22 17-15-5-22-17l-4-23Z"/><path d="M60 15v35m-18-26 18-6 18 6" fill="none" stroke="#fff" stroke-opacity=".7"/>',
+ Incolor:'<path d="m25 47 39-33-13 23 24-12-22 26m17-5 23-20" fill="none" stroke-width="6"/><circle cx="92" cy="14" r="3"/>',
+ Dragon:'<path d="M25 49 46 20 44 9l13 10 11-8 2 14 18 8-11 8-16-4-10 17Z"/><path d="m69 31 8 1m24-15 8-7m-11 26 12 2" fill="none" stroke="#fff0b2" stroke-width="3"/>',
+ Fight:'<path d="m43 47-10-15 3-12 9-4 9 1 7-5 10 4 8 1 7 8-3 13-13 14Z"/><path d="m48 20 2 10m10-11 1 11m11-9-1 9m-4 12-16-5m-27 6-9 6m79-29 10-5" fill="none" stroke="#fff1db" stroke-width="2"/>',
+ Potion:'<path d="M53 10h14v13l12 12v16q-19 10-38 0V35l12-12Z"/><path d="M48 9h24v7H48z" fill="#f5d8a3"/><path d="M47 39q12 6 26 0v9q-13 6-26 0Z" fill="#eefbd7"/><path d="M60 39v10m-5-5h10" stroke="#294c51" fill="none"/>',
+ Ball:'<circle cx="60" cy="33" r="22" fill="#fff1d9"/><path d="M38 33a22 22 0 0 1 44 0Z" fill="#ed655c"/><path d="M38 33h44" stroke="#162030" stroke-width="5"/><circle cx="60" cy="33" r="7" fill="#fff" stroke="#162030" stroke-width="3"/>'
+};
+function moveArt(key){
+ const shape=moveShapes[key]||moveShapes.Incolor;
+ return '<svg viewBox="0 0 120 64" class="move-illustration" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".25"><ellipse cx="60" cy="33" rx="53" ry="26"/><path d="M6 32h108M60 3v58M15 9l90 49m0-49L15 58"/></g><g fill="currentColor" stroke="currentColor" stroke-linejoin="round">'+shape+'</g></svg>';
+}
 function card(id,index=null,draftTile=false){
- const c=cards[id],inHand=index!==null;
+ const c=cards[id], inHand=index!==null;
  const chosen=inHand&&index===tapCardIndex;
- const disabled=inHand&&(state.combat.energy<c.cost||!game.cardActor(state,c));
- const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${disabled}"`:`data-action="inspect:${id}"`;
- const footer=c.owner?pokemon[c.owner].name:c.kind==='Item'?'Party / Item':inHand?cardUserLabel(c):'Party';
+ const reason=inHand?(state.combat.energy<c.cost?'Not enough Energy':!game.cardActor(state,c)?
+   (c.owner&&state.party.some(mon=>mon.id===c.owner&&!game.living(mon))?'Pokémon KO’d':'No eligible Pokémon in reach'):''):'';
+ const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${Boolean(reason)}"`:`data-action="inspect:${id}"`;
+ const owner=pokemon[c.owner];
+ const footer=owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
  const tag=draftTile?'div':'button';
- return `<${tag} class="game-card type-${c.type.toLowerCase()} ${disabled?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs}>
-   <span class="card-top"><b class="cost" aria-label="${c.cost} Energy">${c.cost}</b><span class="element-badge">${c.type}</span></span>
-   <span class="card-art" aria-hidden="true"><span class="card-medallion">${c.capture?'◉':typeMarks[c.type]||'✧'}</span></span>
-   <span class="card-name">${c.name}</span><span class="card-kind">${c.kind}</span><span class="card-effect">${c.text}</span>
-   <span class="card-footer">${footer}${draftTile?' · '+c.draftPts+' pt':''}</span>
+ const fan=inHand?Math.max(-3,Math.min(3,index-(state.combat.hand.length-1)/2)):0;
+ const artKey=c.capture?'Ball':c.heal&&!c.damage?'Potion':c.type;
+ return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${c.kind==='Signature'?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" style="--fan-angle:${fan*2}deg;--fan-drop:${Math.abs(fan)*4}px" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
+   <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${moveArt(c.type)}</span>
+   <span class="card-name">${c.name}</span>
+   <span class="card-art">${moveArt(artKey)}<span class="card-kind">${c.type} · ${c.kind}</span></span>
+   <span class="card-effect">${c.text.replace(/\b(\d+|Burn|Weak|Dodge|Strength|Exhaust)\b/g,'<strong>$1</strong>')}</span>
+   <span class="card-footer">${owner?`<img class="card-owner-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${owner.number}.png" alt="" loading="lazy" onerror="this.hidden=true">`:''}<span>${footer}${draftTile?' · '+c.draftPts+' pt':''}${reason?`<small>${reason}</small>`:''}</span></span>
  </${tag}>`;
 }
 
@@ -1335,7 +1359,7 @@ function mainMenu(){
   return `<section class="choice-screen main-menu"><h1>Spire of Tacos</h1><div class="option-buttons">${button('Continue run','resume','primary')}${button('Build starter deck','builder')}${button('Cancel run','cancel-run')}${button('How to play','help')}</div></section>`;
 }
 function render(){if(resolvingTurn)return;const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action))tapCardIndex=null;if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-prev'){draftPage--;}else if(action==='draft-next'){draftPage++;}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='map'){if(state.phase!=='map'&&state.phase!=='setup')overlay='map';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel'){tapCardIndex=null;captureMessage='';}else if(action==='play'){if(useTapControls())selectTapCard(Number(arg));else beginCast(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='actor')chooseActor(Number(arg));else if(action==='recipient')finishCast(Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+$.addEventListener('click',e=>{if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action))tapCardIndex=null;if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});draftPage=0;}else if(action==='draft-prev'){draftPage--;}else if(action==='draft-next'){draftPage++;}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state=game.fresh();overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='map'){if(state.phase!=='map'&&state.phase!=='setup')overlay='map';}else if(action==='deck'||action==='help')overlay=action;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state=game.start();overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel'){tapCardIndex=null;captureMessage='';}else if(action==='play'){if(useTapControls())selectTapCard(Number(arg));else beginCast(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='actor')chooseActor(Number(arg));else if(action==='recipient')finishCast(Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -1703,6 +1727,25 @@ function launchDraft(){
 }
 const CARDS_PER_PAGE=8;
 let draftPage=0;
+const draftView={query:'',type:'',kind:'',copies:'',sort:'default'};
+function draftSelect(key,label,options){
+  return '<label>'+label+'<select data-draft-view="'+key+'">'+options.map(([value,name])=>
+    '<option value="'+value+'" '+(draftView[key]===value?'selected':'')+'>'+name+'</option>').join('')+'</select></label>';
+}
+function filterDraftCards(ids){
+  const query=draftView.query.trim().toLowerCase();
+  const matching=ids.filter(id=>{
+    const card=cards[id];
+    return (!query||[card.name,card.text,pokemon[card.owner]?.name].some(value=>value?.toLowerCase().includes(query)))&&
+      (!draftView.type||card.type===draftView.type)&&(!draftView.kind||card.kind===draftView.kind)&&
+      (!draftView.copies||(draftView.copies==='selected'?draft.includes(id):!draft.includes(id)));
+  });
+  if(draftView.sort==='default')return matching;
+  const order={energy:id=>cards[id].cost,points:id=>cards[id].draftPts,copies:id=>-draft.filter(copy=>copy===id).length};
+  return matching.sort((x,y)=>(order[draftView.sort]?order[draftView.sort](x)-order[draftView.sort](y):0)||
+    cards[x].name.localeCompare(cards[y].name));
+}
+
 function starterBuilder(){
   const mon=pokemon[starter];
   const options=starterIds.map(id=>'<option value="'+id+'" '+(id===starter?'selected':'')+'>'+pokemon[id].name+' · '+pokemon[id].type+'</option>').join('');
@@ -1720,22 +1763,33 @@ function starterBuilder(){
     </article>`;
   };
   const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>game.starterCardAllowed(id,starter));
-  const pages=Math.max(1,Math.ceil(available.length/CARDS_PER_PAGE));
+  const matching=filterDraftCards(available);
+  const pages=Math.max(1,Math.ceil(matching.length/CARDS_PER_PAGE));
   draftPage=Math.min(Math.max(0,draftPage),pages-1);
-  const visibleCards=available.slice(draftPage*CARDS_PER_PAGE,(draftPage+1)*CARDS_PER_PAGE);
+  const visibleCards=matching.slice(draftPage*CARDS_PER_PAGE,(draftPage+1)*CARDS_PER_PAGE);
   const points=game.getStarterDeckPoints(draft);
   return '<section class="starter-builder gallery-builder"><h1>Build your starter deck</h1><label for="starter-picker">Starter Pokémon</label><select id="starter-picker">'+options+'</select>'+
     '<p>'+mon.type+' · '+mon.hp+' HP</p><p><b>Passive</b> '+(mon.ability?mon.ability+' · '+mon.description:'None')+'<br><b>Signature</b> '+cards[mon.signature].name+' · '+cards[mon.signature].text+'</p>'+
     '<div class="builder-badges" aria-live="polite"><b>'+draft.length+' / '+game.MAX_STARTER_CARDS+' cards</b><b>'+points+' / '+game.MAX_STARTER_POINTS+' pts</b></div>'+
     '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+button('Begin Ascent','launch','primary',!draft.length)+button('Back','builder-back')+'</div>'+
+    '<div class="draft-filters"><label>Search cards<input type="search" data-draft-view="query" value="'+draftView.query.replace(/[&<"]/g,ch=>({'&':'&amp;','<':'&lt;','"':'&quot;'}[ch]))+'"></label>'+
+    draftSelect('type','Element',[['','All'],...[...new Set(available.map(id=>cards[id].type))].map(x=>[x,x])])+
+    draftSelect('kind','Category',[['','All'],...[...new Set(available.map(id=>cards[id].kind))].map(x=>[x,x])])+
+    draftSelect('copies','Deck',[['','All cards'],['selected','In deck'],['unselected','Not in deck']])+
+    draftSelect('sort','Sort by',[['default','Default order'],['name','Name A–Z'],['energy','Energy: low first'],['points','Draft points: low first'],['copies','Most copies']])+
+    button('Reset filters','draft-reset')+'</div>'+
     '<nav class="draft-pages" aria-label="Starter card pages">'+button('Previous','draft-prev','',draftPage===0)+
-    '<span aria-live="polite">Page '+(draftPage+1)+' / '+pages+' · '+available.length+' available cards</span>'+
+    '<span aria-live="polite">Page '+(draftPage+1)+' / '+pages+' · '+matching.length+' matching cards</span>'+
     button('Next','draft-next','',draftPage+1>=pages)+'</nav>'+
-    '<div class="draft-gallery" aria-label="Starter cards">'+visibleCards.map(tile).join('')+'</div></section>';
+    '<div class="draft-gallery" aria-label="Starter cards">'+(visibleCards.map(tile).join('')||'<p>No matching cards.</p>')+'</div></section>';
 }
 $.addEventListener('change',event=>{
+  if(event.target.dataset.draftView&&event.target.dataset.draftView!=='query'){
+    const key=event.target.dataset.draftView;draftView[key]=event.target.value;draftPage=0;render();$.querySelector('[data-draft-view='+key+']')?.focus();return;
+  }
   if(event.target.id!=='starter-picker'||!starterIds.includes(event.target.value))return;
   starter=event.target.value;
+  draftView.type='';draftView.kind='';
   draftPage=0;
   draft=game.getDefaultStarterDeck(starter);
   saveDraft();
@@ -1743,6 +1797,13 @@ $.addEventListener('change',event=>{
   $.querySelector('#starter-picker')?.focus();
 });
 
+$.addEventListener('input',event=>{
+  if(event.target.dataset.draftView!=='query')return;
+  draftView.query=event.target.value;
+  draftPage=0;
+  render();
+  $.querySelector('[data-draft-view=query]')?.focus({preventScroll:true});
+});
 render();
 
 })();</script></body></html>
