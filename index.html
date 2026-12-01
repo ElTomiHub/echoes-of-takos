@@ -969,7 +969,10 @@ function turnStart(s){
   if(c.turn===1&&c.draw.includes('pokeBall')) c.draw.push(...c.draw.splice(c.draw.indexOf('pokeBall'),1));
   draw(s,5);
 }
-function intent(s,enemy=s.combat.enemies[s.combat.target]) {
+function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
+  const pair=includeSwap?enemySwapPlan(s):null;
+  const index=s.combat.enemies.indexOf(enemy);
+  if(pair?.includes(index))return {kind:'swap',partner:pair.find(slot=>slot!==index)};
   const action=enemy.pattern[enemy.step%enemy.pattern.length];
   if(action.kind!=='move')return action;
   const move=cards[action.move];
@@ -977,6 +980,19 @@ function intent(s,enemy=s.combat.enemies[s.combat.target]) {
   const value=(move.damage||0)+(move.bonus&&(ally?.burn||ally?.weak)?move.bonus:0);
   return {...action,kind:move.damage?'attack':'move',value,move:action.move};
 
+}
+function enemySwapPlan(s){
+  const c=s.combat;
+  if(!c||c.turn<2||c.enemySwapped)return null;
+  const middle=c.enemies.findIndex((mon,i)=>living(mon)&&lane(c.enemies.length,i)===1);
+  if(middle<0)return null;
+  const lead=c.enemies[middle];
+  const candidates=c.enemies.map((mon,i)=>({mon,i})).filter(({mon,i})=>
+    i!==middle&&living(mon)&&Math.abs(lane(c.enemies.length,middle)-lane(c.enemies.length,i))===1);
+  const reach=i=>s.party.filter((mon,j)=>living(mon)&&inReach(c.enemies.length,i,s.party.length,j)).length;
+  const partner=candidates.find(({i})=>reach(i)===0&&reach(middle)>0)||
+    candidates.find(({mon})=>lead.hp*2<=lead.maxHp&&mon.hp/mon.maxHp>lead.hp/lead.maxHp);
+  return partner?[middle,partner.i]:null;
 }
 function enemyTarget(s,enemy){
   const options=s.party.filter((mon,i)=>living(mon)&&inReach(s.combat.enemies.length,s.combat.enemies.indexOf(enemy),s.party.length,i));
@@ -1141,9 +1157,10 @@ function expireStrength(mon){
 function tickBurn(mon){
   if(mon.burn>0){mon.hp=Math.max(0,mon.hp-mon.burn);mon.burn--;}
 }
-function endTurn(s,onAttack){
+function endTurn(s,onAttack,onSwap){
   if(s.phase!=='combat') return;
   const c=s.combat;
+  const swap=enemySwapPlan(s);
   c.discard.push(...c.hand);
   c.hand=[];
   for(const mon of s.party.filter(living)){tickBurn(mon);expireStrength(mon);if(mon.weak>0)mon.weak--;}
@@ -1152,7 +1169,14 @@ function endTurn(s,onAttack){
     if(s.phase!=='combat') return;
     if(!living(enemy)) continue;
     enemy.reduction=0;
-    const action=intent(s,enemy), ally=enemyTarget(s,enemy);
+    if(swap?.includes(c.enemies.indexOf(enemy))){
+      expireStrength(enemy);
+      tickBurn(enemy);
+      if(enemy.weak>0)enemy.weak--;
+      check(s);
+      continue;
+    }
+    const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
     if(action.kind==='attack'&&ally){
       const before=ally.hp;
       const move=cards[action.move];
@@ -1189,6 +1213,16 @@ function endTurn(s,onAttack){
     if(enemy.weak>0) enemy.weak--;
     enemy.step++;
     check(s);
+  }
+  if(s.phase==='combat'&&swap){
+    const [a,b]=swap, first=c.enemies[a], second=c.enemies[b];
+    if(living(first)&&living(second)){
+      [c.enemies[a],c.enemies[b]]=[second,first];
+      if(c.target===a)c.target=b;else if(c.target===b)c.target=a;
+      c.enemySwapped=true;
+      onSwap?.(a,b);
+      log(s,first.name+' and '+second.name+' swapped lanes. Both used their action.');
+    }else log(s,'The planned enemy swap was interrupted.');
   }
   if(s.phase==='combat'){c.turn++;turnStart(s);}
 }
@@ -1268,7 +1302,7 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,chooseReward,rest,event};})();
+return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,chooseReward,rest,event};})();
 let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','reward','rest','event','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let menuOpen=false;let builderOpen=false;let starter='growlithe';
 let draft=game.getDefaultStarterDeck(starter);
 const DRAFT_KEY='pokemon-tacos-starter-draft';
@@ -1377,6 +1411,7 @@ function intentLabel(enemy){
   const action=game.intent(state,enemy);
   const ally=game.enemyTarget(state,enemy);
   const {kind,value}=action;
+  if(kind==='swap')return 'Swap with '+state.combat.enemies[action.partner].name+' · Uses both actions';
   const move=cards[action.move];
   if(!ally&&(kind==='attack'||kind==='weak'||kind==='burn'||move?.weak))return (move?.name||'Attack')+' · No target in reach';
   if(kind==='move')return move.name+' · '+move.text+(move.weak?' → '+ally.name:'');
@@ -1525,7 +1560,8 @@ async function animateEnemyTurn(){
   resolvingTurn=true;
   clearCardPreview();
   const attacks=[];
-  game.endTurn(state,hit=>attacks.push(hit));
+  let swapped;
+  game.endTurn(state,hit=>attacks.push(hit),(a,b)=>{swapped=[a,b];});
   try{
     saveCombatOutcome();
     const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1559,6 +1595,16 @@ async function animateEnemyTurn(){
       impact.remove();
       ally.classList.remove('attack-impact');
       attacker?.classList.remove('attack-windup');
+    }
+    if(swapped){
+      const [a,b]=swapped.map(index=>combatant('target',index));
+      const units=[a,b];
+      const rects=units.map(unit=>unit?.getBoundingClientRect());
+      if(a&&b&&!reduced)units.forEach((unit,i)=>{
+        const from=rects[i],to=rects[1-i];
+        unit.animate?.([{transform:'translate(0,0)'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px)'}],{duration:470,fill:'forwards',easing:'ease-in-out'});
+      });
+      await wait(reduced?200:490);
     }
     const opponents=state.combat.enemies;
     if(opponents.some((mon,i)=>mon.hp===0&&!mon.captured&&combatant('target',i))){
