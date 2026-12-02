@@ -11,11 +11,17 @@ const script = html.match(/<script>([\s\S]+)<\/script>/)[1];
 const closure = script.lastIndexOf('})();');
 
 function loadGame() {
-  const root = { addEventListener() {}, querySelector() {}, querySelectorAll() { return []; } };
-  return vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards };\n' + script.slice(closure), {
-    document: { querySelector: () => root, addEventListener() {} },
-    localStorage: { getItem: () => null, setItem() {} }
+  const handlers = {};
+  const root = { addEventListener(name, handler) { handlers[name] = handler; }, querySelector() {}, querySelectorAll() { return []; } };
+  const click = action => handlers.click({
+    target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
+  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, mainMenu };\n' + script.slice(closure), {
+    document: { querySelector: () => root, addEventListener() {} },
+    localStorage: { getItem: () => null, setItem() {} },
+    performance: { now: () => 1000 }
+  });
+  return { ...result, click };
 }
 
 function defeatAlpha(game, run, floor) {
@@ -63,3 +69,48 @@ test('run history counts launches and assigns summit wins to the original starte
   assert.equal(run.dex.starterRuns.growlithe.bestFloor, 12);
   assert.equal(run.dex.starterRuns.arcanine, undefined);
 });
+
+test('New Game opens the deck builder directly and Back returns to the lobby', () => {
+  const { mainMenu, click } = loadGame();
+  assert.match(mainMenu(), /data-action="builder".*New Game/);
+  click('builder');
+  assert.match(mainMenu(), /Build your starter deck/);
+  click('home');
+  assert.match(mainMenu(), /data-action="builder".*New Game/);
+});
+
+for (const [floor, type, divisor] of [[1, 'wild', 2], [6, 'trainer', 4]]) {
+  test(`Floor ${floor} Poké Ball enforces the HP threshold and consumes a failed copy only`, () => {
+    const { game } = loadGame();
+    const run = game.start('growlithe');
+    run.floor = floor - 1;
+    game.beginBattle(run, type, () => 0);
+    const combat = run.combat;
+    const enemy = combat.enemies[0];
+    const originalMax = enemy.maxHp;
+    const hp = Math.floor(originalMax / divisor);
+    run.deck = ['pokeBall', 'pokeBall', 'ember'];
+    combat.hand = ['pokeBall', 'pokeBall'];
+    combat.draw = ['ember'];
+    enemy.hp = hp + 1;
+    assert.equal(game.play(run, 0, undefined, undefined, 0, () => assert.fail('Invalid throws must not roll')), false);
+    assert.equal(combat.energy, 3);
+    assert.equal(combat.hand.length, 2);
+
+    enemy.hp = hp;
+    assert.equal(game.play(run, 0, undefined, undefined, 0, () => 0.5), true);
+    assert.equal(combat.energy, 2);
+    assert.equal(enemy.hp, hp);
+    assert.equal(enemy.captured, undefined);
+    assert.equal(combat.captures?.length ?? 0, 0);
+    assert.equal(run.deck.filter(id => id === 'pokeBall').length, 1);
+    assert.equal(game.upgradeSave(JSON.parse(JSON.stringify(run))).deck.filter(id => id === 'pokeBall').length, 1);
+    assert.match(run.log[0], /broke free/);
+
+    assert.equal(game.play(run, 0, undefined, undefined, 0, () => 0.499), true);
+    assert.equal(enemy.captured, true);
+    assert.equal(combat.exhaust.filter(id => id === 'pokeBall').length, 2);
+    assert.equal(run.deck.filter(id => id === 'pokeBall').length, 1);
+    assert.equal((combat.captures?.[0] ?? run.party[1])?.maxHp, originalMax);
+  });
+}
