@@ -1191,34 +1191,46 @@ for(const [id,name,number,type,hp,...moves] of wildRoster){
  enemies[id]={name,number,type,hp,capturable:true,pattern:deck.slice(0,2).map(move=>({kind:'move',move}))};
 }
 
-const joltikMoves=['joltikSpark','joltikCharge','joltikThunderFang'];
+pokemon.growlithe.starterTemplate=['pokeBall','flameWheel','ember','ember','growlitheTackle','growlitheTackle','growlitheLeer','growlitheBrace','fireFang','howl'];
+
+const joltikMoves=['joltikSpark','joltikCharge','joltikThunderFang','joltikPinMissile','joltikStringShot','joltikAgility','joltikChargeBeam','joltikElectroBall'];
 pokemon.joltik={
   name:'Joltik',number:595,type:'Thunder',hp:48,ability:'Compound Eyes',
   description:'Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.',
   moves:joltikMoves,signature:'electroWeb',deck:[...joltikMoves,'electroWeb'],
-  starterTemplate:['pokeBall','electroWeb','joltikSpark','joltikSpark','joltikCharge','joltikCharge','joltikThunderFang','tackle','leer','potion']
+  starterTemplate:['pokeBall','electroWeb','joltikSpark','joltikSpark','joltikCharge','joltikThunderFang','joltikPinMissile','joltikStringShot','joltikAgility','leer']
 };
 const joltikCard={type:'Thunder',owner:'joltik',rosterMove:true};
 Object.assign(cards,{
   joltikSpark:{...joltikCard,name:'Spark',kind:'Attack',cost:1,damage:7,draw:1,text:'Deal 7 damage and draw 1 card.'},
   joltikCharge:{...joltikCard,name:'Charge',kind:'Skill',cost:0,temp:2,text:'Gain 2 Strength this turn.'},
   joltikThunderFang:{...joltikCard,name:'Thunder Fang',kind:'Attack',cost:1,damage:8,weak:1,text:'Deal 8 damage and apply 1 Weak.'},
+  joltikPinMissile:{...joltikCard,name:'Pin Missile',kind:'Attack',cost:1,damage:3,hits:2,text:'Deal 3 damage twice.'},
+  joltikStringShot:{...joltikCard,name:'String Shot',kind:'Skill',cost:1,weak:2,text:'Apply 2 Weak to the target.'},
+  joltikAgility:{...joltikCard,name:'Agility',kind:'Skill',cost:0,dodge:1,exhaust:true,text:'Gain 1 Dodge to negate the next attack hit. Exhaust.'},
+  joltikChargeBeam:{...joltikCard,name:'Charge Beam',kind:'Attack',cost:1,damage:6,temp:2,draftPts:2,maxCopies:1,text:'Deal 6 damage. Gain 2 Strength this turn.'},
+  joltikElectroBall:{...joltikCard,name:'Electro Ball',kind:'Attack',cost:2,damage:13,draw:1,draftPts:2,maxCopies:1,text:'Deal 13 damage. Draw 1 card.'},
   electroWeb:{...joltikCard,name:'Electro Web',kind:'Signature',cost:1,damage:7,weak:1,aoe:true,allLanes:true,draftPts:2,maxCopies:1,
     text:'Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.'}
 });
 
-const piplupMoves=['piplupPeck','piplupWaterGun','piplupGuard'];
+const piplupMoves=['piplupPeck','piplupWaterGun','piplupGuard','piplupAquaRing','piplupIcyWind','piplupProtect','piplupWhirlpool','piplupAquaJet'];
 pokemon.piplup={
   name:'Piplup',number:393,type:'Water',hp:60,ability:'Defiant Pride',
   description:'The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.',
   moves:piplupMoves,signature:'bubbleBeam',deck:[...piplupMoves,'bubbleBeam'],
-  starterTemplate:['pokeBall','bubbleBeam','piplupPeck','piplupWaterGun','piplupWaterGun','piplupGuard','piplupGuard','tackle','leer','potion']
+  starterTemplate:['pokeBall','bubbleBeam','piplupPeck','piplupWaterGun','piplupWaterGun','piplupGuard','piplupAquaRing','piplupIcyWind','piplupWhirlpool','leer']
 };
 const piplupCard={type:'Water',owner:'piplup',rosterMove:true};
 Object.assign(cards,{
   piplupPeck:{...piplupCard,name:'Peck',type:'Incolor',kind:'Attack',cost:1,damage:6,text:'Deal 6 damage.'},
   piplupWaterGun:{...piplupCard,name:'Water Gun',kind:'Attack',cost:1,damage:7,text:'Deal 7 damage.'},
   piplupGuard:{...piplupCard,name:'Guard',kind:'Skill',cost:1,reduction:3,text:'Gain 3 Damage Reduction until your next turn.'},
+  piplupAquaRing:{...piplupCard,name:'Aqua Ring',kind:'Skill',cost:1,heal:4,text:'Restore 4 HP to yourself.'},
+  piplupIcyWind:{...piplupCard,name:'Icy Wind',kind:'Attack',cost:1,damage:5,weak:1,text:'Deal 5 damage. Apply 1 Weak.'},
+  piplupProtect:{...piplupCard,name:'Protect',kind:'Skill',cost:1,dodge:1,reduction:2,exhaust:true,text:'Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.'},
+  piplupWhirlpool:{...piplupCard,name:'Whirlpool',kind:'Attack',cost:2,damage:6,weak:1,aoe:true,draftPts:2,maxCopies:1,text:'Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.'},
+  piplupAquaJet:{...piplupCard,name:'Aqua Jet',kind:'Attack',cost:0,damage:5,exhaust:true,text:'Deal 5 damage. Exhaust.'},
   bubbleBeam:{...piplupCard,name:'Bubble Beam',kind:'Signature',cost:1,damage:8,weak:2,draftPts:2,maxCopies:1,
     text:'Deal 8 damage and apply 2 Weak to the target.'}
 });
