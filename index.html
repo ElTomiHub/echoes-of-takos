@@ -128,6 +128,14 @@
 
 .dex-totals{background:#182740;padding:9px;border-radius:6px;color:#ffe0a5}.dex-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dex-filters label{display:grid;gap:3px;flex:1 1 130px;font-size:13px}.dex-filters input,.dex-filters select{min-width:0;min-height:40px;padding:6px;border:1px solid #617186;background:#101a2b;color:white;border-radius:5px;font-size:16px}.dex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.dex-tile{display:grid;justify-items:center;align-content:start;gap:3px;min-height:108px;padding:8px}.dex-tile img,.dex-lock{width:48px;height:48px;object-fit:contain}.dex-lock{font-size:31px;color:#c0adc6}.dex-tile small{font-size:11px;color:#c6cfdf}.dex-tile.locked{cursor:default;background:#121e30}.dex-detail{display:flex;align-items:center;gap:12px}.dex-detail img{width:72px;height:72px;object-fit:contain}.dex-moves li{margin-bottom:8px}
 .ascent-map{background:radial-gradient(ellipse at 50% 9%,#343f50,#131d2c 73%)}.ascent-map svg path{fill:none;stroke:#8194a6;stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-dasharray:2 4}.ascent-map svg path.traveled,.ascent-map svg path.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-map .ascent-node:disabled:not(.traveled){opacity:.88}.ascent-node.boss,.ascent-node.trainer{box-shadow:0 0 0 3px #ffbe9c21}
+
+.sound-toggle{flex:none;min-height:44px;white-space:nowrap}
+.battle-fx{position:absolute;z-index:6;left:50%;top:36%;pointer-events:none;white-space:nowrap;padding:4px 8px;border:1px solid currentColor;border-radius:5px;background:#101a2a;color:#ffcb9e;font-weight:800;font-size:13px;animation:battle-float .82s ease-out both}
+.battle-fx.heal{color:#9ee8bd}.battle-fx.status{color:#e2c1ff}
+.battle-fx:after{content:"";position:absolute;inset:-12px;border:2px solid currentColor;border-radius:50%;animation:battle-ring .55s ease-out both}
+@keyframes battle-float{from{transform:translate(-50%,2px) scale(.85)}20%{transform:translate(-50%,-8px) scale(1.06)}75%{opacity:1}to{transform:translate(-50%,-32px);opacity:0}}
+@keyframes battle-ring{from{opacity:.65;transform:scale(.65)}to{opacity:0;transform:scale(1.7)}}
+@media(prefers-reduced-motion:reduce){.battle-fx{animation:none;transform:translateX(-50%)}.battle-fx:after,.capture-ball,.capturing .sprite-bob,.formation .attack-impact{animation:none}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1466,7 +1474,54 @@ function card(id,index=null,draftTile=false){
  </${tag}>`;
 }
 
-function header(){return `<header><a class="brand" href="#" data-action="home"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span></a><nav>${button('◇ <span>Journey</span>','map',state.phase!=='setup'?'nav-active':'')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${button('◉ Pokédex','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta"><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span></div></header>`;}
+
+const soundKey='spire-of-tacos.sound';
+let soundEnabled=true;
+try{soundEnabled=localStorage.getItem(soundKey)!=='off';}catch{}
+let soundContext;
+const cues={
+  card:[460,630], hit:[160,72], heal:[440,554,659], status:[330,410],
+  swap:[280,430], throw:[580,290], catch:[523,659,784,1047],
+  ko:[330,233,165], victory:[392,494,587,784], defeat:[330,262,196],
+  travel:[330,494], turn:[392,523]
+};
+function playSound(cue){
+  if(!soundEnabled)return;
+  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
+  if(!Audio)return;
+  try{
+    soundContext??=new Audio();
+    if(soundContext.state!=='running')soundContext.resume().catch(()=>{});
+    const start=soundContext.currentTime;
+    cues[cue].forEach((frequency,index)=>{
+      const at=start+index*.075, oscillator=soundContext.createOscillator();
+      const gain=soundContext.createGain();
+      oscillator.type=cue==='hit'?'triangle':'sine';
+      oscillator.frequency.setValueAtTime(frequency,at);
+      gain.gain.setValueAtTime(.0001,at);
+      gain.gain.exponentialRampToValueAtTime(.075,at+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+.16);
+      oscillator.connect(gain);
+      gain.connect(soundContext.destination);
+      oscillator.start(at);
+      oscillator.stop(at+.17);
+    });
+  }catch{}
+}
+function battleEffect(unit,label,kind='damage'){
+  if(!unit)return;
+  const effect=document.createElement('span');
+  effect.className='battle-fx '+kind;
+  effect.setAttribute('aria-hidden','true');
+  effect.textContent=label;
+  unit.append(effect);
+  setTimeout(()=>effect.remove(),850);
+}
+function outcomeSound(){
+  const cue={victory:'victory',reward:'victory',defeat:'defeat'}[state.phase];
+  if(cue)playSound(cue);
+}
+function header(){return `<header><a class="brand" href="#" data-action="home"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span></a><nav>${button('◇ <span>Journey</span>','map',state.phase!=='setup'?'nav-active':'')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${button('◉ Pokédex','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta"><button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span></div></header>`;}
 function sidebar(){
   return `<aside class="sidebar"><div class="eyebrow">YOUR EXPEDITION</div><h2>The Tacos ascent</h2><p class="muted">Floor ${Math.min(12,state.floor+1)} of 12</p>${button('View route','route','text-button')}${routeLegend()}</aside>`;
 }
@@ -1650,7 +1705,7 @@ function mainMenu(){
   return `<section class="choice-screen main-menu"><h1>Spire of Tacos</h1><div class="option-buttons">${button('Continue run','resume','primary')}${button('Build starter deck','builder')}${button('Cancel run','cancel-run')}${button('How to play','help')}</div></section>`;
 }
 function render(){if(resolvingTurn)return;closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&state.dex?.species[arg]?.caught)overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}el.textContent=soundEnabled?'Sound on':'Sound off';el.setAttribute('aria-pressed',String(soundEnabled));playSound('card');return;}if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&state.dex?.species[arg]?.caught)overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -1664,6 +1719,7 @@ function showOpponentKnockouts(opponents){
     const unit=combatant('target',index);
     if(!unit||unit.classList.contains('opponent-ko'))continue;
     unit.classList.add('opponent-ko');
+    playSound('ko');
     const hp=unit.querySelector('.health-label b');
     if(hp?.firstChild)hp.firstChild.nodeValue='0';
     const meter=unit.querySelector('.health i');
@@ -1683,6 +1739,7 @@ async function animateEnemyTurn(){
   clearCardPreview();
   const attacks=[];
   let swapped;
+  playSound("turn");
   game.endTurn(state,hit=>attacks.push(hit),(a,b)=>{swapped=[a,b];});
   try{
     saveCombatOutcome();
@@ -1707,18 +1764,16 @@ async function animateEnemyTurn(){
       }
       label.firstChild.nodeValue=hit.after;
       meter.style.width=100*hit.after/max+'%';
-      const impact=document.createElement('span');
-      impact.className='hit-number';
-      impact.textContent=hit.damage?'−'+hit.damage+' HP':'0 damage';
-      ally.append(impact);
+      playSound(hit.damage?'hit':'status');
+      battleEffect(ally,hit.damage?'-'+hit.damage+' HP':'No damage',hit.damage?'damage':'status');
       ally.classList.add('attack-impact');
-      if(hit.after===0)ally.classList.add('hit-ko');
+      if(hit.after===0){ally.classList.add('hit-ko');playSound('ko');}
       await wait(reduced?460:850);
-      impact.remove();
       ally.classList.remove('attack-impact');
       attacker?.classList.remove('attack-windup');
     }
     if(swapped){
+      playSound("swap");
       const [a,b]=swapped.map(index=>combatant('target',index));
       const units=[a,b];
       const rects=units.map(unit=>unit?.getBoundingClientRect());
@@ -1736,6 +1791,7 @@ async function animateEnemyTurn(){
   } finally {
     resolvingTurn=false;
     notice=state.log[0]||'';
+    outcomeSound();
     render();
     $.querySelector('[data-action="end"]')?.focus({preventScroll:true});
   }
@@ -1920,7 +1976,10 @@ async function animateCapture(target){
   label.textContent='Caught! Joins after battle';
   target.append(ball,label);
   target.classList.add('capturing');
-  await wait(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?500:1550);
+  playSound('throw');
+  setTimeout(()=>playSound('catch'),430);
+  await wait(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?650:1550);
+  outcomeSound();
   resolvingTurn=false;
   notice=state.log[0];
   render();
@@ -1933,31 +1992,63 @@ function chooseActor(slot){
 function finishCast(recipient){
   const {index,actor,card,drop}=pendingCast;
   const before=state.combat.enemies.map(mon=>mon.hp);
+  const allyBefore=state.party.map(mon=>mon.hp);
+  const enemyStatus=state.combat.enemies.map(mon=>({burn:mon.burn,weak:mon.weak}));
+  const allyStatus=state.party.map(mon=>({strength:mon.strength,dodge:mon.dodge,reduction:mon.reduction}));
   const played=game.play(state,index,actor,recipient,drop.enemy);
   const knockedOut=played&&state.combat.enemies.some((mon,i)=>before[i]>0&&mon.hp===0);
-  if(knockedOut){
-    resolvingTurn=true;
-    saveCombatOutcome();
-    $.querySelector('.modal-backdrop')?.remove();
-    clearCardPreview();
-    const attacker=combatant('switch',actor);
-    attacker?.classList.add('ally-action');
-    $.querySelector('.battle')?.setAttribute('aria-busy','true');
-    const finished=state.phase!=='combat';
-    setTimeout(()=>showOpponentKnockouts(state.combat.enemies),330);
-    setTimeout(()=>{
-      resolvingTurn=false;
-      render();
-    },finished?1950:1100);
-  }else if(played&&card.damage&&state.phase==='combat'){
+  if(played){
+    playSound('card');
     const combat=state.combat;
-    requestAnimationFrame(()=>{
-      if(menuOpen||state.phase!=='combat'||state.combat!==combat)return;
-      combatant('switch',actor)?.classList.add('ally-action');
+    const impact=()=>{
+      if(menuOpen||state.combat!==combat)return;
+      let hit=false, healed=false, status=false;
       combat.enemies.forEach((mon,i)=>{
-        if(mon.hp<before[i])combatant('target',i)?.classList.add('attack-impact');
+        const unit=combatant('target',i);
+        const damage=before[i]-mon.hp;
+        if(damage>0){
+          hit=true;
+          unit?.classList.add('attack-impact');
+          battleEffect(unit,'-'+damage+' HP');
+        }else if(mon.burn>enemyStatus[i].burn||mon.weak>enemyStatus[i].weak){
+          status=true;
+          battleEffect(unit,mon.burn>enemyStatus[i].burn?'Burn':'Weak','status');
+        }
       });
-    });
+      state.party.forEach((mon,i)=>{
+        const unit=combatant('switch',i), change=mon.hp-allyBefore[i];
+        if(change>0){healed=true;battleEffect(unit,'+'+change+' HP','heal');}
+        else if(change<0){hit=true;battleEffect(unit,change+' HP');}
+        else{
+          const gained=Object.keys(allyStatus[i]).find(key=>mon[key]>allyStatus[i][key]);
+          if(gained){status=true;battleEffect(unit,{strength:'Strength',dodge:'Dodge',reduction:'Damage Reduction'}[gained],'status');}
+        }
+      });
+      if(hit)playSound('hit');
+      else if(healed)playSound('heal');
+      else if(status)playSound('status');
+    };
+    if(knockedOut){
+      resolvingTurn=true;
+      saveCombatOutcome();
+      clearCardPreview();
+      combatant('switch',actor)?.classList.add('ally-action');
+      $.querySelector('.battle')?.setAttribute('aria-busy','true');
+      const finished=state.phase!=='combat';
+      setTimeout(impact,170);
+      setTimeout(()=>showOpponentKnockouts(combat.enemies),370);
+      setTimeout(()=>{
+        outcomeSound();
+        resolvingTurn=false;
+        render();
+      },finished?1950:1100);
+    }else if(state.phase==='combat'){
+      requestAnimationFrame(()=>{
+        if(menuOpen||state.phase!=='combat'||state.combat!==combat)return;
+        if(card.damage)combatant('switch',actor)?.classList.add('ally-action');
+        impact();
+      });
+    }else outcomeSound();
   }
   pendingCast=undefined;
   overlay=null;
