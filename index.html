@@ -1137,6 +1137,8 @@ function upgradeSave(save) {
     mon.uid??=mon.id;
     mon.passiveId??=mon.id;
   }
+  s.caughtFamilies??=[...new Set([...s.party,...(s.combat?.captures??[])]
+    .map(mon=>speciesFamily(mon.id)).filter(id=>!isStarterFamily(id)))];
   if(s.version!==2&&s.version!==3)return s;
   for(const mon of s.party) mon.type=pokemon[mon.id].type;
   if(s.combat?.enemy){
@@ -1151,27 +1153,35 @@ function upgradeSave(save) {
   s.version=4;
   return s;
 }
-function randomWild(base,evolved,floor,rng){
-  const roll=rng();
-  const baseChance=evolved.length?(floor<8?.65:.25):1;
-  if(roll<baseChance||!evolved.length)return base[Math.floor(roll/baseChance*base.length)];
-  const ordinary=evolved.filter(id=>!playableEvolution(id));
-  const rare=evolved.filter(playableEvolution);
-  const sample=(roll-baseChance)/(1-baseChance);
-  if(rare.length&&(!ordinary.length||sample>=.88)){
-    return rare[Math.floor((ordinary.length?(sample-.88)/.12:sample)*rare.length)];
-  }
-  return ordinary[Math.floor(sample/(rare.length?.88:1)*ordinary.length)];
+function speciesFamily(id){
+  while(pokemon[id]?.evolvesFrom)id=pokemon[id].evolvesFrom;
+  return id;
 }
-function playableEvolution(id){
-  return ['growlithe','joltik','piplup'].includes(pokemon[id].evolvesFrom);
+function isStarterFamily(id){
+  return playableStarterIds.includes(speciesFamily(id));
+}
+const CAUGHT_FAMILY_WEIGHT=.35;
+function randomWild(s,base,evolved,rng){
+  const roll=rng();
+  const baseChance=evolved.length?(s.floor<8?.65:.25):1;
+  const useBase=roll<baseChance;
+  const candidates=useBase?base:evolved;
+  const fraction=useBase?roll/baseChance:(roll-baseChance)/(1-baseChance);
+  const history=new Set(s.caughtFamilies??[]);
+  const weights=candidates.map(id=>history.has(speciesFamily(id))?CAUGHT_FAMILY_WEIGHT:1);
+  let remaining=fraction*weights.reduce((total,weight)=>total+weight,0);
+  for(const [index,id] of candidates.entries()){
+    remaining-=weights[index];
+    if(remaining<0)return id;
+  }
+  return candidates.at(-1);
 }
 function beginBattle(s,type,rng=Math.random) {
   pruneUnavailableCards(s);
   const count=enemyCount(s.floor,type,rng());
-  const wild=wildRoster.map(([id])=>id);
+  const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
   const alphaFight=type==='boss'||type==='trainer';
-  const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>s.floor>=8||!playableEvolution(id));
+  const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
   const lineup=[];
   while(lineup.length<count){
     let base=wild.filter(id=>!lineup.includes(id));
@@ -1181,7 +1191,7 @@ function beginBattle(s,type,rng=Math.random) {
       if(base.some(available)){base=base.filter(available);advanced=advanced.filter(available);}
     }
     if(s.floor<2&&lineup.length===0)base=base.filter(id=>enemies[id].hp<=48);
-    lineup.push(randomWild(base,advanced,s.floor,rng));
+    lineup.push(randomWild(s,base,advanced,rng));
   }
   const pack=lineup.map((id,index)=>{
     const template=enemies[id];
@@ -1399,6 +1409,9 @@ function play(s,index,actorSlot,allySlot,enemySlot){
     (c.captures??=[]).push(caught);
     const entry=dexEntry(s,caught.id);
     entry.caught++;
+    const family=speciesFamily(caught.id);
+    s.caughtFamilies??=[];
+    if(!s.caughtFamilies.includes(family))s.caughtFamilies.push(family);
     if(caught.alpha)entry.alphaCaught++;
     enemy.captured=true;
     enemy.hp=0;
