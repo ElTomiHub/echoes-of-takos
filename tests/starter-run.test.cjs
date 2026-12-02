@@ -16,7 +16,7 @@ function loadGame() {
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
-  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, mainMenu, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
+  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
     document: { querySelector: () => root, addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 }
@@ -158,4 +158,32 @@ test('selecting a card switches the targeting guide while keeping the hand and c
   assert.match(html(), /class="hand"[\s\S]*Ember[\s\S]*Tackle/);
   click('tap-cancel');
   assert.doesNotMatch(html(), /class="command-dock choosing-target"/);
+});
+
+test('the Poké Ball shows its own symbol in the seal and artwork while keeping its type', () => {
+  const { card, cards } = loadGame();
+  assert.equal(cards.pokeBall.type,'Incolor');
+  assert.equal((card('pokeBall').match(/poke-ball-symbol/g)??[]).length,2);
+  assert.doesNotMatch(card('tackle'),/poke-ball-symbol/);
+});
+
+test('clicking a reward card adds it once and returns directly to the map', () => {
+  const { game, setState, click, html, card } = loadGame();
+  const run=game.start('growlithe');
+  game.chooseNode(run,0,()=>0);
+  run.phase='reward';
+  run.reward=['ember','tackle','potion'];
+  const before=run.deck.filter(id=>id==='ember').length;
+  setState(run);
+  assert.match(html(),/class="layout route-screen-layout reward-layout"/);
+  assert.match(html(),/Your companions/);
+  assert.doesNotMatch(html(),/<aside class="sidebar"|data-action="inspect:ember"|Choose Ember/);
+  assert.equal((html().match(/<button class="game-card[^"]*" data-action="reward:/g)??[]).length,3);
+  assert.match(html(), new RegExp(before+' in deck'));
+  assert.match(card('ember'), /data-action="inspect:ember"/);
+  click('reward:ember');
+  assert.equal(run.phase,'map');
+  assert.equal(run.deck.filter(id=>id==='ember').length,before+1);
+  click('reward:ember');
+  assert.equal(run.deck.filter(id=>id==='ember').length,before+1);
 });
