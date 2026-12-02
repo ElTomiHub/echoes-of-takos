@@ -398,6 +398,26 @@
 .command-dock .card-preview,.command-dock .touch-guide{grid-area:1/1/2/-1;min-height:0;max-height:100%}
 .command-dock .card-preview{overflow:auto}
 .command-dock .touch-guide>span:first-child{min-width:0;max-height:3rem;overflow:auto}
+
+#app:has(.reward-layout){height:auto;min-height:100svh}
+.reward-screen{align-items:start}
+.reward-offers{display:grid;grid-template-columns:repeat(3,minmax(0,185px));gap:18px;justify-content:center;align-items:stretch;padding:12px 7px}
+.reward-offer{min-width:0;display:grid;grid-template-rows:1fr auto;gap:9px;text-align:center}
+.reward-offer .game-card{width:100%;min-width:0;max-width:none}
+.reward-offer .game-card:hover,.reward-offer .game-card:focus-visible{border-color:var(--gold)}
+.reward-offer small{color:var(--muted)}
+.reward-skip{align-self:flex-start}
+@media(max-width:700px){
+  .reward-screen{grid-template-rows:auto auto}
+  .reward-offers{gap:12px;padding-block:10px}
+  .reward-offer .game-card.tactile-card{min-height:205px;padding-inline:5px;gap:5px}
+  .reward-offer .game-card .card-art{height:43px}
+  .reward-offer .cost,.reward-offer .type-seal{width:23px;height:23px;top:-6px}
+  .reward-offer .cost{left:-4px}
+  .reward-offer .type-seal{right:-4px}
+  .reward-offer .type-seal svg{width:18px;height:18px}
+  .reward-offer small{font-size:11px}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -2062,20 +2082,29 @@ function button(label,action,cls='',disabled=false){return `<button class="${cls
 function health(p){return `<div class="health-label"><span>♥ HP</span><b>${p.hp}<small> / ${p.maxHp}</small></b></div><div class="health"><i style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></i></div>`;}
 function statuses(p){return `<div class="statuses">${p.dodge?`<span title="Each token negates one attack hit. Lasts until consumed or battle ends. Burn does not consume Dodge.">◌ ${p.dodge} Dodge</span>`:''}${p.reduction?`<span title="Subtract this amount from each attack hit after Weak. Expires at your next turn; not spent on hit. Does not reduce Burn.">◆ ${p.reduction} Damage Reduction</span>`:''}${p.burn?`<span class="burn" title="End of turn: take damage equal to Burn, then reduce it by 1. Ignores Dodge and Damage Reduction.">♨ ${p.burn} Burn</span>`:''}${p.weak?`<span title="Attacks deal 25% less damage. Decreases after acting.">◒ ${p.weak} Weak</span>`:''}${p.strength?`<span title="Adds damage to every attack this battle.">✦ ${p.strength} Strength</span>`:''}</div>`;}
 
-function card(id,index=null,draftTile=false){
+function pokeBallSymbol(){
+  return '<svg class="energy-symbol poke-ball-symbol" viewBox="0 0 24 24" aria-hidden="true">'+
+    '<circle cx="12" cy="12" r="10" fill="#fff4dd" stroke="#192233" stroke-width="1.5"/>'+
+    '<path d="M2.1 11a10 10 0 0 1 19.8 0Z" fill="#ef6263"/>'+
+    '<path d="M2.25 12h19.5" stroke="#192233" stroke-width="2.5"/>'+
+    '<circle cx="12" cy="12" r="3" fill="#fff4dd" stroke="#192233" stroke-width="2"/>'+
+    '</svg>';
+}
+function card(id,index=null,draftTile=false,action='inspect:'+id){
  const c=cards[id], inHand=index!==null;
  const chosen=inHand&&index===(pendingCast?.index??tapCardIndex);
  const reason=inHand?(state.combat.energy<c.cost?'Not enough Energy':!game.cardActor(state,c)?
    (c.owner&&state.party.some(mon=>(c.bound?mon.uid===c.ownerId:mon.id===c.owner)&&!game.living(mon))?'Pokémon KO’d':'No eligible Pokémon in reach'):''):'';
- const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${Boolean(reason)}"`:`data-action="inspect:${id}"`;
+ const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${Boolean(reason)}"`:`data-action="${action}"`;
+ const symbol=c.capture?pokeBallSymbol():energySymbol(c.type);
  const owner=state.party.find(mon=>mon.uid===c.bound)??pokemon[c.owner];
  const footer=c.alphaOnly?'Alpha '+c.type:owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
  const tag=draftTile?'div':'button';
  const effect=c.text.replace(/([.!?])\s+(?=\S)/,'$1<br>').replace(/\b(\d+|Burn|Weak|Dodge|Strength|Exhaust)\b/g,'<strong>$1</strong>');
  return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${['Signature','Alpha'].includes(c.kind)?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
-   <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${energySymbol(c.type)}</span>
+   <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${symbol}</span>
    <span class="card-name">${c.name}</span>
-   <span class="card-art">${energySymbol(c.type)}<span class="card-kind">${c.kind}</span></span>
+   <span class="card-art">${symbol}<span class="card-kind">${c.kind}</span></span>
    <span class="card-effect">${effect}</span>
    <span class="card-footer">${owner?`<img class="card-owner-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${owner.number}.png" alt="" loading="lazy" onerror="this.hidden=true">`:''}<span>${footer}${draftTile?' · '+c.draftPts+' pt':''}${reason?`<small>${reason}</small>`:''}</span></span>
  </${tag}>`;
@@ -2179,11 +2208,14 @@ function routeParty(){
       (mon.ability?'<small class="route-companion-passive">'+mon.ability+'</small>':'')+'</div></article>';
   }).join('')+'</div>';
 }
+function journeyOverview(eyebrow,title,description,action=''){
+  return '<div class="route-overview"><div class="route-intro"><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1><p>'+description+'</p></div>'+
+    '<section class="route-companions" aria-labelledby="route-party-title"><h2 id="route-party-title">Your companions</h2>'+routeParty()+'</section>'+action+'</div>';
+}
 function map(){
-  return '<section class="journey route-screen"><div class="route-overview"><div class="route-intro">'+
-    '<div class="eyebrow">EMBER HIGHLANDS · FLOOR '+(state.floor+1)+' OF 12</div><h1>Choose your route</h1><p>Pick a highlighted node to continue. Your choice determines which routes open next.</p>'+
-    '</div><section class="route-companions" aria-labelledby="route-party-title"><h2 id="route-party-title">Your companions</h2>'+routeParty()+'</section>'+
-    '</div><div class="route-chart">'+routeMap()+'</div></section>';
+  return '<section class="journey route-screen">'+journeyOverview('EMBER HIGHLANDS · FLOOR '+(state.floor+1)+' OF 12',
+    'Choose your route','Pick a highlighted node to continue. Your choice determines which routes open next.')+
+    '<div class="route-chart">'+routeMap()+'</div></section>';
 }
 
 function intentLabel(enemy){
@@ -2338,7 +2370,16 @@ function captureChoice(){
   const choices=state.party.map((mon,i)=>button('Replace '+(mon.label||mon.name)+(mon.ko?' (KO’d)':' · '+mon.hp+'/'+mon.maxHp+' HP'),'capture-choice:'+i));
   return '<section class="choice-screen"><div class="eyebrow">CAPTURE COMPLETE</div><h1>'+label+' was caught</h1><p class="intro">Your party is full. Replace a teammate to add '+label+' and its moves, or release it.</p><div class="option-buttons">'+choices.join('')+button('Release '+label,'capture-choice:','text-button')+'</div></section>';
 }
-function reward(){return `<section class="choice-screen"><div class="eyebrow">ENCOUNTER COMPLETE · +25 GOLD</div><h1>A little stronger.<br><em>A little closer.</em></h1><p class="intro">Choose a card to add to your deck.<br>Rewards reflect the types of your surviving party.</p><div class="reward-cards">${state.reward.map(id=>`<div>${card(id)}<p class="muted">${state.deck.filter(entry=>entry===id).length} in deck</p>${button('Choose '+cards[id].name,'reward:'+id,'primary')}</div>`).join('')}</div>${button('Skip card reward','reward:','text-button')}</section>`;}
+function reward(){
+  const overview=journeyOverview('ENCOUNTER COMPLETE · +25 GOLD','Choose a reward','Select a card to add it to your deck.',
+    button('Skip card reward','reward:','text-button reward-skip'));
+  const offers=state.reward.map(id=>{
+    const copies=state.deck.filter(entry=>entry===id).length;
+    return '<div class="reward-offer">'+card(id,null,false,'reward:'+id)+'<small>'+copies+' in deck</small></div>';
+  }).join('');
+  return '<section class="journey route-screen reward-screen">'+overview+'<div class="reward-offers" aria-label="Reward cards">'+offers+'</div></section>';
+}
+
 function rest(){return `<section class="choice-screen"><div class="large-symbol">✚</div><div class="eyebrow">A MOMENT TO BREATHE</div><h1>A welcome <em>rest.</em></h1><p class="intro">The highlands can wait. Take care of your companions.</p>${party()}<div class="option-buttons">${button('Rest · heal 35% max HP for every surviving Pokémon','rest:heal','primary')}${button('Study · add Professor’s Notes to your deck','rest:train')}</div><p class="muted">KO’d Pokémon cannot be revived.</p></section>`;}
 function evolutionChoices(candidates,action){
   return candidates.map(mon=>button(mon.name+' → '+pokemon[game.evolvedSpecies(mon)].name,action+mon.uid,'primary')).join('');
@@ -2410,7 +2451,7 @@ function mainMenu(){
       button('<span aria-hidden="true">'+icon+'</span>'+label,'menu-page:'+page,'lobby-tile lobby-'+page)).join('')+
     '</div></div><div class="lobby-art">'+art(58)+art(595)+art(393)+'</div></section>';
 }
-function render(){if(resolvingTurn)return;if(!menuOpen&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const inMenu=menuOpen||state.phase==='setup';const onRoute=!inMenu&&state.phase==='map';const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onRoute?'route-screen-layout':state.phase==='combat'?'battle-layout':''}">${inMenu||onRoute||inBattle?'':sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!inMenu&&!onRoute?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(overlay==='dex'||inMenu&&menuPage==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+function render(){if(resolvingTurn)return;if(!menuOpen&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const inMenu=menuOpen||state.phase==='setup';const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':''}">${inMenu||onJourney||inBattle?'':sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(overlay==='dex'||inMenu&&menuPage==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
 $.addEventListener('click',e=>{
   const logTurn=e.target.closest('.battle-log-turn > summary')?.parentElement;
   if(logTurn){battleLogOpenTurns.set(Number(logTurn.dataset.logTurn),!logTurn.open);return;}
