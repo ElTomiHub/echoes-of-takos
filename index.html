@@ -191,7 +191,6 @@
  .command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:none}
  .dock-piles button{display:grid;justify-items:center;justify-content:center;align-content:center;gap:2px;padding:3px;font-size:10px}
 }
-.evolved-mark{position:absolute;right:0;top:4px;padding:2px 4px;border-radius:4px;background:#101a2b;border:1px solid #a9afbd;color:#e8e0ce;font-size:9px;line-height:1}
 .evolution-stone{padding:12px;border:1px solid var(--edge);border-radius:10px;background:#132033;text-align:center}
 .evolution-stone h3,.evolution-stone p{margin:4px 0}
 .evolution-stone p{font-size:12px;color:var(--muted)}
@@ -224,7 +223,6 @@
  .battlefield .unit-plate strong,.battlefield .unit-plate .health-label{font-size:9px}
  .battlefield .unit-plate .health{height:3px}
  .battlefield .unit-matchup{font-size:8px}
- .battlefield .evolved-mark{font-size:7px;top:1px}
  .battlefield .formation .unit-plate>.unit-affinity{width:15px;height:15px}
  .battlefield .formation .unit-plate>.unit-affinity svg{width:10px;height:10px}
  .battlefield .formation .unit-plate>.unit-status{top:calc(100% + 3px)}
@@ -2302,7 +2300,7 @@ function fighter(mon,index,enemy,position,count){
   return `<div class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}"></button>
     ${enemy?`<button type="button" class="unit-intent" data-intent="${index}" aria-label="Explain ${label}'s next action" aria-expanded="false">${intent}</button>`:''}
-    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}${profile.evolvesFrom?'<span class="evolved-mark" title="Evolved from '+pokemon[profile.evolvesFrom].name+'">Evolved</span>':''}</span>
+    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
     <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance)}</span>
   </div>`;
 }
