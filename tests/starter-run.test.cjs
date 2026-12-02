@@ -187,3 +187,37 @@ test('clicking a reward card adds it once and returns directly to the map', () =
   click('reward:ember');
   assert.equal(run.deck.filter(id=>id==='ember').length,before+1);
 });
+
+test('all three starters offer 17 cards with the same draft price spread and a full default deck', () => {
+  const { game, cards } = loadGame();
+  for (const id of ['growlithe','joltik','piplup']) {
+    const pool=Object.keys(cards).filter(key=>game.starterCardAllowed(key,id));
+    assert.equal(pool.length,17,id);
+    assert.equal(pool.filter(key=>cards[key].draftPts===1).length,9,id);
+    assert.equal(pool.filter(key=>cards[key].draftPts===2).length,8,id);
+    const deck=game.getDefaultStarterDeck(id);
+    assert.equal(deck.length,10,id);
+    assert.equal(game.getStarterDeckPoints(deck),12,id);
+    assert.ok(game.start(id,deck),id);
+  }
+});
+
+for (const [starter,evolved,retained,oldSignature] of [
+  ['growlithe','arcanine','fireFang','flameWheel'],
+  ['joltik','galvantula','joltikPinMissile','electroWeb'],
+  ['piplup','prinplup','piplupWhirlpool','bubbleBeam']
+]) {
+  test(evolved+' keeps starter cards and swaps in its evolved signature', () => {
+    const { game, cards } = loadGame();
+    const run=game.start(starter);
+    const owner=run.party[0].uid;
+    run.phase='evolution';
+    assert.ok(game.evolvePartyMember(run,owner));
+    assert.equal(run.party[0].passiveId,starter);
+    assert.ok(run.deck.includes(retained+'~'+owner));
+    assert.ok(!run.deck.some(id=>id.split('~')[0]===oldSignature));
+    assert.ok(run.deck.includes(evolved+'Signature~'+owner));
+    assert.ok(run.deck.includes(evolved+'Move~'+owner));
+    assert.equal(game.cardActor(run,cards[retained+'~'+owner]), run.party[0]);
+  });
+}
