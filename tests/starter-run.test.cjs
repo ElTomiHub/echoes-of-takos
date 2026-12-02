@@ -10,8 +10,12 @@ const html = fs.readFileSync(fs.existsSync(index) ? index : standalone, 'utf8');
 const script = html.match(/<script>([\s\S]+)<\/script>/)[1];
 const closure = script.lastIndexOf('})();');
 
-function loadGame() {
+function loadGame(initialHash) {
   const handlers = {};
+  const location={hash:initialHash};
+  const pages={};
+  const setHash=(_state,_title,hash)=>{location.hash=hash;};
+  const browser=initialHash===undefined?{}:{location,history:{pushState:setHash,replaceState:setHash},addEventListener:(name,handler)=>{pages[name]=handler;}};
   const root = { addEventListener(name, handler) { handlers[name] = handler; }, querySelector() {}, querySelectorAll() { return []; } };
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
@@ -19,9 +23,10 @@ function loadGame() {
   const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
     document: { querySelector: () => root, addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} },
-    performance: { now: () => 1000 }
+    performance: { now: () => 1000 },
+    ...browser
   });
-  return { ...result, click, html: () => root.innerHTML };
+  return { ...result, click, html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
 }
 
 function defeatAlpha(game, run, floor) {
@@ -221,3 +226,34 @@ for (const [starter,evolved,retained,oldSignature] of [
     assert.equal(game.cardActor(run,cards[retained+'~'+owner]), run.party[0]);
   });
 }
+
+test('the lobby exposes distinct deep links for Pokédex, Lab, and Achievements', () => {
+  const { click, html, location, visit } = loadGame('');
+  assert.equal(location.hash,'#/');
+  assert.match(html(),/href="#\/pokedex"/);
+  assert.match(html(),/href="#\/lab"/);
+  assert.match(html(),/href="#\/achievements"/);
+  click('menu-page:lab');
+  assert.equal(location.hash,'#/lab');
+  assert.match(html(),/<h1>Lab<\/h1>/);
+  visit('#/achievements');
+  assert.match(html(),/<h1>Achievements<\/h1>/);
+  visit('#/pokedex');
+  assert.match(html(),/<h1>Pokédex<\/h1>/);
+  assert.doesNotMatch(html(),/class="modal-backdrop"/);
+  visit('#/');
+  assert.match(html(),/lobby-home/);
+});
+
+test('a dedicated run link resumes the same run after visiting Pokédex', () => {
+  const { click, html, location, visit } = loadGame('#/run/new');
+  assert.match(html(),/Build your starter deck/);
+  click('launch');
+  assert.equal(location.hash,'#/run');
+  assert.match(html(),/Choose your route/);
+  click('dex');
+  assert.equal(location.hash,'#/pokedex');
+  assert.match(html(),/<h1>Pokédex<\/h1>/);
+  visit('#/run');
+  assert.match(html(),/Choose your route/);
+});
