@@ -842,6 +842,27 @@ cards.superPotion={name:'Super Potion',type:'Incolor',kind:'Item',cost:1,heal:16
 cards.smokeBall={name:'Smoke Ball',type:'Incolor',kind:'Item',cost:1,dodge:2,exhaust:true,shopOnly:true,text:'Give an ally 2 Dodge. Each Dodge negates one incoming attack hit. Exhaust for this battle.'};
 cards.xAttack={name:'X Attack',type:'Incolor',kind:'Item',cost:0,teamStrength:1,exhaust:true,shopOnly:true,text:'All living allies gain 1 Strength for this turn. Exhaust for this battle.'};
 nodeMeta.mart={name:'Poké Mart',icon:'🛒'};
+nodeMeta.trainer.name='Wild Alpha';
+nodeMeta.boss.name='Summit Alpha';
+const alphaCards={
+  Fire:'alphaFire',Water:'alphaWater',Grass:'alphaGrass',Thunder:'alphaThunder',
+  Psychic:'alphaPsychic',Fight:'alphaFight',Steel:'alphaSteel',Dark:'alphaDark',
+  Dragon:'alphaDragon',Incolor:'alphaIncolor'
+};
+for(const [type,name,effect,text] of [
+  ['Fire','Alpha Fire · Wildfire',{damage:12,burn:3},'Deal 12 damage. Apply 3 Burn.'],
+  ['Water','Alpha Water · Riptide',{damage:12,weak:2},'Deal 12 damage. Apply 2 Weak.'],
+  ['Grass','Alpha Grass · Life Bloom',{damage:10,heal:8},'Deal 10 damage. Heal the caster for 8 HP.'],
+  ['Thunder','Alpha Thunder · Stormbolt',{damage:16},'Deal 16 damage.'],
+  ['Psychic','Alpha Psychic · Mind Crush',{damage:10,weak:3},'Deal 10 damage. Apply 3 Weak.'],
+  ['Fight','Alpha Fight · Breakthrough',{damage:13,temp:2},'Deal 13 damage. Gain 2 temporary Strength.'],
+  ['Steel','Alpha Steel · Iron Wall',{damage:10,reduction:5},'Deal 10 damage. Gain 5 Damage Reduction.'],
+  ['Dark','Alpha Dark · Pursuit',{damage:12,bonus:6},'Deal 12 damage, or 18 if the target has Burn or Weak.'],
+  ['Dragon','Alpha Dragon · Dragonfall',{damage:18},'Deal 18 damage.'],
+  ['Incolor','Alpha Incolor · Second Wind',{damage:12,heal:5},'Deal 12 damage. Heal the caster for 5 HP.']
+]){
+  cards[alphaCards[type]]={name,type,kind:'Alpha',cost:2,alphaOnly:true,rosterMove:true,...effect,text};
+}
 for(const [id,name,number,type,hp,...moves] of wildRoster){
  const deck=moves.map(([name,cost,m],i)=>{
   const cardId=id+'Move'+i;
@@ -877,7 +898,7 @@ function getStarterDeckPoints(deckIds){
 }
 function starterCardAllowed(cardId,starterId){
   const card=cards[cardId], starter=pokemon[starterId];
-  if(!card||!starter||card.shopOnly)return false;
+  if(!card||!starter||card.shopOnly||card.alphaOnly)return false;
   if(card.owner)return card.owner===starterId;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
@@ -944,8 +965,9 @@ function randomWild(wild,floor,rng){
 function beginBattle(s,type,rng=Math.random) {
   const count=enemyCount(s.floor,type,rng());
   const wild=wildRoster.map(([id])=>id);
-  const lineup=type==='boss'?['boss','dratini','aron']:type==='trainer'?['trainer','oddish']:
-    [randomWild(wild,s.floor,rng)];
+  const alphaFight=type==='boss'||type==='trainer';
+  const alphaPool=wild.filter(id=>!s.party.some(mon=>mon.id===id));
+  const lineup=[randomWild(alphaFight&&alphaPool.length?alphaPool:wild,alphaFight?11:s.floor,rng)];
   while(lineup.length<count) {
     const candidates=wild.filter(id=>!lineup.includes(id));
     lineup.push(candidates[Math.floor(rng()*candidates.length)]);
@@ -953,9 +975,12 @@ function beginBattle(s,type,rng=Math.random) {
   const pack=lineup.map((id,index)=>{
     const template=enemies[id];
     const support=index>0 || type==='wild' && count>1;
-    const hp=template.capturable?template.hp:support?Math.round(template.hp*.60)+s.floor:template.hp+(type==='wild'?s.floor*2:0);
-    const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:Math.max(1,Math.ceil(action.value*.6))}:action):template.pattern;
-    const mon={...template,capturable:type==='wild'&&template.capturable,id,hp,maxHp:hp,pattern,step:0,target:0};
+    const alpha=alphaFight&&index===0;
+    const hp=alpha?Math.ceil(template.hp*(type==='boss'?1.55:1.3)):template.hp;
+    const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:Math.max(1,Math.ceil(action.value*.6))}:action):[...template.pattern];
+    if(alpha)pattern.push({kind:'move',move:alphaCards[template.type]});
+    const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,step:0,target:0,
+      ...(alpha?{alpha:true,label:'Alpha '+template.name}: {})};
     statuses(mon);
     return mon;
   });
@@ -984,7 +1009,7 @@ function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
   if(action.kind!=='move')return action;
   const move=cards[action.move];
   const ally=enemyTarget(s,enemy);
-  const value=(move.damage||0)+(move.bonus&&(ally?.burn||ally?.weak)?move.bonus:0);
+  const value=(move.damage||0)+(enemy.alpha&&move.damage?2:0)+(move.bonus&&(ally?.burn||ally?.weak)?move.bonus:0);
   return {...action,kind:move.damage?'attack':'move',value,move:action.move};
 
 }
@@ -1027,7 +1052,9 @@ function selectEnemy(s,i){
 }
 function cardActors(s,card,enemySlot){
   return s.party.filter((mon,i)=>{
-    if(!living(mon)||!(card.owner?mon.id===card.owner:card.type==='Incolor'||mon.type===card.type))return false;
+    const eligible=card.alphaOnly?mon.alpha&&mon.type===card.type:
+      card.owner?mon.id===card.owner:card.type==='Incolor'||mon.type===card.type;
+    if(!living(mon)||!eligible)return false;
     if(card.capture||!(card.damage||card.burn||card.weak)||!s.combat)return true;
     return s.combat.enemies.some((enemy,j)=>living(enemy)&&(card.aoe||enemySlot===undefined||j===enemySlot)
       &&inReach(s.party.length,i,s.combat.enemies.length,j));
@@ -1055,7 +1082,7 @@ function check(s){
   s.gold+=s.floor===11?100:25;
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
   s.history.push({floor:s.floor,type:s.node});
-  if(s.floor===11){s.phase='victory';return;}
+  if(s.floor===11){collectCaptures(s);s.phase='victory';return;}
   s.reward=shuffle(rewardPool(s)).slice(0,3);
   s.phase='reward';
 }
@@ -1076,7 +1103,7 @@ function cardTarget(card){
   return 'field';
 }
 function captureProblem(s,enemy){
-  if(!living(enemy)||s.node!=='wild'||!enemy.capturable)return 'Only wild Pokémon can be caught';
+  if(!living(enemy)||!enemy.capturable)return 'Only wild Pokémon can be caught';
   const team=[...s.party,...(s.combat?.captures??[])];
   if(team.length>=3)return 'Your party is full';
   if(team.some(mon=>mon.id===enemy.id))return 'That Pokémon is already in your party';
@@ -1099,6 +1126,11 @@ function play(s,index,actorSlot,allySlot,enemySlot){
   c.hand.splice(index,1);
   if(card.capture){
     const caught=makeMon(enemy.id);
+    if(enemy.alpha){
+      caught.alpha=true;
+      caught.label='Alpha '+caught.name;
+      caught.maxHp=enemy.maxHp;
+    }
     caught.hp=enemy.hp;
     statuses(caught);
     (c.captures??=[]).push(caught);
@@ -1113,7 +1145,7 @@ function play(s,index,actorSlot,allySlot,enemySlot){
     const slot=s.party.indexOf(actor), first=!c.attackedBy.includes(slot);
     const targets=card.aoe?c.enemies.filter((target,i)=>living(target)&&inReach(s.party.length,slot,c.enemies.length,i)):[enemy];
     for(const target of targets){
-      const raw=attackDamage(actor,card.damage+(card.bonus&&(target.burn||target.weak)?card.bonus:0))+(first&&actor.id==='pikachu'?2:0);
+      const raw=attackDamage(actor,card.damage+(actor.alpha?2:0)+(card.bonus&&(target.burn||target.weak)?card.bonus:0))+(first&&actor.id==='pikachu'?2:0);
       let damage=0;
       for(let hit=0;hit<(card.hits||1)&&living(target);hit++)damage+=resolveHit(target,raw);
       log(s,actor.name+' uses '+card.name+' for '+damage+' damage to '+(target.label||target.name)+'.');
@@ -1280,13 +1312,18 @@ function chooseNode(s,index,rng=Math.random){
     if(type==='mart')s.martSold=[];
   }
 }
-function advance(s){
+function collectCaptures(s){
   const order=s.combat?.partyOrder;
   if(order)s.party=order.map(id=>s.party.find(mon=>mon.id===id)).filter(Boolean);
   for(const caught of s.combat?.captures??[]){
     s.party.push(caught);
     s.deck.push(...pokemon[caught.id].deck);
+    if(caught.alpha)s.deck.push(alphaCards[caught.type]);
   }
+  if(s.combat)s.combat.captures=[];
+}
+function advance(s){
+  collectCaptures(s);
   s.floor++;
   s.phase=s.floor>=floors.length?'victory':'map';
   delete s.combat;
@@ -1380,10 +1417,10 @@ function card(id,index=null,draftTile=false){
    (c.owner&&state.party.some(mon=>mon.id===c.owner&&!game.living(mon))?'Pokémon KO’d':'No eligible Pokémon in reach'):''):'';
  const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${Boolean(reason)}"`:`data-action="inspect:${id}"`;
  const owner=pokemon[c.owner];
- const footer=owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
+ const footer=c.alphaOnly?'Alpha '+c.type:owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
  const tag=draftTile?'div':'button';
  const artKey=c.capture?'Ball':c.heal&&!c.damage?'Potion':c.type;
- return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${c.kind==='Signature'?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
+ return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${['Signature','Alpha'].includes(c.kind)?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
    <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${moveArt(c.type)}</span>
    <span class="card-name">${c.name}</span>
    <span class="card-art">${moveArt(artKey)}<span class="card-kind">${c.type} · ${c.kind}</span></span>
@@ -1428,7 +1465,7 @@ function routeMap(){
 
 function setup(){return `<section class="setup"><div class="eyebrow"><span class="tiny-line"></span> A NEW JOURNEY AWAITS</div><h1>Small spark.<br><em>Legendary journey.</em></h1><p class="intro">Climb the wilds of Tacos. Build your deck, find your party,<br class="desktop"> and face the trainers waiting at the summit.</p><div class="starter-panel"><div class="starter-art"><div class="orb-ring"></div><div class="orb-ring inner"></div><span class="art-no">#058</span>${art(58)}<span class="art-caption">THE PUPPY POKÉMON</span></div><div class="starter-info"><span class="type-pill fire">♨ FIRE</span><h2>Growlithe</h2><p>A brave heart. An unbreakable bond.<br>Your first companion on the climb.</p><div class="starter-stats"><div><span>HEALTH</span><b>68 <small>HP</small></b></div><div><span>STARTING DECK</span><b>10 <small>cards</small></b></div></div><div class="ability"><span>✦</span><div><b>Warm heart</b><p>Your first attack each turn restores 2 HP.</p></div></div>${button('Start new run <span>✦</span>','builder','primary start-button')}<span class="starter-note">Starter selected · Growlithe</span></div></div><div class="feature-strip"><div><b>▱</b><span>Build your deck<small>Discover powerful combinations</small></span></div><div><b>◉</b><span>Find your party<small>Up to 3 companions</small></span></div><div><b>♛</b><span>Reach the summit<small>12 floors. One champion.</small></span></div></div></section>`;}
 function party(){
-  return `<div class="party-list">${state.party.map(p=>`<div class="party-member ${p.ko?'ko':''}">${art(p.number)}<div><b>${p.name}</b><span>${p.hp} / ${p.maxHp} HP · ${p.type} ${p.ko?'· KO':''}</span></div></div>`).join('')}</div>`;
+  return `<div class="party-list">${state.party.map(p=>`<div class="party-member ${p.ko?'ko':''}">${art(p.number)}<div><b>${p.label||p.name}</b><span>${p.hp} / ${p.maxHp} HP · ${p.type} ${p.ko?'· KO':''}</span></div></div>`).join('')}</div>`;
 }
 function map(){
   const options=game.reachableNodes(state);
@@ -1566,8 +1603,8 @@ function event(){
     button('Continue without taking anything','event:leave')+'</div></section>';
 }
 
-function result(){const won=state.phase==='victory';return `<section class="choice-screen result"><div class="large-symbol">${won?'♛':'◇'}</div><div class="eyebrow">${won?'TACOS HAS A NEW CHAMPION':'EVERY END IS A BEGINNING'}</div><h1>${won?'A legendary <em>bond.</em>':'The embers <em>remain.</em>'}</h1><p class="intro">${won?'You and your companions conquered the Ember Highlands.':'Your party gave everything. A new journey is waiting.'}</p><div class="run-stats"><span><b>${won?12:state.floor+1}</b>Floors reached</span><span><b>${state.gold}</b>Gold earned</span><span><b>${state.deck.length}</b>Cards collected</span></div>${party()}${button('Start a new journey','restart','primary')}</section>`;}
-function modal(){if(!overlay)return '';let content='';if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node, win battles, and reach Champion Sol on floor 12.</p><h3>Every turn</h3><p>Gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks only hit reachable opponents. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of 12. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function result(){const won=state.phase==='victory';return `<section class="choice-screen result"><div class="large-symbol">${won?'♛':'◇'}</div><div class="eyebrow">${won?'SUMMIT ALPHA CLEARED':'EVERY END IS A BEGINNING'}</div><h1>${won?'A legendary <em>bond.</em>':'The embers <em>remain.</em>'}</h1><p class="intro">${won?'You and your companions conquered the Ember Highlands.':'Your party gave everything. A new journey is waiting.'}</p><div class="run-stats"><span><b>${won?12:state.floor+1}</b>Floors reached</span><span><b>${state.gold}</b>Gold earned</span><span><b>${state.deck.length}</b>Cards collected</span></div>${party()}${button('Start a new journey','restart','primary')}</section>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node, win battles, and defeat or capture the summit Alpha on floor 12.</p><h3>Every turn</h3><p>Gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks only hit reachable opponents. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain one stronger Pokémon. Catch it at 50% HP or less with a free party slot to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of 12. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function mainMenu(){
   if(builderOpen)return starterBuilder();
   if(state.phase==='setup')return setup();
