@@ -116,7 +116,7 @@
 
 .choosing-target .touch-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;color:var(--gold);font-size:13px}.choosing-target .card-preview{display:none}.formation .tap-target .unit-plate{outline:2px solid var(--gold);outline-offset:2px}.formation .tap-unreachable{opacity:.45}.command-dock .tap-card-selected{outline:2px solid var(--gold);outline-offset:2px}
 
-.route-quick-picks{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.route-quick-picks button{min-height:44px}.ascent-map{height:640px;max-width:650px;margin:12px auto;position:relative;background:radial-gradient(ellipse at 55% 10%,#2c3b4e,#101b2b 70%);border:1px solid #506178;border-radius:14px}.ascent-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ascent-map line{stroke:#6c8398;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}.ascent-map line.traveled,.ascent-map line.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-node,.ascent-level{position:absolute;top:var(--y);transform:translate(-50%,-50%)}.ascent-level{left:6%;color:#becddd;font-size:12px}.ascent-node{left:var(--x);width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#132031;color:#d5e2ec;border:1px solid #758a9c;padding:0;font-size:17px}.ascent-node:disabled{opacity:.65}.ascent-node.rest{color:#9fe0b1}.ascent-node.event{color:#c9b5ff}.ascent-node.trainer,.ascent-node.boss{color:#ffbe9c}.ascent-node.open,.ascent-node.traveled{border:2px solid #edc477;color:#ffe4a4;opacity:1}.ascent-node.open{width:44px;height:44px;box-shadow:0 0 0 3px #edc47735;z-index:1}.ascent-node.open:hover{background:#705634}.choice-screen details{padding:12px;background:#152238;border-radius:8px}.choice-screen details button{display:block;margin:6px auto}@media(max-width:600px){.ascent-map{height:590px}.route-quick-picks button{flex:1 1 110px}}
+.ascent-map{height:640px;max-width:650px;margin:12px auto;position:relative;background:radial-gradient(ellipse at 55% 10%,#2c3b4e,#101b2b 70%);border:1px solid #506178;border-radius:14px}.ascent-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ascent-map line{stroke:#6c8398;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}.ascent-map line.traveled,.ascent-map line.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-node,.ascent-level{position:absolute;top:var(--y);transform:translate(-50%,-50%)}.ascent-level{left:6%;color:#becddd;font-size:12px}.ascent-node{left:var(--x);width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#132031;color:#d5e2ec;border:1px solid #758a9c;padding:0;font-size:17px}.ascent-node:disabled{opacity:.65}.ascent-node.rest{color:#9fe0b1}.ascent-node.event{color:#c9b5ff}.ascent-node.trainer,.ascent-node.boss{color:#ffbe9c}.ascent-node.open,.ascent-node.traveled{border:2px solid #edc477;color:#ffe4a4;opacity:1}.ascent-node.open{width:44px;height:44px;box-shadow:0 0 0 3px #edc47735;z-index:1}.ascent-node.open:hover{background:#705634}.choice-screen details{padding:12px;background:#152238;border-radius:8px}.choice-screen details button{display:block;margin:6px auto}@media(max-width:600px){.ascent-map{height:590px}}
 .capturing .unit-intent{visibility:hidden}.capturing .sprite-bob{animation:capture-in .72s .18s ease-in both}.capture-ball{position:absolute;left:50%;top:60%;z-index:5;width:28px;height:28px;margin-left:-14px;border:2px solid #171e2b;border-radius:50%;background:linear-gradient(#ff6f70 0 43%,#182132 43% 57%,#fff0d2 57%);box-shadow:0 0 15px #ffdc87;animation:ball-arrive 1.35s ease both}.capture-ball:after{content:"";position:absolute;inset:8px;border:2px solid #192131;border-radius:50%;background:#fff}.capture-label{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#152133;color:#ffe3aa;border:1px solid #edc477;border-radius:5px;padding:4px 7px;font-size:11px;animation:caught-label .25s .85s both}.capture-failed .sprite-bob{animation:capture-break-free 1.25s ease both}
 @keyframes capture-break-free{22%{filter:brightness(1.8)}42%,74%{transform:translateY(24px) scale(.04);opacity:0}88%{transform:scale(1.08);filter:brightness(1.65)}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.capture-failed .sprite-bob{animation:none}}
@@ -343,6 +343,50 @@
  .starter-roster-grid{grid-template-columns:repeat(auto-fit,minmax(60px,1fr));max-height:145px}
  .starter-option{--portrait-height:40px}
  .starter-moves{gap:5px}
+}
+
+#app:has(.route-screen-layout){height:max(100svh,540px);display:flex;flex-direction:column}
+#app:has(.route-screen-layout)>header{flex:none}
+.route-screen-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.route-screen-layout>main{min-height:0;padding:0 clamp(12px,4vw,64px);display:grid;grid-template-rows:minmax(0,1fr) auto}
+.route-screen{width:min(100%,1350px);margin:0 auto;min-height:0;display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.25fr);gap:clamp(18px,4vw,64px);padding:clamp(8px,2vh,22px) 0}
+.route-overview{display:flex;flex-direction:column;gap:clamp(9px,2vh,22px);min-width:0}
+.route-intro h1{margin:5px 0 7px;line-height:1.1;font-size:clamp(26px,4vw,50px)}
+.route-intro p{margin:0;color:#c4cfdd;font-size:14px;line-height:1.4}
+.route-companions h2{margin:0 0 7px;font-size:15px;color:#ffe0a3}
+.route-party{display:grid;gap:7px}
+.route-companion{min-width:0;display:grid;grid-template-columns:clamp(32px,8vh,72px) minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;border:1px solid #344357;border-radius:8px;background:#111e2e}
+.route-companion.ko{opacity:.65}
+.route-companion-art{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.route-companion-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.route-companion-art .art-fallback{font-size:20px}
+.route-companion-info b{display:block;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.route-companion-info small{display:block;font-size:11px;color:#b8c9df}
+.route-companion-info .route-companion-passive{color:var(--gold)}
+.route-companion-hp{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:11px;white-space:nowrap}
+.route-companion-hp .health{flex:1;max-width:180px}
+.route-chart{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+.route-chart .ascent-map{height:auto;max-width:none;margin:0;min-height:0;container-type:size}
+.route-chart .ascent-node{width:clamp(17px,6.4cqh,36px);height:clamp(17px,6.4cqh,36px);font-size:clamp(10px,3.6cqh,17px)}
+.route-chart .ascent-node.open{width:clamp(21px,7.6cqh,44px);height:clamp(21px,7.6cqh,44px)}
+.route-chart .map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 14px;border:0;padding:2px 0;font-size:10px}
+.route-screen-layout footer{padding:3px 0;min-height:30px;margin:0}
+.route-screen-layout footer button{padding:4px 5px;white-space:nowrap}
+@media(max-width:700px){
+  #app:has(.route-screen-layout){height:max(100svh,615px)}
+  .route-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding:6px 0}
+  .route-overview{gap:6px}
+  .route-intro h1{margin:2px 0 3px;letter-spacing:-.7px}
+  .route-intro p{font-size:12px}
+  .route-companions h2{margin-bottom:3px;font-size:12px}
+  .route-party{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .route-companion{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:2px;padding:3px}
+  .route-companion-art{height:32px;width:38px;aspect-ratio:auto}
+  .route-companion-info{width:100%}
+  .route-companion-info b,.route-companion-info small,.route-companion-hp{font-size:10px}
+  .route-companion-hp{justify-content:center}
+  .route-companion-hp .health{max-width:44px}
+  .route-chart .map-legend{gap:2px 8px;font-size:9px}
 }
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
@@ -2113,12 +2157,23 @@ function routeMap(){
 function party(){
   return `<div class="party-list">${state.party.map(p=>`<div class="party-member ${p.ko?'ko':''}">${art(p.number)}<div><b>${p.label||p.name}</b><span>${p.hp} / ${p.maxHp} HP · ${p.type} ${p.ko?'· KO':''}</span></div></div>`).join('')}</div>`;
 }
+function routeParty(){
+  return '<div class="route-party">'+state.party.map(mon=>{
+    const name=mon.label||mon.name;
+    const ko=!game.living(mon);
+    const hp=Math.max(0,mon.hp);
+    const health=Math.max(0,Math.min(100,hp/mon.maxHp*100));
+    return '<article class="route-companion'+(ko?' ko':'')+'"><div class="route-companion-art" aria-hidden="true">'+art(mon.number)+'</div>'+
+      '<div class="route-companion-info"><b>'+name+'</b><small class="route-companion-type">'+mon.type+(ko?' · KO':'')+'</small>'+
+      '<div class="route-companion-hp"><div class="health" aria-hidden="true"><i style="width:'+health+'%"></i></div><span>'+hp+'/'+mon.maxHp+' HP</span></div>'+
+      (mon.ability?'<small class="route-companion-passive">'+mon.ability+'</small>':'')+'</div></article>';
+  }).join('')+'</div>';
+}
 function map(){
-  const options=game.reachableNodes(state);
-  const row=game.expeditionRoute(state)[state.floor];
-  return '<section class="journey"><div class="eyebrow">EMBER HIGHLANDS · FLOOR '+(state.floor+1)+' OF 12</div><h1>Choose your route</h1><p>Pick a highlighted node. Your choice determines which routes open next.</p>'+
-    '<div class="route-quick-picks">'+options.map(index=>button(nodeMeta[row[index].type].icon+' '+nodeMeta[row[index].type].name,'node:'+index)).join('')+'</div>'+
-    routeMap()+'<h2>Your companions</h2>'+party()+'</section>';
+  return '<section class="journey route-screen"><div class="route-overview"><div class="route-intro">'+
+    '<div class="eyebrow">EMBER HIGHLANDS · FLOOR '+(state.floor+1)+' OF 12</div><h1>Choose your route</h1><p>Pick a highlighted node to continue. Your choice determines which routes open next.</p>'+
+    '</div><section class="route-companions" aria-labelledby="route-party-title"><h2 id="route-party-title">Your companions</h2>'+routeParty()+'</section>'+
+    '</div><div class="route-chart">'+routeMap()+'</div></section>';
 }
 
 function intentLabel(enemy){
@@ -2323,7 +2378,7 @@ function mainMenu(){
       button('<span aria-hidden="true">'+icon+'</span>'+label,'menu-page:'+page,'lobby-tile lobby-'+page)).join('')+
     '</div></div><div class="lobby-art">'+art(58)+art(595)+art(393)+'</div></section>';
 }
-function render(){if(resolvingTurn)return;if(!menuOpen&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const inMenu=menuOpen||state.phase==='setup';const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':state.phase==='combat'?'battle-layout':''}">${inMenu?'':sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!inMenu?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay==='dex'||inMenu&&menuPage==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+function render(){if(resolvingTurn)return;if(!menuOpen&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const inMenu=menuOpen||state.phase==='setup';const onRoute=!inMenu&&state.phase==='map';const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onRoute?'route-screen-layout':state.phase==='combat'?'battle-layout':''}">${inMenu||onRoute?'':sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!inMenu&&!onRoute?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay==='dex'||inMenu&&menuPage==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
 $.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent], [data-affinity]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'){menuOpen=true;menuPage=arg;builderOpen=false;overlay=null;}else if(action==='builder'){builderOpen=true;menuOpen=true;menuPage='home';overlay=null;}else if(action==='starter-select'&&builderOpen&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'){menuOpen=true;menuPage='home';builderOpen=false;overlay=null;}else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;menuPage='home';builderOpen=false;}else if(action==='home'){menuOpen=true;menuPage='home';builderOpen=false;overlay=null;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex'&&(menuOpen||state.phase==='setup')){menuPage='dex';builderOpen=false;overlay=null;}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};game.recordStarterRun(state);overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='stone-buy'&&state.phase==='mart'){
   const stone=game.stockEvolutionStones(state).find(item=>item.id===arg);
