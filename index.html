@@ -165,6 +165,29 @@
 
 .tactile-card .type-seal .energy-symbol{width:17px;height:17px}
 .tactile-card .card-art .energy-symbol{width:36px;height:36px;max-height:70%;filter:drop-shadow(0 0 8px var(--element))}
+
+.battle-turn-controls{position:absolute;z-index:8;inset:auto 12px 12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.battle-turn-controls .dock-energy{color:#e7d2a4}
+.battle-turn-controls .energy-orb{background:#101c2a;margin-bottom:3px}
+.battle-turn-controls .primary{pointer-events:auto;min-height:40px;padding:8px 15px;font-size:12px}
+.command-dock{grid-template-columns:clamp(58px,8vw,106px) minmax(0,1fr) clamp(58px,8vw,106px);gap:0 6px;margin-top:4px;padding:3px 7px 4px}
+.command-dock .card-preview{min-height:0;padding:2px 4px;line-height:1.35}
+.command-dock .touch-guide{min-height:0}
+.command-dock .hand{grid-area:2/2;padding:15px 9px 7px}
+.command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:translateY(-5px)}
+.dock-piles{grid-row:2;display:grid;gap:7px}
+.dock-piles--left{grid-column:1}
+.dock-piles--right{grid-column:3}
+.dock-piles button{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:40px;padding:5px 7px;font-size:12px;text-transform:capitalize;background:#0d1928}
+.dock-piles b{color:var(--gold)}
+@media(max-width:600px){
+ .battle-turn-controls{inset:auto 8px 8px}
+ .battle-turn-controls .primary,.dock-piles button{min-height:44px}
+ .command-dock{grid-template-columns:52px minmax(0,1fr) 52px;gap:0 3px;padding-inline:4px}
+ .command-dock .hand{padding:10px 4px 6px}
+ .command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:none}
+ .dock-piles button{display:grid;justify-items:center;justify-content:center;align-content:center;gap:2px;padding:3px;font-size:10px}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1813,17 +1836,19 @@ function chronicle(){
 }
 function combat(){
   const c=state.combat;
+  const pileButton=pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile);
   const tapped=pendingCast?.card??(tapCardIndex===null?null:cards[c.hand[tapCardIndex]]);
   const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':'an ally'):'Tap a card, then its target. Swipe to browse your hand.';
   return `<section class="battle"><div class="battlefield">${colosseum()}
     <div class="battle-heading"><div><span class="eyebrow">FLOOR ${state.floor+1} · ${nodeMeta[state.node].name}</span><h1>Tacos Battle Colosseum</h1></div><span class="turn-badge">TURN ${c.turn}</span></div>
     <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true)}</div>
+    <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ 3</small></div><span>Energy</span></div>${button('End turn','end','primary')}</div>
   </div><div class="command-dock ${tapped?'choosing-target':''}">
     <div class="touch-guide" role="status"><span>${captureMessage||instruction}</span>${tapped?button('Cancel','tap-cancel','text-button'):''}</div><div class="card-preview" role="status">${captureMessage||'Hover or focus a card to preview its effect.'}</div>
-    <div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ 3</small></div><span>Energy</span></div>
+    <div class="dock-piles dock-piles--left">${pileButton("discard")}${pileButton("exhaust")}</div>
     <div class="hand">${c.hand.map((id,i)=>card(id,i)).join('')||'<p class="empty-hand">No cards in hand</p>'}</div>
-    <div class="dock-controls">${button('End turn','end','primary')}<div class="piles">${['draw','discard','exhaust'].map(pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile)).join('')}</div></div>
+    <div class="dock-piles dock-piles--right">${pileButton("draw")}</div>
   </div></section>`;
 }
 
