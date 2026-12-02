@@ -16,7 +16,7 @@ function loadGame() {
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
-  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, mainMenu };\n' + script.slice(closure), {
+  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, mainMenu, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
     document: { querySelector: () => root, addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 }
@@ -130,4 +130,32 @@ test('the route screen shows the party and uses map nodes as the only route cont
   assert.ok(open);
   click(open[1]);
   assert.match(html(), /class="layout battle-layout"/);
+});
+
+test('battle log groups the current and previous turn under team passives', () => {
+  const { game, setState, html } = loadGame();
+  const run=game.start('growlithe');
+  game.chooseNode(run,0,()=>0);
+  game.endTurn(run);
+  setState(run);
+  const page=html();
+  assert.doesNotMatch(page, /<aside class="sidebar"|Tacos Battle Colosseum|FLOOR 1 ·/);
+  assert.match(page, /<h1>Wild encounter<\/h1>/);
+  assert.match(page, /<h2>Battle Log<\/h2>[\s\S]*Team passives[\s\S]*Warm heart[\s\S]*data-log-turn="2" open[\s\S]*data-log-turn="1" ><summary>Turn 1/);
+  assert.match(page, /class="damage">[^<]+damage/);
+});
+
+test('selecting a card switches the targeting guide while keeping the hand and card order', () => {
+  const { game, setState, click, html } = loadGame();
+  const run=game.start('growlithe');
+  game.chooseNode(run,0,()=>0);
+  run.combat.hand=['ember','tackle'];
+  setState(run);
+  assert.doesNotMatch(html(), /class="command-dock choosing-target"/);
+  click('play:0');
+  assert.match(html(), /class="command-dock choosing-target"/);
+  assert.match(html(), /Tap an opponent/);
+  assert.match(html(), /class="hand"[\s\S]*Ember[\s\S]*Tackle/);
+  click('tap-cancel');
+  assert.doesNotMatch(html(), /class="command-dock choosing-target"/);
 });
