@@ -188,7 +188,7 @@
  .command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:none}
  .dock-piles button{display:grid;justify-items:center;justify-content:center;align-content:center;gap:2px;padding:3px;font-size:10px}
 }
-</style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
+.evolved-mark{position:absolute;right:0;top:4px;padding:2px 4px;border-radius:4px;background:#101a2b;border:1px solid #a9afbd;color:#e8e0ce;font-size:9px;line-height:1}</style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
  machop:{"name":"Machop","number":66,"type":"Fight","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"karateChop"},
@@ -988,8 +988,69 @@ Object.assign(cards,{
     text:'Deal 8 damage and apply 2 Weak to the target.'}
 });
 
+const evolvedRoster=[
+  ["arcanine","Arcanine",59,"growlithe",92,"leer",["Flame Charge",1,{"damage":8,"temp":1}],["Flare Blitz",2,{"damage":18,"burn":3,"recoil":3}]],
+  ["galvantula","Galvantula",596,"joltik",68,"joltikThunderFang",["Signal Beam",1,{"damage":9,"weak":1}],["Sticky Web",1,{"damage":9,"weak":2,"draw":1,"aoe":true,"allLanes":true}]],
+  ["prinplup","Prinplup",394,"piplup",82,"piplupWaterGun",["Metal Claw",1,{"damage":8,"reduction":2}],["Brine",2,{"damage":11,"lowTargetBonus":6,"weak":2}]],
+  ["magcargo","Magcargo",219,"slugma",62,0,["Shell Smash",1,{"temp":3,"loseReduction":1,"selfWeak":1}],["Eruption",2,{"damage":14,"aoe":true,"allLanes":true,"burn":2}]],
+  ["houndoom","Houndoom",229,"houndour",68,1,["Fire Fang",1,{"damage":9,"burn":2}],["Inferno Crunch",2,{"damage":15,"burnWeak":2}]],
+  ["golduck","Golduck",55,"psyduck",68,0,["Zen Headbutt",1,{"damage":10}],["Hydro Pump",2,{"damage":16,"draw":1}]],
+  ["gastrodon","Gastrodon",423,"shellos",78,0,["Earth Power",1,{"damage":9,"weak":1}],["Maelstrom",2,{"damage":11,"aoe":true,"allLanes":true,"heal":6}]],
+  ["gloom","Gloom",44,"oddish",56,1,["Giga Drain",1,{"damage":8,"heal":5}],["Petal Dance",2,{"damage":6,"hits":3,"selfWeak":1}]],
+  ["ferrothorn","Ferrothorn",598,"ferroseed",74,1,["Iron Head",1,{"damage":9,"reduction":2}],["Power Whip",2,{"damage":16,"reduction":3}]],
+  ["electrode","Electrode",101,"voltorb",54,0,["Sonic Boom",1,{"damage":9,"pierce":true}],["Overload",2,{"damage":14,"aoe":true,"allLanes":true,"recoil":3}]],
+  ["manectric","Manectric",310,"electrike",64,1,["Wild Spark",1,{"damage":6,"hits":2}],["Thunderbolt",2,{"damage":17,"weak":1}]],
+  ["kadabra","Kadabra",64,"abra",52,1,["Psycut",1,{"damage":10}],["Psychic",2,{"damage":15,"weak":2}]],
+  ["hypno","Hypno",97,"drowzee",74,1,["Nightmare",1,{"damage":8,"weakBonus":5}],["Mind Shatter",2,{"damage":15,"heal":8}]],
+  ["machoke","Machoke",67,"machop",72,1,["Brick Break",1,{"damage":11}],["Dynamic Punch",2,{"damage":17,"weak":1}]],
+  ["hariyama","Hariyama",297,"makuhita",88,1,["Force Palm",1,{"damage":6,"hits":2}],["Belly Drum Slam",2,{"damage":20,"selfWeak":1}]],
+  ["lairon","Lairon",305,"aron",70,1,["Take Down",1,{"damage":11,"recoil":2}],["Heavy Slam",2,{"damage":15,"reduction":3}]],
+  ["klang","Klang",600,"klink",64,1,["Mirror Shot",1,{"damage":9,"weak":1}],["Magnet Rise",2,{"damage":12,"teamStrength":2}]],
+  ["mightyena","Mightyena",262,"poochyena",60,1,["Sucker Punch",1,{"damage":10}],["Throat Chop",2,{"damage":16,"weak":2}]],
+  ["shelgon","Shelgon",372,"bagon",78,1,["Protect Shell",1,{"reduction":4}],["Draco Impact",2,{"damage":16,"reduction":2}]],
+  ["gabite","Gabite",444,"gible",80,1,["Dual Chop",1,{"damage":6,"hits":2}],["Outrage",2,{"damage":19,"selfWeak":1}]],
+  ["raticate","Raticate",20,"rattata",54,1,["Hyper Fang",1,{"damage":10}],["Endeavor",2,{"damage":15,"lowActorBonus":5}]]
+];
+
+function evolvedMoveText(move){
+  const {damage,hits,aoe,allLanes,pierce,lowTargetBonus,lowActorBonus,weakBonus}=move;
+  const condition=lowTargetBonus?' if the target is at 50% HP or less':lowActorBonus?' if the caster is at 50% HP or less':' if the target has Weak';
+  const bonus=lowTargetBonus||lowActorBonus||weakBonus;
+  return [
+    damage&&('Deal '+damage+' damage'+(hits===2?' twice':hits?' '+hits+' times':'')+
+      (aoe?' to all enemies':'')+(pierce?' ignoring Damage Reduction':'')+
+      (bonus?', or '+(damage+bonus)+condition:'')),
+    move.burn&&'Apply '+move.burn+' Burn'+(aoe?' to each survivor':''),
+    move.weak&&'Apply '+move.weak+' Weak'+(aoe?' to each survivor':''),
+    move.burnWeak&&'Apply '+move.burnWeak+' Weak if the target has Burn',
+    move.heal&&'Heal the caster for '+move.heal+' HP',
+    move.reduction&&'Gain '+move.reduction+' Damage Reduction until your next turn',
+    move.temp&&'Gain '+move.temp+' Strength this turn',
+    move.teamStrength&&'All living allies gain '+move.teamStrength+' Strength this turn',
+    move.draw&&'Draw '+move.draw+' card',
+    move.recoil&&'Take '+move.recoil+' recoil damage',
+    move.loseReduction&&'Lose '+move.loseReduction+' Damage Reduction',
+    move.selfWeak&&'Apply '+move.selfWeak+' Weak to the caster',
+    allLanes&&'Reaches all lanes'
+  ].filter(Boolean).join('. ')+'.';
+}
+for(const [id,name,number,evolvesFrom,hp,carryover,regular,signature] of evolvedRoster){
+  const base=pokemon[evolvesFrom];
+  const inherited=cards[typeof carryover==='number'?base.moves[carryover]:carryover];
+  const owner={owner:id,ownerId:id,rosterMove:true};
+  const deck=[id+'Carryover',id+'Move',id+'Signature'];
+  cards[deck[0]]={...inherited,...owner};
+  for(const [index,[name,cost,effects]] of [regular,signature].entries()){
+    cards[deck[index+1]]={name,cost,type:base.type,kind:index===1?'Signature':effects.damage?'Attack':'Skill',
+      ...effects,...owner,text:evolvedMoveText(effects)};
+  }
+  pokemon[id]={name,number,type:base.type,hp,evolvesFrom,deck,moves:deck.slice(0,2),signature:deck[2]};
+  enemies[id]={name,number,type:base.type,hp,evolvesFrom,capturable:true,
+    pattern:deck.slice(0,2).map(move=>({kind:'move',move}))};
+}
+
 for(const [id,mon] of [...Object.entries(enemies),...Object.entries(pokemon)]){
-  const [weakness,resistance=null]=speciesMatchups[id]??typeMatchups[mon.type];
+  const [weakness,resistance=null]=speciesMatchups[id]??speciesMatchups[mon.evolvesFrom]??typeMatchups[mon.type];
   Object.assign(mon,{weakness,resistance});
 }
 
@@ -1071,20 +1132,37 @@ function upgradeSave(save) {
   s.version=4;
   return s;
 }
-function randomWild(wild,floor,rng){
-  const pool=floor<2?wild.filter(id=>enemies[id].hp<=48):wild;
-  return pool[Math.floor(rng()*pool.length)];
+function randomWild(base,evolved,floor,rng){
+  const roll=rng();
+  const baseChance=evolved.length?(floor<8?.65:.25):1;
+  if(roll<baseChance||!evolved.length)return base[Math.floor(roll/baseChance*base.length)];
+  const ordinary=evolved.filter(id=>!playableEvolution(id));
+  const rare=evolved.filter(playableEvolution);
+  const sample=(roll-baseChance)/(1-baseChance);
+  if(rare.length&&(!ordinary.length||sample>=.88)){
+    return rare[Math.floor((ordinary.length?(sample-.88)/.12:sample)*rare.length)];
+  }
+  return ordinary[Math.floor(sample/(rare.length?.88:1)*ordinary.length)];
+}
+function playableEvolution(id){
+  return ['growlithe','joltik','piplup'].includes(pokemon[id].evolvesFrom);
 }
 function beginBattle(s,type,rng=Math.random) {
   pruneUnavailableCards(s);
   const count=enemyCount(s.floor,type,rng());
   const wild=wildRoster.map(([id])=>id);
   const alphaFight=type==='boss'||type==='trainer';
-  const alphaPool=wild.filter(id=>!s.party.some(mon=>mon.id===id));
-  const lineup=[randomWild(alphaFight&&alphaPool.length?alphaPool:wild,alphaFight?11:s.floor,rng)];
-  while(lineup.length<count) {
-    const candidates=wild.filter(id=>!lineup.includes(id));
-    lineup.push(candidates[Math.floor(rng()*candidates.length)]);
+  const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>s.floor>=8||!playableEvolution(id));
+  const lineup=[];
+  while(lineup.length<count){
+    let base=wild.filter(id=>!lineup.includes(id));
+    let advanced=evolved.filter(id=>!lineup.includes(id));
+    if(alphaFight&&lineup.length===0){
+      const available=id=>!s.party.some(mon=>mon.id===id);
+      if(base.some(available)){base=base.filter(available);advanced=advanced.filter(available);}
+    }
+    if(s.floor<2&&lineup.length===0)base=base.filter(id=>enemies[id].hp<=48);
+    lineup.push(randomWild(base,advanced,s.floor,rng));
   }
   const pack=lineup.map((id,index)=>{
     const template=enemies[id];
@@ -1123,7 +1201,7 @@ function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
   if(action.kind!=='move')return action;
   const move=cards[action.move];
   const ally=enemyTarget(s,enemy);
-  const value=(move.damage||0)+(enemy.alpha&&move.damage?2:0)+(move.bonus&&(ally?.burn||ally?.weak)?move.bonus:0);
+  const value=moveDamage(move,enemy,ally)+(enemy.alpha&&move.damage?2:0);
   return {...action,kind:move.damage?'attack':'move',value,move:action.move};
 
 }
@@ -1182,6 +1260,13 @@ function cardActor(s,card,slot,enemySlot){
 function hasAllyEffect(card){
   return !card.rosterMove&&['heal','dodge','reduction','strength'].some(key=>card[key]>0);
 }
+function moveDamage(move,actor,target){
+  return (move.damage||0)
+    +(move.bonus&&(target?.burn||target?.weak)?move.bonus:0)
+    +(move.weakBonus&&target?.weak?move.weakBonus:0)
+    +(move.lowTargetBonus&&target&&target.hp*2<=target.maxHp?move.lowTargetBonus:0)
+    +(move.lowActorBonus&&actor.hp*2<=actor.maxHp?move.lowActorBonus:0);
+}
 function attackDamage(actor,n){return Math.max(0,Math.floor((n+(actor.strength||0))*((actor.weak||0)>0?.75:1)));}
 function typeMatchup(target,type){
   const profile=pokemon[target.id]??enemies[target.id]??target;
@@ -1195,7 +1280,7 @@ function typedDamage(target,damage,type){
 function previewAttack(target,actor,value,move){
   const damage=typedDamage(target,attackDamage(actor,value),move?.type??actor.type);
   const hits=damage>0?Math.max(0,(move?.hits||1)-(target.dodge||0)):0;
-  return Math.min(target.hp,hits*incomingDamage({...target,dodge:0},damage));
+  return Math.min(target.hp,hits*(move?.pierce?damage:incomingDamage({...target,dodge:0},damage)));
 }
 function incomingDamage(target,n){return target.dodge>0&&n>0?0:Math.max(0,n-(target.reduction||0));}
 function resolveHit(target,n,ignoreReduction=false){if(n<=0)return 0;if(target.dodge>0){target.dodge--;return 0;}const damage=Math.min(target.hp,Math.max(0,n-(ignoreReduction?0:target.reduction||0)));target.hp-=damage;return damage;}
@@ -1304,14 +1389,12 @@ function play(s,index,actorSlot,allySlot,enemySlot){
     const compoundEyes=first&&actor.id==='joltik';
     const targets=card.aoe?c.enemies.filter((target,i)=>living(target)&&(card.allLanes||inReach(s.party,slot,c.enemies.length,i))):[enemy];
     for(const target of targets){
-      const raw=attackDamage(actor,card.damage+(actor.alpha?2:0)+(compoundEyes?2:0)+(card.bonus&&(target.burn||target.weak)?card.bonus:0))+(first&&actor.id==='pikachu'?2:0);
+      const raw=attackDamage(actor,moveDamage(card,actor,target)+(actor.alpha?2:0)+(compoundEyes?2:0))+(first&&actor.id==='pikachu'?2:0);
       let damage=0;
-      for(let hit=0;hit<(card.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,raw,card.type),compoundEyes);
+      for(let hit=0;hit<(card.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,raw,card.type),compoundEyes||card.pierce);
       log(s,actor.name+' uses '+card.name+' for '+damage+' damage to '+(target.label||target.name)+'.');
-      if(card.allLanes&&card.weak&&living(target)){
-        target.weak+=card.weak;
-        log(s,(target.label||target.name)+' gains '+card.weak+' Weak.');
-      }
+      if(card.aoe&&living(target))applyMoveDebuffs(s,target,card);
+
     }
     if(first&&actor.id==='growlithe'){
       const before=actor.hp;
@@ -1322,9 +1405,9 @@ function play(s,index,actorSlot,allySlot,enemySlot){
 
   }
   for(const key of ['dodge','reduction','strength']) ally[key]+=card[key]||0;
-  enemy.burn+=card.burn||0;
-  enemy.weak+=(card.allLanes?0:card.weak||0)+(enemy.burn?card.burnWeak||0:0);
+  if(!card.aoe)applyMoveDebuffs(s,enemy,card);
   if(card.temp) grantTemporaryStrength(actor,card.temp);
+  if(card.loseReduction)actor.reduction=Math.max(0,actor.reduction-card.loseReduction);
   if(card.teamStrength) for(const member of s.party.filter(living))grantTemporaryStrength(member,card.teamStrength);
   actor.hp=Math.max(0,actor.hp-(card.recoil||0));
   applyWeak(s,actor,card.selfWeak);
@@ -1339,14 +1422,26 @@ function play(s,index,actorSlot,allySlot,enemySlot){
       if(member.hp>before)log(s,member.name+' restores '+(member.hp-before)+' HP.');
     }
   }
-  for(const [key,label,target] of [['burn','Burn',enemy],['weak','Weak',enemy],['dodge','Dodge',ally],['reduction','Damage Reduction',ally],['strength','Strength',ally]]){
-    if(card[key]&&!(key==='weak'&&card.allLanes)) log(s,(target.label||target.name)+' gains '+card[key]+' '+label+'.');
+  for(const [key,label,target] of [['dodge','Dodge',ally],['reduction','Damage Reduction',ally],['strength','Strength',ally]]){
+    if(card[key]) log(s,(target.label||target.name)+' gains '+card[key]+' '+label+'.');
   }
   c.energy+=card.energy||0;
   if(card.draw) draw(s,card.draw);
   (card.exhaust?c.exhaust:c.discard).push(id);
   check(s);
   return true;
+}
+function applyMoveDebuffs(s,target,card){
+  if(!living(target))return;
+  const weak=(card.weak||0)+(target.burn?card.burnWeak||0:0);
+  if(card.burn){
+    target.burn+=card.burn;
+    log(s,(target.label||target.name)+' gains '+card.burn+' Burn.');
+  }
+  if(weak){
+    applyWeak(s,target,weak);
+    log(s,(target.label||target.name)+' gains '+weak+' Weak.');
+  }
 }
 function applyWeak(s,target,amount){
   if(!amount||!living(target))return;
@@ -1393,11 +1488,8 @@ function endTurn(s,onAttack,onSwap){
       const before=ally.hp;
       const move=cards[action.move];
       let damage=0;
-      for(let hit=0;hit<(move?.hits||1)&&living(ally);hit++)damage+=resolveHit(ally,typedDamage(ally,attackDamage(enemy,action.value),move?.type??enemy.type));
-      if(move&&living(ally)){
-        ally.burn+=move.burn||0;
-        applyWeak(s,ally,move.weak);
-      }
+      for(let hit=0;hit<(move?.hits||1)&&living(ally);hit++)damage+=resolveHit(ally,typedDamage(ally,attackDamage(enemy,action.value),move?.type??enemy.type),move?.pierce);
+      if(move)applyMoveDebuffs(s,ally,move);
       onAttack?.({enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(ally),before,after:ally.hp,damage});
       log(s,(enemy.label||enemy.name)+(action.move?' uses '+cards[action.move].name+' for ':' deals ')+damage+' damage to '+ally.name+'.');
     }
@@ -1408,6 +1500,9 @@ function endTurn(s,onAttack,onSwap){
       if(move.heal)heal(enemy,move.heal);
       if(move.reduction)enemy.reduction+=move.reduction;
       if(move.temp)grantTemporaryStrength(enemy,move.temp);
+      if(move.loseReduction)enemy.reduction=Math.max(0,enemy.reduction-move.loseReduction);
+      if(move.recoil)enemy.hp=Math.max(0,enemy.hp-move.recoil);
+      if(move.selfWeak)applyWeak(s,enemy,move.selfWeak);
       if(!move.damage)log(s,enemy.name+' uses '+move.name+'.');
     }
     if(action.kind==='reduction') enemy.reduction+=action.value;
@@ -1812,7 +1907,7 @@ function fighter(mon,index,enemy,position,count){
   return `<div class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}"></button>
     ${enemy?`<button type="button" class="unit-intent" data-intent="${index}" aria-label="Explain ${label}'s next action" aria-expanded="false">${intent}</button>`:''}
-    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
+    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}${profile.evolvesFrom?'<span class="evolved-mark" title="Evolved from '+pokemon[profile.evolvesFrom].name+'">Evolved</span>':''}</span>
     <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${mon.id==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':mon.id==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance)}</span>
   </div>`;
 }
@@ -2027,8 +2122,9 @@ function previewCard(element,drop){
   const damagePreview=(target,next)=>{
     const multiplier=game.typeMatchup(target,card.type);
     const matchup=multiplier>1?' · Weakness':multiplier<1?' · Resistance':'';
-    const weak=card.allLanes&&next.weak>target.weak?' · +'+(next.weak-target.weak)+' Weak':'';
-    return (target.label||target.name)+' '+(target.hp-next.hp)+' HP damage'+matchup+weak+(next.dodge<target.dodge?' (Dodged)':'');
+    const weak=next.weak>target.weak?' · +'+(next.weak-target.weak)+' Weak':'';
+    const burn=next.burn>target.burn?' · +'+(next.burn-target.burn)+' Burn':'';
+    return (target.label||target.name)+' '+(target.hp-next.hp)+' HP damage'+matchup+weak+burn+(next.dodge<target.dodge?' (Dodged)':'');
   };
   if(card.aoe)for(const [slot,opponent] of state.combat.enemies.entries()){
     if(slot===enemyIndex||!game.living(opponent))continue;
@@ -2040,19 +2136,16 @@ function previewCard(element,drop){
     mark('target',enemyIndex,enemy,predicted.hp);
     const name=enemy.label||enemy.name;
     if(card.damage)changes.push(damagePreview(enemy,predicted));
-    if(card.burn)changes.push(name+' +'+card.burn+' Burn');
-    if(card.weak&&!card.allLanes)changes.push(name+' +'+card.weak+' Weak');
+    if(!card.damage&&predicted.weak>enemy.weak)changes.push(name+' +'+(predicted.weak-enemy.weak)+' Weak');
   }
   for(const [slot,ally] of state.party.entries()){
     const next=simulation.party[slot];
-    const recipient=drop?.ally===undefined?actor:state.party[drop.ally];
-    const healing=Math.min(ally.maxHp-ally.hp,(card.heal&&ally===recipient?card.heal:0)+(game.living(ally)?card.healAll||0:0)+
-      (card.damage&&ally===actor&&actor.id==='growlithe'&&!state.combat.attackedBy.includes(slot)?2:0));
-    if(healing>0||card.heal&&ally===recipient){
-      mark('switch',slot,ally,ally.hp+healing);
-      changes.push(ally.name+' +'+healing+' HP');
+    const delta=next.hp-ally.hp;
+    if(delta){
+      mark('switch',slot,ally,next.hp);
+      changes.push(ally.name+' '+(delta>0?'+':'')+delta+' HP');
     }
-    for(const [key,label] of [['dodge','Dodge'],['reduction','Damage Reduction'],['strength','Strength'],['burn','Burn']]){
+    for(const [key,label] of [['dodge','Dodge'],['reduction','Damage Reduction'],['strength','Strength'],['burn','Burn'],['weak','Weak']]){
       if(next[key]>ally[key]){
         mark('switch',slot,ally,ally.hp);
         changes.push(ally.name+' +'+(next[key]-ally[key])+' '+label);
@@ -2512,7 +2605,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeStatus(
 globalThis.addEventListener?.('resize',closeStatus);
 globalThis.addEventListener?.('scroll',closeStatus,true);
 
-const dexIds=wildRoster.map(([id])=>id);
+const dexIds=[...wildRoster,...evolvedRoster].map(([id])=>id);
 const dexTypes=[...new Set(dexIds.map(id=>pokemon[id].type))];
 const dexView={query:'',type:'',status:''};
 function dexGallery(){
@@ -2546,7 +2639,7 @@ function dexDetails(id){
     return '<li><b>'+move.name+'</b> · '+move.cost+' Energy'+(label?' · '+label:'')+'<br>'+move.text+'</li>';
   };
   return '<h2>'+mon.name+'</h2><div class="dex-detail">'+art(mon.number)+'<div><p>'+mon.type+' · '+mon.hp+' base max HP</p>'+
-    '<p>'+matchupLabel(mon)+'</p><p><b>Passive</b> '+(mon.ability?mon.ability+' · '+mon.description:'None')+'</p><p>'+stats.caught+' caught · '+stats.defeated+
+    (mon.evolvesFrom?'<p>Evolved from '+pokemon[mon.evolvesFrom].name+'</p>':'')+'<p>'+matchupLabel(mon)+'</p><p><b>Passive</b> '+(mon.ability?mon.ability+' · '+mon.description:'None')+'</p><p>'+stats.caught+' caught · '+stats.defeated+
     ' defeated · '+stats.wins+' successful runs survived · '+stats.alphaCaught+' Alphas caught</p></div></div>'+
     '<h3>Moves</h3><ul class="dex-moves">'+mon.moves.map(id=>move(id,'')).join('')+move(mon.signature,'Signature')+
     (stats.alphaCaught?move(alphaCards[mon.type],'Alpha'):'')+'</ul>'+button('Back to Pokédex','dex');
