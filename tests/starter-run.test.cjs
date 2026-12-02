@@ -21,7 +21,7 @@ function loadGame() {
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 }
   });
-  return { ...result, click };
+  return { ...result, click, html: () => root.innerHTML };
 }
 
 function defeatAlpha(game, run, floor) {
@@ -114,3 +114,20 @@ for (const [floor, type, divisor] of [[1, 'wild', 2], [6, 'trainer', 4]]) {
     assert.equal((combat.captures?.[0] ?? run.party[1])?.maxHp, originalMax);
   });
 }
+
+test('the route screen shows the party and uses map nodes as the only route controls', () => {
+  const { click, html } = loadGame();
+  click('builder');
+  click('launch');
+  assert.match(html(), /class="layout route-screen-layout"/);
+  assert.match(html(), /Choose your route/);
+  assert.match(html(), /Your companions/);
+  assert.match(html(), /Growlithe/);
+  assert.match(html(), /68\/68 HP/);
+  assert.match(html(), /aria-label="Floor 12:/);
+  assert.doesNotMatch(html(), /<aside class="sidebar"|route-quick-picks/);
+  const open = html().match(/<button class="ascent-node [^"]* open"[^>]*data-action="(node:\d+)"/);
+  assert.ok(open);
+  click(open[1]);
+  assert.match(html(), /class="layout battle-layout"/);
+});
