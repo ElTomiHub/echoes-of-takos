@@ -147,7 +147,7 @@
 .formation .unit-plate{position:relative;padding-inline:13px;padding-bottom:9px}
 .formation .unit-plate>.unit-affinity{position:absolute;width:22px;height:22px}
 .formation .unit-plate>.unit-affinity svg{width:13px;height:13px}
-.formation .unit-plate>.unit-status{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:nowrap;gap:3px;width:max-content;pointer-events:none}
+.formation .unit-plate>.unit-status{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:nowrap;gap:3px;width:max-content;pointer-events:none}
 .formation .unit-plate>.unit-status:empty{display:none}
 .formation .unit-status .unit-status-chip{min-width:22px;min-height:20px;padding:2px 3px}
 .formation .unit-status-chip svg{width:11px;height:11px}
@@ -162,6 +162,9 @@
 .unit-affinity[data-affinity-type="Dark"]{--affinity-color:#af9ce6}
 .unit-affinity[data-affinity-type="Dragon"]{--affinity-color:#eac36f}
 .unit-affinity[data-affinity-type="Incolor"]{--affinity-color:#ece5d5}
+
+.tactile-card .type-seal .energy-symbol{width:17px;height:17px}
+.tactile-card .card-art .energy-symbol{width:36px;height:36px;max-height:70%;filter:drop-shadow(0 0 8px var(--element))}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1588,24 +1591,6 @@ function button(label,action,cls='',disabled=false){return `<button class="${cls
 function health(p){return `<div class="health-label"><span>♥ HP</span><b>${p.hp}<small> / ${p.maxHp}</small></b></div><div class="health"><i style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></i></div>`;}
 function statuses(p){return `<div class="statuses">${p.dodge?`<span title="Each token negates one attack hit. Lasts until consumed or battle ends. Burn does not consume Dodge.">◌ ${p.dodge} Dodge</span>`:''}${p.reduction?`<span title="Subtract this amount from each attack hit after Weak. Expires at your next turn; not spent on hit. Does not reduce Burn.">◆ ${p.reduction} Damage Reduction</span>`:''}${p.burn?`<span class="burn" title="End of turn: take damage equal to Burn, then reduce it by 1. Ignores Dodge and Damage Reduction.">♨ ${p.burn} Burn</span>`:''}${p.weak?`<span title="Attacks deal 25% less damage. Decreases after acting.">◒ ${p.weak} Weak</span>`:''}${p.strength?`<span title="Adds damage to every attack this battle.">✦ ${p.strength} Strength</span>`:''}</div>`;}
 
-const moveShapes={
- Fire:'<path d="M52 56C31 54 27 43 36 32c3 5 5 7 8 8-3-13 7-24 13-32-1 13 11 19 12 32 9-4 9-10 10-13 14 20 0 30-15 30Z"/><path d="M54 54c-7-4-4-11 2-17 1 7 11 9 7 17" fill="#fff1b8" stroke="none"/>',
- Water:'<path d="M11 45c21 8 27-23 49-23 15 0 26 9 26 19-9-9-20-5-17 3 5 11 24 9 39 5M12 54c21 7 35-13 52-9 5 12 23 13 43 8" fill="none" stroke-width="5"/><path d="M59 12q8 10 0 12-8-2 0-12Z"/>',
- Grass:'<path d="M34 45Q23 18 70 12 75 43 34 45ZM60 48Q69 27 99 28 93 49 60 48Z"/><path d="M26 55 62 20M53 55l35-20" fill="none" stroke-width="3"/>',
- Thunder:'<path d="M62 5 35 36h22l-7 22 37-34H64l9-19Z"/><path d="m18 45 9-9m65 5 13-10M29 17l9 4" fill="none" stroke-width="3"/>',
- Dark:'<path d="M71 8C49 13 43 42 73 49 51 67 29 49 33 30 36 13 53 5 71 8Z"/><path d="m81 19 4 8 8 2-8 4-4 8-3-8-8-4 8-2Z"/>',
- Psychic:'<g fill="none" stroke-width="3"><ellipse cx="60" cy="33" rx="45" ry="21"/><ellipse cx="60" cy="33" rx="33" ry="15"/><ellipse cx="60" cy="33" rx="19" ry="8"/></g><circle cx="60" cy="33" r="5"/>',
- Steel:'<path d="m60 8 26 9-4 23q-9 13-22 17-15-5-22-17l-4-23Z"/><path d="M60 15v35m-18-26 18-6 18 6" fill="none" stroke="#fff" stroke-opacity=".7"/>',
- Incolor:'<path d="m25 47 39-33-13 23 24-12-22 26m17-5 23-20" fill="none" stroke-width="6"/><circle cx="92" cy="14" r="3"/>',
- Dragon:'<path d="M25 49 46 20 44 9l13 10 11-8 2 14 18 8-11 8-16-4-10 17Z"/><path d="m69 31 8 1m24-15 8-7m-11 26 12 2" fill="none" stroke="#fff0b2" stroke-width="3"/>',
- Fight:'<path d="m43 47-10-15 3-12 9-4 9 1 7-5 10 4 8 1 7 8-3 13-13 14Z"/><path d="m48 20 2 10m10-11 1 11m11-9-1 9m-4 12-16-5m-27 6-9 6m79-29 10-5" fill="none" stroke="#fff1db" stroke-width="2"/>',
- Potion:'<path d="M53 10h14v13l12 12v16q-19 10-38 0V35l12-12Z"/><path d="M48 9h24v7H48z" fill="#f5d8a3"/><path d="M47 39q12 6 26 0v9q-13 6-26 0Z" fill="#eefbd7"/><path d="M60 39v10m-5-5h10" stroke="#294c51" fill="none"/>',
- Ball:'<circle cx="60" cy="33" r="22" fill="#fff1d9"/><path d="M38 33a22 22 0 0 1 44 0Z" fill="#ed655c"/><path d="M38 33h44" stroke="#162030" stroke-width="5"/><circle cx="60" cy="33" r="7" fill="#fff" stroke="#162030" stroke-width="3"/>'
-};
-function moveArt(key){
- const shape=moveShapes[key]||moveShapes.Incolor;
- return '<svg viewBox="0 0 120 64" class="move-illustration" aria-hidden="true"><g fill="none" stroke="currentColor" opacity=".25"><ellipse cx="60" cy="33" rx="53" ry="26"/><path d="M6 32h108M60 3v58M15 9l90 49m0-49L15 58"/></g><g fill="currentColor" stroke="currentColor" stroke-linejoin="round">'+shape+'</g></svg>';
-}
 function card(id,index=null,draftTile=false){
  const c=cards[id], inHand=index!==null;
  const chosen=inHand&&index===(pendingCast?.index??tapCardIndex);
@@ -1615,12 +1600,12 @@ function card(id,index=null,draftTile=false){
  const owner=pokemon[c.owner];
  const footer=c.alphaOnly?'Alpha '+c.type:owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
  const tag=draftTile?'div':'button';
- const artKey=c.capture?'Ball':c.heal&&!c.damage?'Potion':c.type;
+ const effect=c.text.replace(/([.!?])\s+(?=\S)/,'$1<br>').replace(/\b(\d+|Burn|Weak|Dodge|Strength|Exhaust)\b/g,'<strong>$1</strong>');
  return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${['Signature','Alpha'].includes(c.kind)?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs} ${reason?`title="${reason}"`:''}>
-   <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${moveArt(c.type)}</span>
+   <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${c.type}">${energySymbol(c.type)}</span>
    <span class="card-name">${c.name}</span>
-   <span class="card-art">${moveArt(artKey)}<span class="card-kind">${c.type} · ${c.kind}</span></span>
-   <span class="card-effect">${c.text.replace(/\b(\d+|Burn|Weak|Dodge|Strength|Exhaust)\b/g,'<strong>$1</strong>')}</span>
+   <span class="card-art">${energySymbol(c.type)}<span class="card-kind">${c.kind}</span></span>
+   <span class="card-effect">${effect}</span>
    <span class="card-footer">${owner?`<img class="card-owner-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${owner.number}.png" alt="" loading="lazy" onerror="this.hidden=true">`:''}<span>${footer}${draftTile?' · '+c.draftPts+' pt':''}${reason?`<small>${reason}</small>`:''}</span></span>
  </${tag}>`;
 }
@@ -1770,15 +1755,18 @@ function matchupLabel(mon){
   return 'Weak to '+profile.weakness+(profile.resistance?' · Resists '+profile.resistance:'');
 }
 const affinityIcons={"Fire":"<path fill=\"currentColor\" d=\"M13 2c1 5-4 5-3 9-2-1-3-3-3-4-4 5-4 10 0 13 5 4 13 1 13-5 0-4-3-7-5-9 1 4-1 5-2 5 2-4 1-7 0-9Z\"/>","Water":"<path fill=\"currentColor\" d=\"M19 2C9 5 4 11 4 16a8 8 0 0 0 16 0c0-5-5-5-4-9l3-5Z\"/>","Grass":"<path fill=\"currentColor\" d=\"M20 3C9 3 4 8 4 15c0 3 2 5 5 5l3-5-5-1 1-2 5 1 3-4 1 1-3 5 4-1v2l-5 1-3 5c9-2 13-9 10-19Z\"/>","Thunder":"<path fill=\"currentColor\" d=\"M14 1 4 14h7l-2 9 11-14h-7Z\"/>","Psychic":"<path fill=\"currentColor\" d=\"M1 12q11-13 22 0Q12 25 1 12Zm3 0q8 8 16 0Q12 4 4 12Zm4 0a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z\"/>","Fight":"<path fill=\"currentColor\" d=\"M3 11h4V5h3v7h2V3h3v9h2V5h3v7l-2 8H7l-5-5v-3Z\"/>","Steel":"<path fill=\"currentColor\" d=\"M4 5h7L8 8H5l-2 4-2-3Zm9 0h7l3 4-2 3-2-4h-3Zm8 9 2 3-3 4h-6l2-3h3ZM3 14l2 4h3l2 3H4l-3-4ZM9 9h6l2 4-5 6-5-6Z\"/>","Dark":"<path fill=\"currentColor\" d=\"M12 2a10 10 0 1 0 10 10c0-2-1-5-3-7 1 5-4 8-8 6C7 9 8 4 12 2Z\"/>","Dragon":"<path fill=\"currentColor\" d=\"M22 5C12 2 3 7 3 13c0 6 7 9 13 8l-5-5 6 3-2-5 5 1-3-5 5-2Z\"/>","Incolor":"<path fill=\"currentColor\" d=\"m12 1 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z\"/>"};
+function energySymbol(type){
+  const icon=affinityIcons[type]??'<path fill="currentColor" d="M5 11h14v2H5z"/>';
+  return '<svg class="energy-symbol" viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>';
+}
 function affinityBadge(kind,type){
   const label=kind==='type'?'Type: '+type:kind==='weakness'?'Weakness: '+type:type?'Resistance: '+type:'No resistance';
   const description=kind==='type'?'This Pokémon is '+type+' type.':
     kind==='weakness'?type+' attacks deal 50% more damage.':
     type?type+' attacks deal 25% less damage.':'This Pokémon has no elemental resistance.';
-  const icon=affinityIcons[type]??'<path fill="currentColor" d="M5 11h14v2H5z"/>';
   return '<button type="button" class="unit-affinity unit-affinity--'+kind+'" data-affinity="'+label+
     '" data-affinity-type="'+(type??'')+'" data-affinity-description="'+description+'" aria-label="'+label+
-    '" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></button>';
+    '" aria-expanded="false">'+energySymbol(type)+'</button>';
 }
 function fighter(mon,index,enemy,position,count){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
@@ -2467,7 +2455,7 @@ function showStatus(chip,pinned=false){
   const heading=document.createElement('strong');
   heading.textContent=affinity||(enemy?(enemy.label||enemy.name)+' · Next action':status.label+' · '+stacks);
   const description=document.createElement('span');
-  description.textContent=affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy)+'. This is the planned action for the enemy turn. The target or damage can change if the battlefield changes.':status.text(stacks,Number(chip.dataset.temp));
+  description.textContent=affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy):status.text(stacks,Number(chip.dataset.temp));
   popup.append(heading,description);
   document.body.append(popup);
   const anchor=chip.getBoundingClientRect(),box=popup.getBoundingClientRect();
