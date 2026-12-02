@@ -277,6 +277,65 @@
  .lobby-art{width:min(220px,70%);margin:auto}
  .lobby-tile{font-size:10px;min-height:64px}
 }
+
+.starter-select-page{padding-top:clamp(14px,3vw,34px)}
+.starter-page-title{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.starter-page-title h1{margin:0;font-size:clamp(23px,3.7vw,44px);line-height:1.1}
+.starter-page-title button{padding:7px 10px}
+.starter-selection{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(240px,1fr);gap:12px}
+.starter-profile,.starter-roster{min-width:0;background:#111e2e;border:1px solid #344357;border-radius:12px}
+.starter-profile{overflow:hidden}
+.starter-profile-banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,.75fr) minmax(126px,.87fr);gap:8px;align-items:center;min-height:151px;padding:13px 15px;
+  background:radial-gradient(ellipse at 48% 79%,color-mix(in srgb,var(--starter-accent) 26%,transparent),transparent 53%),linear-gradient(135deg,#27354a,#141f31 70%);
+  border-bottom:1px solid #405168}
+.starter-identity{min-width:0}
+.starter-identity h2{font:800 clamp(22px,4vw,46px)/1 Manrope,sans-serif;color:#fff;letter-spacing:-.045em;margin:7px 0;overflow-wrap:anywhere}
+.starter-element{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--starter-accent);font-weight:700}
+.starter-element svg{width:15px;height:15px}
+.starter-profile-art{display:grid;place-items:center;position:relative;isolation:isolate;height:126px;min-width:0}
+.starter-profile-art:before{content:"";position:absolute;width:90%;height:22%;bottom:4px;z-index:-1;border-radius:50%;border:1px solid var(--starter-accent);background:#101727a3}
+.starter-profile-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 6px #0008)}
+.starter-history{padding:9px 10px;background:#0d1827e8;border:1px solid #4a5a6e;border-radius:9px}
+.starter-history h3,.starter-roster h2{font-size:13px;margin:0 0 7px;color:#ffe0a3}
+.starter-history dl,.starter-history dd{margin:0}
+.starter-history dl{display:grid;gap:5px}
+.starter-history dl>div{display:flex;gap:4px;align-items:baseline;justify-content:space-between}
+.starter-history dt{font-size:11px;color:#c4cfdf}
+.starter-history dd{font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.starter-moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}
+.starter-moves>div{padding:7px 9px;border:1px solid #354457;border-radius:7px;background:#0f1928}
+.starter-moves span,.starter-moves b{display:block}
+.starter-moves span{color:var(--starter-accent);font-size:10px}
+.starter-moves b{font-size:13px}
+.starter-moves p{margin:2px 0 0;color:#c8d2e1;font-size:11px;line-height:1.35}
+.starter-roster{padding:11px}
+.starter-roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,68px),1fr));gap:7px;max-height:278px;overflow:auto;padding:3px}
+.starter-option{display:grid;grid-template-rows:55px auto auto;justify-items:center;align-items:center;gap:2px;min-width:0;padding:3px 3px 6px;
+  border:1px solid #48576a;background:#192638;color:#fff;border-radius:8px}
+.starter-option[aria-pressed=true]{border-color:var(--starter-accent);background:#28374c;box-shadow:inset 0 -2px var(--starter-accent)}
+.starter-option b{font-size:11px;overflow-wrap:anywhere}
+.starter-option small{font-size:9px;color:var(--starter-accent)}
+.starter-option-art{display:grid;place-items:center;width:100%;height:55px}
+.starter-option-art img{height:100%;width:100%;object-fit:contain}
+.starter-deck-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:12px 0 8px;padding:7px 10px;border:1px solid #344357;border-radius:9px;background:#111e2e}
+.starter-select-page .starter-deck-bar .builder-badges,.starter-select-page .starter-deck-bar .builder-actions{margin:0}
+.starter-select-page .starter-deck-bar button{min-height:36px;padding:6px 10px;font-size:13px}
+@media(max-width:820px){
+ .starter-selection{grid-template-columns:minmax(0,1fr)}
+ .starter-roster{grid-row:1}
+ .starter-roster-grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));max-height:170px}
+}
+@media(max-width:480px){
+ .starter-profile-banner{grid-template-columns:minmax(0,1fr) 100px;gap:2px;padding:8px 10px}
+ .starter-profile-art{height:83px}
+ .starter-history{grid-column:1/-1;padding:6px 8px;margin-top:5px}
+ .starter-history dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .starter-history dl>div{flex-direction:column;gap:0}
+ .starter-roster-grid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));max-height:145px}
+ .starter-option{grid-template-rows:38px auto auto}
+ .starter-option-art{height:38px}
+ .starter-moves{gap:5px}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1195,12 +1254,27 @@ function start(id='growlithe',deck=getDefaultStarterDeck(id)){
   if(!deck.every((card,index)=>canAddStarterCard(card,id,deck.slice(0,index))))return;
   const s=fresh();
   s.party=[makeMon(id)];
+  s.runStarter=id;
   s.deck=[...deck];
   s.route=generateRoute();
   s.phase='map';
   return s;
 }
 
+function recordStarterRun(s){
+  if(!s.runStarter)return;
+  s.dex??={wins:0,species:{}};
+  s.dex.starterRuns??={};
+  const stats=s.dex.starterRuns[s.runStarter]??={runs:0,wins:0,bestFloor:0};
+  stats.runs++;
+  stats.bestFloor=Math.max(stats.bestFloor,1);
+}
+function updateStarterRunStats(s,won=false){
+  const stats=s.dex?.starterRuns?.[s.runStarter];
+  if(!stats)return;
+  stats.bestFloor=Math.max(stats.bestFloor,Math.min(floors.length,s.floor+1));
+  if(won&&!s.starterRunWon){stats.wins++;s.starterRunWon=true;}
+}
 function log(s,t){s.log=[t,...s.log].slice(0,120);}
 function statuses(o){o.dodge=0;o.reduction=0;o.burn=0;o.weak=0;o.strength=0;o.tempStrength=0;}
 function draw(s,n){for(let i=0;i<n;i++){if(!s.combat.draw.length){s.combat.draw=shuffle(s.combat.discard);s.combat.discard=[];}if(!s.combat.draw.length)break;s.combat.hand.push(s.combat.draw.pop());}}
@@ -1289,7 +1363,7 @@ function beginBattle(s,type,rng=Math.random) {
     return mon;
   });
   s.party.forEach(statuses);
-  s.combat={enemies:pack,target:0,draw:shuffle(s.deck,rng),hand:[],discard:[],exhaust:[],energy:3,turn:1,attackedBy:[],partyOrder:s.party.map(mon=>mon.id)};
+  s.combat={enemies:pack,target:0,draw:shuffle(s.deck,rng),hand:[],discard:[],exhaust:[],energy:3,turn:1,attackedBy:[],partyOrder:s.party.map(mon=>mon.uid??mon.id)};
   s.log=[];
   s.phase='combat';
   turnStart(s);
@@ -1420,13 +1494,11 @@ function check(s){
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
   s.history.push({floor:s.floor,type:s.node});
   const needsCaptureChoice=s.party.length+(c.captures?.length||0)>3;
-  if(needsCaptureChoice&&c.partyOrder){
-    s.party=c.partyOrder.map(id=>s.party.find(mon=>mon.id===id)).filter(Boolean);
-    delete c.partyOrder;
-  }
+  if(needsCaptureChoice)restorePartyOrder(s);
   if(s.floor===11){
     for(const mon of s.party.filter(living))dexEntry(s,mon.id).wins++;
     s.dex.wins++;
+    updateStarterRunStats(s,true);
     if(needsCaptureChoice)fillCaptureSlots(s);
     else collectCaptures(s);
     if(needsCaptureChoice)s.phase='capture';
@@ -1823,9 +1895,15 @@ function resolveCapture(s,slot){
   }
   return true;
 }
-function collectCaptures(s){
+function restorePartyOrder(s){
   const order=s.combat?.partyOrder;
-  if(order)s.party=order.map(id=>s.party.find(mon=>mon.id===id)).filter(Boolean);
+  if(!order)return;
+  const ordered=order.map(id=>s.party.find(mon=>mon.uid===id)||s.party.find(mon=>mon.id===id)).filter(Boolean);
+  s.party=[...new Set([...ordered,...s.party])];
+  delete s.combat.partyOrder;
+}
+function collectCaptures(s){
+  restorePartyOrder(s);
   for(const caught of s.combat?.captures??[]){
     addCapture(s,caught);
   }
@@ -1835,6 +1913,7 @@ function advance(s){
   collectCaptures(s);
   pruneUnavailableCards(s);
   s.floor++;
+  updateStarterRunStats(s);
   s.phase=s.floor>=floors.length?'victory':'map';
   delete s.combat;
   delete s.martSold;
@@ -1880,22 +1959,33 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
+return {SAVE_KEY,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
 let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let menuOpen=false;let menuPage='home';let builderOpen=false;let starter='growlithe';
 let draft=game.getDefaultStarterDeck(starter);
 const availableStarters=playableStarterIds;
 const DRAFT_KEY='pokemon-tacos-starter-draft';
+const starterDrafts={};
+function validatedDraft(deck,id){
+  const valid=[];
+  for(const cardId of deck) if(game.canAddStarterCard(cardId,id,valid))valid.push(cardId);
+  return valid;
+}
 try{
   const saved=JSON.parse(localStorage.getItem(DRAFT_KEY));
-  if(availableStarters.includes(saved?.starter)&&Array.isArray(saved.deck)){
+  for(const id of availableStarters){
+    if(Array.isArray(saved?.decks?.[id]))starterDrafts[id]=validatedDraft(saved.decks[id],id);
+  }
+  if(availableStarters.includes(saved?.starter)){
     starter=saved.starter;
-    draft=[];
-    for(const id of saved.deck)if(game.canAddStarterCard(id,starter,draft))draft.push(id);
+    const legacy=Array.isArray(saved.deck)?validatedDraft(saved.deck,starter):null;
+    draft=starterDrafts[starter]??legacy??game.getDefaultStarterDeck(starter);
   }
 }catch{}
 function saveDraft(){
-  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft}));}catch{}
-}let tapCardIndex=null;let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
+  starterDrafts[starter]=[...draft];
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks:starterDrafts}));}catch{}
+}
+let tapCardIndex=null;let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
 const $=document.querySelector('#app');
 const icon=(name)=>({fire:'♨',map:'◇',deck:'▱',heart:'♥',energy:'ϟ',coin:'◈',shield:'⬡'}[name]||name);
 function art(number,cls=''){return `<img class="pokemon-art ${cls}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${number}.png" alt="${Object.values(pokemon).find(p=>p.number===number)?.name||'Opponent Pokémon'}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="art-fallback" hidden>◉</span>`;}
@@ -2225,7 +2315,7 @@ function mainMenu(){
     '</div></div><div class="lobby-art">'+art(58)+art(595)+art(393)+'</div></section>';
 }
 function render(){if(resolvingTurn)return;if(!menuOpen&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const inMenu=menuOpen||state.phase==='setup';const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':state.phase==='combat'?'battle-layout':''}">${inMenu?'':sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!inMenu?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay==='dex'||inMenu&&menuPage==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent], [data-affinity]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'){menuOpen=true;menuPage=arg;builderOpen=false;overlay=null;}else if(action==='builder'){builderOpen=true;menuOpen=true;menuPage='play';}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'){menuOpen=true;menuPage='home';builderOpen=false;overlay=null;}else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;menuPage='home';builderOpen=false;}else if(action==='home'){menuOpen=true;menuPage='home';builderOpen=false;overlay=null;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex'&&(menuOpen||state.phase==='setup')){menuPage='dex';builderOpen=false;overlay=null;}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent], [data-affinity]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'){menuOpen=true;menuPage=arg;builderOpen=false;overlay=null;}else if(action==='builder'){builderOpen=true;menuOpen=true;menuPage='play';}else if(action==='builder-back'){builderOpen=false;}else if(action==='starter-select'&&builderOpen&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'){menuOpen=true;menuPage='home';builderOpen=false;overlay=null;}else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;menuPage='home';builderOpen=false;}else if(action==='home'){menuOpen=true;menuPage='home';builderOpen=false;overlay=null;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex'&&(menuOpen||state.phase==='setup')){menuPage='dex';builderOpen=false;overlay=null;}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};game.recordStarterRun(state);overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='stone-buy'&&state.phase==='mart'){
   const stone=game.stockEvolutionStones(state).find(item=>item.id===arg);
   if(stone&&state.gold>=stone.price&&!state.martSold?.includes(arg)){
@@ -2237,7 +2327,7 @@ else if(action==='stone-buy'&&state.phase==='mart'){
   if(game.buyEvolutionStone(state,overlay.slice(6),arg))overlay=null;
 }else if(action==='milestone-evolve'){
   if(game.resolveMilestoneEvolution(state,arg||undefined))overlay=null;
-}else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+}else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='starter-select')$.querySelector('[data-action="starter-select:'+starter+'"]')?.focus({preventScroll:true});if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -2676,7 +2766,7 @@ document.addEventListener('keydown',event=>{
 
 function launchDraft(){
   const run=game.start(starter,draft);
-  if(run){state={...run,dex:state.dex};builderOpen=false;menuOpen=false;overlay=null;captureMessage='';}
+  if(run){state={...run,dex:state.dex};game.recordStarterRun(state);builderOpen=false;menuOpen=false;overlay=null;captureMessage='';}
 }
 const draftView={query:'',type:'',kind:'',copies:'',sort:'default'};
 function draftSelect(key,label,options){
@@ -2746,9 +2836,42 @@ function loadNamedDeck(){
   saveDraft();
   namedMessage='Deck loaded.';
 }
+function selectStarter(id){
+  if(id===starter)return;
+  starterDrafts[starter]=[...draft];
+  starter=id;
+  draft=[...(starterDrafts[id]??game.getDefaultStarterDeck(id))];
+  draftView.type='';
+  draftView.kind='';
+  namedSlot=0;
+  namedInput=slotDeck()?.name||'';
+  namedMessage='';
+  saveDraft();
+}
+const starterColors={Fire:'#f3a260',Thunder:'#f0d157',Water:'#75c7ff'};
+function starterRoster(){
+  return '<section class="starter-roster" aria-labelledby="starter-roster-title"><h2 id="starter-roster-title">Starter roster</h2><div class="starter-roster-grid">'+
+    availableStarters.map(id=>{
+      const mon=pokemon[id];
+      return '<button type="button" class="starter-option" style="--starter-accent:'+(starterColors[mon.type]||'var(--gold)')+
+        '" data-action="starter-select:'+id+'" aria-pressed="'+(id===starter)+'">'+
+        '<span class="starter-option-art" aria-hidden="true">'+art(mon.number)+'</span><b>'+mon.name+'</b><small>'+mon.type+'</small></button>';
+    }).join('')+'</div></section>';
+}
+function starterProfile(mon){
+  const signature=cards[mon.signature];
+  const stats=state.dex?.starterRuns?.[starter];
+  return '<section class="starter-profile" aria-label="'+mon.name+' starter profile" style="--starter-accent:'+
+    (starterColors[mon.type]||'var(--gold)')+'"><div class="starter-profile-banner"><div class="starter-identity"><span class="starter-element">'+
+    energySymbol(mon.type)+mon.type+'</span><h2>'+mon.name+'</h2></div><div class="starter-profile-art">'+art(mon.number)+'</div>'+
+    '<section class="starter-history" aria-label="'+mon.name+' run history"><h3>Run history</h3><dl><div><dt>Runs started</dt><dd>'+
+    (stats?.runs??0)+'</dd></div><div><dt>Wins</dt><dd>'+(stats?.wins??0)+'</dd></div><div><dt>Best floor</dt><dd>'+
+    (stats?.bestFloor||'—')+'</dd></div></dl></section></div><div class="starter-moves">'+
+    '<div><span>Passive</span><b>'+mon.ability+'</b><p>'+mon.description+'</p></div>'+
+    '<div><span>Signature move</span><b>'+signature.name+'</b><p>'+signature.text+'</p></div></div></section>';
+}
 function starterBuilder(){
   const mon=pokemon[starter];
-  const options=availableStarters.map(id=>'<option value="'+id+'" '+(id===starter?'selected':'')+'>'+pokemon[id].name+' · '+pokemon[id].type+'</option>').join('');
   const tile=id=>{
     const definition=cards[id];
     const count=draft.filter(value=>value===id).length;
@@ -2765,10 +2888,13 @@ function starterBuilder(){
   const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>game.starterCardAllowed(id,starter));
   const matching=filterDraftCards(available);
   const points=game.getStarterDeckPoints(draft);
-  return '<section class="starter-builder gallery-builder"><h1>Build your starter deck</h1><label for="starter-picker">Starter Pokémon</label><select id="starter-picker">'+options+'</select>'+
-    '<p>'+mon.type+' · '+mon.hp+' HP</p><p><b>Passive</b> '+(mon.ability?mon.ability+' · '+mon.description:'None')+'<br><b>Signature</b> '+cards[mon.signature].name+' · '+cards[mon.signature].text+'</p>'+
-    '<div class="builder-badges" aria-live="polite"><b>'+draft.length+' / '+game.MAX_STARTER_CARDS+' cards</b><b>'+points+' / '+game.MAX_STARTER_POINTS+' pts</b></div>'+
-    '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+button('Begin Ascent','launch','primary',!draft.length)+button('Back','builder-back')+'</div>'+
+  return '<section class="starter-builder gallery-builder starter-select-page"><div class="starter-page-title">'+
+    button('← Play Run','builder-back','text-button')+'<h1>Build your starter deck</h1></div>'+
+    '<div class="starter-selection">'+starterProfile(mon)+starterRoster()+'</div>'+
+    '<div class="starter-deck-bar"><div class="builder-badges" aria-live="polite"><b>'+draft.length+' / '+game.MAX_STARTER_CARDS+
+    ' cards</b><b>'+points+' / '+game.MAX_STARTER_POINTS+' pts</b></div>'+
+    '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+
+    button('Begin Ascent','launch','primary',!draft.length)+'</div></div>'+
     namedDeckControls()+
     '<div class="draft-filters"><label>Search cards<input type="search" data-draft-view="query" value="'+draftView.query.replace(/[&<"]/g,ch=>({'&':'&amp;','<':'&lt;','"':'&quot;'}[ch]))+'"></label>'+
     draftSelect('type','Element',[['','All'],...[...new Set(available.map(id=>cards[id].type))].map(x=>[x,x])])+
@@ -2785,13 +2911,7 @@ $.addEventListener('change',event=>{
   if(event.target.dataset.draftView&&event.target.dataset.draftView!=='query'){
     const key=event.target.dataset.draftView;draftView[key]=event.target.value;render();$.querySelector('[data-draft-view='+key+']')?.focus({preventScroll:true});return;
   }
-  if(event.target.id!=='starter-picker'||!availableStarters.includes(event.target.value))return;
-  starter=event.target.value;
-  draftView.type='';draftView.kind='';
-  draft=game.getDefaultStarterDeck(starter);
-  saveDraft();
-  render();
-  $.querySelector('#starter-picker')?.focus();
+
 });
 
 $.addEventListener('input',event=>{
