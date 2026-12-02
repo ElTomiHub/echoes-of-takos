@@ -194,6 +194,65 @@
 .evolution-stone p{font-size:12px;color:var(--muted)}
 .stone-gem{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;color:var(--affinity-color,var(--gold));background:#202d40;border:1px solid currentColor;clip-path:polygon(50% 0,93% 20%,93% 75%,50% 100%,7% 75%,7% 20%)}
 .stone-gem svg{width:24px;height:24px}
+
+.touch-card-effect{display:block;color:var(--text);font-size:11px;margin-top:2px}
+.touch-actions{display:flex;align-items:center;gap:3px;flex-shrink:0}
+@media(max-width:600px) and (orientation:portrait){
+ body:has(.battle-layout)>#app>header{height:38px;justify-content:space-between;gap:4px;padding:0 6px}
+ body:has(.battle-layout) header .brand{gap:0}
+ body:has(.battle-layout) header .brand-mark{font-size:24px}
+ body:has(.battle-layout) header .brand-mark+span,body:has(.battle-layout) header .rank{display:none}
+ body:has(.battle-layout) header nav{display:flex;gap:0;margin:0;padding:0}
+ body:has(.battle-layout) header nav button,body:has(.battle-layout) header .sound-toggle{font-size:10px;padding:5px 3px;white-space:nowrap}
+ body:has(.battle-layout) header .header-meta{display:flex;gap:4px;font-size:10px}
+ .battle-layout>.sidebar{display:none}
+ .battle-layout main{padding:3px 4px 0}
+ .battle-layout main footer{margin-top:12px}
+ .battlefield{height:clamp(286px,49svh,430px);border-radius:9px}
+ .battlefield .battle-heading{padding:5px 8px}
+ .battlefield .battle-heading h1{font-size:14px;line-height:1.15;margin:1px 0}
+ .battlefield .battle-heading .eyebrow{font-size:9px;letter-spacing:.5px}
+ .battlefield .turn-badge{font-size:9px;padding:3px 5px}
+ .battlefield .formation{top:35px;bottom:35px;width:50%}
+ .battlefield .formation .combatant{top:calc(13px + var(--slot)*31%);width:min(119px,77%);left:50%;right:auto;transform:translateX(-50%)}
+ .battlefield .formation .unit-sprite{height:clamp(26px,6svh,49px)}
+ .battlefield .unit-sprite .sprite-bob{height:max(72%,var(--sprite-size,76%))}
+ .battlefield .formation .unit-intent{box-sizing:border-box;width:100%;max-width:none;bottom:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;padding:2px 3px}
+ .battlefield .formation .unit-plate{padding:2px 8px 4px;gap:1px 3px}
+ .battlefield .unit-plate strong,.battlefield .unit-plate .health-label{font-size:9px}
+ .battlefield .unit-plate .health{height:3px}
+ .battlefield .unit-matchup{font-size:8px}
+ .battlefield .evolved-mark{font-size:7px;top:1px}
+ .battlefield .formation .unit-plate>.unit-affinity{width:15px;height:15px}
+ .battlefield .formation .unit-plate>.unit-affinity svg{width:10px;height:10px}
+ .battlefield .formation .unit-plate>.unit-status{top:calc(100% + 3px)}
+ .battlefield .formation .unit-status .unit-status-chip{min-height:13px;min-width:17px;font-size:8px;padding:1px 2px}
+ .battlefield .formation .unit-status-chip svg{width:9px;height:9px}
+ .battle-turn-controls{inset:auto 5px 4px}
+ .battle-turn-controls .dock-energy{display:flex;align-items:center;gap:3px}
+ .battle-turn-controls .energy-orb{width:30px;height:30px;font-size:15px;margin:0}
+ .battle-turn-controls .primary{min-height:34px;padding:3px 8px;font-size:10px}
+ .command-dock{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 3px;margin-top:3px;padding:2px 4px 4px;border-radius:9px}
+ .command-dock .touch-guide{display:flex;min-height:24px;font-size:10px;line-height:1.2;margin:0;padding:1px 2px}
+ .command-dock .touch-guide button{min-height:30px;padding:4px 6px;font-size:10px}
+ .command-dock .touch-card-effect{font-size:10px}
+ .command-dock .card-preview{display:none}
+ .command-dock .hand{grid-area:2/1/3/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:58px;
+   gap:4px;padding:4px 2px;max-height:128px;overflow:auto;scroll-snap-type:none}
+ .command-dock .hand .game-card.tactile-card{display:grid;grid-template-rows:24px 1fr;place-items:center;align-content:stretch;
+   width:100%;min-height:0;height:100%;margin:0;padding:3px 2px;gap:0;overflow:visible;touch-action:manipulation}
+ .command-dock .game-card .card-name{width:100%;font-size:9px;line-height:1.1;padding:0;margin:0;min-height:0;background:none;border:0;white-space:normal;overflow-wrap:anywhere}
+ .command-dock .game-card .card-art{height:auto;width:100%;min-height:0;margin:0;border:0;background:none}
+ .command-dock .game-card .card-art .energy-symbol{width:18px;height:18px}
+ .command-dock .game-card .cost{top:-3px;left:-2px;width:16px;height:16px;font-size:9px;border-width:1px}
+ .command-dock .game-card .type-seal,.command-dock .game-card .card-kind,.command-dock .game-card .card-effect,.command-dock .game-card .card-footer{display:none}
+ .command-dock .game-card.tap-card-selected{outline-offset:0}
+ .command-dock .dock-piles{grid-row:3;display:flex;gap:3px}
+ .command-dock .dock-piles--left{grid-column:1/3}
+ .command-dock .dock-piles--right{grid-column:3}
+ .command-dock .dock-piles button{flex:1;display:flex;justify-content:center;gap:4px;padding:2px;min-height:29px;font-size:10px}
+ .command-dock .empty-hand{grid-column:1/-1;font-size:11px;margin:0;align-self:center}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -2044,14 +2103,15 @@ function combat(){
   const c=state.combat;
   const pileButton=pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile);
   const tapped=pendingCast?.card??(tapCardIndex===null?null:cards[c.hand[tapCardIndex]]);
-  const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':'an ally'):'Tap a card, then its target. Swipe to browse your hand.';
+  const fieldReady=tapped&&!pendingCast&&game.cardTarget(tapped)==='field';
+  const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?'Play':'an ally'):'Tap a card to see its effect.';
   return `<section class="battle"><div class="battlefield">${colosseum()}
     <div class="battle-heading"><div><span class="eyebrow">FLOOR ${state.floor+1} · ${nodeMeta[state.node].name}</span><h1>Tacos Battle Colosseum</h1></div><span class="turn-badge">TURN ${c.turn}</span></div>
     <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true)}</div>
     <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ 3</small></div><span>Energy</span></div>${button('End turn','end','primary')}</div>
   </div><div class="command-dock ${tapped?'choosing-target':''}">
-    <div class="touch-guide" role="status"><span>${captureMessage||instruction}</span>${tapped?button('Cancel','tap-cancel','text-button'):''}</div><div class="card-preview" role="status">${captureMessage||'Hover or focus a card to preview its effect.'}</div>
+    <div class="touch-guide" role="status"><span>${captureMessage||instruction}${tapped?'<small class="touch-card-effect">'+tapped.text+'</small>':''}</span><span class="touch-actions">${fieldReady?button('Play','play-field','primary'):''}${tapped?button('Cancel','tap-cancel','text-button'):''}</span></div><div class="card-preview" role="status">${captureMessage||'Hover or focus a card to preview its effect.'}</div>
     <div class="dock-piles dock-piles--left">${pileButton("discard")}${pileButton("exhaust")}</div>
     <div class="hand">${c.hand.map((id,i)=>card(id,i)).join('')||'<p class="empty-hand">No cards in hand</p>'}</div>
     <div class="dock-piles dock-piles--right">${pileButton("draw")}</div>
@@ -2117,7 +2177,7 @@ function mainMenu(){
   return `<section class="choice-screen main-menu"><h1>Spire of Tacos</h1><div class="option-buttons">${button('Continue run','resume','primary')}${button('Build starter deck','builder')}${button('Cancel run','cancel-run')}${button('How to play','help')}</div></section>`;
 }
 function render(){if(resolvingTurn)return;if(!menuOpen&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const view=menuOpen||state.phase==='setup'?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,rest,event,mart,victory:result,defeat:result}[state.phase]||setup);$.innerHTML=header()+`<div class="layout ${state.phase==='combat'&&!menuOpen?'battle-layout':''}">${sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${state.phase!=='setup'&&!menuOpen?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${!menuOpen?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed)feed.scrollTop=feed.scrollHeight;if(overlay==='dex')refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
-$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent], [data-affinity]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}el.textContent=soundEnabled?'Sound on':'Sound off';el.setAttribute('aria-pressed',String(soundEnabled));playSound('card');return;}if(!['play','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+$.addEventListener('click',e=>{if(e.target.closest('[data-status], [data-intent], [data-affinity]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}el.textContent=soundEnabled?'Sound on':'Sound off';el.setAttribute('aria-pressed',String(soundEnabled));playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='builder'){builderOpen=true;menuOpen=true;}else if(action==='builder-back'){builderOpen=false;}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(state.phase==='setup')launchDraft();else overlay='launch';}else if(action==='menu')menuOpen=true;else if(action==='resume')menuOpen=false;else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};overlay=null;menuOpen=true;builderOpen=false;}else if(action==='home'){menuOpen=true;}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='deck'||action==='help'||action==='dex')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(builderOpen)launchDraft();else{state={...game.start(),dex:state.dex};overlay=null;menuOpen=false;}}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='stone-buy'&&state.phase==='mart'){
   const stone=game.stockEvolutionStones(state).find(item=>item.id===arg);
   if(stone&&state.gold>=stone.price&&!state.martSold?.includes(arg)){
@@ -2336,7 +2396,7 @@ function selectTapCard(index){
   if(!card||state.combat.energy<card.cost||!game.cardActors(state,card).length)return;
   swapFrom=null;
   captureMessage='';
-  if(game.cardTarget(card)==='field'){
+  if(game.cardTarget(card)==='field'&&!globalThis.matchMedia?.('(max-width: 600px) and (orientation: portrait)').matches){
     tapCardIndex=null;
     beginCast(index);
   }else tapCardIndex=tapCardIndex===index?null:index;
