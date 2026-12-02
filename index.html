@@ -140,10 +140,18 @@
 .unit-affinity{--affinity-edge:#8596ad;position:relative;z-index:5;display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1px solid var(--affinity-edge);border-radius:50%;background:#101a2b;color:var(--affinity-color,#c4cfde);cursor:help;touch-action:manipulation;pointer-events:auto}
 .unit-affinity svg{display:block;width:15px;height:15px}
 .unit-affinity:hover,.unit-affinity:focus-visible{outline:2px solid #ffe4a0;outline-offset:2px}
-.unit-affinity--type{position:absolute;left:0;bottom:4px;--affinity-edge:var(--affinity-color)}
-.unit-affinity--weakness{--affinity-edge:#e6968b}
-.unit-affinity--resistance{--affinity-edge:#86bcf1}
-.unit-affinity-row{grid-column:1/-1;display:flex;justify-content:space-between;gap:6px;border-top:1px solid #8da3be38;padding-top:3px}
+.unit-affinity--type{top:0;left:0;transform:translate(-45%,-45%);--affinity-edge:var(--affinity-color)}
+.unit-affinity--weakness{bottom:0;left:0;transform:translate(-45%,45%);--affinity-edge:#e6968b}
+.unit-affinity--resistance{bottom:0;right:0;transform:translate(45%,45%);--affinity-edge:#86bcf1}
+
+.formation .unit-plate{position:relative;padding-inline:13px;padding-bottom:9px}
+.formation .unit-plate>.unit-affinity{position:absolute;width:22px;height:22px}
+.formation .unit-plate>.unit-affinity svg{width:13px;height:13px}
+.formation .unit-plate>.unit-status{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:nowrap;gap:3px;width:max-content;pointer-events:none}
+.formation .unit-plate>.unit-status:empty{display:none}
+.formation .unit-status .unit-status-chip{min-width:22px;min-height:20px;padding:2px 3px}
+.formation .unit-status-chip svg{width:11px;height:11px}
+
 .unit-affinity[data-affinity-type="Fire"]{--affinity-color:#ef704f}
 .unit-affinity[data-affinity-type="Water"]{--affinity-color:#56bfff}
 .unit-affinity[data-affinity-type="Grass"]{--affinity-color:#69c881}
@@ -1793,8 +1801,8 @@ function fighter(mon,index,enemy,position,count){
   return `<div class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}"></button>
     ${enemy?`<button type="button" class="unit-intent" data-intent="${index}" aria-label="Explain ${label}'s next action" aria-expanded="false">${intent}</button>`:''}
-    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}${affinityBadge("type",mon.type)}</span>
-    <span class="unit-plate"><strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${mon.id==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':mon.id==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}<span class="unit-affinity-row">${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance)}</span></span>
+    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
+    <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${mon.id==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':mon.id==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance)}</span>
   </div>`;
 }
 function formation(team,enemy){
