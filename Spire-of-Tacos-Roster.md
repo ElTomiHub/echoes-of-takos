@@ -1,6 +1,6 @@
 # Spire of Tacos roster
 
-This reference is generated from the game data. HP values are base maximums. Growlithe, Joltik, and Piplup are selectable starters. The other entries can appear as wild encounters.
+This reference is generated from the game data. HP values are base maximums. Growlithe, Joltik, and Piplup are selectable starters. Their evolution lines are exclusive to party evolution. The other entries can appear as wild or Alpha encounters. Once you catch a Pokémon, every form in its evolution line has 35% of its usual encounter weight for the rest of the run.
 
 | Pok�mon | Type | Weakness | Resistance | Base HP | Availability | Passive | Regular moves | Signature |
 |---|---|---|---|---:|---|---|---|---|
