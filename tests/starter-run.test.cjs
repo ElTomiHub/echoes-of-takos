@@ -49,6 +49,9 @@ test('Floor 6 evolution keeps the original teammate and its move cards through r
   // Recreate a pre-fix reward save that still has Growlithe in its combat order.
   run.combat.partyOrder = ['growlithe'];
   run = game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.equal(run.phase,'relic');
+  assert.equal(run.relicOffer.ids.length,3);
+  assert.ok(game.chooseRelic(run,run.relicOffer.ids[0]));
   game.chooseReward(run);
   assert.equal(run.phase, 'map');
   assert.equal(run.floor, 6);
@@ -65,6 +68,9 @@ test('run history counts launches and assigns summit wins to the original starte
   game.recordStarterRun(run);
   defeatAlpha(game, run, 6);
   assert.equal(game.resolveMilestoneEvolution(run, run.party[0].uid), true);
+  assert.equal(run.phase,'relic');
+  assert.equal(run.relicOffer.ids.length,3);
+  assert.ok(game.chooseRelic(run,run.relicOffer.ids[0]));
   game.chooseReward(run);
   assert.equal(run.dex.starterRuns.growlithe.bestFloor, 7);
   defeatAlpha(game, run, 12);
@@ -124,6 +130,8 @@ test('the route screen shows the party and uses map nodes as the only route cont
   const { click, html } = loadGame();
   click('builder');
   click('launch');
+  assert.match(html(),/Starter gift/);
+  click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.match(html(), /class="layout route-screen-layout"/);
   assert.match(html(), /Choose your route/);
   assert.match(html(), /Your companions/);
@@ -256,6 +264,8 @@ test('a dedicated run link resumes the same run after visiting Pokédex', () => 
   const { click, html, location, visit } = loadGame('#/run/new');
   assert.match(html(),/Build your starter deck/);
   click('launch');
+  assert.match(html(),/Starter gift/);
+  click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.equal(location.hash,'#/run');
   assert.match(html(),/Choose your route/);
   click('dex');
@@ -263,4 +273,191 @@ test('a dedicated run link resumes the same run after visiting Pokédex', () => 
   assert.match(html(),/<h1>Pokédex<\/h1>/);
   visit('#/run');
   assert.match(html(),/Choose your route/);
+});
+
+function relicBattle(game,id,starter='growlithe'){
+  const run=game.start(starter);
+  run.node='wild';
+  if(id)run.relics=[id];
+  if(game.relics[id]?.kind==='Held')game.equipRelic(run,id,run.party[0].uid);
+  game.beginBattle(run,'wild',()=>0);
+  const enemy=run.combat.enemies[0];
+  Object.assign(enemy,{hp:100,maxHp:100,pattern:[{kind:'attack',value:8}]});
+  return {run,enemy,holder:run.party[0]};
+}
+
+test('starter relic is saved and held gear transfers between living allies outside combat', () => {
+  const {game}=loadGame();
+  let run=game.start();
+  game.offerStarterGift(run,()=>0);
+  assert.equal(run.relicOffer.ids.length,3);
+  assert.ok(run.relicOffer.ids.every(id=>game.relics[id].rarity==='Common'));
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  const heldId=run.relicOffer.ids.find(id=>game.relics[id].kind==='Held');
+  assert.ok(game.chooseRelic(run,heldId));
+  assert.equal(run.party[0].heldRelic,heldId);
+  run.party.push(game.makeMon('piplup'));
+  assert.ok(game.equipRelic(run,heldId,'piplup'));
+  assert.equal(run.party[0].heldRelic,undefined);
+  assert.equal(run.party[1].heldRelic,heldId);
+  game.beginBattle(run,'wild',()=>0);
+  assert.equal(game.equipRelic(run,heldId,'growlithe'),false);
+});
+
+test('relic routes offer Elites, Poké Marts and mystery trades in both halves', () => {
+  const {game}=loadGame();
+  for(const rng of [()=>0,()=>.999,Math.random]){
+    const route=game.generateRoute(rng);
+    for(const [floor,type] of [[2,'elite'],[3,'mart'],[4,'event'],[7,'elite'],[8,'mart'],[9,'event']]){
+      assert.ok(route[floor].some(node=>node.type===type));
+      assert.ok(route[floor].some(node=>node.type==='wild'));
+    }
+  }
+  const run=game.start();
+  run.floor=2;
+  const elite=run.route[2].findIndex(node=>node.type==='elite');
+  game.chooseNode(run,elite,()=>0);
+  assert.equal(run.combat.enemies.length,2);
+  run.combat.enemies.forEach(enemy=>{enemy.hp=1;});
+  run.combat.hand=['tackle','tackle'];
+  assert.ok(game.play(run,0));
+  assert.ok(game.play(run,0));
+  assert.equal(run.phase,'relic');
+  assert.equal(run.relicOffer.ids.length,1);
+  assert.notEqual(game.relics[run.relicOffer.ids[0]].rarity,'Boss');
+});
+
+test('Poké Mart relics charge once and Soothe Bell heals on arrival', () => {
+  const {game}=loadGame();
+  const run=game.start();
+  run.relics=['sootheBell'];
+  run.floor=3;
+  run.gold=150;
+  run.party[0].hp=20;
+  game.chooseNode(run,run.route[3].findIndex(node=>node.type==='mart'),()=>.8);
+  assert.equal(run.party[0].hp,28);
+  const stock=game.stockRelics(run);
+  assert.equal(stock.length,2);
+  assert.notEqual(stock[0],stock[1]);
+  const price=game.relicPrices[game.relics[stock[0]].rarity];
+  assert.ok(game.buyRelic(run,stock[0]));
+  assert.equal(game.buyRelic(run,stock[0]),false);
+  assert.equal(run.gold,150-price);
+});
+
+test('mystery relic trades enforce their costs and Curse is unplayable', () => {
+  const {game,cards}=loadGame();
+  for(const [roll,cost] of [[0,'gold'],[.5,'hp'],[.99,'curse']]){
+    const run=game.start();
+    run.floor=4;
+    const slot=run.route[4].findIndex(node=>node.type==='event');
+    game.chooseNode(run,slot,()=>roll);
+    assert.equal(run.relicEvent.cost,cost);
+    if(cost==='gold')assert.equal(game.resolveRelicEvent(run,true),false);
+    run.gold=50;
+    assert.ok(game.resolveRelicEvent(run,true));
+    assert.equal(run.phase,'map');
+    assert.equal(run.relics.length,1);
+    if(cost==='gold')assert.equal(run.gold,15);
+    if(cost==='hp')assert.equal(run.party[0].hp,58);
+    if(cost==='curse'){
+      assert.ok(run.deck.includes('rocketCurse'));
+      assert.equal(game.cardActors(run,cards.rocketCurse).length,0);
+    }
+  }
+});
+
+test('Leftovers heals at round end, and Quick Claw draws only existing cards', () => {
+  const {game,cards}=loadGame();
+  const quick=relicBattle(game,'quickClaw');
+  assert.equal(quick.run.combat.hand.length,7);
+  assert.ok(quick.run.combat.hand.slice(-2).every(id=>cards[id].owner==='growlithe'));
+  assert.equal(quick.run.combat.hand.length+quick.run.combat.draw.length,quick.run.deck.length);
+  const left=relicBattle(game,'leftovers');
+  left.enemy.pattern=[{kind:'reduction',value:1}];
+  left.holder.hp=20;
+  game.endTurn(left.run);
+  assert.equal(left.holder.hp,23);
+});
+
+test('Eviolite adds reduction and only protects Pokémon that can still evolve', () => {
+  const {game}=loadGame();
+  const {run,holder}=relicBattle(game,'eviolite');
+  run.combat.hand=['growlitheBrace'];
+  assert.ok(game.play(run,0));
+  assert.equal(holder.reduction,6);
+  assert.equal(game.resolveHit(holder,12),3);
+  const final=game.makeMon('arcanine');
+  final.heldRelic='eviolite';
+  final.dodge=0;
+  assert.equal(game.resolveHit(final,12),12);
+});
+
+test('Rocky Helmet reflects once per attack and Clear Amulet prevents enemy Weak', () => {
+  const {game}=loadGame();
+  const rocky=relicBattle(game,'rockyHelmet');
+  rocky.enemy.pattern=[{kind:'move',move:'ferroseedMove0'}];
+  game.endTurn(rocky.run);
+  assert.equal(rocky.enemy.hp,95);
+  const clear=relicBattle(game,'clearAmulet','piplup');
+  clear.enemy.pattern=[{kind:'weak',value:2}];
+  game.endTurn(clear.run);
+  assert.equal(clear.holder.weak,0);
+  assert.equal(clear.run.combat.defiantPrideTurn,undefined);
+});
+
+test('Wide Lens adds 2 once per target and Exp. Share buffs the other living allies', () => {
+  const {game}=loadGame();
+  const lens=relicBattle(game,'wideLens','joltik');
+  lens.run.combat.hand=['joltikPinMissile'];
+  lens.enemy.id='rattata';
+  assert.ok(game.play(lens.run,0));
+  assert.equal(lens.enemy.hp,88);
+  const share=relicBattle(game,'expShare');
+  share.run.party.push(game.makeMon('joltik'),game.makeMon('piplup'));
+  share.run.party[2].hp=0;
+  share.enemy.hp=1;
+  share.run.combat.hand=['ember'];
+  assert.ok(game.play(share.run,0));
+  assert.equal(share.run.party[1].strength,1);
+  assert.equal(share.holder.strength,0);
+  assert.ok(!share.run.party[2].strength);
+});
+
+test('Shell Bell caps actual healing at 10 and Focus Sash stays active through the round', () => {
+  const {game}=loadGame();
+  const shell=relicBattle(game,'shellBell');
+  shell.holder.hp=20;
+  shell.holder.strength=45;
+  shell.enemy.hp=1000;
+  shell.run.combat.hand=['ember','ember'];
+  assert.ok(game.play(shell.run,0));
+  assert.ok(game.play(shell.run,0));
+  assert.equal(shell.holder.hp,32);
+  const sash=relicBattle(game,'focusSash');
+  sash.holder.hp=6;
+  assert.equal(game.previewAttack(sash.holder,sash.enemy,10),5);
+  assert.equal(sash.holder.hp,6);
+  assert.equal(game.resolveHit(sash.holder,10),5);
+  assert.equal(game.resolveHit(sash.holder,10),0);
+  game.endTurn(sash.run);
+  assert.equal(game.resolveHit(sash.holder,10),1);
+});
+
+test('Life Orb charges attack recoil and Choice Band resets the holder category lock each turn', () => {
+  const {game,cards}=loadGame();
+  const orb=relicBattle(game,'lifeOrb');
+  orb.run.combat.hand=['ember','growlitheBrace'];
+  assert.equal(orb.run.combat.energy,4);
+  assert.ok(game.play(orb.run,0));
+  assert.equal(orb.holder.hp,65);
+  assert.ok(game.play(orb.run,0));
+  assert.equal(orb.holder.hp,65);
+  const band=relicBattle(game,'choiceBand');
+  band.run.combat.hand=['ember','growlitheBrace'];
+  assert.ok(game.play(band.run,0));
+  assert.equal(game.play(band.run,0),false);
+  game.endTurn(band.run);
+  assert.ok(game.cardActor(band.run,cards.growlitheBrace));
+  assert.equal(band.run.combat.energy,4);
 });
