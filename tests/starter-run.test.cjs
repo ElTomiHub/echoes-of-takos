@@ -606,3 +606,32 @@ test('Legendary rewards heal missing HP, add a type-locked Technique and present
     }
   }
 });
+
+test('the battlefield labels Held Items beside their owners and Trainer Items above the arena', () => {
+  const {game,html,setState}=loadGame();
+  const {run}=relicBattle(game,'quickClaw');
+  run.relics.push('wideLens','sootheBell');
+  setState(run);
+  assert.match(html(), /class="held-item-badge"><button[^>]*data-relic-info="quickClaw" aria-label="Growlithe holds Quick Claw"/);
+  assert.match(html(), /class="trainer-items"[^>]*aria-label="Trainer Items">[\s\S]*data-relic-info="wideLens"[\s\S]*data-relic-info="sootheBell"/);
+  assert.ok(run.relicActivations.quickClaw>0);
+});
+
+test('relic pulses are recorded for actual effects and can repeat on a later round', () => {
+  const {game}=loadGame();
+  const {run,enemy,holder}=relicBattle(game,'leftovers');
+  enemy.pattern=[{kind:'reduction',value:1}];
+  game.endTurn(run);
+  assert.equal(run.relicActivations?.leftovers,undefined);
+  holder.hp=20;
+  game.endTurn(run);
+  const previous=run.relicActivations.leftovers;
+  assert.ok(previous>0);
+  game.endTurn(run);
+  assert.ok(run.relicActivations.leftovers>previous);
+
+  const lens=relicBattle(game,'wideLens','joltik');
+  lens.run.combat.hand=['joltikPinMissile'];
+  assert.ok(game.play(lens.run,0));
+  assert.ok(lens.run.relicActivations.wideLens>0);
+});
