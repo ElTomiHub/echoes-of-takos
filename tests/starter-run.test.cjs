@@ -1062,3 +1062,20 @@ test('Bag supports drag to equip, swap, and return items, with a tap equivalent'
   assert.equal(second.heldRelic,undefined);
   assert.match(html(),/Life Orb<\/b><small>Boss · In Bag/);
 });
+
+test('handheld dialogue renders battle messages, card targeting and PokéCenter options', () => {
+  const { game, setState, click, html } = loadGame();
+  const run = game.start('growlithe');
+  game.chooseNode(run, 0, () => 0);
+  run.combat.hand = ['ember'];
+  run.log = ['Turn 2', 'Growlithe found <an opening>.'];
+  setState(run);
+  assert.match(html(), /class="dialogue-frame battle-dialogue"[\s\S]*Growlithe found &lt;an opening>/);
+  click('play:0');
+  assert.match(html(), /Ember · Tap an opponent/);
+  assert.match(html(), /data-action="tap-cancel"/);
+  run.phase = 'rest';
+  setState(run);
+  assert.match(html(), /class="dialogue-frame scene-dialogue"[\s\S]*PokéCenter/);
+  assert.match(html(), /data-action="rest:heal"/);
+});
