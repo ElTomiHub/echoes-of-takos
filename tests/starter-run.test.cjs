@@ -701,3 +701,41 @@ test('solo raid sprites use the boss scale and only show an aura after awakening
   assert.match(html(),/class="raid-aura" aria-hidden="true"/);
   assert.match(html(),/Permafrost Veil · Phase 2/);
 });
+
+test('the run recap uses run-local damage, knockouts and catches with no sidebar or footer', () => {
+  const {game,html,setState}=loadGame();
+  let {run,enemy}=relicBattle(game);
+  enemy.hp=5;
+  run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(run,0));
+  game.chooseReward(run);
+  game.beginBattle(run,'wild',()=>0);
+  enemy=run.combat.enemies[0];
+  enemy.hp=1;
+  run.combat.hand=['pokeBall'];
+  assert.ok(game.play(run,0,undefined,undefined,0,()=>0));
+  game.chooseReward(run);
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  run.phase='defeat';
+  setState(run);
+  const page=html();
+  assert.match(page,/<h1>Your party fainted<\/h1>/);
+  assert.match(page,/<dt>Knockouts<\/dt><dd>1<\/dd>/);
+  assert.match(page,/<dt>Damage dealt<\/dt><dd>5<\/dd>/);
+  assert.match(page,/<dt>Pokémon caught<\/dt><dd>1<\/dd>/);
+  assert.match(page,/Encounters by species[\s\S]*1 KO · 1 caught/);
+  assert.match(page,/aria-label="Spire of Tacos main menu"/);
+  assert.doesNotMatch(page,/<aside class="sidebar"|<footer|data-action="cancel-run"/);
+});
+
+test('Cancel Run is a header action and keeps its confirmation', () => {
+  const {game,html,setState,click}=loadGame();
+  setState(game.start());
+  assert.match(html(),/<header>[\s\S]*class="cancel-run-top" data-action="cancel-run"[\s\S]*<\/header>/);
+  assert.doesNotMatch(html(),/<footer|<aside class="sidebar"/);
+  click('cancel-run');
+  assert.match(html(),/Cancel this run\?/);
+  click('confirm-cancel');
+  assert.match(html(),/class="lobby-home"/);
+  assert.doesNotMatch(html(),/data-action="cancel-run"/);
+});
