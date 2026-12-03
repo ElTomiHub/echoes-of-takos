@@ -10,6 +10,18 @@ const html = fs.readFileSync(fs.existsSync(index) ? index : standalone, 'utf8');
 const script = html.match(/<script>([\s\S]+)<\/script>/)[1];
 const closure = script.lastIndexOf('})();');
 
+test('relic choices put all three selection buttons in aligned card footers', () => {
+  const { game, setState, html, click } = loadGame();
+  const run=game.start('joltik');
+  run.phase='relic';
+  run.relicOffer={source:'Starter Gift',ids:['quickClaw','leftovers','wideLens']};
+  setState(run);
+  const buttons=html().match(/<div class="relic-cta"><button[^>]+data-action="take-relic:[^"]+"/g);
+  assert.equal(buttons.length,3);
+  click('take-relic:wideLens');
+  assert.ok(run.relics.includes('wideLens'));
+});
+
 function loadGame(initialHash) {
   const handlers = {};
   const location={hash:initialHash};
@@ -209,13 +221,17 @@ test('clicking a reward card adds it once and returns directly to the map', () =
   assert.equal(run.deck.filter(id=>id==='ember').length,before+1);
 });
 
-test('all three starters offer 17 cards with the same draft price spread and a full default deck', () => {
+test('all three starters offer 13 cards with the same draft price spread and a full default deck', () => {
   const { game, cards } = loadGame();
   for (const id of ['growlithe','joltik','piplup']) {
     const pool=Object.keys(cards).filter(key=>game.starterCardAllowed(key,id));
-    assert.equal(pool.length,17,id);
-    assert.equal(pool.filter(key=>cards[key].draftPts===1).length,9,id);
-    assert.equal(pool.filter(key=>cards[key].draftPts===2).length,8,id);
+    assert.equal(pool.length,13,id);
+    assert.equal(pool.filter(key=>cards[key].draftPts===1).length,6,id);
+    assert.equal(pool.filter(key=>cards[key].draftPts===2).length,7,id);
+    for(const key of ['tackle','leer','brace','sidestep']){
+      assert.equal(game.canAddStarterCard(key,id,[]),false,key);
+      assert.ok(game.start(id,[key]),key);
+    }
     const deck=game.getDefaultStarterDeck(id);
     assert.equal(deck.length,10,id);
     assert.equal(game.getStarterDeckPoints(deck),12,id);
