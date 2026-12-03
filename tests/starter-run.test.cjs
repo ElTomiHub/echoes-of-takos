@@ -675,3 +675,15 @@ test('route markers and legend share encounter kinds, with clear current and pre
   click('act-preview:0');
   assert.match(html(),/class="ascent-node wild open"/);
 });
+
+test('route companions show equipped items with the battle tooltip control', () => {
+  const {game,html,setState}=loadGame();
+  const run=game.start('joltik');
+  run.relics=['quickClaw'];
+  assert.ok(game.equipRelic(run,'quickClaw',run.party[0].uid));
+  setState(run);
+  assert.match(html(),/class="route-companion-item"><button[^>]*data-relic-info="quickClaw" aria-label="Joltik holds Quick Claw"[^>]*>[\s\S]*?<span>Quick Claw<\/span>/);
+  assert.ok(game.equipRelic(run,'quickClaw'));
+  setState(run);
+  assert.doesNotMatch(html(),/class="route-companion-item"/);
+});
