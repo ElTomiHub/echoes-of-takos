@@ -426,11 +426,12 @@
 @media(max-width:600px){.nav-page{font-size:11px;padding:6px 4px}body:has(.battle-layout) header .nav-page{font-size:10px;padding:5px 3px}}
 .tactile-card .type-seal:has(.item-symbol){color:#ffd390;border-color:#d6a45e}
 .tactile-card .card-art .potion-symbol{transform:scale(1.2)}
-.relic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;margin:12px auto;max-width:850px}
-.relic-card{display:grid;align-content:start;gap:7px;padding:12px;text-align:left;border:1px solid #53637b;background:#101c2c;border-radius:10px;min-width:0}
+.relic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:12px auto;max-width:850px}
+.relic-card{display:flex;flex-direction:column;gap:7px;padding:12px;text-align:left;border:1px solid #53637b;background:#101c2c;border-radius:10px;min-width:0}
 .relic-card[data-rarity="Uncommon"]{border-color:#6aaa9a}.relic-card[data-rarity="Rare"]{border-color:#a38eda}.relic-card[data-rarity="Boss"]{border-color:var(--gold)}
 .relic-card h3,.modal .relic-card h3{margin:0;color:#ffdfae;font-size:16px}.relic-card p,.modal .relic-card p{margin:0;font-size:13px;line-height:1.4}
 .relic-card small,.relic-owner{color:var(--muted);font-size:11px}.relic-icon{color:var(--gold);font-size:23px;line-height:1}.relic-actions{display:flex;flex-wrap:wrap;gap:5px}.relic-card button{padding:7px 9px;font-size:12px}
+.relic-card .relic-cta{margin-top:auto;padding-top:4px}.relic-cta button{width:100%;min-height:36px}
 @media(max-width:600px){header nav .relic-nav small{display:none}.relic-card{padding:9px}header nav .relic-nav{padding-inline:4px}}
 .ascent-node.elite,.legend-elite{color:#ffab8d}
 .act-route{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
@@ -1353,7 +1354,7 @@ pokemon.joltik={
   name:'Joltik',number:595,type:'Thunder',hp:48,ability:'Compound Eyes',
   description:'Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.',
   moves:joltikMoves,signature:'electroWeb',deck:[...joltikMoves,'electroWeb'],
-  starterTemplate:['pokeBall','electroWeb','joltikSpark','joltikSpark','joltikCharge','joltikThunderFang','joltikPinMissile','joltikStringShot','joltikAgility','leer']
+  starterTemplate:['pokeBall','electroWeb','joltikSpark','joltikSpark','joltikCharge','joltikThunderFang','joltikPinMissile','joltikStringShot','joltikAgility','joltikStringShot']
 };
 const joltikCard={type:'Thunder',owner:'joltik',rosterMove:true};
 Object.assign(cards,{
@@ -1374,7 +1375,7 @@ pokemon.piplup={
   name:'Piplup',number:393,type:'Water',hp:60,ability:'Defiant Pride',
   description:'The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.',
   moves:piplupMoves,signature:'bubbleBeam',deck:[...piplupMoves,'bubbleBeam'],
-  starterTemplate:['pokeBall','bubbleBeam','piplupPeck','piplupWaterGun','piplupWaterGun','piplupGuard','piplupAquaRing','piplupIcyWind','piplupWhirlpool','leer']
+  starterTemplate:['pokeBall','bubbleBeam','piplupPeck','piplupWaterGun','piplupWaterGun','piplupGuard','piplupAquaRing','piplupIcyWind','piplupWhirlpool','piplupIcyWind']
 };
 const piplupCard={type:'Water',owner:'piplup',rosterMove:true};
 Object.assign(cards,{
@@ -1623,14 +1624,17 @@ const MAX_STARTER_POINTS=12;
 function getStarterDeckPoints(deckIds){
   return deckIds.reduce((sum,id)=>sum+(cards[id]?.draftPts??Infinity),0);
 }
-function starterCardAllowed(cardId,starterId){
+const retiredStarterCards=new Set(['tackle','leer','brace','sidestep']);
+function starterCardAllowed(cardId,starterId,allowRetired=false){
+  if(!allowRetired&&retiredStarterCards.has(cardId))return false;
   const card=cards[cardId], starter=pokemon[starterId];
   if(!card||!starter||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
   if(card.owner)return card.owner===starterId;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
-function starterCardProblem(cardId,starterId,deck){
-  if(!starterCardAllowed(cardId,starterId))return 'Outside this starter’s card pool';
+function starterCardProblem(cardId,starterId,deck,allowRetired=false){
+  if(!allowRetired&&retiredStarterCards.has(cardId))return 'No longer available to draft';
+  if(!starterCardAllowed(cardId,starterId,allowRetired))return 'Outside this starter’s card pool';
   const card=cards[cardId];
   if(deck.filter(id=>id===cardId).length>=card.maxCopies)return 'Copy limit reached';
   if(deck.length>=MAX_STARTER_CARDS)return '10-card limit reached';
@@ -1643,13 +1647,14 @@ function canAddStarterCard(cardId,starterId,currentDeckIds){
 function getDefaultStarterDeck(starterId){
   if(!starterIds.includes(starterId))return [];
   const mon=pokemon[starterId], deck=[];
-  const preferred=mon.starterTemplate??['pokeBall',mon.signature,...mon.moves,...mon.moves,'tackle','tackle','leer','brace','potion','sidestep','research'];
+  const preferred=mon.starterTemplate??['pokeBall',mon.signature,...mon.moves,...mon.moves,'potion','campSupplies','research'];
   for(const id of preferred)if(canAddStarterCard(id,starterId,deck))deck.push(id);
   return deck;
 }
 function start(id='growlithe',deck=getDefaultStarterDeck(id)){
   if(!starterIds.includes(id)||!Array.isArray(deck)||!deck.length)return;
-  if(!deck.every((card,index)=>canAddStarterCard(card,id,deck.slice(0,index))))return;
+  // Existing saved decks can still use retired cards within the normal limits.
+  if(!deck.every((card,index)=>!starterCardProblem(card,id,deck.slice(0,index),true)))return;
   const s=fresh();
   s.party=[makeMon(id)];
   s.runStarter=id;
@@ -2687,7 +2692,7 @@ const DRAFT_KEY='pokemon-tacos-starter-draft';
 const starterDrafts={};
 function validatedDraft(deck,id){
   const valid=[];
-  for(const cardId of deck) if(game.canAddStarterCard(cardId,id,valid))valid.push(cardId);
+  for(const cardId of deck) if(!game.starterCardProblem(cardId,id,valid,true))valid.push(cardId);
   return valid;
 }
 try{
@@ -3124,17 +3129,17 @@ function captureChoice(){
   const choices=state.party.map((mon,i)=>button('Replace '+(mon.label||mon.name)+(mon.ko?' (KO’d)':' · '+mon.hp+'/'+mon.maxHp+' HP'),'capture-choice:'+i));
   return '<section class="choice-screen"><div class="eyebrow">CAPTURE COMPLETE</div><h1>'+label+' was caught</h1><p class="intro">Your party is full. Replace a teammate to add '+label+' and its moves, or release it.</p><div class="option-buttons">'+choices.join('')+button('Release '+label,'capture-choice:','text-button')+'</div></section>';
 }
-function relicTile(id,actions=''){
+function relicTile(id,actions='',primaryAction=false){
   const relic=game.relics[id];
   return `<article class="relic-card" data-rarity="${relic.rarity}"><div class="relic-icon" aria-hidden="true">${relicIcons[id]}</div>
-    <small>${relic.rarity} · ${relic.kind} Item</small><h3>${relic.name}</h3><p>${relic.text}</p>${actions}</article>`;
+    <small>${relic.rarity} · ${relic.kind} Item</small><h3>${relic.name}</h3><p>${relic.text}</p>${primaryAction?`<div class="relic-cta">${actions}</div>`:actions}</article>`;
 }
 function relicReward(){
   const offer=state.relicOffer;
   return `<section class="choice-screen relic-screen"><div class="eyebrow">${offer.source}</div><h1>Choose a relic</h1>
     <p class="intro">${state.legendaryReward?'Your party recovered 75% of its missing HP. Legendary Technique added to your deck.':'Trainer Items affect your whole party. Each Pokémon can hold one Held Item.'}</p>
     ${state.legendaryReward?'<div class="legendary-reward-card">'+card(state.legendaryReward)+'</div>':''}
-    <div class="relic-grid">${offer.ids.map(id=>relicTile(id,button('Take '+game.relics[id].name,'take-relic:'+id,'primary'))).join('')}</div></section>`;
+    <div class="relic-grid">${offer.ids.map(id=>relicTile(id,button('Take '+game.relics[id].name,'take-relic:'+id,'primary'),true)).join('')}</div></section>`;
 }
 function relicInventory(){
   const canEquip=['map','rest','mart','event','reward','relic','evolution'].includes(state.phase);
@@ -3157,14 +3162,14 @@ function martRelicStock(){
   return game.stockRelics(state).map(id=>{
     const relic=game.relics[id],price=game.relicPrices[relic.rarity];
     const owned=state.relics?.includes(id);
-    return relicTile(id,button(owned?'Sold':'Buy · '+price+' gold','relic-buy:'+id,'primary',owned||state.gold<price));
+    return relicTile(id,button(owned?'Sold':'Buy · '+price+' gold','relic-buy:'+id,'primary',owned||state.gold<price),true);
   }).join('');
 }
 function relicEventView(){
   const encounter=state.relicEvent;
   const problem=game.relicEventCost(state);
   return `<section class="choice-screen relic-screen"><div class="eyebrow">MYSTERY EVENT</div><h1>${encounter.title}</h1><p>${encounter.text}</p>
-    <div class="relic-grid">${relicTile(encounter.id,button(problem||'Accept trade','relic-event:take','primary',Boolean(problem)))}</div>
+    <div class="relic-grid">${relicTile(encounter.id,button(problem||'Accept trade','relic-event:take','primary',Boolean(problem)),true)}</div>
     ${button('Leave','relic-event:leave','text-button')}</section>`;
 }
 function reward(){
@@ -3884,7 +3889,7 @@ function starterBuilder(){
       ${problem?`<small class="draft-limit">${problem}</small>`:''}
     </article>`;
   };
-  const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>game.starterCardAllowed(id,starter));
+  const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>draft.includes(id)||game.starterCardAllowed(id,starter));
   const matching=filterDraftCards(available);
   const points=game.getStarterDeckPoints(draft);
   return '<section class="starter-builder gallery-builder starter-select-page"><div class="starter-page-title">'+
