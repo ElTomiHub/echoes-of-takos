@@ -38,7 +38,7 @@ function loadGame(initialHash) {
     performance: { now: () => 1000 },
     ...browser
   });
-  return { ...result, click, html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
+  return { ...result, click, dispatch: (name,event)=>handlers[name](event), html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
 }
 
 function defeatAlpha(game, run, floor) {
@@ -439,7 +439,7 @@ test('Wide Lens adds 2 once per target and Exp. Share buffs the other living all
   assert.ok(game.play(share.run,0));
   assert.equal(share.run.party[1].strength,1);
   assert.equal(share.holder.strength,0);
-  assert.ok(!share.run.party[2].strength);
+  assert.equal(share.run.party.length,2);
 });
 
 test('Shell Bell caps actual healing at 10 and Focus Sash stays active through the round', () => {
@@ -985,4 +985,80 @@ test('battle HUD uses threshold colors, a symbol for Alphas, and separate intent
   critical.hp=25;
   setState(run);
   assert.match(html(),/data-hp-band="low" style="width:25%"/);
+});
+
+test('Joltik keeps its Grass Bug moves and records each strike through Dodge and defense', () => {
+  const {game,cards}=loadGame();
+  const {run,enemy}=relicBattle(game,undefined,'joltik');
+  assert.equal(cards.joltikPinMissile.type,'Grass');
+  assert.equal(cards.joltikStringShot.type,'Grass');
+  assert.ok(game.getDefaultStarterDeck('joltik').includes('joltikPinMissile'));
+  assert.ok(game.getDefaultStarterDeck('joltik').includes('joltikStringShot'));
+  Object.assign(enemy,{id:'rattata',dodge:1,reduction:2});
+  run.combat.attackedBy=[0];
+  run.combat.hand=['joltikPinMissile'];
+  const strikes=[];
+  assert.ok(game.play(run,0,undefined,undefined,0,undefined,hit=>strikes.push(hit)));
+  assert.deepEqual(strikes.map(hit=>[hit.dodged,hit.damage,hit.after]),[[true,0,100],[false,1,99]]);
+  assert.equal(enemy.reduction,2);
+});
+
+test('Enemy multi-hit moves report each hit and apply Weak to connecting strikes', () => {
+  const {game,cards}=loadGame();
+  const {run,enemy,holder}=relicBattle(game);
+  const move=Object.keys(cards).find(id=>cards[id].name==='Cross Poison');
+  enemy.pattern=[{kind:'move',move}];
+  holder.dodge=1;
+  const attacks=[];
+  game.endTurn(run,hit=>attacks.push(hit));
+  assert.deepEqual(attacks.map(hit=>[hit.dodged,hit.weak]),[[true,0],[false,1]]);
+  assert.equal(holder.weak,1);
+});
+
+test('Winning removes knocked-out teammates and returns their held items to the Bag', () => {
+  const {game}=loadGame();
+  const {run,enemy}=relicBattle(game);
+  const fallen=game.makeMon('joltik');
+  run.party.push(fallen);
+  run.relics=['quickClaw'];
+  fallen.heldRelic='quickClaw';
+  fallen.hp=0;
+  enemy.hp=1;
+  run.deck.push('joltikPinMissile');
+  run.combat.hand=['ember'];
+  assert.ok(game.play(run,0));
+  assert.deepEqual(Array.from(run.party,mon=>mon.id),['growlithe']);
+  assert.ok(!run.deck.includes('joltikPinMissile'));
+  assert.ok(run.relics.includes('quickClaw'));
+  assert.ok(game.equipRelic(run,'quickClaw',run.party[0].uid));
+});
+
+test('Bag supports drag to equip, swap, and return items, with a tap equivalent', () => {
+  const {game,click,dispatch,setState,html}=loadGame();
+  const run=game.start();
+  const [first]=run.party;
+  const second=game.makeMon('joltik');
+  run.party.push(second);
+  run.relics=['lifeOrb','quickClaw','wideLens'];
+  setState(run);
+  click('relics');
+  assert.match(html(),/aria-label="Bag"/);
+  assert.match(html(),/sprites\/items\/life-orb\.png/);
+  assert.doesNotMatch(html(),/data-bag-drag="wideLens"/);
+  const drag=(id,target)=>{
+    const dataTransfer={setData(){}};
+    dispatch('dragstart',{target:{closest:()=>({dataset:{bagDrag:id}})},dataTransfer});
+    dispatch('drop',{target:{closest:()=>({dataset:{bagDrop:target},classList:{remove(){}}})},preventDefault(){}});
+  };
+  drag('lifeOrb',first.uid);
+  click('bag-select:quickClaw');
+  click('equip-relic:quickClaw~'+second.uid);
+  assert.equal(first.heldRelic,'lifeOrb');
+  assert.equal(second.heldRelic,'quickClaw');
+  drag('lifeOrb',second.uid);
+  assert.equal(first.heldRelic,'quickClaw');
+  assert.equal(second.heldRelic,'lifeOrb');
+  drag('lifeOrb','');
+  assert.equal(second.heldRelic,undefined);
+  assert.match(html(),/Life Orb<\/b><small>Boss · In Bag/);
 });
