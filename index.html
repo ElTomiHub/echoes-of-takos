@@ -1088,6 +1088,105 @@ header nav small{border-color:#83add966;background:#0b203660}
  .command-dock .game-card .card-name{font-size:10px}
  .battle-turn-controls .primary,.battle-turn-controls .primary:hover:not(:disabled){font-size:13px}
 }
+
+/* Starter profile and compact deck-building tools. */
+.lobby-layout:has(.starter-select-page)>main{padding-block-start:clamp(10px,1.7vw,22px)}
+.starter-page-title{margin-bottom:10px}
+.starter-selection{gap:9px}
+.starter-profile-banner{grid-template-columns:minmax(0,1fr) minmax(180px,1.65fr) minmax(110px,.85fr);min-height:132px;padding:8px 12px}
+.starter-identity h2{font-size:clamp(23px,3.7vw,42px)}
+.starter-evolution-line{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+.starter-evolution-form{margin:0;flex:1;max-width:134px;min-width:0;text-align:center}
+.starter-evolution-form figcaption{color:var(--text);font-weight:800;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+.starter-evolution-sprite{
+  position:relative;isolation:isolate;display:grid;place-items:end center;height:92px;
+}
+.starter-evolution-sprite::before{
+  content:"";position:absolute;z-index:-1;inset:auto 9% 8%;height:17%;border:1px solid var(--type-frame);
+  border-radius:50%;background:var(--type-wash)
+}
+.starter-evolution-sprite .sprite-bob{position:relative;width:100%;height:100%;display:grid;place-items:center;animation:none}
+.starter-evolution-sprite img{width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+.starter-evolution-sprite .art-fallback{font-size:24px}
+.starter-evolution-arrow{color:var(--starter-accent);font-size:21px;font-weight:800;align-self:center}
+.starter-history{padding:6px 8px}
+.starter-history h3{margin-bottom:5px}
+.starter-history dl{gap:2px}
+.starter-moves{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);padding:6px;gap:6px}
+.starter-moves>div{padding:5px 7px}
+.starter-moves p strong{font-weight:800;color:var(--text)}
+.starter-roster{padding:8px}
+.starter-roster-grid{gap:6px}
+.starter-option{--portrait-height:53px;gap:2px;padding:3px 4px 5px}
+.starter-option-art img{object-position:center;padding:2px 4px}
+.starter-select-page .draft-workspace{
+  display:grid;gap:6px;margin:9px 0 4px;padding:6px 8px;background:var(--panel);
+  border:1px solid var(--edge);border-radius:12px;
+}
+.draft-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.draft-toolbar .builder-badges,.draft-toolbar .builder-actions{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.draft-toolbar .builder-badges{white-space:nowrap}
+.draft-toolbar .builder-badges b{padding:3px 6px;font-size:12px;border-radius:6px}
+.draft-toolbar .builder-actions{margin-left:auto}
+.draft-toolbar :is(button,.draft-search input),.draft-workspace .draft-filters :is(button,select),.draft-workspace .named-deck-controls :is(input,select,button){
+  min-height:32px;padding:3px 8px;font-size:12px
+}
+.draft-toolbar button[aria-expanded="true"]{background:var(--surface-soft);border-color:var(--focus)}
+.draft-search{flex:1 1 110px;min-width:0}
+.draft-search input{
+  width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--edge);border-radius:8px;font:inherit;
+}
+.draft-filter-buttons{display:flex;gap:4px}
+.draft-toolbar .draft-match-count{font-size:11px;white-space:nowrap}
+.starter-select-page .draft-workspace .draft-filters{
+  position:static;display:grid;grid-template-columns:repeat(4,minmax(85px,1fr)) auto;
+  align-items:end;gap:5px;margin:0;padding:6px 0 0;border:0;border-top:1px solid var(--edge);
+  background:transparent;box-shadow:none;
+}
+.draft-workspace .draft-filters label{grid-column:auto;min-width:0;gap:2px;font-size:11px}
+.draft-workspace .draft-filters select{margin:0;width:100%}
+.draft-workspace .named-decks{margin:0;padding:6px 0 0;border:0;border-top:1px solid var(--edge);border-radius:0;background:none;box-shadow:none}
+.draft-workspace .named-decks [role="status"]:empty{display:none}
+.draft-workspace .named-deck-controls{gap:5px}
+.draft-workspace .named-decks [role="status"]{margin:4px 0 0}
+.draft-workspace .named-deck-controls label{font-size:11px;gap:2px}
+@media(max-width:820px){
+ .starter-roster-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .starter-option{--portrait-height:40px}
+}
+@media(max-width:560px){
+ .starter-profile-banner{grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:5px;padding:6px 8px}
+ .starter-evolution-sprite{height:62px}
+ .starter-evolution-form figcaption{font-size:10px}
+ .starter-evolution-arrow{font-size:16px}
+ .starter-history{grid-column:1/-1;margin:0;max-width:none;display:flex;gap:8px;align-items:center;padding:4px 6px}
+ .starter-history h3{margin:0;font-size:11px}
+ .starter-history dl{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .starter-history dl>div{flex-direction:column;gap:0}
+ .starter-history dt{font-size:9px}
+ .starter-history dd{font-size:12px}
+ .starter-moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+ .starter-moves>div{padding:4px 5px}
+ .starter-moves b{font-size:12px}
+ .starter-moves .starter-evolution-info{grid-column:1/-1}
+ .draft-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .draft-toolbar .builder-actions{grid-column:1/-1;justify-content:space-between;margin:0}
+ .draft-toolbar .builder-actions button{flex:1}
+ .draft-toolbar .builder-badges{grid-column:1}
+ .draft-toolbar .draft-filter-buttons{grid-column:2;grid-row:1}
+ .draft-toolbar .draft-search{grid-column:1;grid-row:2}
+ .draft-toolbar .draft-match-count{grid-column:2;grid-row:2;justify-self:end}
+ .draft-toolbar :is(button,.draft-search input){min-height:36px}
+ .draft-toolbar .draft-search input{font-size:16px}
+ .starter-select-page .draft-workspace .draft-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .draft-workspace .named-deck-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .draft-workspace .named-deck-controls :is(input,select){width:100%;font-size:16px}
+ .draft-workspace .named-deck-controls :is(label,button){min-width:0}
+}
+@media(max-width:560px) and (min-height:600px){
+ .starter-select-page .draft-workspace:not(:has([aria-expanded="true"])){position:sticky;top:0;z-index:20}
+}
+@media(max-width:360px){.draft-toolbar button{padding-inline:5px;font-size:11px}.draft-toolbar .builder-badges b{font-size:11px}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -4094,7 +4193,7 @@ $.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
   }
-  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='relic-event')game.resolveRelicEvent(state,arg==='take');
@@ -4111,7 +4210,7 @@ else if(action==='stone-buy'&&state.phase==='mart'){
   if(game.buyEvolutionStone(state,overlay.slice(6),arg))overlay=null;
 }else if(action==='milestone-evolve'){
   if(game.resolveMilestoneEvolution(state,arg||undefined))overlay=null;
-}else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='starter-select')$.querySelector('[data-action="starter-select:'+starter+'"]')?.focus({preventScroll:true});if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+}else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-panel')$.querySelector('[data-action="draft-panel:'+arg+'"]')?.focus({preventScroll:true});if(action==='starter-select')$.querySelector('[data-action="starter-select:'+starter+'"]')?.focus({preventScroll:true});if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -4614,6 +4713,7 @@ function launchDraft(){
   if(run){state={...run,dex:state.dex};game.recordStarterRun(state);previewAct=null;game.offerStarterGift(state);navigatePage('run',true);}
 }
 const draftView={query:'',type:'',kind:'',copies:'',sort:'default'};
+let draftPanel='';
 function draftSelect(key,label,options){
   return '<label>'+label+'<select data-draft-view="'+key+'">'+options.map(([value,name])=>
     '<option value="'+value+'" '+(draftView[key]===value?'selected':'')+'>'+name+'</option>').join('')+'</select></label>';
@@ -4653,7 +4753,7 @@ function namedDeckControls(){
     const saved=namedDecks[starter]?.[i];
     return '<option value="'+i+'" '+(namedSlot===i?'selected':'')+'>'+(i+1)+' · '+escapeDeckName(saved?.name||'Empty')+'</option>';
   }).join('');
-  return '<section class="named-decks"><h2>Saved decks</h2><div class="named-deck-controls"><label>Deck slot<select id="named-deck-slot">'+options+
+  return '<section class="named-decks" id="saved-decks" aria-label="Saved decks"'+(draftPanel==='saved-decks'?'':' hidden')+'><div class="named-deck-controls"><label>Deck slot<select id="named-deck-slot">'+options+
     '</select></label><label>Deck name<input id="named-deck-name" maxlength="32" placeholder="Name this deck" value="'+escapeDeckName(namedInput)+'"></label>'+
     button(slotDeck()?'Replace saved deck':'Save deck','deck-slot-save','primary',!draft.length)+
     button('Load deck','deck-slot-load','',!slotDeck())+'</div><p role="status">'+namedMessage+'</p></section>';
@@ -4693,25 +4793,62 @@ function selectStarter(id){
   namedMessage='';
   saveDraft();
 }
+const starterPortraits={
+  growlithe:'https://www.serebii.net/cafemix/pokemon/058.png',
+  joltik:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/595.png',
+  piplup:'https://www.serebii.net/cafemix/pokemon/393.png'
+};
+function starterPortrait(id,mon){
+  const image=starterPortraits[id];
+  if(!image)return art(mon.number);
+  const fallback='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+mon.number+'.png';
+  return `<img src="${image}" alt="" data-fallback="${fallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" hidden>◉</span>`;
+}
 function starterRoster(){
   return '<section class="starter-roster" aria-labelledby="starter-roster-title"><h2 id="starter-roster-title">Starter roster</h2><div class="starter-roster-grid">'+
     availableStarters.map(id=>{
       const mon=pokemon[id];
       return '<button type="button" class="starter-option" data-affinity-type="'+mon.type+
         '" data-action="starter-select:'+id+'" aria-pressed="'+(id===starter)+'">'+
-        '<span class="starter-option-art" aria-hidden="true">'+art(mon.number)+'</span><b>'+mon.name+'</b><small>'+mon.type+'</small></button>';
+        '<span class="starter-option-art" aria-hidden="true">'+starterPortrait(id,mon)+'</span><b>'+mon.name+'</b><small>'+mon.type+'</small></button>';
     }).join('')+'</div></section>';
 }
 function starterProfile(mon){
   const signature=cards[mon.signature];
+  const evolution=pokemon[game.evolvedSpecies({id:starter})];
   const stats=state.dex?.starterRuns?.[starter];
+  const portrait=profile=>'<figure class="starter-evolution-form"><div class="starter-evolution-sprite" aria-hidden="true">'+
+    battleSprite(profile)+'</div><figcaption>'+profile.name+'</figcaption></figure>';
+  const evolutionInfo=evolution?'<div class="starter-evolution-info"><span>On evolution</span><b>'+evolution.name+'</b>'+
+    '<p>Gain <strong>'+cards[evolution.moves[1]].name+'</strong>. '+signature.name+' becomes <strong>'+cards[evolution.signature].name+'</strong>.</p>'+
+    '<p><strong>'+mon.ability+'</strong> carries over.</p></div>':'';
   return '<section class="starter-profile" aria-label="'+mon.name+' starter profile" data-affinity-type="'+mon.type+'"><div class="starter-profile-banner"><div class="starter-identity"><span class="starter-element">'+
-    energySymbol(mon.type)+mon.type+'</span><h2>'+mon.name+'</h2></div><div class="starter-profile-art" aria-hidden="true">'+art(mon.number)+'</div>'+
+    energySymbol(mon.type)+mon.type+'</span><h2>'+mon.name+'</h2></div><div class="starter-evolution-line" aria-label="Evolution line">'+
+    portrait(mon)+(evolution?'<span class="starter-evolution-arrow" aria-hidden="true">→</span>'+portrait(evolution):'')+'</div>'+
     '<section class="starter-history" aria-label="'+mon.name+' run history"><h3>Run history</h3><dl><div><dt>Runs started</dt><dd>'+
     (stats?.runs??0)+'</dd></div><div><dt>Wins</dt><dd>'+(stats?.wins??0)+'</dd></div><div><dt>Best floor</dt><dd>'+
     (stats?.bestFloor||'—')+'</dd></div></dl></section></div><div class="starter-moves">'+
     '<div><span>Passive</span><b>'+mon.ability+'</b><p>'+mon.description+'</p></div>'+
-    '<div><span>Signature move</span><b>'+signature.name+'</b><p>'+signature.text+'</p></div></div></section>';
+    '<div><span>Signature move</span><b>'+signature.name+'</b><p>'+signature.text+'</p></div>'+evolutionInfo+'</div></section>';
+}
+function draftControls(available,matching){
+  const filterCount=[draftView.type,draftView.kind,draftView.copies,draftView.sort!=='default'].filter(Boolean).length;
+  const toggle=(id,label)=>'<button type="button" data-action="draft-panel:'+id+'" aria-expanded="'+(draftPanel===id)+'" aria-controls="'+id+'">'+label+'</button>';
+  const filters='<div class="draft-filters" id="filters" aria-label="Card filters"'+(draftPanel==='filters'?'':' hidden')+'>'+
+    draftSelect('type','Element',[['','All'],...[...new Set(available.map(id=>cards[id].type))].map(x=>[x,x])])+
+    draftSelect('kind','Category',[['','All'],...[...new Set(available.map(id=>cards[id].kind))].map(x=>[x,x])])+
+    draftSelect('copies','Deck',[['','All cards'],['selected','In deck'],['unselected','Not in deck']])+
+    draftSelect('sort','Sort by',[['default','Default order'],['name','Name A-Z'],['energy','Energy: low first'],['points','Draft points: low first'],['copies','Most copies']])+
+    button('Reset filters','draft-reset')+'</div>';
+  return '<section class="draft-workspace" aria-label="Build your deck"><div class="draft-toolbar">'+
+    '<div class="builder-badges" aria-live="polite"><b>'+draft.length+' / '+game.MAX_STARTER_CARDS+' cards</b><b>'+
+    game.getStarterDeckPoints(draft)+' / '+game.MAX_STARTER_POINTS+' pts</b></div>'+
+    '<label class="draft-search"><span class="sr-only">Search cards</span><input type="search" data-draft-view="query" placeholder="Search cards" value="'+escapeDeckName(draftView.query)+'"></label>'+
+    '<div class="draft-filter-buttons">'+toggle('filters','Filters'+(filterCount?' ('+filterCount+')':''))+toggle('saved-decks','Saved decks')+'</div>'+
+    '<small class="draft-match-count" aria-live="polite">'+matching.length+' cards found</small>'+
+    '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+
+    button('Begin Ascent','launch','primary',!draft.length)+'</div></div>'+
+    filters+namedDeckControls()+'</section>';
 }
 function starterBuilder(){
   const mon=pokemon[starter];
@@ -4730,23 +4867,11 @@ function starterBuilder(){
   };
   const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>draft.includes(id)||game.starterCardAllowed(id,starter));
   const matching=filterDraftCards(available);
-  const points=game.getStarterDeckPoints(draft);
   return '<section class="starter-builder gallery-builder starter-select-page"><div class="starter-page-title">'+
-     '<h1>Build your starter deck</h1></div>'+
-    '<div class="starter-selection">'+starterProfile(mon)+starterRoster()+'</div>'+
-    '<div class="starter-deck-bar"><div class="builder-badges" aria-live="polite"><b>'+draft.length+' / '+game.MAX_STARTER_CARDS+
-    ' cards</b><b>'+points+' / '+game.MAX_STARTER_POINTS+' pts</b></div>'+
-    '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+
-    button('Begin Ascent','launch','primary',!draft.length)+'</div></div>'+
+    '<h1>Build your starter deck</h1></div>'+
+    '<div class="starter-selection">'+starterProfile(mon)+starterRoster()+'</div>'+draftControls(available,matching)+
     (draft.some(id=>!game.starterCardAllowed(id,starter))?
       '<p class="draft-legacy-note">This saved draft contains retired shared moves. Choose Default Deck to load this starter’s current deck.</p>':'')+
-    namedDeckControls()+
-    '<div class="draft-filters"><label>Search cards<input type="search" data-draft-view="query" value="'+draftView.query.replace(/[&<"]/g,ch=>({'&':'&amp;','<':'&lt;','"':'&quot;'}[ch]))+'"></label>'+
-    draftSelect('type','Element',[['','All'],...[...new Set(available.map(id=>cards[id].type))].map(x=>[x,x])])+
-    draftSelect('kind','Category',[['','All'],...[...new Set(available.map(id=>cards[id].kind))].map(x=>[x,x])])+
-    draftSelect('copies','Deck',[['','All cards'],['selected','In deck'],['unselected','Not in deck']])+
-    draftSelect('sort','Sort by',[['default','Default order'],['name','Name A–Z'],['energy','Energy: low first'],['points','Draft points: low first'],['copies','Most copies']])+
-    button('Reset filters','draft-reset')+'<small class="draft-match-count" aria-live="polite">'+matching.length+' matching cards</small></div>'+
     '<div class="draft-gallery" aria-label="Starter cards">'+(matching.map(tile).join('')||'<p>No matching cards.</p>')+'</div></section>';
 }
 $.addEventListener('change',event=>{
