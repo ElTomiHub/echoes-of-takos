@@ -116,7 +116,7 @@
 
 .choosing-target .touch-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;color:var(--gold);font-size:13px}.choosing-target .card-preview{display:none}.formation .tap-target .unit-plate{outline:2px solid var(--gold);outline-offset:2px}.formation .tap-unreachable{opacity:.45}.command-dock .tap-card-selected{outline:2px solid var(--gold);outline-offset:2px}
 
-.ascent-map{height:640px;max-width:650px;margin:12px auto;position:relative;background:radial-gradient(ellipse at 55% 10%,#2c3b4e,#101b2b 70%);border:1px solid #506178;border-radius:14px}.ascent-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ascent-map line{stroke:#6c8398;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}.ascent-map line.traveled,.ascent-map line.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-node,.ascent-level{position:absolute;top:var(--y);transform:translate(-50%,-50%)}.ascent-level{left:6%;color:#becddd;font-size:12px}.ascent-node{left:var(--x);width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#132031;color:#d5e2ec;border:1px solid #758a9c;padding:0;font-size:17px}.ascent-node:disabled{opacity:.65}.ascent-node.rest{color:#9fe0b1}.ascent-node.event{color:#c9b5ff}.ascent-node.trainer,.ascent-node.boss{color:#ffbe9c}.ascent-node.open,.ascent-node.traveled{border:2px solid #edc477;color:#ffe4a4;opacity:1}.ascent-node.open{width:44px;height:44px;box-shadow:0 0 0 3px #edc47735;z-index:1}.ascent-node.open:hover{background:#705634}.choice-screen details{padding:12px;background:#152238;border-radius:8px}.choice-screen details button{display:block;margin:6px auto}@media(max-width:600px){.ascent-map{height:590px}}
+.ascent-map{height:640px;max-width:650px;margin:12px auto;position:relative;background:radial-gradient(ellipse at 55% 10%,#2c3b4e,#101b2b 70%);border:1px solid #506178;border-radius:14px}.ascent-map > svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ascent-map line{stroke:#6c8398;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}.ascent-map line.traveled,.ascent-map line.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-node,.ascent-level{position:absolute;top:var(--y);transform:translate(-50%,-50%)}.ascent-level{left:6%;color:#becddd;font-size:12px}.ascent-node{left:var(--x);width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#132031;color:#d5e2ec;border:1px solid #758a9c;padding:0;font-size:17px}.ascent-node:disabled{opacity:.65}.ascent-node.rest{color:#9fe0b1}.ascent-node.event{color:#c9b5ff}.ascent-node.trainer,.ascent-node.boss{color:#ffbe9c}.ascent-node.open,.ascent-node.traveled{border:2px solid #edc477;color:#ffe4a4;opacity:1}.ascent-node.open{width:44px;height:44px;box-shadow:0 0 0 3px #edc47735;z-index:1}.ascent-node.open:hover{background:#705634}.choice-screen details{padding:12px;background:#152238;border-radius:8px}.choice-screen details button{display:block;margin:6px auto}@media(max-width:600px){.ascent-map{height:590px}}
 .capturing .unit-intent{visibility:hidden}.capturing .sprite-bob{animation:capture-in .72s .18s ease-in both}.capture-ball{position:absolute;left:50%;top:60%;z-index:5;width:28px;height:28px;margin-left:-14px;border:2px solid #171e2b;border-radius:50%;background:linear-gradient(#ff6f70 0 43%,#182132 43% 57%,#fff0d2 57%);box-shadow:0 0 15px #ffdc87;animation:ball-arrive 1.35s ease both}.capture-ball:after{content:"";position:absolute;inset:8px;border:2px solid #192131;border-radius:50%;background:#fff}.capture-label{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#152133;color:#ffe3aa;border:1px solid #edc477;border-radius:5px;padding:4px 7px;font-size:11px;animation:caught-label .25s .85s both}.capture-failed .sprite-bob{animation:capture-break-free 1.25s ease both}
 @keyframes capture-break-free{22%{filter:brightness(1.8)}42%,74%{transform:translateY(24px) scale(.04);opacity:0}88%{transform:scale(1.08);filter:brightness(1.65)}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.capture-failed .sprite-bob{animation:none}}
@@ -130,7 +130,7 @@
 .named-decks{padding:12px 14px;border:1px solid #4b4c4c;border-radius:8px;background:#111e2e;margin:0 0 12px}.named-decks h2{margin:0 0 8px;font-size:16px}.named-deck-controls{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.named-deck-controls label{flex:1 1 140px;display:grid;gap:3px;font-size:12px;color:#f2d5a0}.named-deck-controls select,.named-deck-controls input{margin:0;min-width:0;width:100%;padding:7px;border:1px solid #617186;background:#0c1522;color:#f4f6f9;border-radius:5px;font-size:16px}.named-deck-controls button{min-height:40px}.named-decks p{margin:8px 0 0;color:#efc77e;font-size:12px}.named-decks p:empty{display:none}
 
 .dex-totals{background:#182740;padding:9px;border-radius:6px;color:#ffe0a5}.dex-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dex-filters label{display:grid;gap:3px;flex:1 1 130px;font-size:13px}.dex-filters input,.dex-filters select{min-width:0;min-height:40px;padding:6px;border:1px solid #617186;background:#101a2b;color:white;border-radius:5px;font-size:16px}.dex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.dex-tile{display:grid;justify-items:center;align-content:start;gap:3px;min-height:108px;padding:8px}.dex-tile img,.dex-lock{width:48px;height:48px;object-fit:contain}.dex-lock{font-size:31px;color:#c0adc6}.dex-tile small{font-size:11px;color:#c6cfdf}.dex-tile.locked{cursor:default;background:#121e30}.dex-detail{display:flex;align-items:center;gap:12px}.dex-detail img{width:72px;height:72px;object-fit:contain}.dex-moves li{margin-bottom:8px}
-.ascent-map{background:radial-gradient(ellipse at 50% 9%,#343f50,#131d2c 73%)}.ascent-map svg path{fill:none;stroke:#8194a6;stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-dasharray:2 4}.ascent-map svg path.traveled,.ascent-map svg path.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-map .ascent-node:disabled:not(.traveled){opacity:.88}.ascent-node.boss,.ascent-node.trainer{box-shadow:0 0 0 3px #ffbe9c21}
+.ascent-map{background:radial-gradient(ellipse at 50% 9%,#343f50,#131d2c 73%)}.ascent-map > svg path{fill:none;stroke:#8194a6;stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-dasharray:2 4}.ascent-map > svg path.traveled,.ascent-map > svg path.open{stroke:#edc477;stroke-width:2px;stroke-dasharray:none}.ascent-map .ascent-node:disabled:not(.traveled){opacity:.88}.ascent-node.boss,.ascent-node.trainer{box-shadow:0 0 0 3px #ffbe9c21}
 
 .sound-toggle{flex:none;min-height:44px;white-space:nowrap}
 .battle-fx{position:absolute;z-index:6;left:50%;top:36%;pointer-events:none;white-space:nowrap;padding:4px 8px;border:1px solid currentColor;border-radius:5px;background:#101a2a;color:#ffcb9e;font-weight:800;font-size:13px;animation:battle-float .82s ease-out both}
@@ -467,6 +467,46 @@
   .relic-hud-icon,.relic-hud-icon:hover:not(:disabled){width:20px;height:20px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.relic-activating::after{animation:none}}
+
+[data-map-kind="wild"]{--map-tone:#91c9ff}
+[data-map-kind="rest"]{--map-tone:#80e2ad}
+[data-map-kind="event"]{--map-tone:#d2aeff}
+[data-map-kind="mart"]{--map-tone:#70e2dc}
+[data-map-kind="trainer"]{--map-tone:#ffae93}
+[data-map-kind="elite"]{--map-tone:#ff9d73}
+[data-map-kind="doubleElite"]{--map-tone:#ffa9c8}
+[data-map-kind="legendary"]{--map-tone:#ffe19a}
+[data-map-kind="boss"]{--map-tone:#ff9ba1}
+.ascent-map{isolation:isolate;background:linear-gradient(155deg,#15243c,#0d1727 65%);border-color:#415676}
+.ascent-row{position:absolute;inset-inline:0;top:var(--y);height:var(--floor-step);transform:translateY(-50%);pointer-events:none}
+.ascent-row:nth-child(even){background:#5283ca09}
+.ascent-row.current{height:calc(var(--floor-step) * .92);background:#e9b76620;border-block:1px solid #d2a35558}
+.ascent-map > svg path.muted{stroke:#52627a;opacity:.52;stroke-width:1.15px;stroke-dasharray:2 4}
+.ascent-map > svg path.potential{stroke:#91a9c5;opacity:.75;stroke-width:1.5px;stroke-dasharray:none}
+.ascent-map > svg path.traveled{stroke:#b88d4e;opacity:.92}
+.ascent-map > svg path.open{stroke:#ffda88;stroke-width:2.5px}
+.ascent-level{left:6%;z-index:1;color:#a0b2cd;font:600 12px/1 ui-monospace,monospace}
+.ascent-level.current{padding:3px 4px;border:1px solid #b28549;border-radius:4px;background:#382d21;color:#ffe3a3}
+.ascent-map .ascent-node{color:var(--map-tone);background:var(--map-bg,#121f32);border:1px solid var(--map-tone);box-shadow:none;z-index:2}
+.ascent-map .ascent-node>svg,.route-key-icon>svg{width:72%;height:72%;display:block}
+.ascent-map .ascent-node:disabled:not(.traveled){opacity:1}
+.ascent-map .ascent-node.off-route:disabled{opacity:.57}
+.ascent-map .ascent-node.traveled{box-shadow:0 0 0 2px #b88d4e7a}
+.ascent-map .ascent-node.open{box-shadow:0 0 0 2px #151c2c,0 0 0 4px #ffda88;z-index:3}
+.ascent-map .ascent-node.open:hover,.ascent-map .ascent-node.open:focus-visible{background:#293c59}
+.ascent-map .ascent-node[data-map-kind="legendary"]{background:#362a21}
+.route-key{display:inline-flex;align-items:center;gap:5px;min-width:0;color:#d8e4f5;white-space:nowrap}
+.route-key-icon{display:grid;place-items:center;flex:none;width:17px;height:17px;border:1px solid var(--map-tone);border-radius:50%;background:#122034;color:var(--map-tone)}
+.route-chart .map-legend{padding:5px 4px;gap:4px 12px;justify-content:flex-start}
+.act-tabs button[aria-current=step] b::after{content:' · Here';color:var(--gold)}
+@media(min-width:701px){.route-screen:has(.route-chart){grid-template-columns:minmax(200px,.65fr) minmax(0,1.35fr)}}
+@media(max-width:700px){
+  .route-chart .map-legend{gap:3px 8px}
+  .route-key{gap:3px}
+  .route-key-icon{width:13px;height:13px}
+  .ascent-level{font-size:10px}
+  .ascent-map .ascent-node.open{box-shadow:0 0 0 1px #151c2c,0 0 0 3px #ffda88}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -2703,9 +2743,30 @@ function header(){return `<header><a class="brand" href="#/" data-action="home">
 function sidebar(){
   return `<aside class="sidebar"><div class="eyebrow">YOUR EXPEDITION</div><h2>The Tacos ascent</h2><p class="muted">Floor ${Math.min(game.totalFloors(state),state.floor+1)} of ${game.totalFloors(state)}</p>${button('View route','route','text-button')}${routeLegend()}</aside>`;
 }
+const routeSymbols={
+  wild:'<path d="m12 4 8 8-8 8-8-8z"/>',
+  rest:'<path d="M12 5v14M5 12h14" stroke-width="3"/>',
+  event:'<path d="M8.5 8.2A3.5 3.5 0 1 1 13 11.5c-1.1.7-1 1.5-1 2.5m0 3.6h.01" stroke-width="2.3"/>',
+  mart:'<path d="M3 5h2l2.3 9h9.9l2-6H6m2.5 10.5h.01m7.8 0h.01" stroke-width="2"/>',
+  trainer:'<path d="M7 20h10M9 20l1-5-3-4V6l4 2 1-4 1 4 4-2v5l-3 4 1 5"/>',
+  elite:'<path d="M12 3c1.5 4-2.2 5.1-.5 8.7 2.6-.4 3.6-2.2 3.2-4.2 3.1 2.6 4.5 5.8 3.5 8.5A6.5 6.5 0 0 1 5.7 15c-.4-3 1.6-6.2 6.3-12z"/>',
+  doubleElite:'<path d="m8 5 1.7 4.3L14 11l-4.3 1.7L8 17l-1.7-4.3L2 11l4.3-1.7zM17 9l1.4 3.6L22 14l-3.6 1.4L17 19l-1.4-3.6L12 14l3.6-1.4z"/>',
+  legendary:'<path d="m12 3 2.6 5.7 6.2.7-4.6 4.3 1.2 6.2L12 17l-5.4 2.9 1.2-6.2-4.6-4.3 6.2-.7z"/>',
+  boss:'<path d="m4 7 4 3 4-5 4 5 4-3-2 10H6zM7 20h10"/>'
+};
+function routeSymbol(kind){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+routeSymbols[kind]+'</svg>';
+}
+function routeKind(type,floor,total){
+  return type==='boss'&&floor===12&&total>12?'legendary':type;
+}
 function routeLegend(){
-  return '<div class="map-legend">'+Object.entries(nodeMeta).map(([type,meta])=>
-    '<span class="legend-'+type+'">'+meta.icon+' '+meta.name+'</span>').join('')+'</div>';
+  const route=game.expeditionRoute(state);
+  const kinds=new Set(route.flatMap((row,floor)=>row.map(node=>routeKind(node.type,floor,route.length))));
+  return '<div class="map-legend" aria-label="Map legend">'+Object.keys(routeSymbols).filter(kind=>kinds.has(kind)).map(kind=>{
+    const name=kind==='legendary'?'Legendary Boss':kind==='boss'&&route.length>12?'Act / Apex Boss':nodeMeta[kind].name;
+    return '<span class="route-key" data-map-kind="'+kind+'"><i class="route-key-icon" aria-hidden="true">'+routeSymbol(kind)+'</i>'+name+'</span>';
+  }).join('')+'</div>';
 }
 let previewAct=null;
 function nodeLabel(type,floor){
@@ -2720,27 +2781,40 @@ function routeMap(){
   const selected=acts[previewAct]?previewAct:current;
   const act=acts[selected], first=act.first-1, last=act.last-1;
   const reachable=state.phase==='map'&&selected===current?game.reachableNodes(state):[];
-  const x=lane=>24+lane*26;
-  const y=floor=>5+(last-floor)*90/(last-first);
+  const step=90/(last-first);
+  const x=lane=>17+lane*36;
+  const y=floor=>5+(last-floor)*step;
   const trail=state.routeTrail??{};
-  const levels=[], edges=[];
+  const projected={};
+  if(reachable.length){
+    projected[state.floor]=new Set(reachable);
+    for(let floor=state.floor;floor<last;floor++){
+      projected[floor+1]=new Set([...projected[floor]].flatMap(index=>game.routeLinks(route,floor,index)));
+    }
+  }
+  const levels=[], rows=[], edges={muted:[],potential:[],traveled:[],open:[]};
   for(let floor=last;floor>=first;floor--){
-    const row=route[floor];
-    levels.push('<span class="ascent-level" style="--y:'+y(floor)+'%">'+(floor+1)+'</span>');
-    row.forEach((node,index)=>{
+    const isCurrent=floor===state.floor;
+    levels.push('<span class="ascent-level'+(isCurrent?' current':'')+'" style="--y:'+y(floor)+'%"'+(isCurrent?' aria-current="step"':'')+'>'+String(floor+1).padStart(2,'0')+'</span>');
+    rows.push('<span aria-hidden="true" class="ascent-row'+(isCurrent?' current':'')+'" style="--y:'+y(floor)+'%"></span>');
+    route[floor].forEach((node,index)=>{
       const reached=trail[floor]===index;
-      const ready=floor===state.floor&&reachable.includes(index);
+      const ready=isCurrent&&reachable.includes(index);
+      const muted=floor<state.floor&&!reached||projected[floor]&&!projected[floor].has(index);
       const label='Floor '+(floor+1)+': '+nodeLabel(node.type,floor);
-      levels.push('<button class="ascent-node '+node.type+(reached?' traveled':'')+(ready?' open':'')+
-        '" style="--x:'+x(node.lane)+'%;--y:'+y(floor)+'%" data-action="node:'+index+'" aria-label="'+label+'" title="'+label+'" '+
-        (ready?'':'disabled')+'>'+(node.type==='boss'&&floor===12&&route.length>12?'✦':nodeMeta[node.type].icon)+'</button>');
+      const kind=routeKind(node.type,floor,route.length);
+      levels.push('<button class="ascent-node '+node.type+(reached?' traveled':'')+(ready?' open':'')+(muted?' off-route':'')+
+        '" style="--x:'+x(node.lane)+'%;--y:'+y(floor)+'%" data-map-kind="'+kind+'" data-action="node:'+index+
+        '" aria-label="'+label+'" title="'+label+'" '+(ready?'':'disabled')+'>'+routeSymbol(kind)+'</button>');
       if(floor===last)return;
       for(const next of game.routeLinks(route,floor,index)){
         const target=route[floor+1][next];
-        const visited=trail[floor]===index&&trail[floor+1]===next;
-        const open=trail[floor]===index&&floor+1===state.floor&&reachable.includes(next);
+        const visited=reached&&trail[floor+1]===next;
+        const open=reached&&floor+1===state.floor&&reachable.includes(next);
+        const potential=floor>=state.floor&&(!projected[floor]||projected[floor].has(index));
+        const layer=visited?'traveled':open?'open':potential?'potential':'muted';
         const from=y(floor),to=y(floor+1),mid=(from+to)/2;
-        edges.push('<path class="'+(visited?'traveled':open?'open':'')+'" d="M '+x(node.lane)+' '+from+
+        edges[layer].push('<path class="'+layer+'" d="M '+x(node.lane)+' '+from+
           ' C '+x(node.lane)+' '+mid+' '+x(target.lane)+' '+mid+' '+x(target.lane)+' '+to+'"/>');
       }
     });
@@ -2748,8 +2822,9 @@ function routeMap(){
   const tabs=acts.length>1?'<div class="act-tabs" aria-label="Expedition acts">'+acts.map((chapter,index)=>
     '<button data-action="act-preview:'+index+'" aria-pressed="'+(selected===index)+'"'+
       (index===current?' aria-current="step"':'')+'><b>Act '+(index+1)+'</b> <span>'+chapter.name+'</span></button>').join('')+'</div>':'';
-  return '<div class="act-route">'+tabs+'<div class="ascent-map" aria-label="'+act.name+' route"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
-    edges.join('')+'</svg>'+levels.join('')+'</div></div>'+routeLegend();
+  return '<div class="act-route">'+tabs+'<div class="ascent-map" style="--floor-step:'+step+'%" aria-label="'+act.name+' route">'+
+    rows.join('')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+    Object.values(edges).flat().join('')+'</svg>'+levels.join('')+'</div></div>'+routeLegend();
 }
 
 function party(){
@@ -2773,7 +2848,7 @@ function journeyOverview(eyebrow,title,description,action=''){
 }
 function map(){
   return '<section class="journey route-screen">'+journeyOverview(game.currentAct(state).name+' · Floor '+(state.floor+1)+' of '+game.totalFloors(state),
-    'Choose your route','Pick a highlighted node to continue. Your choice determines which routes open next.')+
+    'Choose your route','Choose a node on the gold-highlighted floor. Follow the connecting paths to plan ahead.')+
     '<div class="route-chart">'+routeMap()+'</div></section>';
 }
 
