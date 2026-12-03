@@ -965,3 +965,24 @@ test('old routes migrate future cavern nodes without changing links or visited b
   click('act-preview:1');
   assert.match(html(),/data-map-kind="legendary"[^>]*aria-label="Floor 26: Legendary Boss"/);
 });
+
+test('battle HUD uses threshold colors, a symbol for Alphas, and separate intent lines', () => {
+  const {game,setState,html}=loadGame();
+  const run=cavernFight(game,19,'wild',.95);
+  const [healthy,low,critical]=run.combat.enemies;
+  Object.assign(healthy,{id:'klang',name:'Klang',evolvesFrom:'klink',hp:51,maxHp:100,weak:1,
+    pattern:[{kind:'move',move:'aronMove1'}],step:0});
+  Object.assign(low,{alpha:true,hp:50,maxHp:100});
+  Object.assign(critical,{hp:24,maxHp:100});
+  setState(run);
+  assert.match(html(),/data-hp-band="healthy" style="width:51%"/);
+  assert.match(html(),/data-hp-band="low" style="width:50%"/);
+  assert.match(html(),/data-hp-band="critical" style="width:24%"/);
+  assert.match(html(),/class="unit-alpha" role="img" aria-label="Alpha"/);
+  assert.doesNotMatch(html(),/↑ Evolved/);
+  assert.match(html(),/Iron Defense<\/span><span class="intent-detail">Gain 3 Damage Reduction/);
+  assert.match(html(),/class="unit-status-chip status-weak".*aria-label="Weak: 1"/);
+  critical.hp=25;
+  setState(run);
+  assert.match(html(),/data-hp-band="low" style="width:25%"/);
+});
