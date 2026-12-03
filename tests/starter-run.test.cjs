@@ -325,7 +325,7 @@ test('relic routes offer Elites, Poké Marts and mystery trades in both halves',
   const {game}=loadGame();
   for(const rng of [()=>0,()=>.999,Math.random]){
     const route=game.generateRoute(rng);
-    for(const [floor,type] of [[3,'elite'],[4,'mart'],[5,'event'],[15,'elite'],[17,'mart'],[16,'event'],[42,'doubleElite'],[44,'mart'],[41,'event']]){
+    for(const [floor,type] of [[3,'elite'],[4,'mart'],[5,'event'],[15,'mart'],[17,'elite'],[19,'mart'],[22,'elite'],[16,'event'],[42,'doubleElite'],[44,'mart'],[41,'event']]){
       assert.ok(route[floor].some(node=>node.type===type));
       assert.ok(route[floor].some(node=>node.type==='wild'));
     }
@@ -777,4 +777,190 @@ test('Cancel Run is a header action and keeps its confirmation', () => {
   click('confirm-cancel');
   assert.match(html(),/class="lobby-home"/);
   assert.doesNotMatch(html(),/data-action="cancel-run"/);
+});
+
+function cavernFight(game,floor,type,roll,starter='growlithe'){
+  const run=game.start(starter);
+  run.floor=floor-1;
+  run.node=type;
+  game.beginBattle(run,type,()=>roll);
+  return run;
+}
+
+test('Deep Caverns fills the roster, stages the encounters and preserves single weaknesses', () => {
+  const {game,cards}=loadGame();
+  const families=[['numel','camerupt'],['wooper','quagsire'],['foongus','amoonguss'],
+    ['chinchou','lanturn'],['bronzor','bronzong'],['riolu','lucario'],['zubat','golbat'],
+    ['deino','zweilous'],['teddiursa','ursaring'],['mawile']];
+  for(const [base,evolution] of families){
+    for(const id of [base,evolution].filter(Boolean)){
+      const mon=game.makeMon(id);
+      assert.equal(typeof mon.weakness,'string',id);
+      assert.equal(game.typeMatchup(mon,mon.weakness),1.5,id);
+      if(mon.resistance)assert.equal(game.typeMatchup(mon,mon.resistance),.75,id);
+      assert.equal(mon.deck.length,3,id);
+      assert.equal(cards[mon.signature].kind,'Signature',id);
+    }
+    assert.equal(game.evolvedSpecies(game.makeMon(base)),evolution);
+  }
+  const baseIds=families.map(([id])=>id), evolvedIds=families.map(([,id])=>id);
+  const early=[0,.95].flatMap(roll=>Array.from(cavernFight(game,14,'wild',roll).combat.enemies));
+  assert.ok(early.some(mon=>baseIds.includes(mon.id)));
+  assert.ok(early.some(mon=>mon.evolvesFrom&&!evolvedIds.includes(mon.id)));
+  const late=cavernFight(game,19,'wild',.95).combat.enemies;
+  assert.equal(late.length,3);
+  assert.ok(late.every(mon=>evolvedIds.includes(mon.id)));
+  assert.ok(cavernFight(game,10,'wild',.95).combat.enemies.every(mon=>![...baseIds,...evolvedIds].includes(mon.id)));
+});
+
+test('Cavern Alphas draw across the catchable roster, with exact bonuses and an evolution reward', () => {
+  const {game,cards}=loadGame(), leads=new Set();
+  for(const [floor,multiplier] of [[18,1.3],[23,1.55]]){
+    for(let i=0;i<100;i++){
+      const run=cavernFight(game,floor,'elite',i/100);
+      const [lead]=run.combat.enemies;
+      leads.add(lead.id);
+      assert.equal(run.combat.enemies.filter(mon=>mon.alpha).length,1);
+      assert.ok([2,3].includes(run.combat.enemies.length));
+      assert.equal(lead.maxHp,Math.ceil(game.makeMon(lead.id).hp*multiplier));
+      for(let step=0;step<lead.pattern.length;step++){
+        lead.step=step;
+        const intent=game.intent(run,lead);
+        const move=cards[intent.move];
+        if(move?.damage&&!move.bonus&&!move.lowActorBonus&&!move.lowTargetBonus&&!move.weakBonus)
+          assert.equal(intent.value,move.damage+2);
+      }
+    }
+    const run=cavernFight(game,floor,'elite',.6);
+    const [lead,...support]=run.combat.enemies;
+    for(const mon of support)mon.hp=0;
+    lead.hp=Math.floor(lead.maxHp/2)+1;
+    assert.match(game.captureProblem(run,lead),/50% HP/);
+    lead.hp--;
+    assert.equal(game.captureProblem(run,lead),'');
+    run.combat.hand=['pokeBall'];
+    assert.ok(game.play(run,0,undefined,undefined,0,()=>0));
+    assert.equal(run.phase,'evolution');
+    assert.ok(run.deck.some(id=>cards[id].alphaOnly&&cards[id].type===lead.type));
+    assert.ok(game.resolveMilestoneEvolution(run,run.party[0].uid));
+    assert.equal(run.party[0].id,'arcanine');
+    assert.equal(run.relicOffer.source,'Elite relic');
+  }
+  for(const id of ['numel','camerupt','wooper','ursaring'])assert.ok(leads.has(id),id);
+});
+
+test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
+  const {game}=loadGame(), run=cavernFight(game,26,'boss',0,'piplup');
+  const [boss]=run.combat.enemies;
+  assert.equal(boss.id,'hooh');
+  assert.equal(boss.maxHp,250);
+  boss.hp=220;
+  game.endTurn(run);
+  assert.equal(boss.step,2);
+  assert.equal(boss.hp,226);
+  run.combat.hand=['piplupWaterGun'];
+  assert.ok(game.play(run,0));
+  const wounded=boss.hp;
+  game.endTurn(run);
+  assert.equal(boss.hp,wounded);
+  boss.hp=126;
+  boss.reduction=0;
+  boss.burn=2; boss.weak=2;
+  run.combat.hand=['piplupWaterGun'];
+  assert.ok(game.play(run,0));
+  assert.equal(boss.hp,141);
+  assert.equal(boss.burn,0);
+  assert.equal(boss.weak,0);
+  assert.equal(game.intent(run,boss,false).move,'raidSacredFire');
+});
+
+test('Lugia halves its first hit every round and offers its Technique and boss relic at victory', () => {
+  const {game,html,setState,click}=loadGame(), run=cavernFight(game,26,'boss',.5);
+  const [boss]=run.combat.enemies;
+  assert.equal(boss.id,'lugia');
+  assert.equal(boss.hp,265);
+  assert.equal(game.captureProblem(run,boss),'Legendary Pokémon cannot be caught');
+  run.combat.hand=['tackle','tackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(boss.hp,262);
+  assert.ok(game.play(run,0));
+  assert.equal(boss.hp,256);
+  game.endTurn(run);
+  assert.equal(boss.multiscaleSpent,false);
+  run.party[0].hp=8;
+  boss.reduction=0;
+  boss.hp=1;
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(run.party[0].hp,54);
+  assert.ok(run.deck.includes('silverGale'));
+  assert.equal(run.relicOffer.ids.length,3);
+  assert.equal(run.phase,'relic');
+  setState(run);
+  assert.match(html(),/Silver Gale/);
+  click('take-relic:'+run.relicOffer.ids[0]);
+  assert.equal(run.phase,'map');
+  assert.equal(run.floor,26);
+  assert.equal(game.currentAct(run).name,'Ancient Ruins');
+});
+
+test('Darkrai damages Weakened allies, bypasses Dodge with Feint Attack and drains next-turn Energy', () => {
+  const {game}=loadGame(), run=cavernFight(game,26,'boss',.95);
+  const [boss]=run.combat.enemies, ally=run.party[0];
+  assert.equal(boss.id,'darkrai');
+  assert.equal(boss.hp,240);
+  ally.hp=ally.maxHp=200;
+  ally.weak=1; ally.dodge=3; ally.reduction=10;
+  boss.step=2;
+  game.endTurn(run);
+  assert.equal(ally.hp,183);
+  assert.equal(ally.dodge,2);
+  ally.dodge=0;
+  ally.weak=0;
+  boss.hp=121;
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(ally.weak,2);
+  assert.equal(game.intent(run,boss,false).move,'darkVoid');
+  game.endTurn(run);
+  assert.equal(run.combat.energy,2);
+  game.endTurn(run);
+  assert.equal(run.combat.energy,3);
+});
+
+test('Cavern status-only AoE and Haze execute through the normal card flow', () => {
+  const {game}=loadGame(), run=cavernFight(game,19,'wild',.95);
+  const fungus=game.makeMon('foongus'), quagsire=game.makeMon('quagsire');
+  run.party.push(fungus,quagsire);
+  fungus.reduction=quagsire.reduction=0;
+  fungus.hp-=8;
+  const targets=run.combat.enemies;
+  targets[0].strength=5;
+  targets[0].tempStrength=2;
+  run.combat.hand=[fungus.signature,quagsire.moves[1]];
+  assert.ok(game.play(run,0));
+  assert.ok(targets.every(mon=>mon.weak===2));
+  assert.equal(fungus.hp,fungus.maxHp-4);
+  assert.ok(game.play(run,0));
+  assert.equal(targets[0].strength,0);
+  assert.equal(targets[0].tempStrength,0);
+  assert.equal(quagsire.reduction,2);
+});
+
+test('old routes migrate future cavern nodes without changing links or visited battles', () => {
+  const {game,html,click,setState}=loadGame(), run=game.start();
+  const old=[[16,'mart','elite'],[18,'elite','mart'],[20,'mart','elite'],[23,'elite','mart'],[24,'wild','elite']];
+  for(const [floor,before,after] of old)run.route[floor-1].find(node=>node.type===before).type=after;
+  const links=JSON.stringify(run.route.map(row=>row.map(node=>node.next)));
+  run.floor=16;
+  game.upgradeSave(run);
+  assert.ok(run.route[15].some(node=>node.type==='elite'));
+  assert.ok(run.route[17].some(node=>node.type==='elite'));
+  assert.ok(run.route[19].some(node=>node.type==='mart'));
+  assert.ok(run.route[22].some(node=>node.type==='elite'));
+  assert.ok(!run.route[23].some(node=>node.type==='elite'));
+  assert.equal(JSON.stringify(run.route.map(row=>row.map(node=>node.next))),links);
+  setState(run);
+  click('act-preview:1');
+  assert.match(html(),/data-map-kind="legendary"[^>]*aria-label="Floor 26: Legendary Boss"/);
 });
