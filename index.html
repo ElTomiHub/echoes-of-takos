@@ -150,7 +150,7 @@
 .formation .unit-plate{position:relative;padding-inline:13px;padding-bottom:9px}
 .formation .unit-plate>.unit-affinity{position:absolute;width:22px;height:22px}
 .formation .unit-plate>.unit-affinity svg{width:13px;height:13px}
-.formation .unit-plate>.unit-status{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:nowrap;gap:3px;width:max-content;pointer-events:none}
+.formation .unit-plate>.unit-status{position:relative;z-index:6;display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:1px;pointer-events:none}
 .formation .unit-plate>.unit-status:empty{display:none}
 .formation .unit-status .unit-status-chip{min-width:22px;min-height:20px;padding:2px 3px}
 .formation .unit-status-chip svg{width:11px;height:11px}
@@ -224,7 +224,6 @@
  .battlefield .unit-matchup{font-size:8px}
  .battlefield .formation .unit-plate>.unit-affinity{width:15px;height:15px}
  .battlefield .formation .unit-plate>.unit-affinity svg{width:10px;height:10px}
- .battlefield .formation .unit-plate>.unit-status{top:calc(100% + 3px)}
  .battlefield .formation .unit-status .unit-status-chip{min-height:13px;min-width:17px;font-size:8px;padding:1px 2px}
  .battlefield .formation .unit-status-chip svg{width:9px;height:9px}
  .battle-turn-controls{inset:auto 5px 4px}
@@ -717,17 +716,23 @@ header .rank{display:none}
 .unit-plate strong{font-size:12px;font-weight:900}
 .unit-plate .health-label{font-size:10px}
 .unit-plate .health{height:4px}
-.health{background:#3a4a61}.health i{background:#78c3a0}.enemy .health i{background:#e47756}
+.health{background:#3a4a61}.health i,.enemy .health i{background:#78c3a0}
+.health i[data-hp-band="low"]{background:#edb85c}
+.health i[data-hp-band="critical"]{background:#f16f78}
 .unit-matchup{color:#cdc2ef}
-.unit-flags{display:flex;align-items:center}
-.unit-flags{position:absolute;bottom:calc(100% + 1px);right:3px;left:20px;justify-content:flex-end;flex-wrap:wrap;z-index:5;gap:2px;pointer-events:none}
-.unit-flag{padding:1px 4px;border:1px solid #fff8;border-radius:999px;color:#703757;background:#ffe0ef;font-size:9px;font-weight:900}
-.unit-flag--evolved{color:#254b7b;background:#e1f1ff}
+.unit-alpha{position:absolute;top:0;right:1px;transform:translate(40%,-45%);z-index:5;display:grid;place-items:center;
+  width:22px;height:22px;border-radius:50%;color:#ffdb8c;background:#38283a;border:1px solid currentColor}
+.unit-alpha svg{width:14px;height:14px;fill:currentColor}
 .formation .unit-intent,.formation .unit-intent:hover:not(:disabled),.formation .unit-intent:focus-visible{
   display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:min(172px,120%);padding:3px 7px;
   border-radius:999px;border-color:#b37b65;background:#3d2d35;color:#ffe0c5;font-size:10px;font-weight:850;box-shadow:0 2px 5px #37406626
 }
 .formation .unit-intent.raid-intents{display:grid;border-radius:11px;text-align:left}
+.formation .unit-intent:has(.intent-detail){display:grid;gap:2px;white-space:normal;border-radius:10px;text-align:center}
+.intent-name{display:block;font-weight:900}
+.intent-icon{margin-right:3px}
+.intent-detail{font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.status-tooltip .intent-description{white-space:pre-line}
 .formation .unit-intent.catch-odds{background:#234037;color:#bdebd1;border-color:#60a581}
 .formation .unit-intent.catch-odds--blocked{background:#37384b;color:#e2def2;border-color:#a9a7bc}
 .awakening-banner{background:#503d26;color:#ffe3ac;border-color:#ca9b44}
@@ -806,7 +811,8 @@ header .rank{display:none}
  .battlefield .formation .combatant{width:min(104px,68%);left:calc(50% + (var(--slot) - 1) * 12px)}
  .battlefield .formation .unit-intent{font-size:8px;padding:2px 4px}
  .battlefield .formation .unit-plate{padding:2px 4px;gap:1px 2px;border-radius:8px}
- .unit-flag{font-size:7px;padding:1px 3px}
+ .unit-alpha{width:15px;height:15px}
+ .unit-alpha svg{width:9px;height:9px}
  .command-dock .hand{grid-area:2/1/3/-1;grid-auto-rows:72px;max-height:163px;padding:5px 3px 7px;gap:5px}
  .command-dock .hand .game-card.tactile-card{
   grid-template-rows:25px minmax(0,1fr) 17px;min-height:0;padding:2px;gap:1px;border-radius:9px
@@ -839,9 +845,9 @@ header .rank{display:none}
  .battlefield .unit-plate strong,.battlefield .unit-plate .health-label{font-size:9px}
  .battlefield .formation .unit-plate>.unit-affinity{width:15px;height:15px}
  .battlefield .formation .unit-plate>.unit-affinity svg{width:9px;height:9px}
- .battlefield .formation .unit-plate>.unit-status{top:calc(100% + 8px)}
  .battlefield .formation .unit-status .unit-status-chip{min-width:17px;min-height:15px;padding:1px 2px;font-size:8px}
- .unit-flag{font-size:8px}
+ .unit-alpha{width:15px;height:15px}
+ .unit-alpha svg{width:9px;height:9px}
  .formation .unit-plate>.held-item-badge{right:1px;top:auto;bottom:calc(100% + 14px);transform:none}
  .formation .unit-plate>.held-item-badge button{width:16px;height:16px;font-size:10px}
  .command-dock{min-width:0;margin:0;padding:4px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch}
@@ -3185,7 +3191,19 @@ const $=document.querySelector('#app');
 const icon=(name)=>({fire:'♨',map:'◇',deck:'▱',heart:'♥',energy:'ϟ',coin:'◈',shield:'⬡'}[name]||name);
 function art(number,cls=''){return `<img class="pokemon-art ${cls}" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${number}.png" alt="${Object.values(pokemon).find(p=>p.number===number)?.name||'Opponent Pokémon'}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="art-fallback" hidden>◉</span>`;}
 function button(label,action,cls='',disabled=false){return `<button class="${cls}" data-action="${action}" ${disabled?'disabled':''}>${label}</button>`;}
-function health(p){return `<div class="health-label"><span>♥ HP</span><b>${p.hp}<small> / ${p.maxHp}</small></b></div><div class="health"><i style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></i></div>`;}
+function hpBand(hp,maxHp){
+  return hp*4<maxHp?'critical':hp*2<=maxHp?'low':'healthy';
+}
+function updateBattleHp(unit,hp,maxHp){
+  const label=unit.querySelector('.health-label b');
+  if(label?.firstChild)label.firstChild.nodeValue=hp;
+  const bar=unit.querySelector('.health i');
+  if(bar){
+    bar.style.width=Math.max(0,100*hp/maxHp)+'%';
+    bar.dataset.hpBand=hpBand(hp,maxHp);
+  }
+}
+function health(p){return `<div class="health-label"><span>♥ HP</span><b>${p.hp}<small> / ${p.maxHp}</small></b></div><div class="health"><i data-hp-band="${hpBand(p.hp,p.maxHp)}" style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></i></div>`;}
 function statuses(p){return `<div class="statuses">${p.dodge?`<span title="Each token negates one attack hit. Lasts until consumed or battle ends. Burn does not consume Dodge.">◌ ${p.dodge} Dodge</span>`:''}${p.reduction?`<span title="Subtract this amount from each attack hit after Weak. Expires at your next turn; not spent on hit. Does not reduce Burn.">◆ ${p.reduction} Damage Reduction</span>`:''}${p.burn?`<span class="burn" title="End of turn: take damage equal to Burn, then reduce it by 1. Ignores Dodge and Damage Reduction.">♨ ${p.burn} Burn</span>`:''}${p.weak?`<span title="Attacks deal 25% less damage. Decreases after acting.">◒ ${p.weak} Weak</span>`:''}${p.strength?`<span title="Adds damage to every attack this battle.">✦ ${p.strength} Strength</span>`:''}</div>`;}
 
 function itemSymbol(){
@@ -3383,7 +3401,7 @@ function routeParty(){
     const held=game.relics[mon.heldRelic];
     return '<article class="route-companion'+(ko?' ko':'')+'"><div class="route-companion-art" aria-hidden="true">'+art(mon.number)+'</div>'+
       '<div class="route-companion-info"><b>'+name+'</b><small class="route-companion-type" data-affinity-type="'+mon.type+'">'+mon.type+(ko?' · KO':'')+'</small>'+
-      '<div class="route-companion-hp"><div class="health" aria-hidden="true"><i style="width:'+health+'%"></i></div><span>'+hp+'/'+mon.maxHp+' HP</span></div>'+
+      '<div class="route-companion-hp"><div class="health" aria-hidden="true"><i data-hp-band="'+hpBand(hp,mon.maxHp)+'" style="width:'+health+'%"></i></div><span>'+hp+'/'+mon.maxHp+' HP</span></div>'+
       (mon.ability?'<small class="route-companion-passive">'+mon.ability+'</small>':'')+'</div>'+
       (held?'<div class="route-companion-item">'+relicHudIcon(mon.heldRelic,mon.name)+'<span>'+escapeDeckName(held.name)+'</span></div>':'')+'</article>';
   }).join('')+'</div>';
@@ -3404,25 +3422,28 @@ function raidIntents(enemy){
 function raidIntentName(action){
   return cards[action.move]?.name??(action.kind==='attack'?'Attack':action.kind);
 }
-function intentLabel(enemy){
-  const action=game.intent(state,enemy);
-  if(enemy.raidSignature){
-    return raidIntents(enemy).map((move,index)=>(index+1)+'. '+raidIntentName(move)+
-      (cards[move.move]?.text?' · '+cards[move.move].text:'')).join('  ');
-  }
+function intentLines(enemy,action){
   const ally=game.enemyTarget(state,enemy);
   const {kind,value}=action;
-  if(kind==='swap')return 'Swap with '+state.combat.enemies[action.partner].name+' · Uses both actions';
+  if(kind==='swap')return ['Swap with '+state.combat.enemies[action.partner].name,'Uses both actions'];
   const move=cards[action.move];
-  if(!ally&&(kind==='attack'||kind==='weak'||kind==='burn'||move?.weak&&!move.aoe))return (move?.name||'Attack')+' · No target in reach';
-  if(kind==='move')return move.name+' · '+move.text+(move.weak&&!move.aoe&&ally?' → '+ally.name:'');
+  const name=move?.name??raidIntentName(action);
+  if(!ally&&(kind==='attack'||kind==='weak'||kind==='burn'||move?.weak&&!move.aoe))return [name,'No target in reach'];
+  if(kind==='move')return [name,move.text+(move.weak&&!move.aoe&&ally?' → '+ally.name:'')];
   if(kind==='attack'){
     const damage=game.previewAttack(ally,enemy,value,move);
-    return (action.move?cards[action.move].name:'Attack')+' · '+Math.min(ally.hp,damage)+' HP to '+ally.name;
+    return [name,Math.min(ally.hp,damage)+' HP to '+ally.name];
   }
-  if(kind==='weak'||kind==='burn') return value+' '+(kind==='weak'?'Weak':'Burn')+' to '+ally.name;
+  if(kind==='weak'||kind==='burn')return [kind==='weak'?'Weak':'Burn',value+' to '+ally.name];
   const labels={dodge:'Dodge',reduction:'Damage Reduction',buff:'Strength',heal:'HP healing'};
-  return '+'+value+' '+labels[kind]+' · Self';
+  return [labels[kind]??name,'+'+value+' · Self'];
+}
+function intentLabel(enemy){
+  if(enemy.raidSignature){
+    return raidIntents(enemy).map((action,index)=>(index+1)+'. '+raidIntentName(action)+'\n'+
+      (cards[action.move]?.text??intentLines(enemy,action)[1])).join('\n\n');
+  }
+  return intentLines(enemy,game.intent(state,enemy)).join('\n');
 }
 function arenaLandscape(){
   return '<div class="act-landscape" aria-hidden="true"><span class="stage-light"></span><span class="stage-distance"></span>'+
@@ -3523,19 +3544,19 @@ function fighter(mon,index,enemy,position,count,alone){
   const swapping=!enemy&&index===swapFrom;
   const adjacent=!enemy&&swapFrom!==null&&Math.abs(game.lane(lanes,swapFrom)-game.lane(lanes,index))===1;
   const label=mon.label||mon.name;
-  const flags=(mon.alpha?'<span class="unit-flag">✦ Alpha</span>':'')+
-    (profile.evolvesFrom?'<span class="unit-flag unit-flag--evolved">↑ Evolved</span>':'');
+  const alphaBadge=mon.alpha?'<span class="unit-alpha" role="img" aria-label="Alpha" title="Alpha">'+
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1.5 4.5 2.5 5.5 7 7-4.5 1.5-5.5 2.5-7 7-1.5-4.5-2.5-5.5-7-7C5.5 6.5 6.5 5.5 8 1Z"/></svg></span>':'';
   const action=enemy?game.intent(state,mon):null;
-  const ally=enemy?game.enemyTarget(state,mon):null;
-  const intent=!mon.raidSignature&&ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.previewAttack(ally,mon,action.value))+' → '+ally.name:enemy?intentLabel(mon):'';
+  const [intentName,intentDetail]=action&&!mon.raidSignature?intentLines(mon,action):[];
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
   return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
     ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):
-      '<span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+intent}</button>`:''}
+      '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
+      '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${raidClass?100:battleSpriteSize[mon.number]??76}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
-    <span class="unit-plate">${flags?`<span class="unit-flags">${flags}</span>`:""}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
+    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
@@ -3812,10 +3833,7 @@ function showOpponentKnockouts(opponents){
     if(!unit||unit.classList.contains('opponent-ko'))continue;
     unit.classList.add('opponent-ko');
     playSound('ko');
-    const hp=unit.querySelector('.health-label b');
-    if(hp?.firstChild)hp.firstChild.nodeValue='0';
-    const meter=unit.querySelector('.health i');
-    if(meter)meter.style.width='0%';
+    updateBattleHp(unit,0,mon.maxHp);
     const badge=document.createElement('span');
     badge.className='opponent-ko-badge';
     badge.textContent='Knocked out';
@@ -3855,18 +3873,16 @@ async function animateEnemyTurn(){
       }
       let reset=false;
       for(const {hit,ally} of targets){
-        const meter=ally.querySelector('.health i'), label=ally.querySelector('.health-label b');
+        const label=ally.querySelector('.health-label b');
         if(Number(label.firstChild.nodeValue)!==hit.before){
-          label.firstChild.nodeValue=hit.before;
-          meter.style.width=100*hit.before/state.party[hit.ally].maxHp+'%';
+          updateBattleHp(ally,hit.before,state.party[hit.ally].maxHp);
           reset=true;
         }
       }
       if(reset&&!reduced)await wait(170);
       playSound(group.some(hit=>hit.damage)?'hit':'status');
       for(const {hit,ally} of targets){
-        ally.querySelector('.health-label b').firstChild.nodeValue=hit.after;
-        ally.querySelector('.health i').style.width=100*hit.after/state.party[hit.ally].maxHp+'%';
+        updateBattleHp(ally,hit.after,state.party[hit.ally].maxHp);
         battleEffect(ally,hit.damage?'-'+hit.damage+' HP':'No damage',hit.damage?'damage':'status');
         ally.classList.add('attack-impact');
         if(hit.after===0){ally.classList.add('hit-ko');playSound('ko');}
@@ -4119,6 +4135,7 @@ function finishCast(recipient){
         const damage=before[i]-mon.hp;
         if(damage>0){
           hit=true;
+          if(unit)updateBattleHp(unit,mon.hp,mon.maxHp);
           unit?.classList.add('attack-impact');
           battleEffect(unit,'-'+damage+' HP');
         }else if(mon.burn>enemyStatus[i].burn||mon.weak>enemyStatus[i].weak){
@@ -4429,6 +4446,7 @@ function showStatus(chip,pinned=false){
   const heading=document.createElement('strong');
   heading.textContent=relic?relic.name+' · '+relic.kind+' Item':affinity||(enemy?(enemy.label||enemy.name)+' · Next action':status.label+' · '+stacks);
   const description=document.createElement('span');
+  if(enemy)description.className='intent-description';
   description.textContent=relic?relic.text:affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy):status.text(stacks,Number(chip.dataset.temp));
   popup.append(heading,description);
   document.body.append(popup);
