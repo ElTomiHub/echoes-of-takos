@@ -1147,3 +1147,61 @@ test('draft filters and saved decks open on demand and keep card filtering activ
   assert.match(html(), /id="named-deck-slot"/);
   assert.doesNotMatch(html(), /data-action="draft-add:pokeBall"/);
 });
+
+test('the prologue and release label appear in the lobby and top-left logo', () => {
+  const { html } = loadGame();
+  const page = html();
+  assert.match(page, /<a class="brand"[^>]*>.*<span class="release-label" id="game-release">Beta · v0.5<\/span><\/a>/);
+  assert.equal(page.split('Beta · v0.5').length, 2);
+  assert.match(page, /Professor Tacos vanished while studying how Pokémon work together/);
+});
+
+test('the field journal reveals completed act clues after reload and keeps the summit ending hidden', () => {
+  const { game, setState, html, click } = loadGame();
+  const run = game.start('growlithe');
+  game.offerStarterGift(run, () => 0);
+  setState(run);
+  assert.match(html(), /Professor Tacos’s field log/);
+  click('take-relic:' + run.relicOffer.ids[0]);
+  click('journal');
+  assert.match(html(), /<h2>Field journal<\/h2>/);
+  assert.doesNotMatch(html(), /A voice through the stone/);
+  click('close');
+  run.floor = 39;
+  setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
+  click('journal');
+  assert.match(html(), /A mark on the ridge[\s\S]*The answering echo[\s\S]*A voice through the stone/);
+  assert.match(html(), /Cross the distortion and follow Tacos’s radio signal/);
+  assert.doesNotMatch(html(), /The way home|Professor Tacos found/);
+});
+
+test('act-specific events use the same saved choice IDs and relic trades keep their costs', () => {
+  const { game, setState, html, click } = loadGame();
+  const run = game.start('joltik');
+  run.floor = 29;
+  run.phase = 'event';
+  run.eventId = 3;
+  const balls = run.deck.filter(id => id === 'pokeBall').length;
+  setState(run);
+  assert.match(html(), /A rubbing of the gate/);
+  click('event:ball');
+  assert.equal(run.deck.filter(id => id === 'pokeBall').length, balls + 1);
+  run.phase = 'event';
+  run.gold = 40;
+  run.relicEvent = {title:'Abandoned Silph Co. Lab',text:'Old text',cost:'gold',id:'leftovers'};
+  setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
+  assert.match(html(), /The sealed field locker/);
+  click('relic-event:take');
+  assert.match(html(), /Choose your route/);
+  assert.match(html(), /◈ 5 gold|◈ 5<\/span>/);
+});
+
+test('defeating the summit guardian resolves the search on the victory recap', () => {
+  const { game, setState, html } = loadGame();
+  const run = game.start('growlithe');
+  defeatAlpha(game, run, 50);
+  if (run.phase === 'evolution') assert.ok(game.resolveMilestoneEvolution(run));
+  assert.equal(run.phase, 'victory');
+  setState(run);
+  assert.match(html(), /Professor Tacos found[\s\S]*your Pokémon answer Tacos’s signal/);
+});
