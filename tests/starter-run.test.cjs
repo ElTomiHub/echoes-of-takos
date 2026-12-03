@@ -1079,3 +1079,36 @@ test('handheld dialogue renders battle messages, card targeting and PokéCenter 
   assert.match(html(), /class="dialogue-frame scene-dialogue"[\s\S]*PokéCenter/);
   assert.match(html(), /data-action="rest:heal"/);
 });
+
+test('a newly caught Pokémon joins at half HP based on its own maximum', () => {
+  const {game}=loadGame();
+  for(const alpha of [false,true]){
+    const {run,enemy}=relicBattle(game);
+    const species=game.makeMon(enemy.id);
+    Object.assign(enemy,{alpha,hp:1,maxHp:101});
+    run.combat.hand=['pokeBall'];
+    assert.ok(game.play(run,0,undefined,undefined,0,()=>0));
+    game.chooseReward(run,'');
+    const recruit=run.party.find(mon=>mon.id===species.id);
+    assert.equal(recruit.maxHp,alpha?101:species.maxHp);
+    assert.equal(recruit.hp,Math.ceil(recruit.maxHp/2));
+  }
+});
+
+test('post-battle rewards and supply events can add another Poké Ball', () => {
+  const {game}=loadGame();
+  const {run,enemy}=relicBattle(game);
+  assert.equal(run.deck.filter(id=>id==='pokeBall').length,1);
+  enemy.hp=1;
+  run.combat.hand=['ember'];
+  assert.ok(game.play(run,0));
+  assert.equal(run.phase,'reward');
+  assert.equal(run.reward.length,3);
+  assert.equal(run.reward.filter(id=>id==='pokeBall').length,1);
+  game.chooseReward(run,'pokeBall');
+  assert.equal(run.deck.filter(id=>id==='pokeBall').length,2);
+  run.phase='event';
+  run.eventId=game.encounterEvents.findIndex(scene=>scene.choices.some(([id])=>id==='ball'));
+  game.event(run,'ball');
+  assert.equal(run.deck.filter(id=>id==='pokeBall').length,3);
+});
