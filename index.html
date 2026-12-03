@@ -1187,6 +1187,12 @@ header nav small{border-color:#83add966;background:#0b203660}
  .starter-select-page .draft-workspace:not(:has([aria-expanded="true"])){position:sticky;top:0;z-index:20}
 }
 @media(max-width:360px){.draft-toolbar button{padding-inline:5px;font-size:11px}.draft-toolbar .builder-badges b{font-size:11px}}
+.lobby-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-bottom:12px}
+.lobby-home .lobby-title h1{margin:0}
+.release-label{
+  padding:4px 9px;border:1px solid #aa8251;border-radius:999px;
+  background:#172840;color:#ffdb99;font:800 14px/1.2 var(--heading);white-space:nowrap
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -4176,7 +4182,7 @@ function mainMenu(){
       (lab?'Coming later. This is where you’ll spend rewards earned by beating the game on permanent upgrades.':'Coming later. This is where you’ll see the milestones you’ve earned.')+
       '</p></section>';
   }
-  return '<section class="lobby-home"><div class="lobby-copy"><h1>Spire <em>of Tacos</em></h1>'+
+  return '<section class="lobby-home"><div class="lobby-copy"><div class="lobby-title"><h1>Spire <em>of Tacos</em></h1><span class="release-label">Beta · v0.5</span></div>'+
     '<p>Build your deck, find your party, and climb through four acts to the summit.</p>'+
     '<div class="lobby-run-actions">'+pageLink('<span aria-hidden="true">▶</span> New Game','builder','primary lobby-play','builder')+
     (hasActiveRun()?pageLink('Continue Run · Floor '+(state.floor+1),'run','continue-run','resume'):'')+'</div>'+
