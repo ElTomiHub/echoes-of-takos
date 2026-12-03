@@ -2698,7 +2698,8 @@ function rollRewards(s){
   const elite=['elite','doubleElite'].includes(s.node);
   const rareMoves=elite?pool.filter(id=>cards[id].owner&&cards[id].draftPts===2):[];
   const signature=rareMoves.find(id=>!s.deck.includes(id))??rareMoves[0];
-  s.reward=signature?[signature,...pool.filter(id=>id!==signature).slice(0,2)]:pool.slice(0,3);
+  const moves=signature?[signature,...pool.filter(id=>id!==signature).slice(0,1)]:pool.slice(0,2);
+  s.reward=[...moves,'pokeBall'];
   s.phase='reward';
   if(isBossMilestone(s)){
     const pool=relicPool(s,'Boss');
@@ -3186,6 +3187,7 @@ function fillCaptureSlots(s){
   while(s.party.length<3&&s.combat.captures.length)addCapture(s,s.combat.captures.shift());
 }
 function addCapture(s,caught){
+  caught.hp=Math.ceil(caught.maxHp/2);
   s.party.push(caught);
   s.deck.push(...pokemon[caught.id].deck);
   if(caught.alpha)s.deck.push(alphaCards[caught.type]);
@@ -3343,10 +3345,8 @@ function event(s,option){
   const scene=encounterEvents[s.eventId]??encounterEvents[0];
   if(option!=='leave'&&!scene.choices.some(([id])=>id===option)&&
     !(scene.choices.some(([id])=>id==='prune')&&option.startsWith('remove-')))return;
-  if(option==='ball'){
-    if(s.deck.includes('pokeBall'))return;
-    s.deck.push('pokeBall');
-  }else if(option==='supplies'){s.deck.push('potion');s.gold+=20;}
+  if(option==='ball')s.deck.push('pokeBall');
+  else if(option==='supplies'){s.deck.push('potion');s.gold+=20;}
   else if(option==='heal')for(const mon of s.party.filter(living))heal(mon,Math.ceil(mon.maxHp*.2));
   else if(option==='gold')s.gold+=30;
   else if(option==='research')s.deck.push('research');
@@ -3871,7 +3871,7 @@ function combat(){
 function captureChoice(){
   const caught=state.combat.captures[0], label=caught.label||caught.name;
   const choices=state.party.map((mon,i)=>button('Replace '+(mon.label||mon.name)+(mon.ko?' (KO’d)':' · '+mon.hp+'/'+mon.maxHp+' HP'),'capture-choice:'+i));
-  return '<section class="choice-screen"><div class="eyebrow">CAPTURE COMPLETE</div><h1>'+label+' was caught</h1><p class="intro">Your party is full. Replace a teammate to add '+label+' and its moves, or release it.</p><div class="option-buttons">'+choices.join('')+button('Release '+label,'capture-choice:','text-button')+'</div></section>';
+  return '<section class="choice-screen"><div class="eyebrow">CAPTURE COMPLETE</div><h1>'+label+' was caught</h1><p class="intro">Your party is full. Replace a teammate to add '+label+' at half HP with its moves, or release it.</p><div class="option-buttons">'+choices.join('')+button('Release '+label,'capture-choice:','text-button')+'</div></section>';
 }
 function relicTile(id,actions='',primaryAction=false){
   const relic=game.relics[id];
@@ -4017,7 +4017,7 @@ function event(){
   return '<section class="choice-screen"><h1>'+escapeDeckName(scene.title)+'</h1>'+sceneMessage('Mystery Event',scene.text)+'<div class="option-buttons">'+
     scene.choices.map(([id,label])=>id==='prune'?'<details><summary>'+label+'</summary>'+
       state.deck.map((cardId,index)=>cards[cardId].kind==='Signature'?'':button('Remove '+cards[cardId].name,'event:remove-'+index,'',state.deck.length<=1)).join('')+'</details>':
-      button(label,'event:'+id,'primary',id==='ball'&&state.deck.includes('pokeBall'))).join('')+
+      button(label,'event:'+id,'primary')).join('')+
     button('Continue without taking anything','event:leave')+'</div></section>';
 }
 
