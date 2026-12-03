@@ -40,6 +40,7 @@ function defeatAlpha(game, run, floor) {
 test('Floor 6 evolution keeps the original teammate and its move cards through rewards and reload', () => {
   const { game, cards } = loadGame();
   let run = game.start('growlithe');
+  delete run.route;
   const starterUid = run.party[0].uid;
   defeatAlpha(game, run, 6);
   assert.equal(run.phase, 'evolution');
@@ -66,18 +67,18 @@ test('run history counts launches and assigns summit wins to the original starte
   const { game } = loadGame();
   const run = game.start('growlithe');
   game.recordStarterRun(run);
-  defeatAlpha(game, run, 6);
+  defeatAlpha(game, run, 13);
   assert.equal(game.resolveMilestoneEvolution(run, run.party[0].uid), true);
   assert.equal(run.phase,'relic');
   assert.equal(run.relicOffer.ids.length,3);
   assert.ok(game.chooseRelic(run,run.relicOffer.ids[0]));
   game.chooseReward(run);
-  assert.equal(run.dex.starterRuns.growlithe.bestFloor, 7);
-  defeatAlpha(game, run, 12);
+  assert.equal(run.dex.starterRuns.growlithe.bestFloor, 14);
+  defeatAlpha(game, run, 50);
   assert.equal(run.phase, 'victory');
   assert.equal(run.dex.starterRuns.growlithe.runs, 1);
   assert.equal(run.dex.starterRuns.growlithe.wins, 1);
-  assert.equal(run.dex.starterRuns.growlithe.bestFloor, 12);
+  assert.equal(run.dex.starterRuns.growlithe.bestFloor, 50);
   assert.equal(run.dex.starterRuns.arcanine, undefined);
 });
 
@@ -308,15 +309,15 @@ test('relic routes offer Elites, Poké Marts and mystery trades in both halves',
   const {game}=loadGame();
   for(const rng of [()=>0,()=>.999,Math.random]){
     const route=game.generateRoute(rng);
-    for(const [floor,type] of [[2,'elite'],[3,'mart'],[4,'event'],[7,'elite'],[8,'mart'],[9,'event']]){
+    for(const [floor,type] of [[3,'elite'],[4,'mart'],[5,'event'],[15,'elite'],[17,'mart'],[16,'event'],[42,'doubleElite'],[44,'mart'],[41,'event']]){
       assert.ok(route[floor].some(node=>node.type===type));
       assert.ok(route[floor].some(node=>node.type==='wild'));
     }
   }
   const run=game.start();
-  run.floor=2;
-  const elite=run.route[2].findIndex(node=>node.type==='elite');
-  game.chooseNode(run,elite,()=>0);
+  run.floor=3;
+  const elite=run.route[3].findIndex(node=>node.type==='elite');
+  game.chooseNode(run,elite,()=>.3);
   assert.equal(run.combat.enemies.length,2);
   run.combat.enemies.forEach(enemy=>{enemy.hp=1;});
   run.combat.hand=['tackle','tackle'];
@@ -331,10 +332,10 @@ test('Poké Mart relics charge once and Soothe Bell heals on arrival', () => {
   const {game}=loadGame();
   const run=game.start();
   run.relics=['sootheBell'];
-  run.floor=3;
+  run.floor=4;
   run.gold=150;
   run.party[0].hp=20;
-  game.chooseNode(run,run.route[3].findIndex(node=>node.type==='mart'),()=>.8);
+  game.chooseNode(run,run.route[4].findIndex(node=>node.type==='mart'),()=>.8);
   assert.equal(run.party[0].hp,28);
   const stock=game.stockRelics(run);
   assert.equal(stock.length,2);
@@ -349,8 +350,8 @@ test('mystery relic trades enforce their costs and Curse is unplayable', () => {
   const {game,cards}=loadGame();
   for(const [roll,cost] of [[0,'gold'],[.5,'hp'],[.99,'curse']]){
     const run=game.start();
-    run.floor=4;
-    const slot=run.route[4].findIndex(node=>node.type==='event');
+    run.floor=5;
+    const slot=run.route[5].findIndex(node=>node.type==='event');
     game.chooseNode(run,slot,()=>roll);
     assert.equal(run.relicEvent.cost,cost);
     if(cost==='gold')assert.equal(game.resolveRelicEvent(run,true),false);
@@ -460,4 +461,148 @@ test('Life Orb charges attack recoil and Choice Band resets the holder category 
   game.endTurn(band.run);
   assert.ok(game.cardActor(band.run,cards.growlitheBrace));
   assert.equal(band.run.combat.energy,4);
+});
+
+test('new expeditions have four connected acts and two Double Alpha encounters in Distortion', () => {
+  const {game}=loadGame();
+  const run=game.start();
+  assert.equal(run.route.length,50);
+  assert.equal(game.actList(run).map(act=>act.last).join(','),'13,26,39,50');
+  assert.deepEqual(Array.from(run.route.entries()).filter(([,row])=>row.some(node=>node.type==='boss')).map(([i])=>i+1),[13,26,39,50]);
+  assert.equal(run.route.flat().filter(node=>node.type==='doubleElite').length,2);
+  for(let floor=0;floor<49;floor++){
+    assert.ok(run.route[floor].every(node=>node.next.length>0));
+    assert.equal(new Set(run.route[floor].flatMap(node=>node.next)).size,run.route[floor+1].length);
+  }
+  for(const roll of [0,.99]){
+    run.floor=42;run.phase='map';run.routeTrail={};
+    const index=run.route[42].findIndex(node=>node.type==='doubleElite');
+    game.chooseNode(run,index,()=>roll);
+    assert.equal(run.combat.enemies.filter(mon=>mon.alpha).length,2);
+    assert.equal(run.combat.enemies.length,roll===0?2:3);
+  }
+});
+
+function birdFight(game,roll){
+  const run=game.start();
+  run.floor=12;
+  game.chooseNode(run,0,()=>roll);
+  return {run,bird:run.combat.enemies[0],ally:run.party[0]};
+}
+
+test('Floor 13 selects from three solo, uncatchable birds at their specified base HP', () => {
+  const {game,html,setState}=loadGame();
+  const specs=[[0,'moltres',185,'Water'],[.5,'zapdos',175,'Thunder'],[.9,'articuno',195,'Thunder']];
+  for(const [roll,id,hp,weakness] of specs){
+    const {run,bird}=birdFight(game,roll);
+    assert.equal(run.combat.enemies.length,1);
+    assert.equal(bird.id,id);
+    assert.equal(bird.hp,hp);
+    assert.equal(game.captureProblem(run,bird),'Legendary Pokémon cannot be caught');
+    assert.equal(game.typeMatchup(bird,weakness),1.5);
+    assert.equal(game.typeMatchup(bird,bird.resistances[0]),.75);
+    assert.equal(game.intent(run,bird).move,bird.moves[0]);
+    assert.equal(game.intent(run,bird,false,1).move,bird.moves[1]);
+    setState(run);
+    assert.match(html(),/raid-intents[^>]*><span>1\. [^<]+<\/span><span>2\./);
+  }
+});
+
+test('Moltres hits all three lanes, follows with a second action and awakens once', () => {
+  const {game}=loadGame();
+  const run=game.start();
+  run.party.push(game.makeMon('joltik'),game.makeMon('piplup'));
+  run.floor=12;
+  game.chooseNode(run,0,()=>0);
+  const bird=run.combat.enemies[0], attacks=[];
+  game.endTurn(run,attack=>attacks.push(attack));
+  assert.equal(attacks.length,4);
+  assert.equal(new Set(attacks.slice(0,3).map(hit=>hit.ally)).size,3);
+  assert.equal(bird.step,2);
+  assert.ok(run.party.every(mon=>mon.burn===1));
+  bird.hp=94;bird.burn=4;bird.weak=2;
+  run.combat.hand=['growlitheTackle'];
+  const before=run.party[0].burn;
+  assert.ok(game.play(run,0));
+  assert.equal(bird.hp,103);
+  assert.equal(bird.weak,0);
+  assert.equal(bird.burn,0);
+  assert.equal(bird.strength,2);
+  assert.equal(run.party[0].burn,before+1);
+  assert.equal(game.intent(run,bird).move,'skyBurn');
+  assert.notEqual(game.intent(run,bird,false,1).move,'skyBurn');
+  assert.match(run.log[0],/Mythic Awakening.*Rebirth Pyre/);
+});
+
+test('Zapdos applies Static Pressure every third card and Articuno gets its even-turn veil', () => {
+  const {game}=loadGame();
+  const zap=birdFight(game,.5);
+  zap.run.combat.hand=['growlitheBrace','growlitheBrace','growlitheBrace'];
+  assert.ok(game.play(zap.run,0));
+  assert.ok(game.play(zap.run,0));
+  assert.equal(zap.ally.hp,68);
+  assert.ok(game.play(zap.run,0));
+  assert.equal(zap.ally.hp,66);
+  zap.bird.hp=88;zap.bird.weak=1;
+  zap.run.combat.energy=1;zap.run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(zap.run,0));
+  assert.equal(zap.bird.dodge,2);
+  assert.equal(zap.bird.weak,0);
+  assert.equal(game.intent(zap.run,zap.bird).move,'thunderousRoar');
+  game.endTurn(zap.run);
+  assert.equal(zap.run.combat.cardsPlayed,0);
+
+  const ice=birdFight(game,.9);
+  assert.equal(ice.bird.reduction,3);
+  game.endTurn(ice.run);
+  assert.equal(ice.bird.reduction,5);
+  ice.bird.hp=98;ice.bird.burn=2;
+  ice.ally.weak=0;
+  ice.run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(ice.run,0));
+  assert.equal(ice.bird.reduction,10);
+  assert.equal(ice.bird.burn,0);
+  assert.equal(game.intent(ice.run,ice.bird).move,'sheerBlizzard');
+});
+
+test('Legendary rewards heal missing HP, add a type-locked Technique and present three relics', () => {
+  const {game,cards}=loadGame();
+  const {run,bird,ally}=birdFight(game,0);
+  ally.hp=20;
+  bird.hp=1;
+  run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(ally.hp,57);
+  assert.ok(run.deck.includes('sacredEmber'));
+  assert.ok(game.resolveMilestoneEvolution(run));
+  assert.equal(run.relicOffer.ids.length,3);
+  assert.ok(game.chooseRelic(run,run.relicOffer.ids[0]));
+  game.chooseReward(run);
+  assert.equal(run.floor,13);
+
+  game.beginBattle(run,'wild',()=>0);
+  let target=run.combat.enemies[0];
+  target.hp=100;target.burn=1;
+  run.combat.hand=['sacredEmber'];
+  const energy=run.combat.energy,draw=run.combat.draw.length;
+  assert.ok(game.play(run,0));
+  assert.equal(run.combat.energy,energy);
+  assert.equal(run.combat.draw.length,draw-1);
+  assert.ok(!game.cardActors(run,cards.lightningRod).length);
+  assert.equal(game.starterCardAllowed('sacredEmber','growlithe'),false);
+
+  for(const [id,type] of [['lightningRod','joltik'],['glacialFocus','piplup']]){
+    const trainer=game.start(type);
+    game.beginBattle(trainer,'wild',()=>0);
+    target=trainer.combat.enemies[0];
+    target.id='rattata';target.hp=100;target.reduction=30;
+    trainer.combat.hand=[id];
+    assert.ok(game.play(trainer,0));
+    if(type==='joltik')assert.equal(target.hp,80);
+    else{
+      assert.equal(trainer.party[0].reduction,4);
+      assert.equal(target.weak,2);
+      assert.equal(trainer.combat.hand.length,1);
+    }
+  }
 });
