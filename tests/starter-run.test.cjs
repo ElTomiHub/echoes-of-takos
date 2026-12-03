@@ -234,6 +234,7 @@ test('all three starters offer 13 cards with the same draft price spread and a f
     }
     const deck=game.getDefaultStarterDeck(id);
     assert.equal(deck.length,10,id);
+    assert.ok(deck.every(key=>!['Tackle','Leer'].includes(cards[key].name)),id);
     assert.equal(game.getStarterDeckPoints(deck),12,id);
     assert.ok(game.start(id,deck),id);
   }
