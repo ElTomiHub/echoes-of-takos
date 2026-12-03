@@ -1187,11 +1187,20 @@ header nav small{border-color:#83add966;background:#0b203660}
  .starter-select-page .draft-workspace:not(:has([aria-expanded="true"])){position:sticky;top:0;z-index:20}
 }
 @media(max-width:360px){.draft-toolbar button{padding-inline:5px;font-size:11px}.draft-toolbar .builder-badges b{font-size:11px}}
-.lobby-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-bottom:12px}
-.lobby-home .lobby-title h1{margin:0}
-.release-label{
-  padding:4px 9px;border:1px solid #aa8251;border-radius:999px;
-  background:#172840;color:#ffdb99;font:800 14px/1.2 var(--heading);white-space:nowrap
+.brand .release-label{
+  padding:3px 7px;border:1px solid #aa8251;border-radius:999px;letter-spacing:0;
+  background:#172840;color:#ffdb99;font:800 12px/1.2 var(--heading);white-space:nowrap
+}
+.route-overview .journal-button{align-self:flex-start;padding:5px 10px;font-size:13px}
+.field-journal{display:grid;gap:10px;list-style:none;padding:0;margin:14px 0 0}
+.field-journal li,.recap-story{padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+.field-journal h3,.recap-story h2{font-size:17px;color:var(--gold);margin:0 0 3px}
+.field-journal p,.recap-story p{margin:0;line-height:1.45}
+.recap-story{margin:0}
+@media(max-width:600px){
+  .brand:has(.release-label){gap:4px}
+  .brand .release-label{font-size:10px;padding:2px 4px}
+  .route-overview .journal-button{padding:3px 7px;font-size:12px}
 }
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
@@ -1318,6 +1327,36 @@ const acts=[
   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
+const storyPremise='Professor Tacos vanished while studying how Pokémon work together. Follow her field notes and bring her home.';
+const expeditionStory=[
+  {
+    lead:'Follow Professor Tacos’s trail into the forest.',
+    clueTitle:'A mark on the ridge',
+    clue:'Tacos’s notebook lies beneath the Legendary Bird’s perch. Her last sketch shows two Pokémon taking turns to call. Their answering echo comes from a cavern far below.'
+  },
+  {
+    lead:'Trace the answering call through the caverns.',
+    clueTitle:'The answering echo',
+    clue:'Two calls from different tunnels light up the same stone. Tacos marked a matching pattern on her map of the ruins. The echo is pointing to a way through.'
+  },
+  {
+    lead:'Find the carved waymark in the ruins.',
+    clueTitle:'A voice through the stone',
+    clue:'The waymark lights up, and your radio crackles. “I’m alive,” says Tacos. “I crossed while the gate was open. Bring your Pokémon. I need them to answer my signal.”'
+  },
+  {
+    lead:'Cross the distortion and follow Tacos’s radio signal.',
+    clueTitle:'The way home',
+    clue:'With the summit guardian down, your Pokémon answer Tacos’s signal. A path holds steady long enough for her to cross. Back on solid ground, she asks you to sign the last page of her notebook.'
+  }
+];
+const starterGiftNote='If the calls travel as far as I think they do, I’ll need to follow them past the ridge. I’ve left my spare gear here. Take what suits your partner.';
+const researchCampNotes=[
+  'The ranger kept a copy of Tacos’s notes. She marked the places where calls from different Pokémon fell into a rhythm.',
+  'A rubbing on the wall shows where Tacos stopped to listen. She circled two spots where calls from separate tunnels met.',
+  'Tacos’s sketches line the shelter wall. Beside one gate she wrote, “Watch what happens when the second Pokémon moves.”',
+  'Your radio catches Tacos between bursts of static. “Take a breather. When you’re ready, I’ll call twice so you can follow.”'
+];
 const nodeMeta={wild:{name:'Wild encounter',icon:'◇'},rest:{name:'PokéCenter',icon:'✚'},event:{name:'Mystery event',icon:'?'},trainer:{name:'Ace trainer',icon:'♜'},boss:{name:'Champion',icon:'♛'}};
 
 
@@ -2301,9 +2340,9 @@ function buyRelic(s,id){
   return true;
 }
 const relicEvents=[
-  {title:'Abandoned Silph Co. Lab',text:'The security door demands 35 gold to release the item.',cost:'gold'},
-  {title:'Shrine of the Legendary',text:'A living ally can offer 10 HP to claim the item.',cost:'hp'},
-  {title:'Team Rocket Grunt Ambush',text:'Accept a Curse card in your deck in exchange for the item.',cost:'curse'}
+  {title:'The sealed field locker',text:'You recognize Tacos’s initials on an old supply locker. A ranger can open it for 35 gold, the cost of replacing its broken lock.',cost:'gold'},
+  {title:'The ringing waymark',text:'Tacos sketched the relic inside this stone. Her notes warn that the Pokémon reaching for it will lose 10 HP.',cost:'hp'},
+  {title:'The collector’s bargain',text:'A relic hunter found one of Tacos’s missing tools. The price is taking a Curse card into your deck.',cost:'curse'}
 ];
 function relicEventCost(s){
   const encounter=s.relicEvent;
@@ -3237,11 +3276,51 @@ function reachableNodes(s){
   return previous===undefined?row.map((_,i)=>i):routeLinks(route,s.floor-1,previous);
 }
 const encounterEvents=[
-  {title:'Trail supplies',text:'A trail cache holds emergency supplies.',choices:[['supplies','Take a Potion and 20 gold'],['ball','Take a Poké Ball']]},
-  {title:'Warm springs',text:'Steam rises from the rocks beside the trail.',choices:[['heal','Rest here · restore 20% max HP to each living ally'],['gold','Search the rocks · gain 30 gold']]},
-  {title:'Wandering collector',text:'A collector offers supplies or a chance to thin your deck.',choices:[['gold','Take 30 gold'],['prune','Remove one non-signature card from your deck']]},
-  {title:'Abandoned satchel',text:'Someone left a satchel at the foot of the stairs.',choices:[['research','Take Professor’s Notes'],['ball','Take a Poké Ball']]}
+  {
+    choices:[['supplies','Take a Potion and 20 gold'],['ball','Take a Poké Ball']],
+    scenes:[
+      ['The ranger’s cache','Tacos’s trail ribbon marks a dry box under the roots. A ranger left supplies there for whoever came looking for her.'],
+      ['The rope station','Tacos’s chalk arrows lead to an old winch. Its supply box is still dry above the flooded tunnel.'],
+      ['The survey camp','You find an abandoned survey camp at the foot of a carved arch. Tacos left spare supplies under the tarp for the return trip.'],
+      ['Lost and found','Your radio leads you to a supply crate caught between two stretches of the same path. Tacos calls in to tell you which latch still opens.']
+    ]
+  },
+  {
+    choices:[['heal','Rest here · restore 20% max HP to each living ally'],['gold','Search nearby · gain 30 gold']],
+    scenes:[
+      ['The listening pool','Several wild Pokémon trade calls across a warm spring. Tacos drew the scene in the margin of her map. You can rest here or search the bank.'],
+      ['The hot seam','A warm current runs through a crack in the cavern. Tacos circled this spot as a safe place to rest when the lower paths flood.'],
+      ['The sheltered cistern','The old cistern still holds clean water. Tacos marked the shallow steps where wild Pokémon came down to drink.'],
+      ['The quiet ledge','The same gust keeps passing below you, but the air on this ledge is still. Tacos’s voice comes through clearly enough to suggest you stop and rest.']
+    ]
+  },
+  {
+    choices:[['gold','Take 30 gold'],['prune','Remove one non-signature card from your deck']],
+    scenes:[
+      ['The field ranger','A ranger remembers Tacos lending out field gear to watch how wild Pokémon use it. The ranger offers you travel money or help sorting your deck.'],
+      ['The tunnel guide','A guide saw Tacos leave half her equipment behind before squeezing into the next passage. The guide offers you travel money or help sorting your own kit.'],
+      ['The stone reader','A ruin surveyor recognized Tacos’s drawing of two Pokémon taking turns at a waymark. The surveyor offers travel money or help sorting your deck.'],
+      ['A call from camp','A supply box slides across a fissure and your radio comes alive. “I can send you the last of my travel money, or talk you through which card you can spare.”']
+    ]
+  },
+  {
+    choices:[['research','Take Professor’s Notes'],['ball','Take a Poké Ball']],
+    scenes:[
+      ['The satchel in the brambles','Tacos’s satchel hangs from a branch above the trail. Inside, a page asks whether one Pokémon can recognize its partner’s call from beyond the ridge.'],
+      ['A page above the waterline','A loose page is wedged beside a dry ledge. Tacos recorded a second call coming back before the first echo had faded.'],
+      ['A rubbing of the gate','Beside an old carving of two Pokémon, you find a fresh rubbing folded around a Poké Ball. Tacos drew the order of their moves in the margin.'],
+      ['A note on the wrong side','You find a fresh note tucked into a trail marker you passed an hour ago. “If the path folds again, wait for my call. Your Pokémon will hear where it came from.”']
+    ]
+  }
 ];
+function encounterScene(s){
+  const entry=encounterEvents[s.eventId]??encounterEvents[0];
+  const [title,text]=entry.scenes[actIndex(s)];
+  return {title,text,choices:entry.choices};
+}
+function relicEventScene(s){
+  return relicEvents.find(scene=>scene.cost===s.relicEvent?.cost)??s.relicEvent;
+}
 function chooseNode(s,index,rng=Math.random){
   if(s.phase!=='map'||!reachableNodes(s).includes(index))return;
   const type=expeditionRoute(s)[s.floor][index].type;
@@ -3256,7 +3335,7 @@ function chooseNode(s,index,rng=Math.random){
       s.eventId=Math.floor(rng()*encounterEvents.length);
       if(isExpedition(s)?currentAct(s).events.includes(s.floor+1):s.floor===4||s.floor===9){
         const id=rollRelic(s,rng);
-        if(id)s.relicEvent={...relicEvents[Math.floor(rng()*relicEvents.length)],id};
+        if(id)s.relicEvent={cost:relicEvents[Math.floor(rng()*relicEvents.length)].cost,id};
       }
     }
     if(type==='mart'){s.martSold=[];stockRelics(s,rng);stockEvolutionStones(s,rng);}
@@ -3447,7 +3526,7 @@ function chooseReward(s,id){if(s.phase!=='reward'||id&&!s.reward.includes(id))re
 function rest(s,option){if(s.phase!=='rest')return;if(option==='heal')s.party.filter(p=>!p.ko).forEach(p=>p.hp=Math.min(p.maxHp,p.hp+Math.ceil(p.maxHp*.35)));if(option==='train')s.deck.push('research');advance(s);}
 function event(s,option){
   if(s.phase!=='event')return;
-  const scene=encounterEvents[s.eventId]??encounterEvents[0];
+  const scene=encounterScene(s);
   if(option!=='leave'&&!scene.choices.some(([id])=>id===option)&&
     !(scene.choices.some(([id])=>id==='prune')&&option.startsWith('remove-')))return;
   if(option==='ball')s.deck.push('pokeBall');
@@ -3464,7 +3543,7 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,captureChance,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,captureChance,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
 let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
 const pagePaths={home:'/',run:'/run',builder:'/run/new',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
 const pageTitles={run:'Run',builder:'New Game',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
@@ -3635,7 +3714,7 @@ function outcomeSound(){
   const cue={victory:'victory',reward:'victory',defeat:'defeat'}[state.phase];
   if(cue)playSound(cue);
 }
-function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Spire of Tacos main menu"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
+function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Spire of Tacos main menu" aria-describedby="game-release"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span><span class="release-label" id="game-release">Beta · v0.5</span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
 const routeSymbols={
   wild:'<path d="m12 4 8 8-8 8-8-8z"/>',
   rest:'<path d="M12 5v14M5 12h14" stroke-width="3"/>',
@@ -3742,9 +3821,17 @@ function journeyOverview(eyebrow,title,description,action=''){
     '<section class="route-companions" aria-labelledby="route-party-title"><h2 id="route-party-title">Your companions</h2>'+routeParty()+'</section>'+action+'</div>';
 }
 function map(){
+  const lead=expeditionStory[game.actIndex(state)].lead;
   return '<section class="journey route-screen">'+journeyOverview(game.currentAct(state).name+' · Floor '+(state.floor+1)+' of '+game.totalFloors(state),
-    'Choose your route','Choose a node on the gold-highlighted floor. Follow the connecting paths to plan ahead.')+
+    'Choose your route',lead+' Choose a highlighted node.',button('Field journal','journal','journal-button'))+
     '<div class="route-chart">'+routeMap()+'</div></section>';
+}
+function fieldJournal(){
+  const index=game.actIndex(state);
+  const completed=expeditionStory.slice(0,index);
+  return '<h2>Field journal</h2><p>'+storyPremise+'</p><ol class="field-journal">'+
+    completed.map(chapter=>'<li><h3>'+chapter.clueTitle+'</h3><p>'+chapter.clue+'</p></li>').join('')+
+    '<li><h3>'+game.currentAct(state).name+'</h3><p>'+expeditionStory[index].lead+'</p></li></ol>';
 }
 
 function raidIntents(enemy){
@@ -3985,7 +4072,11 @@ function relicTile(id,actions='',primaryAction=false){
 }
 function relicReward(){
   const offer=state.relicOffer;
+  const chapter=expeditionStory[game.actIndex(state)];
+  const note=offer.source==='Starter gift'?sceneMessage('Professor Tacos’s field log',starterGiftNote):
+    offer.source==='Boss relic'&&game.actList(state).length>1?sceneMessage(chapter.clueTitle,chapter.clue):'';
   return `<section class="choice-screen relic-screen"><div class="eyebrow">${offer.source}</div><h1>Choose a relic</h1>
+    ${note}
     <p class="intro">${state.legendaryReward?'Your party recovered 75% of its missing HP. Legendary Technique added to your deck.':'Trainer Items affect your whole party. Each Pokémon can hold one Held Item.'}</p>
     ${state.legendaryReward?'<div class="legendary-reward-card">'+card(state.legendaryReward)+'</div>':''}
     <div class="relic-grid">${offer.ids.map(id=>relicTile(id,button('Take '+game.relics[id].name,'take-relic:'+id,'primary'),true)).join('')}</div></section>`;
@@ -4063,10 +4154,10 @@ function martRelicStock(){
   }).join('');
 }
 function relicEventView(){
-  const encounter=state.relicEvent;
+  const scene=game.relicEventScene(state);
   const problem=game.relicEventCost(state);
-  return `<section class="choice-screen relic-screen"><h1>${escapeDeckName(encounter.title)}</h1>${sceneMessage('Mystery Event',encounter.text)}
-    <div class="relic-grid">${relicTile(encounter.id,button(problem||'Accept trade','relic-event:take','primary',Boolean(problem)),true)}</div>
+  return `<section class="choice-screen relic-screen"><h1>${escapeDeckName(scene.title)}</h1>${sceneMessage('Mystery Event',scene.text)}
+    <div class="relic-grid">${relicTile(state.relicEvent.id,button(problem||'Accept trade','relic-event:take','primary',Boolean(problem)),true)}</div>
     ${button('Leave','relic-event:leave','text-button')}</section>`;
 }
 function reward(){
@@ -4079,7 +4170,7 @@ function reward(){
   return '<section class="journey route-screen reward-screen">'+overview+'<div class="reward-offers" aria-label="Reward cards">'+offers+'</div></section>';
 }
 
-function rest(){return `<section class="choice-screen"><div class="large-symbol">✚</div><h1>A welcome <em>rest.</em></h1>${sceneMessage('PokéCenter','Take care of your companions before continuing.')}${party()}<div class="option-buttons">${button('Rest · heal 35% max HP for every surviving Pokémon','rest:heal','primary')}${button('Study · add Professor’s Notes to your deck','rest:train')}</div><p class="muted">KO’d Pokémon cannot be revived.</p></section>`;}
+function rest(){return `<section class="choice-screen"><div class="large-symbol">✚</div><h1>Research camp</h1>${sceneMessage('PokéCenter',researchCampNotes[game.actIndex(state)])}${party()}<div class="option-buttons">${button('Rest · heal 35% max HP for every surviving Pokémon','rest:heal','primary')}${button('Study · add Professor’s Notes to your deck','rest:train')}</div><p class="muted">KO’d Pokémon cannot be revived.</p></section>`;}
 function evolutionChoices(candidates,action){
   return candidates.map(mon=>button(mon.name+' → '+pokemon[game.evolvedSpecies(mon)].name,action+mon.uid,'primary')).join('');
 }
@@ -4103,7 +4194,7 @@ function mart(){
   return `<section class="choice-screen mart-screen">
     <div class="eyebrow">FLOOR ${state.floor+1}</div>
     <h1>Poké Mart</h1>
-    ${sceneMessage('Poké Mart','Cards you buy go into your run deck.')}
+    ${sceneMessage('Poké Mart','“Tacos restocked on her way up. Take what your team needs.” Cards you buy go into your run deck.')}
     <p class="mart-wallet" aria-live="polite">◈ ${state.gold} gold</p>
     <div class="mart-stock">${game.martStock.map(({id,price})=>{
       const sold=state.martSold?.includes(id);
@@ -4118,7 +4209,7 @@ function mart(){
 }
 function event(){
   if(state.relicEvent)return relicEventView();
-  const scene=game.encounterEvents[state.eventId]??game.encounterEvents[0];
+  const scene=game.encounterScene(state);
   return '<section class="choice-screen"><h1>'+escapeDeckName(scene.title)+'</h1>'+sceneMessage('Mystery Event',scene.text)+'<div class="option-buttons">'+
     scene.choices.map(([id,label])=>id==='prune'?'<details><summary>'+label+'</summary>'+
       state.deck.map((cardId,index)=>cards[cardId].kind==='Signature'?'':button('Remove '+cards[cardId].name,'event:remove-'+index,'',state.deck.length<=1)).join('')+'</details>':
@@ -4147,6 +4238,11 @@ function result(){
   const totals=Object.values(species);
   const knockouts=totals.reduce((sum,entry)=>sum+entry.knockouts,0);
   const catches=totals.reduce((sum,entry)=>sum+entry.catches,0);
+  const rescued=won&&game.actList(state).length>1;
+  const storyTitle=rescued?'Professor Tacos found':won?'One more lead':'The search continues';
+  const storyText=rescued?expeditionStory.at(-1).clue:won?
+    'You found a page of Tacos’s research at the summit. It points to another route beyond the Ember Highlands.':
+    'Your team’s expedition ends here. Tacos’s first field notes are waiting at the lab for another attempt.';
   return `<section class="run-recap ${won?'run-won':'run-lost'}">
     <div class="recap-banner">
       <div class="recap-outcome">${starter?'<div class="recap-portrait">'+art(starter.number)+'</div>':''}<div>
@@ -4155,6 +4251,7 @@ function result(){
       </div></div>
       <dl class="recap-metrics">${recapMetric('Knockouts',summary?knockouts:'—')}${recapMetric('Damage dealt',summary?summary.damage.toLocaleString():'—')}${recapMetric('Pokémon caught',summary?catches:'—')}</dl>
     </div>
+    <section class="recap-story"><h2>${storyTitle}</h2><p>${storyText}</p></section>
     ${summary?.complete===false||!summary?'<p class="recap-note muted">Combat stats cover the encounters recorded since tracking was added.</p>':''}
     <div class="recap-body">
       <section class="recap-panel"><h2>Your expedition</h2><dl class="recap-totals">
@@ -4165,7 +4262,7 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Normal wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less. Deep Caverns Alphas are eligible at 50% HP or less. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Normal wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less. Deep Caverns Alphas are eligible at 50% HP or less. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -4179,11 +4276,11 @@ function mainMenu(){
   if(menuPage==='achievements'||menuPage==='lab'){
     const lab=menuPage==='lab';
     return '<section class="lobby-page"><h1>'+(lab?'Lab':'Achievements')+'</h1><p>'+
-      (lab?'Coming later. This is where you’ll spend rewards earned by beating the game on permanent upgrades.':'Coming later. This is where you’ll see the milestones you’ve earned.')+
-      '</p></section>';
+      (lab?'This is where Professor Tacos left her gear before heading out. Her last field report mentions Pokémon whose calls seemed to carry farther when they took turns.':'Coming later. This is where you’ll see the milestones you’ve earned.')+
+      '</p>'+(lab?'<p>Permanent upgrades will be available here in a later update.</p>':'')+'</section>';
   }
-  return '<section class="lobby-home"><div class="lobby-copy"><div class="lobby-title"><h1>Spire <em>of Tacos</em></h1><span class="release-label">Beta · v0.5</span></div>'+
-    '<p>Build your deck, find your party, and climb through four acts to the summit.</p>'+
+  return '<section class="lobby-home"><div class="lobby-copy"><h1>Spire <em>of Tacos</em></h1>'+
+    '<p>'+storyPremise+'</p>'+
     '<div class="lobby-run-actions">'+pageLink('<span aria-hidden="true">▶</span> New Game','builder','primary lobby-play','builder')+
     (hasActiveRun()?pageLink('Continue Run · Floor '+(state.floor+1),'run','continue-run','resume'):'')+'</div>'+
     '<div class="lobby-links">'+
@@ -4199,7 +4296,7 @@ $.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
   }
-  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='relic-event')game.resolveRelicEvent(state,arg==='take');
