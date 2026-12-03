@@ -451,6 +451,22 @@
 .raid-intents span{display:block;overflow-wrap:anywhere}
 .awakening-banner{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:4;padding:6px 11px;border:1px solid var(--gold);border-radius:8px;background:#182239;color:#ffe1a4;text-align:center;font-size:13px;font-weight:700;pointer-events:none}
 .legendary-reward-card{display:flex;justify-content:center;margin:8px auto 16px}.legendary-reward-card .game-card{flex:0 1 170px}
+
+.trainer-items{display:flex;align-items:center;justify-content:center;gap:5px;position:absolute;z-index:5;top:9px;left:50%;transform:translateX(-50%)}
+.trainer-items--outside{position:relative;top:auto;left:auto;transform:none;justify-self:center;margin:5px 0}
+.route-screen-layout>main:has(>.trainer-items--outside){grid-template-rows:auto minmax(0,1fr) auto}
+.formation .unit-plate>.held-item-badge{position:absolute;right:calc(100% + 11px);top:50%;transform:translateY(-50%);display:block;z-index:7;line-height:1}
+.relic-hud-icon,.relic-hud-icon:hover:not(:disabled){position:relative;display:grid;place-items:center;width:27px;height:27px;padding:0;border-radius:50%;background:#152236;border:1px solid #dfb56b;color:#ffe5af;font-size:15px;line-height:1;cursor:pointer;pointer-events:auto}
+.relic-hud-icon[aria-expanded=true]{border-color:#fff2ce;box-shadow:0 0 0 2px #edc47766}
+.relic-activating::after{content:'';position:absolute;inset:-2px;border:2px solid #ffe29a;border-radius:50%;pointer-events:none;animation:relic-pulse .62s ease-out}
+@keyframes relic-pulse{0%{opacity:1;transform:scale(.85);box-shadow:0 0 8px #ffe29a}75%,100%{opacity:0;transform:scale(1.7)}}
+@media(max-width:600px){
+  .trainer-items{top:5px;gap:3px}
+  .trainer-items--outside{top:auto}
+  .formation .unit-plate>.held-item-badge{right:calc(100% + 2px)}
+  .relic-hud-icon,.relic-hud-icon:hover:not(:disabled){width:20px;height:20px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.relic-activating::after{animation:none}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1410,6 +1426,11 @@ Object.assign(cards,{
 
 const game=(()=>{const SAVE_KEY='pokemon-tacos-v1';
 function shuffle(a,rng=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function activateRelic(s,id){
+  if(!s)return;
+  const activations=s.relicActivations??={};
+  activations[id]=s.relicActivationSerial=(s.relicActivationSerial??0)+1;
+}
 function hasRelic(s,id){return s.relics?.includes(id)??false;}
 function held(mon,id){return mon?.heldRelic===id;}
 function relicPool(s,rarity){
@@ -1685,7 +1706,9 @@ function beginBattle(s,type,rng=Math.random) {
 function turnStart(s){
   const c=s.combat;
   log(s,'Turn '+c.turn);
-  c.turnEnergy=3+s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic)).length;
+  const energyItems=s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic));
+  c.turnEnergy=3+energyItems.length;
+  for(const mon of energyItems)activateRelic(s,mon.heldRelic);
   c.energy=c.turnEnergy;
   c.attackedBy=[];
   c.choiceLocks={};
@@ -1710,7 +1733,10 @@ function turnStart(s){
       extra.push(c.draw.splice(index,1)[0]);
       drawn++;
     }
-    if(drawn)log(s,'Quick Claw: '+mon.name+' draws '+drawn+' extra '+(drawn===1?'card.':'cards.'));
+    if(drawn){
+      activateRelic(s,'quickClaw');
+      log(s,'Quick Claw: '+mon.name+' draws '+drawn+' extra '+(drawn===1?'card.':'cards.'));
+    }
   }
   draw(s,5);
   c.hand.push(...extra);
@@ -1826,12 +1852,17 @@ function eligibleForEviolite(mon){return held(mon,'eviolite')&&Boolean(evolvedSp
 function attackTaken(target,n,ignoreReduction){
   return Math.max(0,Math.floor(n*(eligibleForEviolite(target)?.75:1))-(ignoreReduction?0:target.reduction||0));
 }
-function takeDamage(target,n,indirect=false){
-  if(n<=0||target.sashActive||(indirect&&held(target,'clearAmulet')))return 0;
+function takeDamage(target,n,indirect=false,s){
+  if(n<=0||target.sashActive)return 0;
+  if(indirect&&held(target,'clearAmulet')){
+    activateRelic(s,'clearAmulet');
+    return 0;
+  }
   const before=target.hp;
   if(n>=before&&before>0&&held(target,'focusSash')&&!target.sashUsed){
     target.sashUsed=target.sashActive=true;
     target.hp=1;
+    activateRelic(s,'focusSash');
   }else target.hp=Math.max(0,before-n);
   return before-target.hp;
 }
@@ -1839,16 +1870,20 @@ function incomingDamage(target,n){
   if(target.dodge>0||target.sashActive)return 0;
   return attackTaken(target,n,false);
 }
-function resolveHit(target,n,ignoreReduction=false){
+function resolveHit(target,n,ignoreReduction=false,s){
   if(n<=0||target.sashActive)return 0;
   if(target.dodge>0){target.dodge--;return 0;}
-  return takeDamage(target,attackTaken(target,n,ignoreReduction));
+  if(eligibleForEviolite(target))activateRelic(s,'eviolite');
+  return takeDamage(target,attackTaken(target,n,ignoreReduction),false,s);
 }
 function shareExperience(s,source){
   if(!source||!hasRelic(s,'expShare'))return;
   const allies=s.party.filter(mon=>mon!==source&&living(mon));
   for(const mon of allies)mon.strength=(mon.strength??0)+1;
-  if(allies.length)log(s,'Exp. Share: '+allies.map(mon=>mon.name).join(', ')+' gain 1 Strength.');
+  if(allies.length){
+    activateRelic(s,'expShare');
+    log(s,'Exp. Share: '+allies.map(mon=>mon.name).join(', ')+' gain 1 Strength.');
+  }
 }
 function dexEntry(s,id){
   s.dex??={wins:0,species:{}};
@@ -1995,12 +2030,19 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
     return true;
   }
   const category=moveCategory(card);
-  if(category&&held(actor,'choiceBand'))(c.choiceLocks??={})[actor.uid??actor.id]=category;
+  if(category&&held(actor,'choiceBand')){
+    const locks=c.choiceLocks??={};
+    const key=actor.uid??actor.id;
+    if(!locks[key])activateRelic(s,'choiceBand');
+    locks[key]=category;
+  }
   if(card.damage){
     const slot=s.party.indexOf(actor), first=!c.attackedBy.includes(slot);
     const compoundEyes=first&&(actor.passiveId??actor.id)==='joltik';
     const targets=card.aoe?c.enemies.filter((target,i)=>living(target)&&(card.allLanes||inReach(s.party,slot,c.enemies.length,i))):[enemy];
     const lens=hasRelic(s,'wideLens')&&((card.hits||1)>1||card.aoe&&targets.length===3);
+    if(lens)activateRelic(s,'wideLens');
+    if(held(actor,'powerAnklet'))activateRelic(s,'powerAnklet');
     let totalDamage=0;
     let knockouts=0;
     for(const target of targets){
@@ -2024,7 +2066,10 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
       const before=actor.hp;
       heal(actor,Math.min(10-(healed[key]??0),Math.floor(totalDamage*.2)));
       healed[key]=(healed[key]??0)+actor.hp-before;
-      if(actor.hp>before)log(s,'Shell Bell: '+actor.name+' restores '+(actor.hp-before)+' HP.');
+      if(actor.hp>before){
+        activateRelic(s,'shellBell');
+        log(s,'Shell Bell: '+actor.name+' restores '+(actor.hp-before)+' HP.');
+      }
     }
     if(first&&(actor.passiveId??actor.id)==='growlithe'){
       const before=actor.hp;
@@ -2038,12 +2083,13 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
   if(!card.aoe)applyMoveDebuffs(s,enemy,card,actor);
   if(eligibleForEviolite(ally)&&!['Item','Supporter'].includes(card.kind)&&(card.dodge||card.reduction)){
     ally.reduction+=3;
+    activateRelic(s,'eviolite');
     log(s,'Eviolite: '+ally.name+' gains 3 Damage Reduction.');
   }
   if(card.temp) grantTemporaryStrength(actor,card.temp);
   if(card.loseReduction)actor.reduction=Math.max(0,actor.reduction-card.loseReduction);
   if(card.teamStrength) for(const member of s.party.filter(living))grantTemporaryStrength(member,card.teamStrength);
-  takeDamage(actor,card.recoil||0,true);
+  takeDamage(actor,card.recoil||0,true,s);
   applyWeak(s,actor,card.selfWeak);
   actor.burn+=card.burnSelf||0;
   const previousHp=ally.hp;
@@ -2063,12 +2109,15 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
   if(card.draw||burnReward)draw(s,(card.draw||0)+(burnReward?1:0));
   if(burnReward)log(s,'Sacred Ember: draw 1 card and gain 1 Energy.');
   if(c.cardsPlayed%3===0&&living(actor)&&underStaticPressure){
-    const loss=takeDamage(actor,2,true);
+    const loss=takeDamage(actor,2,true,s);
     if(loss)log(s,'Static Pressure deals '+loss+' damage to '+actor.name+'.');
   }
   if(held(actor,'lifeOrb')&&category==='Attack'){
-    const loss=takeDamage(actor,3);
-    if(loss)log(s,'Life Orb: '+actor.name+' takes '+loss+' damage.');
+    const loss=takeDamage(actor,3,false,s);
+    if(loss){
+      activateRelic(s,'lifeOrb');
+      log(s,'Life Orb: '+actor.name+' takes '+loss+' damage.');
+    }
   }
   (card.exhaust?c.exhaust:c.discard).push(id);
   check(s);
@@ -2087,6 +2136,7 @@ function applyMoveDebuffs(s,target,card,source){
 function applyWeak(s,target,amount,enemyEffect=false){
   if(!amount||!living(target))return;
   if(enemyEffect&&held(target,'clearAmulet')){
+    activateRelic(s,'clearAmulet');
     log(s,'Clear Amulet: '+target.name+' resisted Weak.');
     return;
   }
@@ -2109,7 +2159,7 @@ function expireStrength(mon){
 }
 function tickBurn(s,mon){
   if(mon.burn<=0||!living(mon))return;
-  takeDamage(mon,mon.burn);
+  takeDamage(mon,mon.burn,false,s);
   mon.burn--;
   if(!living(mon)&&mon.burnSource)shareExperience(s,s.party.find(ally=>ally.uid===mon.burnSource));
   if(!mon.burn)delete mon.burnSource;
@@ -2155,10 +2205,11 @@ function endTurn(s,onAttack,onSwap){
         for(const target of targets){
           const before=target.hp;
           let damage=0;
-          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,value,move?.type??enemy.type),move?.pierce);
+          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,value,move?.type??enemy.type),move?.pierce,s);
           if(move)applyMoveDebuffs(s,target,move);
           if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
-            const returned=takeDamage(enemy,5,true);
+            const returned=takeDamage(enemy,5,true,s);
+            if(returned)activateRelic(s,'rockyHelmet');
             log(s,'Rocky Helmet deals '+returned+' damage to '+enemy.name+'.');
             if(!living(enemy))shareExperience(s,target);
           }
@@ -2220,7 +2271,10 @@ function endTurn(s,onAttack,onSwap){
     for(const mon of s.party.filter(mon=>living(mon)&&held(mon,'leftovers'))){
       const before=mon.hp;
       heal(mon,3);
-      if(mon.hp>before)log(s,'Leftovers: '+mon.name+' restores '+(mon.hp-before)+' HP.');
+      if(mon.hp>before){
+        activateRelic(s,'leftovers');
+        log(s,'Leftovers: '+mon.name+' restores '+(mon.hp-before)+' HP.');
+      }
     }
     c.turn++;
     turnStart(s);
@@ -2297,7 +2351,10 @@ function chooseNode(s,index,rng=Math.random){
       for(const mon of s.party.filter(living)){
         const before=mon.hp;
         heal(mon,8);
-        if(mon.hp>before)log(s,'Soothe Bell: '+mon.name+' restores '+(mon.hp-before)+' HP.');
+        if(mon.hp>before){
+          activateRelic(s,'sootheBell');
+          log(s,'Soothe Bell: '+mon.name+' restores '+(mon.hp-before)+' HP.');
+        }
       }
     }
   }
@@ -2794,6 +2851,37 @@ function affinityBadge(kind,type,resistances){
     '" data-affinity-type="'+(type??'')+'" data-affinity-description="'+description+'" aria-label="'+label+
     '" aria-expanded="false">'+energySymbol(type)+'</button>';
 }
+const relicIcons={
+  leftovers:'🍎',quickClaw:'🐾',sootheBell:'🔔',wideLens:'🔍',eviolite:'💎',rockyHelmet:'⛑️',
+  expShare:'🏅',clearAmulet:'🧿',shellBell:'🐚',focusSash:'🎗️',lifeOrb:'🔴',choiceBand:'🥋',
+  choiceScarf:'🧣',laggingTail:'⚓',powerAnklet:'🪶'
+};
+function relicHudIcon(id,owner){
+  const item=game.relics[id];
+  const label=owner?owner+' holds '+item.name:item.name+' · Trainer Item';
+  return '<button type="button" class="relic-hud-icon" data-relic-info="'+id+'" aria-label="'+escapeDeckName(label)+
+    '" aria-expanded="false"><span aria-hidden="true">'+relicIcons[id]+'</span></button>';
+}
+function trainerItemBar(outside=false){
+  const items=(state.relics??[]).filter(id=>game.relics[id]?.kind==='Trainer');
+  return items.length?'<div class="trainer-items'+(outside?' trainer-items--outside':'')+
+    '" role="group" aria-label="Trainer Items">'+items.map(id=>relicHudIcon(id)).join('')+'</div>':'';
+}
+let relicHudRun=state;
+let visibleRelicActivations={...state.relicActivations};
+function playRelicPulses(){
+  if(relicHudRun!==state){
+    relicHudRun=state;
+    visibleRelicActivations={};
+  }
+  for(const control of $.querySelectorAll('[data-relic-info]')){
+    const id=control.dataset.relicInfo,serial=state.relicActivations?.[id];
+    if(!serial||visibleRelicActivations[id]===serial)continue;
+    visibleRelicActivations[id]=serial;
+    control.classList.add('relic-activating');
+    setTimeout(()=>control.classList.remove('relic-activating'),700);
+  }
+}
 function fighter(mon,index,enemy,position,count){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const lanes=enemy?count:state.party;
@@ -2817,6 +2905,7 @@ function fighter(mon,index,enemy,position,count){
     ${enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):intent}</button>`:''}
     <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
     <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
+      ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
 }
@@ -2870,6 +2959,7 @@ function combat(){
   const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?'Play':'an ally'):'Tap a card to see its effect.';
   return `<section class="battle"><div class="battlefield">${colosseum()}
     <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
+    ${trainerItemBar()}
     ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
     <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true)}</div>
@@ -2889,7 +2979,7 @@ function captureChoice(){
 }
 function relicTile(id,actions=''){
   const relic=game.relics[id];
-  return `<article class="relic-card" data-rarity="${relic.rarity}"><div class="relic-icon" aria-hidden="true">${relic.kind==='Trainer'?'✦':'◆'}</div>
+  return `<article class="relic-card" data-rarity="${relic.rarity}"><div class="relic-icon" aria-hidden="true">${relicIcons[id]}</div>
     <small>${relic.rarity} · ${relic.kind} Item</small><h3>${relic.name}</h3><p>${relic.text}</p>${actions}</article>`;
 }
 function relicReward(){
@@ -3014,11 +3104,11 @@ function mainMenu(){
       pageLink('<span aria-hidden="true">'+icon+'</span>'+label,page,'lobby-tile lobby-'+page)).join('')+
     '</div></div><div class="lobby-art">'+art(58)+art(595)+art(393)+'</div></section>';
 }
-function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Spire of Tacos':'Spire of Tacos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':''}">${inMenu||onJourney||inBattle?'':sidebar()}<main>${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${!inMenu?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Spire of Tacos':'Spire of Tacos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':''}">${inMenu||onJourney||inBattle?'':sidebar()}<main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}<footer><span>SPIRE OF TACOS</span><span>Unofficial fan game · Not affiliated with Nintendo</span>${!inMenu?button('Main menu','menu','text-button')+button('Cancel run','cancel-run','text-button'):''}</footer></main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();if(overlay){const m=$.querySelector('.modal');m.focus();}try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
 $.addEventListener('click',e=>{
   const logTurn=e.target.closest('.battle-log-turn > summary')?.parentElement;
   if(logTurn){battleLogOpenTurns.set(Number(logTurn.dataset.logTurn),!logTurn.open);return;}
-  if(e.target.closest('[data-status], [data-intent], [data-affinity]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;if(el.tagName==='A'){
+  if(e.target.closest('[data-status], [data-intent], [data-affinity], [data-relic-info]'))return;if(resolvingTurn||performance.now()<suppressClickUntil)return;const el=e.target.closest('[data-action]');if(!el||el.disabled||el.getAttribute?.('aria-disabled')==='true')return;if(el.tagName==='A'){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
   }
@@ -3660,15 +3750,16 @@ function showStatus(chip,pinned=false){
   const stacks=Number(chip.dataset.stacks);
   const enemy=chip.dataset.intent!==undefined?state.combat?.enemies[Number(chip.dataset.intent)]:null;
   const affinity=chip.dataset.affinity;
-  if(!status&&!enemy&&!affinity)return;
+  const relic=game.relics[chip.dataset.relicInfo];
+  if(!status&&!enemy&&!affinity&&!relic)return;
   const popup=document.createElement('div');
   popup.className='status-tooltip';
   popup.id='status-tooltip';
   popup.setAttribute('role','tooltip');
   const heading=document.createElement('strong');
-  heading.textContent=affinity||(enemy?(enemy.label||enemy.name)+' · Next action':status.label+' · '+stacks);
+  heading.textContent=relic?relic.name+' · '+relic.kind+' Item':affinity||(enemy?(enemy.label||enemy.name)+' · Next action':status.label+' · '+stacks);
   const description=document.createElement('span');
-  description.textContent=affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy):status.text(stacks,Number(chip.dataset.temp));
+  description.textContent=relic?relic.text:affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy):status.text(stacks,Number(chip.dataset.temp));
   popup.append(heading,description);
   document.body.append(popup);
   const anchor=chip.getBoundingClientRect(),box=popup.getBoundingClientRect();
@@ -3679,7 +3770,7 @@ function showStatus(chip,pinned=false){
   shownStatus={chip,popup,pinned};
 }
 document.addEventListener('pointerover',event=>{
-  const chip=event.target.closest('[data-status], [data-intent], [data-affinity]');
+  const chip=event.target.closest('[data-status], [data-intent], [data-affinity], [data-relic-info]');
   if(chip&&event.pointerType==='mouse'&&!shownStatus?.pinned)showStatus(chip);
 });
 document.addEventListener('pointerout',event=>{
@@ -3687,12 +3778,12 @@ document.addEventListener('pointerout',event=>{
      !shownStatus.chip.contains(event.relatedTarget))closeStatus();
 });
 document.addEventListener('focusin',event=>{
-  const chip=event.target.closest('[data-status], [data-intent], [data-affinity]');
+  const chip=event.target.closest('[data-status], [data-intent], [data-affinity], [data-relic-info]');
   if(chip&&chip.matches(':focus-visible'))showStatus(chip);
   else if(shownStatus&&!shownStatus.pinned)closeStatus();
 });
 document.addEventListener('click',event=>{
-  const chip=event.target.closest('[data-status], [data-intent], [data-affinity]');
+  const chip=event.target.closest('[data-status], [data-intent], [data-affinity], [data-relic-info]');
   if(chip){if(shownStatus?.chip===chip&&shownStatus.pinned)closeStatus();else showStatus(chip,true);}
   else closeStatus();
 });
