@@ -436,6 +436,21 @@
 .relic-card small,.relic-owner{color:var(--muted);font-size:11px}.relic-icon{color:var(--gold);font-size:23px;line-height:1}.relic-actions{display:flex;flex-wrap:wrap;gap:5px}.relic-card button{padding:7px 9px;font-size:12px}
 @media(max-width:600px){header nav .relic-nav small{display:none}.relic-card{padding:9px}header nav .relic-nav{padding-inline:4px}}
 .ascent-node.elite,.legend-elite{color:#ffab8d}
+.act-route{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.act-route>.ascent-map:only-child{grid-row:1/-1}
+.act-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.act-tabs button{min-height:34px;padding:4px;font-size:10px}
+.act-tabs button span{display:block;color:var(--muted);line-height:1.1}
+.act-tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.act-tabs button[aria-current=step] b::after{content:' •'}
+.route-chart .ascent-node{width:clamp(16px,5.5cqh,36px);height:clamp(16px,5.5cqh,36px)}
+.route-chart .ascent-node.open{width:clamp(19px,6.6cqh,44px);height:clamp(19px,6.6cqh,44px)}
+.ascent-node.doubleElite,.legend-doubleElite{color:#ffab8d}.ascent-node.doubleElite{font-size:11px;letter-spacing:-2px}
+.raid-title{color:var(--gold);font-size:11px}
+.formation .unit-intent.raid-intents{display:grid;gap:2px;white-space:normal;line-height:1.2}
+.raid-intents span{display:block;overflow-wrap:anywhere}
+.awakening-banner{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:4;padding:6px 11px;border:1px solid var(--gold);border-radius:8px;background:#182239;color:#ffe1a4;text-align:center;font-size:13px;font-weight:700;pointer-events:none}
+.legendary-reward-card{display:flex;justify-content:center;margin:8px auto 16px}.legendary-reward-card .game-card{flex:0 1 170px}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -551,6 +566,13 @@ for(const [id,mon] of Object.entries(pokemon)){
   ? {...action,move:normal[next++%normal.length]} : action);
 }
 const floors=[['wild','wild'],['event','wild'],['rest','wild'],['wild','event'],['rest','wild'],['trainer'],['event','wild'],['rest','wild'],['wild','event'],['rest','wild'],['rest'],['boss']];
+const acts=[
+  {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
+  {name:'Deep Caverns',first:14,last:26,elites:[16,20,24],shops:[18,23],events:[17,22],rest:25,bosses:['hypno','lairon','shelgon']},
+  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['ferrothorn','hariyama','klang']},
+  {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
+];
+const legacyAct={name:'Ember Highlands',first:1,last:12};
 const nodeMeta={wild:{name:'Wild encounter',icon:'◇'},rest:{name:'PokéCenter',icon:'✚'},event:{name:'Mystery event',icon:'?'},trainer:{name:'Ace trainer',icon:'♜'},boss:{name:'Champion',icon:'♛'}};
 
 
@@ -1341,11 +1363,50 @@ const relics={
   focusSash:{name:'Focus Sash',kind:'Held',rarity:'Rare',text:'Once per combat, survive a lethal hit at 1 HP and ignore further damage for the rest of the round.'},
   lifeOrb:{name:'Life Orb',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder takes 3 damage after playing an attack, including damaging Signatures.'},
   choiceBand:{name:'Choice Band',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder’s first attack or skill locks them to that category for the turn.'},
+  choiceScarf:{name:'Choice Scarf',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder can play skills, items and supporters, but cannot attack.'},
+  laggingTail:{name:'Lagging Tail',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder can only attack once each turn.'},
   powerAnklet:{name:'Power Anklet',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder deals 25% less attack damage.'}
 };
 const relicPrices={Common:45,Uncommon:70,Rare:100};
-nodeMeta.elite={name:'Elite encounter',icon:'✦'};
+nodeMeta.elite={name:'Alpha Elite',icon:'✦'};
+nodeMeta.doubleElite={name:'Double Alpha',icon:'✦✦'};
 cards.rocketCurse={name:'Rocket Trouble',type:'Incolor',kind:'Curse',cost:0,unplayable:true,text:'Unplayable. Takes up a draw until removed from your deck.'};
+
+
+const legendaryBirds={
+  moltres:{name:'Moltres',title:'The Blazing Sovereign',number:146,type:'Fire',hp:185,weakness:'Water',resistances:['Grass','Steel'],
+    ability:'Flame Body',description:'Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.',
+    awakening:'Rebirth Pyre',shift:{heal:15,strength:2},moves:['heatWave','incinerate','stokeFlames'],signature:'skyBurn',technique:'sacredEmber'},
+  zapdos:{name:'Zapdos',title:'The Stormbringer',number:145,type:'Thunder',hp:175,weakness:'Thunder',resistances:['Steel','Thunder'],
+    ability:'Static Pressure',description:'Every third card played each turn deals 2 recoil damage to the Pokémon using that card.',
+    awakening:'Overcharged Tempest',shift:{dodge:2},moves:['drillPeck','thunderShockwave','chargeUp'],signature:'thunderousRoar',technique:'lightningRod'},
+  articuno:{name:'Articuno',title:'The Frost Monarch',number:144,type:'Water',hp:195,weakness:'Thunder',resistances:['Water','Grass'],
+    ability:'Permafrost Veil',description:'Starts with 3 Damage Reduction and gains 2 at the start of every even turn.',
+    awakening:'Absolute Zero',shift:{reduction:5},moves:['iceShard','mistVeil','frostBreath'],signature:'sheerBlizzard',technique:'glacialFocus'}
+};
+const birdMoves={
+  heatWave:{name:'Heat Wave',type:'Fire',damage:6,aoe:true,burn:1,text:'Deal 6 damage and apply 1 Burn to all allies.'},
+  incinerate:{name:'Incinerate',type:'Fire',damage:13,text:'Deal 13 damage to one ally.'},
+  stokeFlames:{name:'Stoke Flames',type:'Fire',temp:2,reduction:2,text:'Gain 2 Strength and 2 Damage Reduction until next turn.'},
+  skyBurn:{name:'Sky Burn',type:'Fire',damage:9,aoe:true,burn:2,text:'Deal 9 damage and apply 2 Burn to all allies.'},
+  drillPeck:{name:'Drill Peck',type:'Incolor',damage:6,hits:2,text:'Deal 6 damage twice to one ally.'},
+  thunderShockwave:{name:'Thunder Shockwave',type:'Thunder',damage:7,aoe:true,text:'Deal 7 damage to all allies.'},
+  chargeUp:{name:'Charge Up',type:'Thunder',nextAttackStrength:3,text:'Gain 3 Strength for the next attack.'},
+  thunderousRoar:{name:'Thunderous Roar',type:'Thunder',damage:16,teamWeak:2,text:'Deal 16 damage to one ally. Apply 2 Weak to all allies.'},
+  iceShard:{name:'Ice Shard',type:'Water',damage:11,weak:1,text:'Deal 11 damage and apply 1 Weak to one ally.'},
+  mistVeil:{name:'Mist Veil',type:'Water',reduction:3,teamWeak:1,text:'Gain 3 Damage Reduction. Apply 1 Weak to all allies.'},
+  frostBreath:{name:'Frost Breath',type:'Water',damage:12,weakBonus:4,text:'Deal 12 damage, or 16 if the target has Weak.'},
+  sheerBlizzard:{name:'Sheer Blizzard',type:'Water',damage:8,aoe:true,weak:2,text:'Deal 8 damage and apply 2 Weak to all allies.'}
+};
+for(const [id,bird] of Object.entries(legendaryBirds)){
+  enemies[id]={...bird,legendary:true,capturable:false,pattern:bird.moves.map(move=>({kind:'move',move}))};
+}
+for(const [id,move] of Object.entries(birdMoves))cards[id]={...move,kind:'Raid',raidOnly:true,rosterMove:true};
+Object.assign(cards,{
+  sacredEmber:{name:'Sacred Ember',type:'Fire',kind:'Technique',cost:1,legendaryTechnique:true,damage:10,burnReward:true,text:'Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy.'},
+  lightningRod:{name:'Lightning Rod',type:'Thunder',kind:'Technique',cost:1,legendaryTechnique:true,damage:8,hits:2,pierce:true,text:'Deal 8 damage twice. Ignore target Damage Reduction.'},
+  glacialFocus:{name:'Glacial Focus',type:'Water',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,reduction:4,weak:2,draw:1,text:'Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card.'}
+});
 
 const game=(()=>{const SAVE_KEY='pokemon-tacos-v1';
 function shuffle(a,rng=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -1446,7 +1507,7 @@ function getStarterDeckPoints(deckIds){
 }
 function starterCardAllowed(cardId,starterId){
   const card=cards[cardId], starter=pokemon[starterId];
-  if(!card||!starter||card.shopOnly||card.alphaOnly||card.unplayable)return false;
+  if(!card||!starter||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
   if(card.owner)return card.owner===starterId;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
@@ -1491,15 +1552,18 @@ function recordStarterRun(s){
 function updateStarterRunStats(s,won=false){
   const stats=s.dex?.starterRuns?.[s.runStarter];
   if(!stats)return;
-  stats.bestFloor=Math.max(stats.bestFloor,Math.min(floors.length,s.floor+1));
+  stats.bestFloor=Math.max(stats.bestFloor,Math.min(totalFloors(s),s.floor+1));
   if(won&&!s.starterRunWon){stats.wins++;s.starterRunWon=true;}
 }
 function log(s,t){s.log=[t,...s.log].slice(0,120);}
 function statuses(o){delete o.burnSource;o.dodge=0;o.reduction=0;o.burn=0;o.weak=0;o.strength=0;o.tempStrength=0;}
 function draw(s,n){for(let i=0;i<n;i++){if(!s.combat.draw.length){s.combat.draw=shuffle(s.combat.discard);s.combat.discard=[];}if(!s.combat.draw.length)break;s.combat.hand.push(s.combat.draw.pop());}}
-function enemyCount(floor, encounter, roll=Math.random()) {
-  if (encounter==='boss') return 3;
-  if (encounter==='trainer'||encounter==='elite') return 2;
+function enemyCount(floor, encounter, roll=Math.random(),longRun=false) {
+  if(encounter==='boss')return longRun?1:3;
+  if(encounter==='doubleElite')return roll<.5?2:3;
+  if(encounter==='trainer')return 2;
+  if(encounter==='elite')return roll<.18?1:floor>=13&&roll<.65?3:2;
+  if(longRun&&floor>=13)return 3;
   if (floor<3) return floor===2 && roll<.2 ? 2 : 1;
   if (floor<8) return floor>=6 && roll<.1 ? 3 : roll<.6 ? 2 : 1;
   return roll<.45 ? 3 : 2;
@@ -1538,9 +1602,20 @@ function isStarterFamily(id){
   return playableStarterIds.includes(speciesFamily(id));
 }
 const CAUGHT_FAMILY_WEIGHT=.35;
+function totalFloors(s){return s.route?.length??floors.length;}
+function isExpedition(s){return totalFloors(s)>floors.length;}
+function actList(s){return isExpedition(s)?acts:[legacyAct];}
+function actIndex(s){
+  const list=actList(s),index=list.findIndex(act=>s.floor+1<=act.last);
+  return index<0?list.length-1:index;
+}
+function currentAct(s){return actList(s)[actIndex(s)];}
+function isFinalBattle(s){return s.floor+1===totalFloors(s)&&s.node==='boss';}
+function isMilestone(s){return s.node==='boss'||!isExpedition(s)&&s.floor===5&&s.node==='trainer';}
+function battleGold(s){return isFinalBattle(s)?100:s.node==='boss'?75:['elite','doubleElite'].includes(s.node)?40:25;}
 function randomWild(s,base,evolved,rng){
   const roll=rng();
-  const baseChance=evolved.length?(s.floor<8?.65:.25):1;
+  const baseChance=!base.length?0:evolved.length?(s.floor<8?.65:.25):1;
   const useBase=roll<baseChance;
   const candidates=useBase?base:evolved;
   const fraction=useBase?roll/baseChance:(roll-baseChance)/(1-baseChance);
@@ -1555,33 +1630,41 @@ function randomWild(s,base,evolved,rng){
 }
 function beginBattle(s,type,rng=Math.random) {
   pruneUnavailableCards(s);
-  const count=enemyCount(s.floor,type,rng());
+  const long=isExpedition(s), act=actIndex(s);
+  const count=enemyCount(s.floor,type,rng(),long);
   const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
-  const alphaFight=type==='boss'||type==='trainer';
+  const elite=['elite','doubleElite'].includes(type);
+  const raid=long&&type==='boss';
+  const alphaCount=type==='doubleElite'?2:elite||type==='boss'||type==='trainer'?1:0;
   const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
-  const lineup=[];
+  const bossPool=raid?currentAct(s).bosses.filter(id=>enemies[id]):[];
+  const lineup=bossPool.length?[bossPool[Math.floor(rng()*bossPool.length)]]:[];
   while(lineup.length<count){
-    let base=wild.filter(id=>!lineup.includes(id));
+    let base=long&&act>0?[]:wild.filter(id=>!lineup.includes(id));
     let advanced=evolved.filter(id=>!lineup.includes(id));
-    if(alphaFight&&lineup.length===0){
+    if(lineup.length<alphaCount){
       const available=id=>!s.party.some(mon=>mon.id===id);
-      if(base.some(available)){base=base.filter(available);advanced=advanced.filter(available);}
+      if(base.some(available)||advanced.some(available)){base=base.filter(available);advanced=advanced.filter(available);}
     }
     if(s.floor<2&&lineup.length===0)base=base.filter(id=>enemies[id].hp<=48);
     lineup.push(randomWild(s,base,advanced,rng));
   }
   const pack=lineup.map((id,index)=>{
     const template=enemies[id];
-    const support=index>0 || type==='wild' && count>1;
-    const alpha=alphaFight&&index===0;
-    const eliteLead=type==='elite'&&index===0;
-    const hp=alpha?Math.ceil(template.hp*(type==='boss'?1.55:1.3)):eliteLead?Math.ceil(template.hp*1.15):template.hp;
+    const alpha=index<alphaCount&&!template.legendary;
+    const raidLead=raid&&index===0;
+    const support=!alpha&&(index>0||type==='wild'&&count>1);
+    const hpScale=1+act*.12;
+    const alphaMultiplier=alpha?(raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
+    const packMultiplier=long&&elite&&!alpha ? .78 : 1;
+    const hp=template.legendary?template.hp:Math.ceil(template.hp*hpScale*alphaMultiplier*packMultiplier);
     const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:Math.max(1,Math.ceil(action.value*.6))}:action):[...template.pattern];
-    if(alpha)pattern.push({kind:'move',move:alphaCards[template.type]});
+    if(alpha&&!raidLead)pattern.push({kind:'move',move:alphaCards[template.type]});
     const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,step:0,target:0,
-      ...(alpha?{alpha:true,label:'Alpha '+template.name}: {})};
+      power:template.legendary?0:act+(raid?1:0),
+      ...(alpha?{alpha:true,alphaMultiplier:hpScale*alphaMultiplier,label:(raidLead?'Raid ':'Alpha ')+template.name}: {})};
+    if(raidLead)mon.raidSignature=template.legendary?template.signature:pokemon[id]?.signature??alphaCards[template.type];
     statuses(mon);
-    if(eliteLead)mon.strength=1;
     return mon;
   });
   for(const mon of s.party){
@@ -1593,20 +1676,31 @@ function beginBattle(s,type,rng=Math.random) {
   s.log=[];
   s.phase='combat';
   turnStart(s);
+  if(long&&act===1&&[17,22].includes(s.floor+1)){
+    const exposed=s.party.filter(living).sort((a,b)=>a.hp-b.hp)[0];
+    if(exposed){exposed.burn++;log(s,'Cavern steam applies 1 Burn to '+exposed.name+'.');}
+  }
   log(s,pack.map(mon=>mon.label||mon.name).join(', ')+' approach!');
 }
 function turnStart(s){
   const c=s.combat;
   log(s,'Turn '+c.turn);
-  c.turnEnergy=3+s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','powerAnklet'].includes(mon.heldRelic)).length;
+  c.turnEnergy=3+s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic)).length;
   c.energy=c.turnEnergy;
   c.attackedBy=[];
   c.choiceLocks={};
   c.shellHealed={};
+  c.cardsPlayed=0;
+  for(const enemy of c.enemies){
+    if(enemy.id==='articuno')enemy.reduction+=c.turn===1?3:c.turn%2===0?2:0;
+  }
   for(const mon of s.party)delete mon.sashActive;
   for(const p of s.party) p.reduction=living(p)&&p.id==='squirtle'?2:0;
   const allies=s.party.map((p,i)=>living(p)?i:-1).filter(i=>i>=0);
-  c.enemies.forEach((mon,i)=>{mon.target=allies[(c.turn-1+i)%allies.length];});
+  c.enemies.forEach((mon,i)=>{
+    const reachable=actIndex(s)>=2?allies.filter(j=>inReach(c.enemies.length,i,s.party,j)):null;
+    mon.target=reachable?.sort((a,b)=>s.party[a].hp-s.party[b].hp)[0]??allies[(c.turn-1+i)%allies.length];
+  });
   const extra=[];
   if(c.turn===1)for(const mon of s.party.filter(mon=>living(mon)&&held(mon,'quickClaw'))){
     let drawn=0;
@@ -1621,21 +1715,26 @@ function turnStart(s){
   draw(s,5);
   c.hand.push(...extra);
 }
-function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
+function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true,offset=0) {
   const pair=includeSwap?enemySwapPlan(s):null;
   const index=s.combat.enemies.indexOf(enemy);
   if(pair?.includes(index))return {kind:'swap',partner:pair.find(slot=>slot!==index)};
-  const action=enemy.pattern[enemy.step%enemy.pattern.length];
-  if(action.kind!=='move')return action;
+  const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
+  const step=enemy.step+offset;
+  const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
+  const firstSignature=shifted&&enemy.signatureTurn!==s.combat.turn&&(freshShift||enemy.step%2===0);
+  const signature=offset===0?firstSignature:shifted&&enemy.signatureTurn!==s.combat.turn&&!firstSignature&&step%2===0;
+  const action=signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:enemy.pattern[step%enemy.pattern.length];
+  if(action.kind!=='move')return action.kind==='attack'?{...action,value:action.value+(enemy.power||0)}:action;
   const move=cards[action.move];
   const ally=enemyTarget(s,enemy);
-  const value=moveDamage(move,enemy,ally)+(enemy.alpha&&move.damage?2:0);
+  const value=moveDamage(move,enemy,ally)+(move.damage?(enemy.alpha?2:0)+(enemy.power||0):0);
   return {...action,kind:move.damage?'attack':'move',value,move:action.move};
 
 }
 function enemySwapPlan(s){
   const c=s.combat;
-  if(!c||c.turn<2||c.enemySwapped)return null;
+  if(!c||c.turn<2||c.enemySwapped||c.enemies.some(mon=>mon.raidSignature&&living(mon)))return null;
   const middle=c.enemies.findIndex((mon,i)=>living(mon)&&lane(c.enemies.length,i)===1);
   if(middle<0)return null;
   const lead=c.enemies[middle];
@@ -1672,7 +1771,7 @@ function selectEnemy(s,i){
   if(s.phase==='combat'&&living(s.combat.enemies[i])) s.combat.target=i;
 }
 function moveCategory(card){
-  if(!['Attack','Skill','Signature','Alpha'].includes(card.kind))return null;
+  if(!['Attack','Skill','Signature','Alpha','Technique'].includes(card.kind))return null;
   return card.damage?'Attack':'Skill';
 }
 function cardActors(s,card,enemySlot,ignoreChoice=false){
@@ -1683,7 +1782,11 @@ function cardActors(s,card,enemySlot,ignoreChoice=false){
       card.owner?ownsCard(mon,card):card.type==='Incolor'||mon.type===card.type;
     if(!living(mon)||!eligible)return false;
     const lock=held(mon,'choiceBand')&&s.combat?.choiceLocks?.[mon.uid??mon.id];
-    if(!ignoreChoice&&category&&lock&&category!==lock)return false;
+    if(!ignoreChoice&&category){
+      if(lock&&category!==lock)return false;
+      if(held(mon,'choiceScarf')&&category==='Attack')return false;
+      if(held(mon,'laggingTail')&&category==='Attack'&&s.combat?.attackedBy.includes(i))return false;
+    }
     if(card.capture||card.allLanes||!(card.damage||card.burn||card.weak)||!s.combat)return true;
     return s.combat.enemies.some((enemy,j)=>living(enemy)&&(card.aoe||enemySlot===undefined||j===enemySlot)
       &&inReach(s.party,i,s.combat.enemies.length,j));
@@ -1707,7 +1810,7 @@ function attackDamage(actor,n){return Math.max(0,Math.floor((n+(actor.strength||
 function typeMatchup(target,type){
   const profile=pokemon[target.id]??enemies[target.id]??target;
   if(type&&profile.weakness===type)return 1.5;
-  if(type&&profile.resistance===type)return .75;
+  if(type&&(profile.resistance===type||profile.resistances?.includes(type)))return .75;
   return 1;
 }
 function typedDamage(target,damage,type){
@@ -1715,7 +1818,7 @@ function typedDamage(target,damage,type){
 }
 function previewAttack(target,actor,value,move){
   const preview={...target};
-  const damage=typedDamage(target,attackDamage(actor,value),move?.type??actor.type);
+  const damage=typedDamage(target,attackDamage(actor,value+(actor.nextAttackStrength??0)),move?.type??actor.type);
   for(let hit=0;hit<(move?.hits||1)&&living(preview);hit++)resolveHit(preview,damage,move?.pierce);
   return target.hp-preview.hp;
 }
@@ -1751,9 +1854,24 @@ function dexEntry(s,id){
   s.dex??={wins:0,species:{}};
   return s.dex.species[id]??={caught:0,defeated:0,wins:0,alphaCaught:0};
 }
+function awakenLegendary(s,enemy){
+  if(!enemy.legendary||enemy.phaseShifted||!living(enemy)||enemy.hp*2>enemy.maxHp)return;
+  enemy.phaseShifted=true;
+  enemy.signaturePending=true;
+  enemy.weak=0;
+  enemy.burn=0;
+  delete enemy.burnSource;
+  const shift=enemy.shift;
+  if(shift.heal)heal(enemy,shift.heal);
+  enemy.strength+=shift.strength??0;
+  enemy.dodge+=shift.dodge??0;
+  enemy.reduction+=shift.reduction??0;
+  log(s,'Mythic Awakening · '+enemy.awakening+'! '+enemy.name+' unlocks '+cards[enemy.raidSignature].name+'.');
+}
 function check(s){
   const c=s.combat;
   for(const enemy of c.enemies){
+    awakenLegendary(s,enemy);
     if(enemy.hp<=0&&!enemy.captured&&!enemy.dexCounted){
       dexEntry(s,enemy.id).defeated++;
       enemy.dexCounted=true;
@@ -1767,12 +1885,12 @@ function check(s){
   }
   if(c.target>=0) return;
   pruneUnavailableCards(s);
-  s.gold+=s.floor===11?100:25;
+  s.gold+=battleGold(s);
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
   s.history.push({floor:s.floor,type:s.node});
   const needsCaptureChoice=s.party.length+(c.captures?.length||0)>3;
   if(needsCaptureChoice)restorePartyOrder(s);
-  if(s.floor===11){
+  if(isFinalBattle(s)){
     for(const mon of s.party.filter(living))dexEntry(s,mon.id).wins++;
     s.dex.wins++;
     updateStarterRunStats(s,true);
@@ -1783,14 +1901,22 @@ function check(s){
     return;
   }
   if(needsCaptureChoice){fillCaptureSlots(s);s.phase='capture';return;}
-  if(s.floor===5&&s.node==='trainer'){collectCaptures(s);finishAlphaEncounter(s);}
+  if(isMilestone(s)){collectCaptures(s);finishAlphaEncounter(s);}
   else rollRewards(s);
 }
 function rollRewards(s){
-  s.reward=shuffle(rewardPool(s)).slice(0,3);
+  const pool=shuffle(rewardPool(s));
+  const elite=['elite','doubleElite'].includes(s.node);
+  const rareMoves=elite?pool.filter(id=>cards[id].owner&&cards[id].draftPts===2):[];
+  const signature=rareMoves.find(id=>!s.deck.includes(id))??rareMoves[0];
+  s.reward=signature?[signature,...pool.filter(id=>id!==signature).slice(0,2)]:pool.slice(0,3);
   s.phase='reward';
-  if(s.floor===5&&s.node==='trainer')offerRelics(s,relicPool(s,'Boss'),'reward','Boss relic');
-  else if(s.node==='elite'){
+  if(isMilestone(s)){
+    const pool=relicPool(s,'Boss');
+    const options=s.floor<=12?pool.filter(id=>['lifeOrb','choiceBand','powerAnklet'].includes(id)):shuffle(pool);
+    offerRelics(s,(options.length>=3?options:pool).slice(0,3),'reward','Boss relic');
+  }
+  else if(elite){
     const id=rollRelic(s,Math.random);
     if(id)offerRelics(s,[id],'reward','Elite relic');
   }
@@ -1813,6 +1939,7 @@ function cardTarget(card){
 }
 const CAPTURE_CHANCE=0.5;
 function captureProblem(s,enemy){
+  if(enemy?.legendary)return 'Legendary Pokémon cannot be caught';
   if(!living(enemy)||!enemy.capturable)return 'Only wild Pokémon can be caught';
   const team=[...s.party,...(s.combat?.captures??[])];
   if(team.some(mon=>mon.id===enemy.id))return 'That Pokémon is already in your party';
@@ -1831,8 +1958,11 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
   if(!living(enemy)) return false;
   if(card.capture&&captureProblem(s,enemy))return false;
   if(enemySlot!==undefined) c.target=enemySlot;
+  const burnReward=card.burnReward&&enemy.burn>0;
+  const underStaticPressure=c.enemies.some(target=>target.id==='zapdos'&&living(target));
   c.energy-=card.cost;
   c.hand.splice(index,1);
+  c.cardsPlayed=(c.cardsPlayed??0)+1;
   if(card.capture){
     c.exhaust.push(id);
     if(rng()>=CAPTURE_CHANCE){
@@ -1847,7 +1977,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
       caught.alpha=true;
       caught.label='Alpha '+caught.name;
       caught.maxHp=enemy.maxHp;
-      caught.alphaMultiplier=s.floor===11?1.55:1.3;
+      caught.alphaMultiplier=enemy.alphaMultiplier??(isFinalBattle(s)?1.55:1.3);
     }
     caught.hp=enemy.hp;
     statuses(caught);
@@ -1880,6 +2010,10 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
       for(let hit=0;hit<(card.hits||1)&&living(target);hit++)damage+=resolveHit(target,attack+(lens&&hit===0?2:0),compoundEyes||card.pierce);
       totalDamage+=damage;
       if(!living(target))knockouts++;
+      if(damage>0&&!card.aoe&&target.id==='moltres'){
+        actor.burn++;
+        log(s,'Flame Body applies 1 Burn to '+actor.name+'.');
+      }
       log(s,actor.name+' uses '+card.name+' for '+damage+' damage to '+(target.label||target.name)+'.');
       if(card.aoe&&living(target))applyMoveDebuffs(s,target,card,actor);
     }
@@ -1925,8 +2059,13 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
   for(const [key,label,target] of [['dodge','Dodge',ally],['reduction','Damage Reduction',ally],['strength','Strength',ally]]){
     if(card[key]) log(s,(target.label||target.name)+' gains '+card[key]+' '+label+'.');
   }
-  c.energy+=card.energy||0;
-  if(card.draw) draw(s,card.draw);
+  c.energy+=(card.energy||0)+(burnReward?1:0);
+  if(card.draw||burnReward)draw(s,(card.draw||0)+(burnReward?1:0));
+  if(burnReward)log(s,'Sacred Ember: draw 1 card and gain 1 Energy.');
+  if(c.cardsPlayed%3===0&&living(actor)&&underStaticPressure){
+    const loss=takeDamage(actor,2,true);
+    if(loss)log(s,'Static Pressure deals '+loss+' damage to '+actor.name+'.');
+  }
   if(held(actor,'lifeOrb')&&category==='Attack'){
     const loss=takeDamage(actor,3);
     if(loss)log(s,'Life Orb: '+actor.name+' takes '+loss+' damage.');
@@ -1987,6 +2126,11 @@ function endTurn(s,onAttack,onSwap){
     if(s.phase!=='combat') return;
     if(!living(enemy)) continue;
     enemy.reduction=0;
+    if(enemy.stokedTurn!==undefined&&enemy.stokedTurn<c.turn){
+      enemy.strength-=enemy.stokeStrength??0;
+      delete enemy.stokeStrength;
+      delete enemy.stokedTurn;
+    }
     if(swap?.includes(c.enemies.indexOf(enemy))){
       expireStrength(enemy);
       tickBurn(s,enemy);
@@ -1994,49 +2138,72 @@ function endTurn(s,onAttack,onSwap){
       check(s);
       continue;
     }
-    const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
-    if(action.kind==='attack'&&ally){
-      const before=ally.hp;
-      const move=cards[action.move];
-      let damage=0;
-      for(let hit=0;hit<(move?.hits||1)&&living(ally);hit++)damage+=resolveHit(ally,typedDamage(ally,attackDamage(enemy,action.value),move?.type??enemy.type),move?.pierce);
-      if(move)applyMoveDebuffs(s,ally,move);
-      if(damage>0&&!move?.aoe&&held(ally,'rockyHelmet')){
-        const returned=takeDamage(enemy,5,true);
-        log(s,'Rocky Helmet deals '+returned+' damage to '+enemy.name+'.');
-        if(!living(enemy))shareExperience(s,ally);
+    const actions=enemy.raidSignature?2:1;
+    for(let actionIndex=0;actionIndex<actions&&s.phase==='combat'&&living(enemy);actionIndex++){
+      const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
+      if(action.phaseShift&&ally){enemy.phaseShifted=true;log(s,enemy.name+' is enraged and unlocks its signature!');}
+      if(action.raidSignature&&ally){
+        enemy.signatureTurn=c.turn;
+        enemy.signaturePending=false;
       }
-      if(ally.sashActive&&ally.hp===1&&before>1)log(s,'Focus Sash: '+ally.name+' hangs on at 1 HP.');
-      onAttack?.({enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(ally),before,after:ally.hp,damage});
-      log(s,(enemy.label||enemy.name)+(action.move?' uses '+cards[action.move].name+' for ':' deals ')+damage+' damage to '+ally.name+'.');
+      const move=cards[action.move];
+      if(action.kind==='attack'&&ally){
+        const splash=enemy.legendary&&move?.aoe;
+        const targets=splash?s.party.filter(living):[ally];
+        const value=attackDamage(enemy,action.value+(enemy.nextAttackStrength??0));
+        enemy.nextAttackStrength=0;
+        for(const target of targets){
+          const before=target.hp;
+          let damage=0;
+          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,value,move?.type??enemy.type),move?.pierce);
+          if(move)applyMoveDebuffs(s,target,move);
+          if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
+            const returned=takeDamage(enemy,5,true);
+            log(s,'Rocky Helmet deals '+returned+' damage to '+enemy.name+'.');
+            if(!living(enemy))shareExperience(s,target);
+          }
+          if(target.sashActive&&target.hp===1&&before>1)log(s,'Focus Sash: '+target.name+' hangs on at 1 HP.');
+          onAttack?.({enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(target),before,after:target.hp,damage,raidAction:splash?enemy.step:undefined});
+          log(s,(enemy.label||enemy.name)+(action.move?' uses '+move.name+' for ':' deals ')+damage+' damage to '+target.name+'.');
+        }
+      }
+        if(!living(enemy)){check(s);break;}
+      expireStrength(enemy);
+      if(move?.rosterMove){
+        if(!move.damage&&move.weak&&ally)applyWeak(s,ally,move.weak,true);
+        if(move.heal)heal(enemy,move.heal);
+        if(move.reduction)enemy.reduction+=move.reduction;
+        if(move.temp){
+          if(enemy.legendary){
+            enemy.stokedTurn=c.turn;
+            enemy.stokeStrength=(enemy.stokeStrength??0)+move.temp;
+            enemy.strength+=move.temp;
+          }else grantTemporaryStrength(enemy,move.temp);
+        }
+        if(move.nextAttackStrength)enemy.nextAttackStrength=(enemy.nextAttackStrength??0)+move.nextAttackStrength;
+        if(move.teamWeak)for(const member of s.party.filter(living))applyWeak(s,member,move.teamWeak,true);
+        if(move.loseReduction)enemy.reduction=Math.max(0,enemy.reduction-move.loseReduction);
+        if(move.recoil)enemy.hp=Math.max(0,enemy.hp-move.recoil);
+        if(move.selfWeak)applyWeak(s,enemy,move.selfWeak);
+        if(!move.damage)log(s,enemy.name+' uses '+move.name+'.');
+      }
+      if(action.kind==='reduction') enemy.reduction+=action.value;
+      if(action.kind==='dodge') enemy.dodge+=action.value;
+      if(action.kind==='buff') enemy.strength+=action.value;
+      if(action.kind==='weak'&&ally)applyWeak(s,ally,action.value,true);
+      if(action.kind==='burn'&&ally) ally.burn+=action.value;
+      if(action.kind==='heal') heal(enemy,action.value);
+      if(!['attack','weak'].includes(action.kind)){
+        const label={heal:'heals',reduction:'gains Damage Reduction',dodge:'gains Dodge',buff:'gains Strength',weak:ally&&'applies Weak to '+ally.name,burn:ally&&'applies Burn to '+ally.name}[action.kind];
+        if(label) log(s,(enemy.label||enemy.name)+' '+label+' ('+action.value+').');
+      }
+      if(!ally&&['attack','weak','burn'].includes(action.kind))log(s,enemy.name+' has no target in reach.');
+      enemy.step++;
+      check(s);
     }
-    if(!living(enemy)){check(s);continue;}
-    expireStrength(enemy);
-    const move=cards[action.move];
-    if(move?.rosterMove){
-      if(!move.damage&&move.weak&&ally)applyWeak(s,ally,move.weak,true);
-      if(move.heal)heal(enemy,move.heal);
-      if(move.reduction)enemy.reduction+=move.reduction;
-      if(move.temp)grantTemporaryStrength(enemy,move.temp);
-      if(move.loseReduction)enemy.reduction=Math.max(0,enemy.reduction-move.loseReduction);
-      if(move.recoil)enemy.hp=Math.max(0,enemy.hp-move.recoil);
-      if(move.selfWeak)applyWeak(s,enemy,move.selfWeak);
-      if(!move.damage)log(s,enemy.name+' uses '+move.name+'.');
-    }
-    if(action.kind==='reduction') enemy.reduction+=action.value;
-    if(action.kind==='dodge') enemy.dodge+=action.value;
-    if(action.kind==='buff') enemy.strength+=action.value;
-    if(action.kind==='weak'&&ally)applyWeak(s,ally,action.value,true);
-    if(action.kind==='burn'&&ally) ally.burn+=action.value;
-    if(action.kind==='heal') heal(enemy,action.value);
-    if(!['attack','weak'].includes(action.kind)){
-      const label={heal:'heals',reduction:'gains Damage Reduction',dodge:'gains Dodge',buff:'gains Strength',weak:ally&&'applies Weak to '+ally.name,burn:ally&&'applies Burn to '+ally.name}[action.kind];
-      if(label) log(s,(enemy.label||enemy.name)+' '+label+' ('+action.value+').');
-    }
-    if(!ally&&['attack','weak','burn'].includes(action.kind))log(s,enemy.name+' has no target in reach.');
+    if(s.phase!=='combat')return;
     tickBurn(s,enemy);
-    if(enemy.weak>0) enemy.weak--;
-    enemy.step++;
+    if(enemy.weak>0)enemy.weak--;
     check(s);
   }
   if(s.phase==='combat'&&swap){
@@ -2062,22 +2229,20 @@ function endTurn(s,onAttack,onSwap){
 
 
 function generateRoute(rng=Math.random){
-  const route=floors.map((row,floor)=>{
-    if(row.includes('trainer')||row.includes('boss'))return [{lane:1,type:row[0],next:[]}];
-    const count=floor===0?3:floor===10?3:2+Math.floor(rng()*3);
+  const route=acts.flatMap((act,chapter)=>Array.from({length:act.last-act.first+1},(_,index)=>{
+    const floor=act.first+index;
+    if(floor===act.last)return [{lane:1,type:'boss',next:[]}];
+    const count=3+Math.floor(rng()*2);
     const lanes=shuffle([0,.5,1,1.5,2],rng).slice(0,count).sort((a,b)=>a-b);
-    const types=floor===0?Array(count).fill('wild'):lanes.map(()=>shuffle(['wild','wild','rest','event'],rng)[0]);
-    if(floor===10)types[Math.floor(rng()*count)]='rest';
-    if(floor===3||floor===8)types[Math.floor(rng()*count)]='mart';
-    if(floor===2||floor===7)types[Math.floor(rng()*count)]='elite';
-    if(floor===4||floor===9)types[Math.floor(rng()*count)]='event';
-    if(!types.includes('wild')){
-      const protectedType=floor===2||floor===7?'elite':floor===3||floor===8?'mart':floor===4||floor===9?'event':floor===10?'rest':null;
-      const slot=types.indexOf(protectedType);
-      types[slot===0?1:0]='wild';
-    }
+    const themes=chapter===3?['wild','wild','wild','event']:['wild','wild','rest','event'];
+    const types=floor===1?Array(count).fill('wild'):lanes.map(()=>themes[Math.floor(rng()*themes.length)]);
+    const featured=act.elites.includes(floor)?(chapter===3?'doubleElite':'elite'):
+      act.shops.includes(floor)?'mart':act.events.includes(floor)?'event':floor===act.rest?'rest':null;
+    const slot=Math.floor(rng()*count);
+    if(featured)types[slot]=featured;
+    if(!types.includes('wild'))types[(slot+1)%count]='wild';
     return lanes.map((lane,index)=>({lane,type:types[index],next:[]}));
-  });
+  }));
   for(let floor=0;floor<route.length-1;floor++){
     const from=route[floor],to=route[floor+1];
     let i=0,j=0;
@@ -2117,12 +2282,12 @@ function chooseNode(s,index,rng=Math.random){
   s.routeTrail[s.floor]=index;
   s.node=type;
   s.lane=index;
-  if(['wild','elite','trainer','boss'].includes(type))beginBattle(s,type,rng);
+  if(['wild','elite','doubleElite','trainer','boss'].includes(type))beginBattle(s,type,rng);
   else{
     s.phase=type;
     if(type==='event'){
       s.eventId=Math.floor(rng()*encounterEvents.length);
-      if(s.floor===4||s.floor===9){
+      if(isExpedition(s)?currentAct(s).events.includes(s.floor+1):s.floor===4||s.floor===9){
         const id=rollRelic(s,rng);
         if(id)s.relicEvent={...relicEvents[Math.floor(rng()*relicEvents.length)],id};
       }
@@ -2219,13 +2384,19 @@ function buyEvolutionStone(s,id,memberUid){
   return true;
 }
 function finishAlphaEncounter(s){
+  if(isExpedition(s)&&s.node==='boss')for(const mon of s.party.filter(living))heal(mon,Math.ceil((mon.maxHp-mon.hp)*.75));
+  const bird=s.combat?.enemies.find(mon=>mon.legendary);
+  if(bird?.technique&&!s.deck.includes(bird.technique)){
+    s.deck.push(bird.technique);
+    s.legendaryReward=bird.technique;
+  }
   if(evolutionCandidates(s).length){s.phase='evolution';return;}
-  if(s.floor===11)s.phase='victory';
+  if(isFinalBattle(s))s.phase='victory';
   else rollRewards(s);
 }
 function resolveMilestoneEvolution(s,memberUid){
   if(s.phase!=='evolution'||(memberUid!==undefined&&!evolvePartyMember(s,memberUid)))return false;
-  if(s.floor===11)s.phase='victory';
+  if(isFinalBattle(s))s.phase='victory';
   else rollRewards(s);
   return true;
 }
@@ -2241,7 +2412,7 @@ function resolveCapture(s,slot){
     pruneUnavailableCards(s);
   }
   if(!queue.length){
-    if(s.floor===11||s.floor===5&&s.node==='trainer')finishAlphaEncounter(s);
+    if(isMilestone(s))finishAlphaEncounter(s);
     else rollRewards(s);
   }
   return true;
@@ -2265,12 +2436,13 @@ function advance(s){
   pruneUnavailableCards(s);
   s.floor++;
   updateStarterRunStats(s);
-  s.phase=s.floor>=floors.length?'victory':'map';
+  s.phase=s.floor>=totalFloors(s)?'victory':'map';
   delete s.combat;
   delete s.martSold;
   delete s.martStones;
   delete s.martRelics;
   delete s.relicEvent;
+  delete s.legendaryReward;
 }
 const martStock=[
   {id:'potion',price:25},
@@ -2312,7 +2484,7 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,CAPTURE_CHANCE,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,CAPTURE_CHANCE,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,endTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,chooseNode,advance,martStock,buyMartCard,chooseReward,rest,event};})();
 let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
 const pagePaths={home:'/',run:'/run',builder:'/run/new',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
 const pageTitles={run:'Run',builder:'New Game',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
@@ -2403,8 +2575,9 @@ function pokeBallSymbol(){
 function card(id,index=null,draftTile=false,action='inspect:'+id){
  const c=cards[id], inHand=index!==null;
  const chosen=inHand&&index===(pendingCast?.index??tapCardIndex);
- const reason=inHand?(c.unplayable?'Unplayable':state.combat.energy<c.cost?'Not enough Energy':!game.cardActor(state,c)?
-   (c.owner&&state.party.some(mon=>(c.bound?mon.uid===c.ownerId:mon.id===c.owner)&&!game.living(mon))?'Pokémon KO’d':game.cardActors(state,c,undefined,true).length?'Choice Band locks this move':'No eligible Pokémon in reach'):''):'';
+ const legendaryCapture=inHand&&c.capture&&state.combat.enemies.some(mon=>game.living(mon)&&mon.legendary);
+ const reason=inHand?(legendaryCapture?'Legendary Pokémon cannot be caught':c.unplayable?'Unplayable':state.combat.energy<c.cost?'Not enough Energy':!game.cardActor(state,c)?
+   (c.owner&&state.party.some(mon=>(c.bound?mon.uid===c.ownerId:mon.id===c.owner)&&!game.living(mon))?'Pokémon KO’d':game.cardActors(state,c,undefined,true).length?'Held Item locks this move':'No eligible Pokémon in reach'):''):'';
  const attrs=inHand?`data-action="play:${index}" data-preview="${index}" aria-pressed="${chosen}" aria-disabled="${Boolean(reason)}"`:`data-action="${action}"`;
  const isItem=c.kind==='Item';
  const seal=isItem?itemSymbol():energySymbol(c.type);
@@ -2471,38 +2644,55 @@ function outcomeSound(){
 }
 function header(){return `<header><a class="brand" href="#/" data-action="home"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Relics">◆ <span>Relics</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta"><button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span></div></header>`;}
 function sidebar(){
-  return `<aside class="sidebar"><div class="eyebrow">YOUR EXPEDITION</div><h2>The Tacos ascent</h2><p class="muted">Floor ${Math.min(12,state.floor+1)} of 12</p>${button('View route','route','text-button')}${routeLegend()}</aside>`;
+  return `<aside class="sidebar"><div class="eyebrow">YOUR EXPEDITION</div><h2>The Tacos ascent</h2><p class="muted">Floor ${Math.min(game.totalFloors(state),state.floor+1)} of ${game.totalFloors(state)}</p>${button('View route','route','text-button')}${routeLegend()}</aside>`;
 }
 function routeLegend(){
   return '<div class="map-legend">'+Object.entries(nodeMeta).map(([type,meta])=>
     '<span class="legend-'+type+'">'+meta.icon+' '+meta.name+'</span>').join('')+'</div>';
 }
+let previewAct=null;
+function nodeLabel(type,floor){
+  if(type!=='boss')return nodeMeta[type].name;
+  if(game.totalFloors(state)===12)return 'Summit Alpha';
+  if(floor===12)return 'Legendary Boss';
+  return floor===game.totalFloors(state)-1?'Apex Boss':'Act Boss';
+}
 function routeMap(){
   const route=game.expeditionRoute(state);
-  const reachable=state.phase==='map'?game.reachableNodes(state):[];
+  const acts=game.actList(state), current=game.actIndex(state);
+  const selected=acts[previewAct]?previewAct:current;
+  const act=acts[selected], first=act.first-1, last=act.last-1;
+  const reachable=state.phase==='map'&&selected===current?game.reachableNodes(state):[];
   const x=lane=>24+lane*26;
-  const y=floor=>5+(route.length-1-floor)*8.2;
+  const y=floor=>5+(last-floor)*90/(last-first);
   const trail=state.routeTrail??{};
-  const edges=route.flatMap((row,floor)=>row.flatMap((node,index)=>
-    game.routeLinks(route,floor,index).map(next=>{
-      const target=route[floor+1][next];
-      const visited=trail[floor]===index&&trail[floor+1]===next;
-      const open=trail[floor]===index&&floor+1===state.floor&&reachable.includes(next);
-      const from=y(floor),to=y(floor+1),mid=(from+to)/2;
-      return '<path class="'+(visited?'traveled':open?'open':'')+'" d="M '+x(node.lane)+' '+from+
-        ' C '+x(node.lane)+' '+mid+' '+x(target.lane)+' '+mid+' '+x(target.lane)+' '+to+'"/>';
-    })
-  )).join('');
-  const levels=[...route].reverse().map((row,i)=>{
-    const floor=route.length-1-i;
-    return '<span class="ascent-level" style="--y:'+y(floor)+'%">'+(floor+1)+'</span>'+row.map((node,index)=>{
+  const levels=[], edges=[];
+  for(let floor=last;floor>=first;floor--){
+    const row=route[floor];
+    levels.push('<span class="ascent-level" style="--y:'+y(floor)+'%">'+(floor+1)+'</span>');
+    row.forEach((node,index)=>{
       const reached=trail[floor]===index;
       const ready=floor===state.floor&&reachable.includes(index);
-      const meta=nodeMeta[node.type];
-      return '<button class="ascent-node '+node.type+(reached?' traveled':'')+(ready?' open':'')+'" style="--x:'+x(node.lane)+'%;--y:'+y(floor)+'%" data-action="node:'+index+'" aria-label="Floor '+(floor+1)+': '+meta.name+'" title="Floor '+(floor+1)+': '+meta.name+'" '+(ready?'':'disabled')+'>'+meta.icon+'</button>';
-    }).join('');
-  }).join('');
-  return '<div class="ascent-map" aria-label="Expedition route"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+edges+'</svg>'+levels+'</div>'+routeLegend();
+      const label='Floor '+(floor+1)+': '+nodeLabel(node.type,floor);
+      levels.push('<button class="ascent-node '+node.type+(reached?' traveled':'')+(ready?' open':'')+
+        '" style="--x:'+x(node.lane)+'%;--y:'+y(floor)+'%" data-action="node:'+index+'" aria-label="'+label+'" title="'+label+'" '+
+        (ready?'':'disabled')+'>'+(node.type==='boss'&&floor===12&&route.length>12?'✦':nodeMeta[node.type].icon)+'</button>');
+      if(floor===last)return;
+      for(const next of game.routeLinks(route,floor,index)){
+        const target=route[floor+1][next];
+        const visited=trail[floor]===index&&trail[floor+1]===next;
+        const open=trail[floor]===index&&floor+1===state.floor&&reachable.includes(next);
+        const from=y(floor),to=y(floor+1),mid=(from+to)/2;
+        edges.push('<path class="'+(visited?'traveled':open?'open':'')+'" d="M '+x(node.lane)+' '+from+
+          ' C '+x(node.lane)+' '+mid+' '+x(target.lane)+' '+mid+' '+x(target.lane)+' '+to+'"/>');
+      }
+    });
+  }
+  const tabs=acts.length>1?'<div class="act-tabs" aria-label="Expedition acts">'+acts.map((chapter,index)=>
+    '<button data-action="act-preview:'+index+'" aria-pressed="'+(selected===index)+'"'+
+      (index===current?' aria-current="step"':'')+'><b>Act '+(index+1)+'</b> <span>'+chapter.name+'</span></button>').join('')+'</div>':'';
+  return '<div class="act-route">'+tabs+'<div class="ascent-map" aria-label="'+act.name+' route"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+    edges.join('')+'</svg>'+levels.join('')+'</div></div>'+routeLegend();
 }
 
 function party(){
@@ -2525,13 +2715,23 @@ function journeyOverview(eyebrow,title,description,action=''){
     '<section class="route-companions" aria-labelledby="route-party-title"><h2 id="route-party-title">Your companions</h2>'+routeParty()+'</section>'+action+'</div>';
 }
 function map(){
-  return '<section class="journey route-screen">'+journeyOverview('EMBER HIGHLANDS · FLOOR '+(state.floor+1)+' OF 12',
+  return '<section class="journey route-screen">'+journeyOverview(game.currentAct(state).name+' · Floor '+(state.floor+1)+' of '+game.totalFloors(state),
     'Choose your route','Pick a highlighted node to continue. Your choice determines which routes open next.')+
     '<div class="route-chart">'+routeMap()+'</div></section>';
 }
 
+function raidIntents(enemy){
+  return [game.intent(state,enemy,false),game.intent(state,enemy,false,1)];
+}
+function raidIntentName(action){
+  return cards[action.move]?.name??(action.kind==='attack'?'Attack':action.kind);
+}
 function intentLabel(enemy){
   const action=game.intent(state,enemy);
+  if(enemy.raidSignature){
+    return raidIntents(enemy).map((move,index)=>(index+1)+'. '+raidIntentName(move)+
+      (cards[move.move]?.text?' · '+cards[move.move].text:'')).join('  ');
+  }
   const ally=game.enemyTarget(state,enemy);
   const {kind,value}=action;
   if(kind==='swap')return 'Swap with '+state.combat.enemies[action.partner].name+' · Uses both actions';
@@ -2584,11 +2784,12 @@ function energySymbol(type){
   const icon=affinityIcons[type]??'<path fill="currentColor" d="M5 11h14v2H5z"/>';
   return '<svg class="energy-symbol" viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>';
 }
-function affinityBadge(kind,type){
-  const label=kind==='type'?'Type: '+type:kind==='weakness'?'Weakness: '+type:type?'Resistance: '+type:'No resistance';
+function affinityBadge(kind,type,resistances){
+  const multiple=resistances?.length>1;
+  const label=kind==='type'?'Type: '+type:kind==='weakness'?'Weakness: '+type:multiple?'Resistances: '+resistances.join(', '):type?'Resistance: '+type:'No resistance';
   const description=kind==='type'?'This Pokémon is '+type+' type.':
     kind==='weakness'?type+' attacks deal 50% more damage.':
-    type?type+' attacks deal 25% less damage.':'This Pokémon has no elemental resistance.';
+    multiple?resistances.join(' and ')+' attacks deal 25% less damage when they do not match its weakness.':type?type+' attacks deal 25% less damage.':'This Pokémon has no elemental resistance.';
   return '<button type="button" class="unit-affinity unit-affinity--'+kind+'" data-affinity="'+label+
     '" data-affinity-type="'+(type??'')+'" data-affinity-description="'+description+'" aria-label="'+label+
     '" aria-expanded="false">'+energySymbol(type)+'</button>';
@@ -2610,12 +2811,13 @@ function fighter(mon,index,enemy,position,count){
   const label=mon.label||mon.name;
   const action=enemy?game.intent(state,mon):null;
   const ally=enemy?game.enemyTarget(state,mon):null;
-  const intent=ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.previewAttack(ally,mon,action.value))+' → '+ally.name:enemy?intentLabel(mon):'';
+  const intent=!mon.raidSignature&&ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.previewAttack(ally,mon,action.value))+' → '+ally.name:enemy?intentLabel(mon):'';
   return `<div class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
-    <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?intentLabel(mon):'Select for adjacent swap · 1 Energy'}"></button>
-    ${enemy?`<button type="button" class="unit-intent" data-intent="${index}" aria-label="Explain ${label}'s next action" aria-expanded="false">${intent}</button>`:''}
+    <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?escapeDeckName(tapped?.capture&&mon.legendary?game.captureProblem(state,mon):intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
+    ${enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):intent}</button>`:''}
     <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
-    <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance)}</span>
+    <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
+      ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
 }
 function formation(team,enemy){
@@ -2660,12 +2862,15 @@ function chronicle(){
 }
 function combat(){
   const c=state.combat;
+  const bird=c.enemies.find(mon=>mon.legendary);
+  const awakening=bird?.phaseShifted&&state.log[0]?.startsWith('Mythic Awakening');
   const pileButton=pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile);
   const tapped=pendingCast?.card??(tapCardIndex===null?null:cards[c.hand[tapCardIndex]]);
   const fieldReady=tapped&&!pendingCast&&game.cardTarget(tapped)==='field';
   const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?'Play':'an ally'):'Tap a card to see its effect.';
   return `<section class="battle"><div class="battlefield">${colosseum()}
-    <div class="battle-heading"><h1>${nodeMeta[state.node].name}</h1><span class="turn-badge">TURN ${c.turn}</span></div>
+    <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
+    ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
     <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true)}</div>
     <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ ${c.turnEnergy??3}</small></div><span>Energy</span></div>${button('End turn','end','primary')}</div>
@@ -2690,7 +2895,8 @@ function relicTile(id,actions=''){
 function relicReward(){
   const offer=state.relicOffer;
   return `<section class="choice-screen relic-screen"><div class="eyebrow">${offer.source}</div><h1>Choose a relic</h1>
-    <p class="intro">Trainer Items affect your whole party. Each Pokémon can hold one Held Item.</p>
+    <p class="intro">${state.legendaryReward?'Your party recovered 75% of its missing HP. Legendary Technique added to your deck.':'Trainer Items affect your whole party. Each Pokémon can hold one Held Item.'}</p>
+    ${state.legendaryReward?'<div class="legendary-reward-card">'+card(state.legendaryReward)+'</div>':''}
     <div class="relic-grid">${offer.ids.map(id=>relicTile(id,button('Take '+game.relics[id].name,'take-relic:'+id,'primary'))).join('')}</div></section>`;
 }
 function relicInventory(){
@@ -2725,7 +2931,7 @@ function relicEventView(){
     ${button('Leave','relic-event:leave','text-button')}</section>`;
 }
 function reward(){
-  const overview=journeyOverview('ENCOUNTER COMPLETE · +25 GOLD','Choose a reward','Select a card to add it to your deck.',
+  const overview=journeyOverview('ENCOUNTER COMPLETE · +'+game.battleGold(state)+' GOLD','Choose a reward','Select a card to add it to your deck.',
     button('Skip card reward','reward:','text-button reward-skip'));
   const offers=state.reward.map(id=>{
     const copies=state.deck.filter(entry=>entry===id).length;
@@ -2743,7 +2949,7 @@ function evolutionDialog(stone){
     return '<h2>'+stone.name+'</h2><p>Choose a '+stone.type+' teammate to evolve for '+stone.price+' Gold.</p><div class="option-buttons">'+
       evolutionChoices(game.evolutionCandidates(state,stone.type),'stone-confirm:')+button('Cancel','close')+'</div>';
   }
-  return '<h2>Evolution Milestone</h2><p>'+(state.floor===11?'The Summit Alpha is defeated. Choose a teammate to evolve before viewing your victory summary.':'The Alpha is defeated. Choose a teammate to evolve before taking your battle reward and continuing the run.')+'</p><div class="option-buttons">'+
+  return '<h2>Evolution Milestone</h2><p>'+(game.isFinalBattle(state)?'The summit boss is defeated. Choose a teammate to evolve before viewing your victory summary.':'The boss is defeated. Choose a teammate to evolve before taking your reward.')+'</p><div class="option-buttons">'+
     evolutionChoices(game.evolutionCandidates(state),'milestone-evolve:')+button('Skip evolution','milestone-evolve:')+'</div>';
 }
 function stoneStock(){
@@ -2781,8 +2987,8 @@ function event(){
     button('Continue without taking anything','event:leave')+'</div></section>';
 }
 
-function result(){const won=state.phase==='victory';return `<section class="choice-screen result"><div class="large-symbol">${won?'♛':'◇'}</div><div class="eyebrow">${won?'SUMMIT ALPHA CLEARED':'EVERY END IS A BEGINNING'}</div><h1>${won?'A legendary <em>bond.</em>':'The embers <em>remain.</em>'}</h1><p class="intro">${won?'You and your companions conquered the Ember Highlands.':'Your party gave everything. A new journey is waiting.'}</p><div class="run-stats"><span><b>${won?12:state.floor+1}</b>Floors reached</span><span><b>${state.gold}</b>Gold earned</span><span><b>${state.deck.length}</b>Cards collected</span></div>${party()}${button('New Game','builder','primary')}</section>`;}
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node, win battles, and defeat or capture the summit Alpha on floor 12.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Use Relics to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Wild Pokémon can be caught at 50% HP or less, and Alphas at 25% HP or less. Both have a 50% catch chance. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain one stronger Pokémon. Catch it at 50% HP or less and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of 12. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function result(){const won=state.phase==='victory';return `<section class="choice-screen result"><div class="large-symbol">${won?'♛':'◇'}</div><div class="eyebrow">${won?'SUMMIT CLEARED':'EVERY END IS A BEGINNING'}</div><h1>${won?'A legendary <em>bond.</em>':'The embers <em>remain.</em>'}</h1><p class="intro">${won?'You and your companions reached the summit.':'Your party gave everything. A new journey is waiting.'}</p><div class="run-stats"><span><b>${won?game.totalFloors(state):state.floor+1}</b>Floors reached</span><span><b>${state.gold}</b>Gold earned</span><span><b>${state.deck.length}</b>Cards collected</span></div>${party()}${button('New Game','builder','primary')}</section>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Use Relics to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Wild Pokémon can be caught at 50% HP or less, and Alphas at 25% HP or less. Both have a 50% catch chance. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain one stronger Pokémon. Catch it at 50% HP or less and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of 12. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -2800,7 +3006,7 @@ function mainMenu(){
       '</p></section>';
   }
   return '<section class="lobby-home"><div class="lobby-copy"><h1>Spire <em>of Tacos</em></h1>'+
-    '<p>Build your deck, find your party, and climb to the Summit Alpha.</p>'+
+    '<p>Build your deck, find your party, and climb through four acts to the summit.</p>'+
     '<div class="lobby-run-actions">'+pageLink('<span aria-hidden="true">▶</span> New Game','builder','primary lobby-play','builder')+
     (hasActiveRun()?pageLink('Continue Run · Floor '+(state.floor+1),'run','continue-run','resume'):'')+'</div>'+
     '<div class="lobby-links">'+
@@ -2816,7 +3022,7 @@ $.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
   }
-  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='node'){swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run')overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='relic-event')game.resolveRelicEvent(state,arg==='take');
@@ -2874,29 +3080,40 @@ async function animateEnemyTurn(){
     const battle=$.querySelector('.battle');
     battle?.setAttribute('aria-busy','true');
     battle?.querySelector('[data-action="end"]')?.setAttribute('disabled','');
+    const groups=[];
     for(const hit of attacks){
-      const attacker=combatant('target',hit.enemy), ally=combatant('switch',hit.ally);
-      if(!ally)continue;
-      const meter=ally.querySelector('.health i'), label=ally.querySelector('.health-label b');
-      const max=state.party[hit.ally].maxHp;
+      const prior=groups.at(-1);
+      if(hit.raidAction!==undefined&&prior?.[0].raidAction===hit.raidAction&&prior[0].enemy===hit.enemy)prior.push(hit);
+      else groups.push([hit]);
+    }
+    for(const group of groups){
+      const attacker=combatant('target',group[0].enemy);
+      const targets=group.map(hit=>({hit,ally:combatant('switch',hit.ally)})).filter(entry=>entry.ally);
+      if(!targets.length)continue;
       if(!reduced){
         attacker?.classList.add('attack-windup');
         await wait(430);
       }
-      const shownHp=Number(label.firstChild.nodeValue);
-      if(shownHp!==hit.before){
-        label.firstChild.nodeValue=hit.before;
-        meter.style.width=100*hit.before/max+'%';
-        if(!reduced)await wait(170);
+      let reset=false;
+      for(const {hit,ally} of targets){
+        const meter=ally.querySelector('.health i'), label=ally.querySelector('.health-label b');
+        if(Number(label.firstChild.nodeValue)!==hit.before){
+          label.firstChild.nodeValue=hit.before;
+          meter.style.width=100*hit.before/state.party[hit.ally].maxHp+'%';
+          reset=true;
+        }
       }
-      label.firstChild.nodeValue=hit.after;
-      meter.style.width=100*hit.after/max+'%';
-      playSound(hit.damage?'hit':'status');
-      battleEffect(ally,hit.damage?'-'+hit.damage+' HP':'No damage',hit.damage?'damage':'status');
-      ally.classList.add('attack-impact');
-      if(hit.after===0){ally.classList.add('hit-ko');playSound('ko');}
+      if(reset&&!reduced)await wait(170);
+      playSound(group.some(hit=>hit.damage)?'hit':'status');
+      for(const {hit,ally} of targets){
+        ally.querySelector('.health-label b').firstChild.nodeValue=hit.after;
+        ally.querySelector('.health i').style.width=100*hit.after/state.party[hit.ally].maxHp+'%';
+        battleEffect(ally,hit.damage?'-'+hit.damage+' HP':'No damage',hit.damage?'damage':'status');
+        ally.classList.add('attack-impact');
+        if(hit.after===0){ally.classList.add('hit-ko');playSound('ko');}
+      }
       await wait(reduced?460:850);
-      ally.classList.remove('attack-impact');
+      for(const {ally} of targets)ally.classList.remove('attack-impact');
       attacker?.classList.remove('attack-windup');
     }
     if(swapped){
@@ -2940,7 +3157,7 @@ function previewCard(element,drop){
   const payment=card.cost+' Energy (AP) · '+energy+' available';
   const actor=game.cardActor(state,card,undefined,drop?.enemy??state.combat.target);
   if(!actor||energy<card.cost){
-    panel.textContent=payment+' · '+(!actor?(game.cardActors(state,card,drop?.enemy??state.combat.target,true).length?'Choice Band locks this move':'No eligible ally in reach'):'Not enough Energy')+' · '+card.text;
+    panel.textContent=payment+' · '+(!actor?(game.cardActors(state,card,drop?.enemy??state.combat.target,true).length?'Held Item locks this move':'No eligible ally in reach'):'Not enough Energy')+' · '+card.text;
     return;
   }
   const enemyIndex=drop?.enemy??state.combat.target;
@@ -2999,7 +3216,7 @@ function previewCard(element,drop){
     }
   }
   if(card.damage&&(actor.passiveId??actor.id)==='joltik'&&!state.combat.attackedBy.includes(state.party.indexOf(actor)))changes.push('Compound Eyes · +2 damage per hit, ignores Damage Reduction');
-  if(card.draw)changes.push('Draw '+card.draw);
+  if(card.draw||card.burnReward&&enemy.burn)changes.push('Draw '+((card.draw||0)+(card.burnReward&&enemy.burn?1:0)));
   if(card.exhaust)changes.push('Exhaust');
   panel.textContent=(game.cardActors(state,card).length>1||game.hasAllyEffect(card)&&state.party.filter(game.living).length>1?'Example with '+actor.name+' · ':'')+payment+' → '+simulation.combat.energy+' after play · '+(changes.join(' · ')||card.text);
 }
@@ -3273,7 +3490,7 @@ document.addEventListener('keydown',event=>{
 
 function launchDraft(){
   const run=game.start(starter,draft);
-  if(run){state={...run,dex:state.dex};game.recordStarterRun(state);game.offerStarterGift(state);navigatePage('run',true);}
+  if(run){state={...run,dex:state.dex};game.recordStarterRun(state);previewAct=null;game.offerStarterGift(state);navigatePage('run',true);}
 }
 const draftView={query:'',type:'',kind:'',copies:'',sort:'default'};
 function draftSelect(key,label,options){
