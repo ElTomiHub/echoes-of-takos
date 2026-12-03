@@ -518,6 +518,20 @@
   .route-companion-item{justify-content:center;gap:3px;font-size:10px}
   .route-companion-item .relic-hud-icon{width:20px;height:20px;font-size:12px}
 }
+.formation .raid-boss .sprite-bob{scale:1.42;transform-origin:center bottom}
+.formation .raid-boss .unit-intent.raid-intents{bottom:calc(100% + clamp(14px,4.1vh,44px))}
+.raid-aura{position:absolute;left:50%;bottom:-4%;width:min(152%,44vw);height:155%;z-index:-1;translate:-50% 0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--affinity-color,#edc477) 67%,transparent),transparent 68%);
+  animation:raid-aura-breathe 2.6s ease-in-out infinite}
+.raid-aura::after{content:'';position:absolute;inset:auto 13% 2%;height:18%;border:1px solid var(--affinity-color,#edc477);border-radius:50%;
+  box-shadow:0 0 14px var(--affinity-color,#edc477),inset 0 0 9px var(--affinity-color,#edc477)}
+.opponent-ko .raid-aura{opacity:0;animation:none}
+@keyframes raid-aura-breathe{0%,100%{opacity:.62;scale:.96}50%{opacity:.94;scale:1.05}}
+@media(max-width:600px) and (orientation:portrait){
+  .battlefield .formation .raid-boss .sprite-bob{scale:1.32}
+  .battlefield .formation .raid-boss .unit-intent.raid-intents{bottom:calc(100% + clamp(7px,2.2svh,17px))}
+}
+@media(prefers-reduced-motion:reduce){.raid-aura{animation:none;opacity:.75}}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -2988,10 +3002,12 @@ function fighter(mon,index,enemy,position,count){
   const action=enemy?game.intent(state,mon):null;
   const ally=enemy?game.enemyTarget(state,mon):null;
   const intent=!mon.raidSignature&&ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.previewAttack(ally,mon,action.value))+' → '+ally.name:enemy?intentLabel(mon):'';
-  return `<div class="combatant ${enemy?'enemy':'ally'} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
+  const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
+  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?escapeDeckName(tapped?.capture&&mon.legendary?game.captureProblem(state,mon):intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
     ${enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):intent}</button>`:''}
-    <span class="unit-sprite" style="--sprite-size:${battleSpriteSize[mon.number]??76}%">${battleSprite(mon)}</span>
+    <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${raidClass?100:battleSpriteSize[mon.number]??76}%">
+      ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
     <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
