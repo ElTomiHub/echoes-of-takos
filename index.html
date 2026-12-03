@@ -684,7 +684,7 @@ for(const [id,mon] of Object.entries(pokemon)){
 const floors=[['wild','wild'],['event','wild'],['rest','wild'],['wild','event'],['rest','wild'],['trainer'],['event','wild'],['rest','wild'],['wild','event'],['rest','wild'],['rest'],['boss']];
 const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
-  {name:'Deep Caverns',first:14,last:26,elites:[16,20,24],shops:[18,23],events:[17,22],rest:25,bosses:['hypno','lairon','shelgon']},
+  {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['hooh','lugia','darkrai']},
   {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['ferrothorn','hariyama','klang']},
   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
 ];
@@ -1306,7 +1306,7 @@ const speciesMatchups={
 
 const playableStarterIds=['growlithe','joltik','piplup'];
 const starterIds=[...playableStarterIds,...wildRoster.map(([id])=>id)];
-cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Wild Pokémon: 50% catch chance at 50% HP or less, rising to 75% below 25% HP. Alphas: 50% catch chance at 25% HP or less. On failure, lose this copy for the run. On success, Exhaust for this battle.'};
+cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Wild Pokémon: 50% catch chance at 50% HP or less, rising to 75% below 25% HP. Alphas: 50% catch chance at 25% HP or less (50% HP in Deep Caverns Alpha encounters). On failure, lose this copy for the run. On success, Exhaust for this battle.'};
 cards.superPotion={name:'Super Potion',type:'Incolor',kind:'Item',cost:1,heal:16,exhaust:true,shopOnly:true,text:'Restore 16 HP to an ally. Exhaust for this battle.'};
 cards.smokeBall={name:'Smoke Ball',type:'Incolor',kind:'Item',cost:1,dodge:2,exhaust:true,shopOnly:true,text:'Give an ally 2 Dodge. Each Dodge negates one incoming attack hit. Exhaust for this battle.'};
 cards.xAttack={name:'X Attack',type:'Incolor',kind:'Item',cost:0,teamStrength:1,exhaust:true,shopOnly:true,text:'All living allies gain 1 Strength for this turn. Exhaust for this battle.'};
@@ -1332,6 +1332,35 @@ for(const [type,name,effect,text] of [
 ]){
   cards[alphaCards[type]]={name,type,kind:'Alpha',cost:2,alphaOnly:true,rosterMove:true,...effect,text};
 }
+const sameMove=(id,name)=>wildRoster.find(([species])=>species===id).slice(5).find(([move])=>move===name);
+const cavernRoster=[
+  ['numel','Numel',322,'Fire',56,'Water','Grass',
+    ['Magnitude',1,{damage:6,aoe:true,allLanes:true}],['Amnesia',1,{reduction:3}],['Lava Surge',2,{damage:13,burn:2}]],
+  ['wooper','Wooper',194,'Water',52,'Grass','Fire',
+    ['Mud Shot',1,{damage:7,weak:1}],['Yawn',1,{weak:2}],['Mud Bomb',2,{damage:12,weak:2}]],
+  ['foongus','Foongus',590,'Grass',50,'Fire','Water',
+    ['Giga Drain',1,{damage:7,heal:4}],['Stun Spore',1,{weak:2}],['Spore Cloud',2,{aoe:true,allLanes:true,weak:2,healAll:4}]],
+  ['chinchou','Chinchou',170,'Thunder',54,'Grass','Water',
+    sameMove('voltorb','Spark'),['Confuse Ray',1,{weak:1,draw:1}],['Signal Flash',2,{damage:11,draw:1,energy:1}]],
+  ['bronzor','Bronzor',436,'Psychic',52,'Dark','Steel',
+    sameMove('drowzee','Confusion'),sameMove('aron','Iron Defense'),['Extrasensory',2,{damage:12,reduction:2}]],
+  ['riolu','Riolu',447,'Fight',48,'Psychic','Dark',
+    ['Force Palm',1,{damage:6,hits:2}],['Quick Guard',1,{dodge:1,exhaust:true}],['Vacuum Wave',1,{damage:9,draw:1}]],
+  ['mawile','Mawile',303,'Steel',66,'Fire','Dragon',
+    sameMove('houndour','Bite'),['Fake Tears',1,{weak:2}],['Play Rough',2,{damage:15,weak:1}]],
+  ['zubat','Zubat',41,'Dark',44,'Thunder','Grass',
+    ['Wing Attack',1,{damage:7}],['Supersonic',1,{weak:1,dodge:1,exhaust:true}],['Leech Life',1,{damage:7,heal:4}]],
+  ['deino','Deino',633,'Dragon',56,'Dragon','Fire',
+    ['Dragon Rage',1,{damage:9}],sameMove('makuhita','Focus Energy'),sameMove('poochyena','Crunch')],
+  ['teddiursa','Teddiursa',216,'Incolor',52,'Fight',null,
+    ['Slash',1,{damage:8}],['Sweet Scent',1,{weak:1,aoe:true,allLanes:true}],['Fury Swipes',1,{damage:4,hits:3}]]
+];
+const cavernBaseIds=new Set(cavernRoster.map(([id])=>id));
+for(const [id,name,number,type,hp,weakness,resistance,...moves] of cavernRoster){
+  speciesMatchups[id]=[weakness,resistance];
+  wildRoster.push([id,name,number,type,hp,...moves]);
+}
+
 for(const [id,name,number,type,hp,...moves] of wildRoster){
  const deck=moves.map(([name,cost,m],i)=>{
   const cardId=id+'Move'+i;
@@ -1342,11 +1371,11 @@ for(const [id,name,number,type,hp,...moves] of wildRoster){
    m.temp&&('Gain '+m.temp+' Strength this turn'),m.teamStrength&&'All living allies gain 1 Strength this turn',
    m.draw&&'Draw 1 card',m.energy&&'Gain 1 Energy',m.recoil&&('Take '+m.recoil+' recoil damage'),m.selfWeak&&'Take 1 Weak'
   ].filter(Boolean).join('. ')+'.';
-  cards[cardId]={name,cost,type,owner:id,kind:i===2?'Signature':m.damage?'Attack':'Skill',...m,rosterMove:true,text};
+  cards[cardId]={name,cost,type,owner:id,kind:i===2?'Signature':m.damage?'Attack':'Skill',...m,rosterMove:true,text:cavernBaseIds.has(id)?evolvedMoveText(m):text};
   return cardId;
  });
  pokemon[id]={name,number,type,hp,deck,moves:deck.slice(0,2),signature:deck[2],ability:'',description:''};
- enemies[id]={name,number,type,hp,capturable:true,pattern:deck.slice(0,2).map(move=>({kind:'move',move}))};
+ enemies[id]={name,number,type,hp,capturable:true,pattern:(cavernBaseIds.has(id)?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
 }
 
 pokemon.growlithe.starterTemplate=['pokeBall','flameWheel','ember','ember','growlitheTackle','growlitheTackle','growlitheLeer','growlitheBrace','fireFang','howl'];
@@ -1417,6 +1446,20 @@ const evolvedRoster=[
   ["raticate","Raticate",20,"rattata",54,1,["Hyper Fang",1,{"damage":10}],["Endeavor",2,{"damage":15,"lowActorBonus":5}]]
 ];
 
+const cavernEvolutions=[
+  ['camerupt','Camerupt',323,'numel',84,0,['Earth Power',1,{damage:9,weak:1}],['Volcanic Eruption',2,{damage:12,aoe:true,allLanes:true,burn:2}]],
+  ['quagsire','Quagsire',195,'wooper',80,0,['Haze',1,{clearStrength:true,reduction:2}],['Earthquake',2,{damage:13,aoe:true,allLanes:true}]],
+  ['amoonguss','Amoonguss',591,'foongus',78,1,['Clear Smog',1,{damage:9,draw:1}],['Rage Powder',2,{reduction:4,healAll:6}]],
+  ['lanturn','Lanturn',171,'chinchou',82,1,['Parabolic Charge',1,{damage:8,heal:4}],['Hydro Volt',2,{damage:15,draw:2}]],
+  ['bronzong','Bronzong',437,'bronzor',80,1,sameMove('ferroseed','Gyro Ball'),['Future Sight',2,{damage:17,reduction:3}]],
+  ['lucario','Lucario',448,'riolu',76,0,['Swords Dance',1,{temp:3}],['Aura Sphere',2,{damage:16,pierce:true}]],
+  ['golbat','Golbat',42,'zubat',68,0,['Air Cutter',1,{damage:6,aoe:true,allLanes:true}],['Cross Poison',2,{damage:7,hits:2,weak:1}]],
+  ['zweilous','Zweilous',634,'deino',82,0,['Double Hit',1,{damage:6,hits:2}],sameMove('gible','Dragon Rush')],
+  ['ursaring','Ursaring',217,'teddiursa',86,0,['Roar',1,{weak:2,temp:2}],['Thrash',2,{damage:19,selfWeak:1}]]
+];
+const cavernEvolvedIds=new Set(cavernEvolutions.map(([id])=>id));
+evolvedRoster.push(...cavernEvolutions);
+
 function evolvedMoveText(move){
   const {damage,hits,aoe,allLanes,pierce,lowTargetBonus,lowActorBonus,weakBonus}=move;
   const condition=lowTargetBonus?' if the target is at 50% HP or less':lowActorBonus?' if the caster is at 50% HP or less':' if the target has Weak';
@@ -1432,7 +1475,12 @@ function evolvedMoveText(move){
     move.reduction&&'Gain '+move.reduction+' Damage Reduction until your next turn',
     move.temp&&'Gain '+move.temp+' Strength this turn',
     move.teamStrength&&'All living allies gain '+move.teamStrength+' Strength this turn',
-    move.draw&&'Draw '+move.draw+' card',
+    move.healAll&&'Heal all living allies for '+move.healAll+' HP',
+    move.clearStrength&&'Remove the target’s Strength buffs',
+    move.dodge&&'Gain '+move.dodge+' Dodge',
+    move.exhaust&&'Exhaust',
+    move.energy&&'Gain '+move.energy+' Energy',
+    move.draw&&'Draw '+move.draw+(move.draw===1?' card':' cards'),
     move.recoil&&'Take '+move.recoil+' recoil damage',
     move.loseReduction&&'Lose '+move.loseReduction+' Damage Reduction',
     move.selfWeak&&'Apply '+move.selfWeak+' Weak to the caster',
@@ -1451,7 +1499,7 @@ for(const [id,name,number,evolvesFrom,hp,carryover,regular,signature] of evolved
   }
   pokemon[id]={name,number,type:base.type,hp,evolvesFrom,deck,moves:deck.slice(0,2),signature:deck[2]};
   enemies[id]={name,number,type:base.type,hp,evolvesFrom,capturable:true,
-    pattern:deck.slice(0,2).map(move=>({kind:'move',move}))};
+    pattern:(cavernEvolvedIds.has(id)?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
 }
 
 for(const [id,mon] of [...Object.entries(enemies),...Object.entries(pokemon)]){
@@ -1489,7 +1537,7 @@ nodeMeta.doubleElite={name:'Double Alpha',icon:'✦✦'};
 cards.rocketCurse={name:'Rocket Trouble',type:'Incolor',kind:'Curse',cost:0,unplayable:true,text:'Unplayable. Takes up a draw until removed from your deck.'};
 
 
-const legendaryBirds={
+const legendaryBosses={
   moltres:{name:'Moltres',title:'The Blazing Sovereign',number:146,type:'Fire',hp:185,weakness:'Water',resistances:['Grass','Steel'],
     ability:'Flame Body',description:'Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.',
     awakening:'Rebirth Pyre',shift:{heal:15,strength:2},moves:['heatWave','incinerate','stokeFlames'],signature:'skyBurn',technique:'sacredEmber'},
@@ -1498,9 +1546,18 @@ const legendaryBirds={
     awakening:'Overcharged Tempest',shift:{dodge:2},moves:['drillPeck','thunderShockwave','chargeUp'],signature:'thunderousRoar',technique:'lightningRod'},
   articuno:{name:'Articuno',title:'The Frost Monarch',number:144,type:'Water',hp:195,weakness:'Thunder',resistances:['Water','Grass'],
     ability:'Permafrost Veil',description:'Starts with 3 Damage Reduction and gains 2 at the start of every even turn.',
-    awakening:'Absolute Zero',shift:{reduction:5},moves:['iceShard','mistVeil','frostBreath'],signature:'sheerBlizzard',technique:'glacialFocus'}
+    awakening:'Absolute Zero',shift:{reduction:5},moves:['iceShard','mistVeil','frostBreath'],signature:'sheerBlizzard',technique:'glacialFocus'},
+  hooh:{name:'Ho-Oh',title:'The Sacred Phoenix',number:250,type:'Fire',hp:250,weakness:'Water',resistances:['Grass'],
+    ability:'Regenerator Flame',description:'Restores 6 HP at the end of each turn unless it took Water damage that turn.',
+    awakening:'Sacred Ash',shift:{heal:25,strength:2},moves:['gustBurst','sunnyFlare','recoverWing'],signature:'raidSacredFire',technique:'rainbowFeather',signatureInterval:2},
+  lugia:{name:'Lugia',title:'Guardian of the Abyss',number:249,type:'Psychic',hp:265,weakness:'Dark',resistances:['Fight'],
+    ability:'Multiscale',description:'Takes 50% less damage from the first attack hit each turn.',
+    awakening:'Abyssal Tempest',shift:{reduction:5},moves:['extrasensoryWave','raidWhirlpool','calmWaters'],signature:'aeroblast',technique:'silverGale',signatureInterval:2},
+  darkrai:{name:'Darkrai',title:'Lord of Deep Shadows',number:491,type:'Dark',hp:240,weakness:'Fight',resistances:['Psychic'],
+    ability:'Bad Dreams',description:'At the end of your turn, deals 4 direct damage to each living ally with Weak.',
+    awakening:'Endless Eclipse',shift:{teamWeak:2},moves:['shadowPulse','nightmareMist','raidFeintAttack'],signature:'darkVoid',technique:'nightfallStrike',signatureInterval:2}
 };
-const birdMoves={
+const raidMoves={
   heatWave:{name:'Heat Wave',type:'Fire',damage:6,aoe:true,burn:1,text:'Deal 6 damage and apply 1 Burn to all allies.'},
   incinerate:{name:'Incinerate',type:'Fire',damage:13,text:'Deal 13 damage to one ally.'},
   stokeFlames:{name:'Stoke Flames',type:'Fire',temp:2,reduction:2,text:'Gain 2 Strength and 2 Damage Reduction until next turn.'},
@@ -1512,16 +1569,31 @@ const birdMoves={
   iceShard:{name:'Ice Shard',type:'Water',damage:11,weak:1,text:'Deal 11 damage and apply 1 Weak to one ally.'},
   mistVeil:{name:'Mist Veil',type:'Water',reduction:3,teamWeak:1,text:'Gain 3 Damage Reduction. Apply 1 Weak to all allies.'},
   frostBreath:{name:'Frost Breath',type:'Water',damage:12,weakBonus:4,text:'Deal 12 damage, or 16 if the target has Weak.'},
-  sheerBlizzard:{name:'Sheer Blizzard',type:'Water',damage:8,aoe:true,weak:2,text:'Deal 8 damage and apply 2 Weak to all allies.'}
+  sheerBlizzard:{name:'Sheer Blizzard',type:'Water',damage:8,aoe:true,weak:2,text:'Deal 8 damage and apply 2 Weak to all allies.'},
+  gustBurst:{name:'Gust Burst',type:'Fire',damage:14,text:'Deal 14 damage to one ally.'},
+  sunnyFlare:{name:'Sunny Flare',type:'Fire',strength:2,teamBurn:1,text:'Gain 2 Strength. Apply 1 Burn to all allies.'},
+  recoverWing:{name:'Recover Wing',type:'Fire',reduction:4,text:'Gain 4 Damage Reduction until next turn.'},
+  raidSacredFire:{name:'Sacred Fire',type:'Fire',damage:10,aoe:true,burn:3,text:'Deal 10 damage and apply 3 Burn to all allies.'},
+  extrasensoryWave:{name:'Extrasensory Wave',type:'Psychic',damage:13,weak:1,text:'Deal 13 damage and apply 1 Weak to one ally.'},
+  raidWhirlpool:{name:'Whirlpool',type:'Psychic',damage:8,aoe:true,text:'Deal 8 damage to all allies.'},
+  calmWaters:{name:'Calm Waters',type:'Psychic',reduction:3,strength:1,text:'Gain 3 Damage Reduction and 1 Strength.'},
+  aeroblast:{name:'Aeroblast',type:'Psychic',damage:18,teamWeak:2,text:'Deal 18 damage to one ally. Apply 2 Weak to all allies.'},
+  shadowPulse:{name:'Shadow Pulse',type:'Dark',damage:12,weakBonus:5,text:'Deal 12 damage, or 17 if the target has Weak.'},
+  nightmareMist:{name:'Nightmare Mist',type:'Dark',teamWeak:2,text:'Apply 2 Weak to all allies.'},
+  raidFeintAttack:{name:'Feint Attack',type:'Dark',damage:13,pierce:true,ignoreDodge:true,text:'Deal 13 damage ignoring Dodge and Damage Reduction.'},
+  darkVoid:{name:'Dark Void',type:'Dark',damage:9,aoe:true,energyDrain:1,text:'Deal 9 damage to all allies. They start their next turn with 1 less Energy.'}
 };
-for(const [id,bird] of Object.entries(legendaryBirds)){
+for(const [id,bird] of Object.entries(legendaryBosses)){
   enemies[id]={...bird,legendary:true,capturable:false,pattern:bird.moves.map(move=>({kind:'move',move}))};
 }
-for(const [id,move] of Object.entries(birdMoves))cards[id]={...move,kind:'Raid',raidOnly:true,rosterMove:true};
+for(const [id,move] of Object.entries(raidMoves))cards[id]={...move,kind:'Raid',raidOnly:true,rosterMove:true};
 Object.assign(cards,{
   sacredEmber:{name:'Sacred Ember',type:'Fire',kind:'Technique',cost:1,legendaryTechnique:true,damage:10,burnReward:true,text:'Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy.'},
   lightningRod:{name:'Lightning Rod',type:'Thunder',kind:'Technique',cost:1,legendaryTechnique:true,damage:8,hits:2,pierce:true,text:'Deal 8 damage twice. Ignore target Damage Reduction.'},
-  glacialFocus:{name:'Glacial Focus',type:'Water',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,reduction:4,weak:2,draw:1,text:'Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card.'}
+  glacialFocus:{name:'Glacial Focus',type:'Water',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,reduction:4,weak:2,draw:1,text:'Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card.'},
+  rainbowFeather:{name:'Rainbow Feather',type:'Fire',kind:'Technique',cost:1,legendaryTechnique:true,aoe:true,allLanes:true,healAll:6,burn:2,text:'Heal all living allies for 6 HP and apply 2 Burn to all enemies.'},
+  silverGale:{name:'Silver Gale',type:'Psychic',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,aoe:true,allLanes:true,reduction:4,draw:2,weak:1,text:'Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies.'},
+  nightfallStrike:{name:'Nightfall Strike',type:'Dark',kind:'Technique',cost:1,legendaryTechnique:true,damage:11,bonus:7,text:'Deal 11 damage, or 18 if the target has Weak or Burn.'}
 });
 
 const game=(()=>{const SAVE_KEY='pokemon-tacos-v1';
@@ -1577,6 +1649,7 @@ function chooseRelic(s,id){
   if(s.phase!=='relic'||!offer?.ids.includes(id)||!addRelic(s,id))return false;
   s.phase=offer.next;
   delete s.relicOffer;
+  if(offer.next==='next-floor')advance(s);
   return true;
 }
 function stockRelics(s,rng=Math.random){
@@ -1707,6 +1780,16 @@ function upgradeSave(save) {
   const s=upgradeV1(save);
   if(!s)return s;
   s.relics??=[];
+  // Revise future nodes in expeditions created before the Caverns overhaul.
+  if(s.route?.length===50){
+    const updates=[[16,'elite','mart'],[18,'mart','elite'],[20,'elite','mart'],[23,'mart','elite'],[24,'elite','wild']];
+    for(const [floor,before,after] of updates){
+      if(floor-1<s.floor||(floor-1===s.floor&&s.phase!=='map'))continue;
+      const row=s.route[floor-1];
+      const node=row.find(node=>node.type===before);
+      if(node&&!row.some(node=>node.type===after&&after!=='wild'))node.type=after;
+    }
+  }
   for(const mon of [...s.party,...(s.combat?.captures??[])]){
     mon.speciesId??=mon.id;
     mon.uid??=mon.id;
@@ -1745,11 +1828,13 @@ function actIndex(s){
 }
 function currentAct(s){return actList(s)[actIndex(s)];}
 function isFinalBattle(s){return s.floor+1===totalFloors(s)&&s.node==='boss';}
-function isMilestone(s){return s.node==='boss'||!isExpedition(s)&&s.floor===5&&s.node==='trainer';}
+function isCavernAlpha(s,type=s.node){return type==='elite'&&isExpedition(s)&&acts[1].elites.includes(s.floor+1);}
+function isBossMilestone(s){return s.node==='boss'||!isExpedition(s)&&s.floor===5&&s.node==='trainer';}
+function isMilestone(s){return isBossMilestone(s)||isCavernAlpha(s);}
 function battleGold(s){return isFinalBattle(s)?100:s.node==='boss'?75:['elite','doubleElite'].includes(s.node)?40:25;}
-function randomWild(s,base,evolved,rng){
+function randomWild(s,base,evolved,rng,stageBias=s.floor<8?.65:.25){
   const roll=rng();
-  const baseChance=!base.length?0:evolved.length?(s.floor<8?.65:.25):1;
+  const baseChance=!base.length?0:evolved.length?stageBias:1;
   const useBase=roll<baseChance;
   const candidates=useBase?base:evolved;
   const fraction=useBase?roll/baseChance:(roll-baseChance)/(1-baseChance);
@@ -1765,37 +1850,46 @@ function randomWild(s,base,evolved,rng){
 function beginBattle(s,type,rng=Math.random) {
   pruneUnavailableCards(s);
   const long=isExpedition(s), act=actIndex(s);
-  const count=enemyCount(s.floor,type,rng(),long);
+  const cavernAlpha=isCavernAlpha(s,type);
+  const roll=rng();
+  const count=cavernAlpha?(roll<.5?2:3):enemyCount(s.floor,type,roll,long);
   const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
+  const cavern=long&&act===1, lateCavern=cavern&&s.floor>=18;
   const elite=['elite','doubleElite'].includes(type);
   const raid=long&&type==='boss';
   const alphaCount=type==='doubleElite'?2:elite||type==='boss'||type==='trainer'?1:0;
   const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
   const bossPool=raid?currentAct(s).bosses.filter(id=>enemies[id]):[];
+  const catchable=wild.concat(evolved).filter(id=>enemies[id].capturable);
   const lineup=bossPool.length?[bossPool[Math.floor(rng()*bossPool.length)]]:[];
   while(lineup.length<count){
-    let base=long&&act>0?[]:wild.filter(id=>!lineup.includes(id));
-    let advanced=evolved.filter(id=>!lineup.includes(id));
-    if(lineup.length<alphaCount){
+    let base=cavern?wild.filter(id=>cavernBaseIds.has(id)):act===0?wild.filter(id=>!cavernBaseIds.has(id)):[];
+    let advanced=evolved.filter(id=>cavern?cavernEvolvedIds.has(id)===lateCavern:long&&act>0||!cavernEvolvedIds.has(id));
+    if(lateCavern)base.push(...evolved.filter(id=>!cavernEvolvedIds.has(id)));
+    if(cavernAlpha&&lineup.length===0){base=catchable;advanced=[];}
+    base=base.filter(id=>!lineup.includes(id));
+    advanced=advanced.filter(id=>!lineup.includes(id));
+    if(lineup.length<alphaCount&&!cavernAlpha){
       const available=id=>!s.party.some(mon=>mon.id===id);
       if(base.some(available)||advanced.some(available)){base=base.filter(available);advanced=advanced.filter(available);}
     }
     if(s.floor<2&&lineup.length===0)base=base.filter(id=>enemies[id].hp<=48);
-    lineup.push(randomWild(s,base,advanced,rng));
+    lineup.push(randomWild(s,base,advanced,rng,cavern?(lateCavern?.2:.65):undefined));
   }
   const pack=lineup.map((id,index)=>{
     const template=enemies[id];
     const alpha=index<alphaCount&&!template.legendary;
     const raidLead=raid&&index===0;
     const support=!alpha&&(index>0||type==='wild'&&count>1);
-    const hpScale=1+act*.12;
-    const alphaMultiplier=alpha?(raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
+    const hpScale=cavernAlpha&&alpha?1:1+act*.12;
+    const alphaMultiplier=alpha?(cavernAlpha?(s.floor+1===acts[1].elites[0]?1.3:1.55):raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
     const packMultiplier=long&&elite&&!alpha ? .78 : 1;
     const hp=template.legendary?template.hp:Math.ceil(template.hp*hpScale*alphaMultiplier*packMultiplier);
     const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:Math.max(1,Math.ceil(action.value*.6))}:action):[...template.pattern];
     if(alpha&&!raidLead)pattern.push({kind:'move',move:alphaCards[template.type]});
     const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,step:0,target:0,
-      power:template.legendary?0:act+(raid?1:0),
+      power:template.legendary||cavernAlpha&&alpha?0:act+(raid?1:0),
+      ...(cavernAlpha&&alpha?{captureHpDivisor:2}:{}),
       ...(alpha?{alpha:true,alphaMultiplier:hpScale*alphaMultiplier,label:(raidLead?'Raid ':'Alpha ')+template.name}: {})};
     if(raidLead)mon.raidSignature=template.legendary?template.signature:pokemon[id]?.signature??alphaCards[template.type];
     statuses(mon);
@@ -1820,7 +1914,8 @@ function turnStart(s){
   const c=s.combat;
   log(s,'Turn '+c.turn);
   const energyItems=s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic));
-  c.turnEnergy=3+energyItems.length;
+  c.turnEnergy=Math.max(0,3+energyItems.length-(c.nextEnergyDrain??0));
+  delete c.nextEnergyDrain;
   for(const mon of energyItems)activateRelic(s,mon.heldRelic);
   c.energy=c.turnEnergy;
   c.attackedBy=[];
@@ -1828,13 +1923,15 @@ function turnStart(s){
   c.shellHealed={};
   c.cardsPlayed=0;
   for(const enemy of c.enemies){
+    if(enemy.id==='hooh')enemy.tookWaterDamage=false;
+    if(enemy.id==='lugia')enemy.multiscaleSpent=false;
     if(enemy.id==='articuno')enemy.reduction+=c.turn===1?3:c.turn%2===0?2:0;
   }
   for(const mon of s.party)delete mon.sashActive;
   for(const p of s.party) p.reduction=living(p)&&p.id==='squirtle'?2:0;
   const allies=s.party.map((p,i)=>living(p)?i:-1).filter(i=>i>=0);
   c.enemies.forEach((mon,i)=>{
-    const reachable=actIndex(s)>=2?allies.filter(j=>inReach(c.enemies.length,i,s.party,j)):null;
+    const reachable=isExpedition(s)&&s.floor>=18?allies.filter(j=>inReach(c.enemies.length,i,s.party,j)):null;
     mon.target=reachable?.sort((a,b)=>s.party[a].hp-s.party[b].hp)[0]??allies[(c.turn-1+i)%allies.length];
   });
   const extra=[];
@@ -1861,9 +1958,11 @@ function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true,offse
   const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
   const step=enemy.step+offset;
   const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
-  const firstSignature=shifted&&enemy.signatureTurn!==s.combat.turn&&(freshShift||enemy.step%2===0);
-  const signature=offset===0?firstSignature:shifted&&enemy.signatureTurn!==s.combat.turn&&!firstSignature&&step%2===0;
-  const action=signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:enemy.pattern[step%enemy.pattern.length];
+  const signatureReady=shifted&&s.combat.turn-(enemy.signatureTurn??-Infinity)>=(enemy.signatureInterval??1);
+  const firstSignature=signatureReady&&(freshShift||enemy.step%2===0);
+  const signature=offset===0?firstSignature:signatureReady&&!firstSignature&&step%2===0;
+  const pattern=enemy.pattern.filter(action=>!enemy.exhaustedMoves?.includes(action.move));
+  const action=signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:pattern[step%pattern.length];
   if(action.kind!=='move')return action.kind==='attack'?{...action,value:action.value+(enemy.power||0)}:action;
   const move=cards[action.move];
   const ally=enemyTarget(s,enemy);
@@ -1926,7 +2025,7 @@ function cardActors(s,card,enemySlot,ignoreChoice=false){
       if(held(mon,'choiceScarf')&&category==='Attack')return false;
       if(held(mon,'laggingTail')&&category==='Attack'&&s.combat?.attackedBy.includes(i))return false;
     }
-    if(card.capture||card.allLanes||!(card.damage||card.burn||card.weak)||!s.combat)return true;
+    if(card.capture||card.allLanes||!(card.damage||card.burn||card.weak||card.clearStrength)||!s.combat)return true;
     return s.combat.enemies.some((enemy,j)=>living(enemy)&&(card.aoe||enemySlot===undefined||j===enemySlot)
       &&inReach(s.party,i,s.combat.enemies.length,j));
   });
@@ -1958,7 +2057,7 @@ function typedDamage(target,damage,type){
 function previewAttack(target,actor,value,move){
   const preview={...target};
   const damage=typedDamage(target,attackDamage(actor,value+(actor.nextAttackStrength??0)),move?.type??actor.type);
-  for(let hit=0;hit<(move?.hits||1)&&living(preview);hit++)resolveHit(preview,damage,move?.pierce);
+  for(let hit=0;hit<(move?.hits||1)&&living(preview);hit++)resolveHit(preview,damage,move?.pierce,undefined,move?.ignoreDodge);
   return target.hp-preview.hp;
 }
 function eligibleForEviolite(mon){return held(mon,'eviolite')&&Boolean(evolvedSpecies(mon));}
@@ -1983,11 +2082,16 @@ function incomingDamage(target,n){
   if(target.dodge>0||target.sashActive)return 0;
   return attackTaken(target,n,false);
 }
-function resolveHit(target,n,ignoreReduction=false,s){
+function resolveHit(target,n,ignoreReduction=false,s,ignoreDodge=false){
   if(n<=0||target.sashActive)return 0;
-  if(target.dodge>0){target.dodge--;return 0;}
+  if(!ignoreDodge&&target.dodge>0){target.dodge--;return 0;}
   if(eligibleForEviolite(target))activateRelic(s,'eviolite');
-  return takeDamage(target,attackTaken(target,n,ignoreReduction),false,s);
+  let damage=attackTaken(target,n,ignoreReduction);
+  if(target.id==='lugia'&&!target.multiscaleSpent){
+    target.multiscaleSpent=true;
+    damage=Math.floor(damage*.5);
+  }
+  return takeDamage(target,damage,false,s);
 }
 function shareExperience(s,source){
   if(!source||!hasRelic(s,'expShare'))return;
@@ -2014,6 +2118,7 @@ function awakenLegendary(s,enemy){
   enemy.strength+=shift.strength??0;
   enemy.dodge+=shift.dodge??0;
   enemy.reduction+=shift.reduction??0;
+  if(shift.teamWeak)for(const ally of s.party.filter(living))applyWeak(s,ally,shift.teamWeak,true);
   log(s,'Mythic Awakening · '+enemy.awakening+'! '+enemy.name+' unlocks '+cards[enemy.raidSignature].name+'.');
 }
 function check(s){
@@ -2060,7 +2165,7 @@ function rollRewards(s){
   const signature=rareMoves.find(id=>!s.deck.includes(id))??rareMoves[0];
   s.reward=signature?[signature,...pool.filter(id=>id!==signature).slice(0,2)]:pool.slice(0,3);
   s.phase='reward';
-  if(isMilestone(s)){
+  if(isBossMilestone(s)){
     const pool=relicPool(s,'Boss');
     const options=s.floor<=12?pool.filter(id=>['lifeOrb','choiceBand','powerAnklet'].includes(id)):shuffle(pool);
     offerRelics(s,(options.length>=3?options:pool).slice(0,3),'reward','Boss relic');
@@ -2081,7 +2186,7 @@ function rewardPool(s){
 function heal(mon,hp){mon.hp=Math.min(mon.maxHp,mon.hp+hp);}
 function cardTarget(card){
   if(card.aoe) return 'field';
-  if(card.capture||card.damage||card.burn||card.weak) return 'enemy';
+  if(card.capture||card.damage||card.burn||card.weak||card.clearStrength) return 'enemy';
   if(card.rosterMove) return 'field';
   if(hasAllyEffect(card)) return 'ally';
   return 'field';
@@ -2092,7 +2197,8 @@ function captureProblem(s,enemy){
   if(!living(enemy)||!enemy.capturable)return 'Only wild Pokémon can be caught';
   const team=[...s.party,...(s.combat?.captures??[])];
   if(team.some(mon=>mon.id===enemy.id))return 'That Pokémon is already in your party';
-  if(enemy.hp*(enemy.alpha?4:2)>enemy.maxHp)return enemy.alpha?'Weaken the Alpha to 25% HP or less':'Weaken the wild Pokémon to 50% HP or less';
+  const divisor=enemy.captureHpDivisor??(enemy.alpha?4:2);
+  if(enemy.hp*divisor>enemy.maxHp)return 'Weaken the '+(enemy.alpha?'Alpha':'wild Pokémon')+' to '+(100/divisor)+'% HP or less';
   return '';
 }
 function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
@@ -2165,6 +2271,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
       let damage=0;
       const attack=Math.floor(typedDamage(target,raw,card.type)*(held(actor,'powerAnklet')?.75:1));
       for(let hit=0;hit<(card.hits||1)&&living(target);hit++)damage+=resolveHit(target,attack+(lens&&hit===0?2:0),compoundEyes||card.pierce);
+      if(damage>0&&card.type==='Water'&&target.id==='hooh')target.tookWaterDamage=true;
       totalDamage+=damage;
       if(!living(target))knockouts++;
       if(damage>0&&!card.aoe&&target.id==='moltres'){
@@ -2172,7 +2279,6 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
         log(s,'Flame Body applies 1 Burn to '+actor.name+'.');
       }
       log(s,actor.name+' uses '+card.name+' for '+damage+' damage to '+(target.label||target.name)+'.');
-      if(card.aoe&&living(target))applyMoveDebuffs(s,target,card,actor);
     }
     runSummary(s).damage+=totalDamage;
     for(let index=0;index<knockouts;index++)shareExperience(s,actor);
@@ -2196,7 +2302,9 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
 
   }
   for(const key of ['dodge','reduction','strength']) ally[key]+=card[key]||0;
-  if(!card.aoe)applyMoveDebuffs(s,enemy,card,actor);
+  const affected=card.aoe?c.enemies.filter((target,index)=>living(target)&&
+    (card.allLanes||inReach(s.party,s.party.indexOf(actor),c.enemies.length,index))):[enemy];
+  for(const target of affected)applyMoveDebuffs(s,target,card,actor);
   if(eligibleForEviolite(ally)&&!['Item','Supporter'].includes(card.kind)&&(card.dodge||card.reduction)){
     ally.reduction+=3;
     activateRelic(s,'eviolite');
@@ -2241,6 +2349,12 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
 }
 function applyMoveDebuffs(s,target,card,source){
   if(!living(target))return;
+  if(card.clearStrength){
+    target.strength=target.tempStrength=target.nextAttackStrength=0;
+    delete target.stokeStrength;
+    delete target.stokedTurn;
+    log(s,(target.label||target.name)+' loses all Strength buffs.');
+  }
   const weak=(card.weak||0)+(target.burn?card.burnWeak||0:0);
   if(card.burn){
     target.burn+=card.burn;
@@ -2287,7 +2401,16 @@ function endTurn(s,onAttack,onSwap){
   const swap=enemySwapPlan(s);
   c.discard.push(...c.hand);
   c.hand=[];
-  for(const mon of s.party.filter(living)){tickBurn(s,mon);expireStrength(mon);if(mon.weak>0)mon.weak--;}
+  const badDreams=c.enemies.some(enemy=>enemy.id==='darkrai'&&living(enemy));
+  for(const mon of s.party.filter(living)){
+    tickBurn(s,mon);
+    if(badDreams&&living(mon)&&mon.weak>0){
+      const damage=takeDamage(mon,4,false,s);
+      if(damage)log(s,'Bad Dreams deals '+damage+' damage to '+mon.name+'.');
+    }
+    expireStrength(mon);
+    if(mon.weak>0)mon.weak--;
+  }
   check(s);
   for(const enemy of c.enemies){
     if(s.phase!=='combat') return;
@@ -2315,14 +2438,14 @@ function endTurn(s,onAttack,onSwap){
       }
       const move=cards[action.move];
       if(action.kind==='attack'&&ally){
-        const splash=enemy.legendary&&move?.aoe;
+        const splash=move?.aoe&&(enemy.legendary||move.allLanes);
         const targets=splash?s.party.filter(living):[ally];
         const value=attackDamage(enemy,action.value+(enemy.nextAttackStrength??0));
         enemy.nextAttackStrength=0;
         for(const target of targets){
           const before=target.hp;
           let damage=0;
-          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,value,move?.type??enemy.type),move?.pierce,s);
+          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,value,move?.type??enemy.type),move?.pierce,s,move?.ignoreDodge);
           if(move)applyMoveDebuffs(s,target,move);
           if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
             const returned=takeDamage(enemy,5,true,s);
@@ -2339,8 +2462,17 @@ function endTurn(s,onAttack,onSwap){
         if(!living(enemy)){check(s);break;}
       expireStrength(enemy);
       if(move?.rosterMove){
-        if(!move.damage&&move.weak&&ally)applyWeak(s,ally,move.weak,true);
+        if(!move.damage&&(move.weak||move.clearStrength)){
+          const targets=move.aoe&&move.allLanes?s.party.filter(living):[ally];
+          for(const target of targets)applyMoveDebuffs(s,target,move);
+        }
+        if(move.exhaust)(enemy.exhaustedMoves??=[]).push(action.move);
         if(move.heal)heal(enemy,move.heal);
+        if(move.healAll)for(const member of c.enemies.filter(living))heal(member,move.healAll);
+        enemy.dodge+=move.dodge??0;
+        enemy.strength+=move.strength??0;
+        if(move.teamBurn)for(const member of s.party.filter(living))applyMoveDebuffs(s,member,{burn:move.teamBurn});
+        if(move.energyDrain)c.nextEnergyDrain=(c.nextEnergyDrain??0)+move.energyDrain;
         if(move.reduction)enemy.reduction+=move.reduction;
         if(move.temp){
           if(enemy.legendary){
@@ -2374,6 +2506,11 @@ function endTurn(s,onAttack,onSwap){
     tickBurn(s,enemy);
     if(enemy.weak>0)enemy.weak--;
     check(s);
+    if(enemy.id==='hooh'&&living(enemy)&&!enemy.tookWaterDamage&&enemy.hp<enemy.maxHp){
+      const before=enemy.hp;
+      heal(enemy,6);
+      log(s,'Regenerator Flame restores '+(enemy.hp-before)+' HP to Ho-Oh.');
+    }
   }
   if(s.phase==='combat'&&swap){
     const [a,b]=swap, first=c.enemies[a], second=c.enemies[b];
@@ -2564,6 +2701,10 @@ function finishAlphaEncounter(s){
   if(bird?.technique&&!s.deck.includes(bird.technique)){
     s.deck.push(bird.technique);
     s.legendaryReward=bird.technique;
+  }
+  if(bird&&isExpedition(s)&&s.node==='boss'&&s.floor+1===acts[1].last){
+    if(!offerRelics(s,shuffle(relicPool(s,'Boss')).slice(0,3),'next-floor','Boss relic'))advance(s);
+    return;
   }
   if(evolutionCandidates(s).length){s.phase='evolution';return;}
   if(isFinalBattle(s))s.phase='victory';
@@ -2833,7 +2974,7 @@ function routeSymbol(kind){
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+routeSymbols[kind]+'</svg>';
 }
 function routeKind(type,floor,total){
-  return type==='boss'&&floor===12&&total>12?'legendary':type;
+  return type==='boss'&&[12,25].includes(floor)&&total>12?'legendary':type;
 }
 function routeLegend(){
   const route=game.expeditionRoute(state);
@@ -2847,7 +2988,7 @@ let previewAct=null;
 function nodeLabel(type,floor){
   if(type!=='boss')return nodeMeta[type].name;
   if(game.totalFloors(state)===12)return 'Summit Alpha';
-  if(floor===12)return 'Legendary Boss';
+  if([12,25].includes(floor))return 'Legendary Boss';
   return floor===game.totalFloors(state)-1?'Apex Boss':'Act Boss';
 }
 function routeMap(){
@@ -2945,8 +3086,8 @@ function intentLabel(enemy){
   const {kind,value}=action;
   if(kind==='swap')return 'Swap with '+state.combat.enemies[action.partner].name+' · Uses both actions';
   const move=cards[action.move];
-  if(!ally&&(kind==='attack'||kind==='weak'||kind==='burn'||move?.weak))return (move?.name||'Attack')+' · No target in reach';
-  if(kind==='move')return move.name+' · '+move.text+(move.weak?' → '+ally.name:'');
+  if(!ally&&(kind==='attack'||kind==='weak'||kind==='burn'||move?.weak&&!move.aoe))return (move?.name||'Attack')+' · No target in reach';
+  if(kind==='move')return move.name+' · '+move.text+(move.weak&&!move.aoe&&ally?' → '+ally.name:'');
   if(kind==='attack'){
     const damage=game.previewAttack(ally,enemy,value,move);
     return (action.move?cards[action.move].name:'Attack')+' · '+Math.min(ally.hp,damage)+' HP to '+ally.name;
@@ -3275,7 +3416,7 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Use Relics to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Normal wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain one stronger Pokémon. Catch it at 50% HP or less and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Use Relics to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Normal wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less. Deep Caverns Alphas are eligible at 50% HP or less. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
