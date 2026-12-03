@@ -652,6 +652,29 @@ test('relic pulses are recorded for actual effects and can repeat on a later rou
   assert.ok(lens.run.relicActivations.wideLens>0);
 });
 
+test('selecting a Poké Ball shows catch odds for each eligible target', () => {
+  const {game,html,click,setState}=loadGame();
+  for(const [alpha,hp,legendary,expected] of [
+    [false,20,false,'50% catch chance'],
+    [false,10,false,'50% catch chance'],
+    [false,9,false,'75% catch chance'],
+    [true,10,false,'50% catch chance'],
+    [true,11,false,'Cannot catch'],
+    [false,9,true,'Cannot catch']
+  ]){
+    const {run,enemy}=relicBattle(game);
+    Object.assign(enemy,{hp,maxHp:40,alpha,legendary});
+    run.combat.hand=['pokeBall'];
+    setState(run);
+    click('play:0');
+    assert.ok(html().includes('aria-hidden="true">'+expected+'</span>'));
+    if(legendary)assert.match(html(),/title="Legendary Pokémon cannot be caught"/);
+    assert.deepEqual(Array.from(run.combat.hand),['pokeBall']);
+    click('tap-cancel');
+    assert.doesNotMatch(html(),/unit-intent catch-odds/);
+  }
+});
+
 test('a normal Poké Ball catch rises to 75% strictly below one-quarter HP', () => {
   const {game}=loadGame();
   for(const [alpha,hp,roll,chance,caught] of [
