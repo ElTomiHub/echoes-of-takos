@@ -24,11 +24,12 @@ test('relic choices put all three selection buttons in aligned card footers', ()
 
 function loadGame(initialHash) {
   const handlers = {};
+  const listeners = {};
   const location={hash:initialHash};
   const pages={};
   const setHash=(_state,_title,hash)=>{location.hash=hash;};
   const browser=initialHash===undefined?{}:{location,history:{pushState:setHash,replaceState:setHash},addEventListener:(name,handler)=>{pages[name]=handler;}};
-  const root = { addEventListener(name, handler) { handlers[name] = handler; }, querySelector() {}, querySelectorAll() { return []; } };
+  const root = { addEventListener(name, handler) { handlers[name] = handler; (listeners[name]??=[]).push(handler); }, querySelector() {}, querySelectorAll() { return []; } };
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
@@ -38,7 +39,7 @@ function loadGame(initialHash) {
     performance: { now: () => 1000 },
     ...browser
   });
-  return { ...result, click, dispatch: (name,event)=>handlers[name](event), html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
+  return { ...result, click, dispatch: (name,event)=>listeners[name].forEach(handler=>handler(event)), html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
 }
 
 function defeatAlpha(game, run, floor) {
@@ -1111,4 +1112,38 @@ test('post-battle rewards and supply events can add another Poké Ball', () => {
   run.eventId=game.encounterEvents.findIndex(scene=>scene.choices.some(([id])=>id==='ball'));
   game.event(run,'ball');
   assert.equal(run.deck.filter(id=>id==='pokeBall').length,3);
+});
+
+test('starter profiles show their evolution sprites, card changes and retained passives', () => {
+  const {click,html}=loadGame('#/run/new');
+  assert.match(html(), /\/cafemix\/pokemon\/058\.png/);
+  assert.match(html(), /\/cafemix\/pokemon\/393\.png/);
+  for(const [id,number,name,move,signature,passive] of [
+    ['growlithe',59,'Arcanine','Flame Charge','Flare Blitz','Warm heart'],
+    ['joltik',596,'Galvantula','Signal Beam','Sticky Web','Compound Eyes'],
+    ['piplup',394,'Prinplup','Metal Claw','Brine','Defiant Pride']
+  ]){
+    click('starter-select:'+id);
+    assert.ok(html().includes('/animated/'+number+'.gif'));
+    assert.ok(html().includes('<figcaption>'+name+'</figcaption>'));
+    assert.ok(html().includes('Gain <strong>'+move+'</strong>'));
+    assert.ok(html().includes('becomes <strong>'+signature+'</strong>'));
+    assert.ok(html().includes('<strong>'+passive+'</strong> carries over.'));
+  }
+});
+
+test('draft filters and saved decks open on demand and keep card filtering active', () => {
+  const {click,dispatch,html}=loadGame('#/run/new');
+  assert.match(html(), /id="filters" aria-label="Card filters" hidden/);
+  assert.match(html(), /id="saved-decks" aria-label="Saved decks" hidden/);
+  assert.match(html(), /10 \/ 10 cards<\/b><b>12 \/ 12 pts/);
+  click('draft-panel:filters');
+  assert.match(html(), /data-action="draft-panel:filters" aria-expanded="true"/);
+  dispatch('change',{target:{dataset:{draftView:'type'},value:'Fire'}});
+  assert.match(html(), /Filters \(1\)/);
+  click('draft-panel:saved-decks');
+  assert.match(html(), /data-action="draft-panel:saved-decks" aria-expanded="true"/);
+  assert.match(html(), /id="filters" aria-label="Card filters" hidden/);
+  assert.match(html(), /id="named-deck-slot"/);
+  assert.doesNotMatch(html(), /data-action="draft-add:pokeBall"/);
 });
