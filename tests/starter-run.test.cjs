@@ -655,3 +655,23 @@ test('a normal Poké Ball catch rises to 75% strictly below one-quarter HP', () 
     assert.equal(run.deck.includes('pokeBall'),caught);
   }
 });
+
+test('route markers and legend share encounter kinds, with clear current and preview states', () => {
+  const {game,html,setState,click}=loadGame();
+  const run=game.start();
+  setState(run);
+  const map=html();
+  for(const kind of ['wild','rest','event','mart','elite','doubleElite','legendary','boss']){
+    assert.match(map,new RegExp('class="route-key" data-map-kind="'+kind+'"'));
+  }
+  assert.match(map,/class="ascent-row current"/);
+  assert.match(map,/class="ascent-node wild open"[^>]*data-map-kind="wild"/);
+  assert.match(map,/data-map-kind="legendary"[^>]*aria-label="Floor 13: Legendary Boss"/);
+  assert.match(map,/class="potential"/);
+  click('act-preview:3');
+  assert.match(html(),/aria-label="Distortion \/ Summit route"/);
+  assert.match(html(),/data-map-kind="doubleElite"[^>]*aria-label="Floor 43: Double Alpha"/);
+  assert.doesNotMatch(html(),/class="ascent-node [^"]* open"/);
+  click('act-preview:0');
+  assert.match(html(),/class="ascent-node wild open"/);
+});
