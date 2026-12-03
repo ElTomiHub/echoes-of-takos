@@ -635,3 +635,23 @@ test('relic pulses are recorded for actual effects and can repeat on a later rou
   assert.ok(game.play(lens.run,0));
   assert.ok(lens.run.relicActivations.wideLens>0);
 });
+
+test('a normal Poké Ball catch rises to 75% strictly below one-quarter HP', () => {
+  const {game}=loadGame();
+  for(const [alpha,hp,roll,chance,caught] of [
+    [false,20,.5,.5,false],
+    [false,10,.5,.5,false],
+    [false,9,.5,.75,true],
+    [false,9,.749,.75,true],
+    [false,9,.75,.75,false],
+    [true,9,.5,.5,false]
+  ]){
+    const {run,enemy}=relicBattle(game);
+    Object.assign(enemy,{hp,maxHp:40,alpha});
+    run.combat.hand=['pokeBall'];
+    assert.equal(game.captureChance(enemy),chance);
+    assert.ok(game.play(run,0,undefined,undefined,0,()=>roll));
+    assert.equal(enemy.captured===true,caught);
+    assert.equal(run.deck.includes('pokeBall'),caught);
+  }
+});
