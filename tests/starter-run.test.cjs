@@ -165,10 +165,17 @@ test('selecting a card switches the targeting guide while keeping the hand and c
   assert.doesNotMatch(html(), /class="command-dock choosing-target"/);
 });
 
-test('the Poké Ball shows its own symbol in the seal and artwork while keeping its type', () => {
+test('Potion and Poké Ball retain their artwork and share the Item seal', () => {
   const { card, cards } = loadGame();
   assert.equal(cards.pokeBall.type,'Incolor');
-  assert.equal((card('pokeBall').match(/poke-ball-symbol/g)??[]).length,2);
+  assert.match(card('pokeBall'), /class="card-art"><svg class="energy-symbol poke-ball-symbol"/);
+  assert.match(card('potion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
+  assert.match(card('superPotion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
+  for(const [id,definition] of Object.entries(cards)){
+    const seal=/<span class="type-seal" aria-label="Item"><svg class="energy-symbol item-symbol"/;
+    if(definition.kind==='Item')assert.match(card(id),seal,id);
+    else assert.doesNotMatch(card(id),seal,id);
+  }
   assert.doesNotMatch(card('tackle'),/poke-ball-symbol/);
 });
 
