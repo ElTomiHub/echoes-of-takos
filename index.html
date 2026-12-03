@@ -507,6 +507,17 @@
   .ascent-level{font-size:10px}
   .ascent-map .ascent-node.open{box-shadow:0 0 0 1px #151c2c,0 0 0 3px #ffda88}
 }
+.route-companion-item{display:flex;align-items:center;gap:6px;min-width:0;color:#ffe0a3;font-size:11px;line-height:1.15}
+.route-companion-item .relic-hud-icon{flex:none}
+.route-companion-item span{overflow-wrap:anywhere}
+@media(min-width:701px){
+  .route-companion:has(.route-companion-item){grid-template-columns:clamp(32px,8vh,72px) minmax(0,1fr) auto}
+  .route-companion-item{max-width:min(9vw,112px)}
+}
+@media(max-width:700px){
+  .route-companion-item{justify-content:center;gap:3px;font-size:10px}
+  .route-companion-item .relic-hud-icon{width:20px;height:20px;font-size:12px}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -2836,10 +2847,12 @@ function routeParty(){
     const ko=!game.living(mon);
     const hp=Math.max(0,mon.hp);
     const health=Math.max(0,Math.min(100,hp/mon.maxHp*100));
+    const held=game.relics[mon.heldRelic];
     return '<article class="route-companion'+(ko?' ko':'')+'"><div class="route-companion-art" aria-hidden="true">'+art(mon.number)+'</div>'+
       '<div class="route-companion-info"><b>'+name+'</b><small class="route-companion-type">'+mon.type+(ko?' · KO':'')+'</small>'+
       '<div class="route-companion-hp"><div class="health" aria-hidden="true"><i style="width:'+health+'%"></i></div><span>'+hp+'/'+mon.maxHp+' HP</span></div>'+
-      (mon.ability?'<small class="route-companion-passive">'+mon.ability+'</small>':'')+'</div></article>';
+      (mon.ability?'<small class="route-companion-passive">'+mon.ability+'</small>':'')+'</div>'+
+      (held?'<div class="route-companion-item">'+relicHudIcon(mon.heldRelic,mon.name)+'<span>'+escapeDeckName(held.name)+'</span></div>':'')+'</article>';
   }).join('')+'</div>';
 }
 function journeyOverview(eyebrow,title,description,action=''){
