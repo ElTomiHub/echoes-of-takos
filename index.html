@@ -216,7 +216,7 @@
  .battlefield .formation{top:35px;bottom:35px;width:50%}
  .battlefield .formation .combatant{top:calc(13px + var(--slot)*31%);width:min(119px,77%);left:50%;right:auto;transform:translateX(-50%)}
  .battlefield .formation .unit-sprite{height:clamp(26px,6svh,49px)}
- .battlefield .unit-sprite .sprite-bob{height:max(72%,var(--sprite-size,76%))}
+ .battlefield .unit-sprite .sprite-bob{height:max(clamp(18px,3.5svh,24px),var(--sprite-size,76%))}
  .battlefield .formation .unit-intent{box-sizing:border-box;width:100%;max-width:none;bottom:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;padding:2px 3px}
  .battlefield .formation .unit-plate{padding:2px 8px 4px;gap:1px 3px}
  .battlefield .unit-plate strong,.battlefield .unit-plate .health-label{font-size:9px}
@@ -1095,20 +1095,29 @@ header nav small{border-color:#83add966;background:#0b203660}
 .starter-selection{gap:9px}
 .starter-profile-banner{grid-template-columns:minmax(0,1fr) minmax(180px,1.65fr) minmax(110px,.85fr);min-height:132px;padding:8px 12px}
 .starter-identity h2{font-size:clamp(23px,3.7vw,42px)}
-.starter-evolution-line{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
-.starter-evolution-form{margin:0;flex:1;max-width:134px;min-width:0;text-align:center}
-.starter-evolution-form figcaption{color:var(--text);font-weight:800;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
-.starter-evolution-sprite{
-  position:relative;isolation:isolate;display:grid;place-items:end center;height:92px;
+.starter-evolution-line{
+  --preview-height:86px;display:flex;align-items:flex-start;justify-content:center;gap:5px;min-width:0
 }
+.starter-evolution-form{
+  display:grid;grid-template-rows:var(--preview-height) auto;gap:4px;margin:0;flex:1;max-width:134px;min-width:0;text-align:center
+}
+.starter-evolution-form figcaption{color:var(--text);font-weight:800;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+.starter-evolution-sprite{position:relative;isolation:isolate}
 .starter-evolution-sprite::before{
-  content:"";position:absolute;z-index:-1;inset:auto 9% 8%;height:17%;border:1px solid var(--type-frame);
+  content:"";position:absolute;z-index:-1;inset:auto 9% 2%;height:15%;border:1px solid var(--type-frame);
   border-radius:50%;background:var(--type-wash)
 }
-.starter-evolution-sprite .sprite-bob{position:relative;width:100%;height:100%;display:grid;place-items:center;animation:none}
-.starter-evolution-sprite img{width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+.starter-evolution-sprite .sprite-bob{
+  position:absolute;inset:0 4px 5px;width:auto;height:auto;place-items:end center;animation:none
+}
+.starter-evolution-sprite img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated
+}
+.starter-evolution-sprite img.battle-artwork{image-rendering:auto}
 .starter-evolution-sprite .art-fallback{font-size:24px}
-.starter-evolution-arrow{color:var(--starter-accent);font-size:21px;font-weight:800;align-self:center}
+.starter-evolution-arrow{
+  display:grid;place-items:center;height:var(--preview-height);flex:none;color:var(--starter-accent);font-size:21px;font-weight:800
+}
 .starter-history{padding:6px 8px}
 .starter-history h3{margin-bottom:5px}
 .starter-history dl{gap:2px}
@@ -1156,7 +1165,7 @@ header nav small{border-color:#83add966;background:#0b203660}
 }
 @media(max-width:560px){
  .starter-profile-banner{grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:5px;padding:6px 8px}
- .starter-evolution-sprite{height:62px}
+ .starter-evolution-line{--preview-height:58px}
  .starter-evolution-form figcaption{font-size:10px}
  .starter-evolution-arrow{font-size:16px}
  .starter-history{grid-column:1/-1;margin:0;max-width:none;display:flex;gap:8px;align-items:center;padding:4px 6px}
@@ -3867,12 +3876,24 @@ function arenaLandscape(){
   return '<div class="act-landscape" aria-hidden="true"><span class="stage-light"></span><span class="stage-distance"></span>'+
     '<span class="stage-landmarks"></span><span class="stage-ridge"></span><span class="stage-turf"></span></div>';
 }
-// Arena proportions are tuned for readability across the different sprite crops.
-const battleSpriteSize={
-  19:61,43:54,58:78,63:69,66:78,77:83,100:57,123:94,133:66,
-  143:100,147:72,218:65,228:73,261:69,296:84,302:72,304:56,
-  309:69,371:67,422:56,443:65,597:52,599:58,6:100
+// Default-form heights in decimeters, keyed by National Pokédex number.
+// Source: https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv
+const pokemonHeightDm={
+  1:7,6:17,7:5,19:3,20:7,25:4,27:6,41:8,42:16,43:5,
+  44:8,54:8,55:17,58:7,59:19,63:9,64:13,66:8,67:15,77:10,
+  96:10,97:16,100:5,101:12,123:15,133:3,143:21,144:17,145:16,146:20,
+  147:18,170:5,171:12,194:4,195:14,216:6,217:18,218:7,219:8,228:6,
+  229:14,249:52,250:38,261:5,262:10,296:10,297:23,302:5,303:6,304:4,
+  305:9,309:6,310:15,322:7,323:19,371:6,372:11,393:4,394:8,422:3,
+  423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,590:2,591:6,
+  595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14
 };
+function battleSpriteSize(number){
+  const height=pokemonHeightDm[number];
+  if(!height)return 76;
+  // Compress the height range so small Pokémon stay visible in a three-lane formation.
+  return Math.min(100,Math.round(46+54*Math.log1p(height)/Math.log1p(52)));
+}
 function battleSprite(mon){
   const root='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
   const sprite=root+'versions/generation-v/black-white/animated/'+mon.number+'.gif';
@@ -3980,7 +4001,7 @@ function fighter(mon,index,enemy,position,count,alone){
     ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):
       '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
       '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
-    <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${raidClass?100:battleSpriteSize[mon.number]??76}%">
+    <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
     <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
