@@ -687,3 +687,17 @@ test('route companions show equipped items with the battle tooltip control', () 
   setState(run);
   assert.doesNotMatch(html(),/class="route-companion-item"/);
 });
+
+test('solo raid sprites use the boss scale and only show an aura after awakening', () => {
+  const {game,html,setState}=loadGame();
+  const {run,bird}=birdFight(game,.9);
+  setState(run);
+  assert.match(html(),/combatant enemy raid-boss/);
+  assert.match(html(),/data-affinity-type="Water" style="--sprite-size:100%"/);
+  assert.doesNotMatch(html(),/class="raid-aura"/);
+  bird.phaseShifted=true;
+  setState(run);
+  assert.match(html(),/combatant enemy raid-boss raid-awakened/);
+  assert.match(html(),/class="raid-aura" aria-hidden="true"/);
+  assert.match(html(),/Permafrost Veil · Phase 2/);
+});
