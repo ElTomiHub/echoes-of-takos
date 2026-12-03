@@ -33,7 +33,7 @@ function loadGame(initialHash) {
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
-  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
+  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, battleSpriteSize, pokemonHeightDm, pokemon, enemies, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
     document: { querySelector: () => root, addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 },
@@ -734,7 +734,7 @@ test('solo raid sprites use the boss scale and only show an aura after awakening
   const {run,bird}=birdFight(game,.9);
   setState(run);
   assert.match(html(),/combatant enemy raid-boss/);
-  assert.match(html(),/data-affinity-type="Water" style="--sprite-size:100%"/);
+  assert.match(html(),/data-affinity-type="Water" style="--sprite-size:85%"/);
   assert.doesNotMatch(html(),/class="raid-aura"/);
   bird.phaseShifted=true;
   setState(run);
@@ -1204,4 +1204,23 @@ test('defeating the summit guardian resolves the search on the victory recap', (
   assert.equal(run.phase, 'victory');
   setState(run);
   assert.match(html(), /Professor Tacos found[\s\S]*your Pokémon answer Tacos’s signal/);
+});
+
+test('combat sprite sizes track Pokédex height across the roster', () => {
+  const { game, html, setState, battleSpriteSize, pokemonHeightDm, pokemon, enemies } = loadGame();
+  const run = game.start('piplup');
+  run.party.push(game.makeMon('ferrothorn'), game.makeMon('aron'));
+  game.chooseNode(run, 0, () => 0);
+  setState(run);
+
+  const sizes = [595, 393, 304, 598, 59, 249].map(battleSpriteSize);
+  assert.ok(sizes[0] < sizes[1]);
+  assert.equal(sizes[1], sizes[2]);
+  assert.ok(sizes[2] < sizes[3] && sizes[3] < sizes[4] && sizes[4] < sizes[5]);
+  for (const [type, size] of [['Water', sizes[1]], ['Steel', sizes[2]], ['Grass', sizes[3]]]) {
+    assert.ok(html().includes('data-affinity-type="' + type + '" style="--sprite-size:' + size + '%"'));
+  }
+  for (const { number } of [...Object.values(pokemon), ...Object.values(enemies)]) {
+    assert.ok(Object.hasOwn(pokemonHeightDm, number), 'Missing height for Pokémon #' + number);
+  }
 });
