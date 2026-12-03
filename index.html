@@ -445,6 +445,8 @@
 .route-chart .ascent-node.open{width:clamp(19px,6.6cqh,44px);height:clamp(19px,6.6cqh,44px)}
 .ascent-node.doubleElite,.legend-doubleElite{color:#ffab8d}.ascent-node.doubleElite{font-size:11px;letter-spacing:-2px}
 .raid-title{color:var(--gold);font-size:11px}
+.formation .unit-intent.catch-odds{pointer-events:none;border-color:#76c9a5;color:#b7f3d4;background:#102a2a;font-weight:700}
+.formation .unit-intent.catch-odds--blocked{border-color:#748399;color:#d3dce9;background:#192332}
 .formation .unit-intent.raid-intents{display:grid;gap:2px;white-space:normal;line-height:1.2}
 .raid-intents span{display:block;overflow-wrap:anywhere}
 .awakening-banner{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:4;padding:6px 11px;border:1px solid var(--gold);border-radius:8px;background:#182239;color:#ffe1a4;text-align:center;font-size:13px;font-weight:700;pointer-events:none}
@@ -3032,13 +3034,18 @@ function playRelicPulses(){
     setTimeout(()=>control.classList.remove('relic-activating'),700);
   }
 }
+function catchChanceLabel(enemy){
+  return Math.round(game.captureChance(enemy)*100)+'% catch chance';
+}
 function fighter(mon,index,enemy,position,count){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const lanes=enemy?count:state.party;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
   const targetKind=tapped?game.cardTarget(tapped):null;
-  const legal=enemy&&targetKind==='enemy'&&game.cardActors(state,tapped,index).length>0&&
-    (!tapped.capture||!game.captureProblem(state,mon));
+  const aimingCapture=enemy&&tapped?.capture;
+  const catchBlock=aimingCapture?game.captureProblem(state,mon):'';
+  const catchLabel=aimingCapture?(catchBlock?'Cannot catch':catchChanceLabel(mon)):'';
+  const legal=enemy&&targetKind==='enemy'&&game.cardActors(state,tapped,index).length>0&&!catchBlock;
   const pendingLegal=!enemy&&(pendingCast?.actor!==undefined||pendingCast?.actors.includes(mon));
   const tapClass=pendingCast?(pendingLegal?'tap-target':'tap-unreachable'):
     enemy&&targetKind==='enemy'?(legal?'tap-target':'tap-unreachable'):
@@ -3052,8 +3059,8 @@ function fighter(mon,index,enemy,position,count){
   const intent=!mon.raidSignature&&ally&&action?.kind==='attack'&&!action.move?(action.move?cards[action.move].name+' ':'⚔ ')+Math.min(ally.hp,game.previewAttack(ally,mon,action.value))+' → '+ally.name:enemy?intentLabel(mon):'';
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
   return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
-    <button type="button" class="combatant-action" aria-label="${label}" title="${enemy?escapeDeckName(tapped?.capture&&mon.legendary?game.captureProblem(state,mon):intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
-    ${enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):intent}</button>`:''}
+    <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
+    ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):intent}</button>`:''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${raidClass?100:battleSpriteSize[mon.number]??76}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
     <span class="unit-plate">${affinityBadge("type",mon.type)}<strong>${label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${affinityBadge('weakness',profile.weakness)}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
@@ -3444,7 +3451,7 @@ function previewCard(element,drop){
   const enemy=state.combat.enemies[enemyIndex];
   if(card.capture){
     const issue=game.captureProblem(state,enemy);
-    panel.textContent=payment+' · '+(issue||Math.round(game.captureChance(enemy)*100)+'% chance to catch '+(enemy.label||enemy.name));
+    panel.textContent=payment+' · '+(issue||catchChanceLabel(enemy)+' · '+(enemy.label||enemy.name));
     combatant('target',enemyIndex)?.classList.add('effect-target');
     return;
   }
@@ -3580,7 +3587,8 @@ function beginCast(index,drop={}){
     captureMessage='';
     const target=combatant('target',enemy);
     const opponent=state.combat.enemies[enemy];
-    if(game.play(state,index,undefined,undefined,enemy))animateCapture(target,opponent.captured===true);
+    const odds=catchChanceLabel(opponent);
+    if(game.play(state,index,undefined,undefined,enemy))animateCapture(target,opponent.captured===true,odds);
     return;
   }
   captureMessage='';
@@ -3593,7 +3601,7 @@ function beginCast(index,drop={}){
     chooseActor(state.party.indexOf(actors[0]));
   }
 }
-async function animateCapture(target,caught){
+async function animateCapture(target,caught,odds){
   saveCombatOutcome();
   if(!caught)notice=captureMessage=state.log[0];
   if(!target)return;
@@ -3604,7 +3612,7 @@ async function animateCapture(target,caught){
   ball.setAttribute('aria-hidden','true');
   const label=document.createElement('span');
   label.className='capture-label';
-  label.textContent=caught?'Caught! Review after battle':'Broke free · Poké Ball lost';
+  label.textContent=(caught?'Caught!':'Broke free · Poké Ball lost')+' · '+odds;
   target.append(ball,label);
   target.classList.add(caught?'capturing':'capture-failed');
   playSound('throw');
