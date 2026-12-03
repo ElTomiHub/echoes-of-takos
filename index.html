@@ -897,6 +897,54 @@ header .nav-page[aria-current="page"]{background:#313554;color:#eee3ff}
 }
 .draft-legacy-note{margin:4px 0 12px;color:var(--muted);font-size:13px}
 .battlefield .battle-heading h1{letter-spacing:-.025em}
+
+/* Bag inventory, dedicated party drop targets, and shared item sprites. */
+.item-sprite{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none;pointer-events:none}
+.item-sprite:not([hidden])+.item-sprite-fallback{display:none}
+.item-sprite-fallback{color:#edc477;font-size:14px;pointer-events:none}
+.relic-hud-icon .item-sprite{width:75%;height:75%}
+.relic-icon .item-sprite{width:34px;height:34px}
+.card-art:has(.item-sprite:not([hidden]))>.energy-symbol,.card-art .item-sprite-fallback{display:none}
+.card-art .item-sprite{width:34px;height:34px;max-height:85%}
+.stone-gem .item-sprite{width:34px;height:34px}
+.bag-view{--bag-surface:#202d45;--bag-inset:#18243a;--bag-border:#53627a}
+.bag-view h2{font-size:28px;margin:0 0 16px;color:#f1ce89}
+.bag-layout{display:grid;grid-template-columns:minmax(185px,.82fr) minmax(220px,1fr);gap:12px;align-items:start}
+.bag-party,.bag-stock,.bag-detail{min-width:0;padding:12px;background:var(--bag-inset);border:1px solid var(--bag-border);border-radius:12px}
+.bag-view h3{margin:0 0 8px;color:var(--text);font-size:15px}
+.bag-stock h3 small{margin-left:5px;color:var(--muted)}
+.bag-layout p{margin:4px 0;font-size:13px;line-height:1.35}
+.bag-member+.bag-member{margin-top:7px}
+.bag-member{padding:7px;background:var(--bag-surface);border:1px solid var(--bag-border);border-radius:9px}
+.bag-member-summary,.bag-member-item{display:flex;gap:7px;align-items:center}
+.bag-member-summary img{width:34px;height:34px;object-fit:contain}
+.bag-member-summary .art-fallback{font-size:19px}
+.bag-member-summary b,.bag-member-summary small,.bag-item small{display:block}
+.bag-member-summary small,.bag-member-item>span,.bag-item small{color:var(--muted);font-size:11px}
+.bag-member-item{min-height:30px;justify-content:space-between}
+.bag-member-item button{display:flex;align-items:center;gap:3px;padding:3px 5px;font-size:11px;line-height:1.1}
+.bag-member-item .item-sprite{width:21px;height:21px}
+.bag-item-list{display:grid;gap:4px;max-height:min(42svh,350px);overflow:auto;padding:0 3px 3px}
+.bag-item-list h4{margin:5px 0 2px;color:#f1ce89;font-size:11px;font-weight:800}
+.bag-item{display:flex;align-items:center;gap:7px;padding:4px 7px;text-align:left;background:var(--bag-surface);color:var(--text);border-radius:8px;font-size:13px}
+.bag-item span{min-width:0}
+.bag-item[aria-pressed="true"]{border-color:#d9b773;background:#373646}
+.bag-view [draggable="true"]{cursor:grab}
+.bag-view [draggable="true"]:active{cursor:grabbing}
+.bag-detail,.bag-return,.bag-hint{grid-column:1/-1}
+.bag-detail>div{display:flex;gap:6px;align-items:center}
+.bag-detail h3{margin:0}
+.bag-detail button{padding:3px 7px}
+.bag-return{padding:8px;text-align:center;border:1px dashed var(--bag-border);border-radius:8px;color:var(--muted);font-size:12px}
+.bag-view .bag-drop-active{border-color:#edc477;background:#494136}
+@media(max-width:550px){
+ .bag-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .bag-party,.bag-stock,.bag-detail{padding:6px}
+ .bag-member-summary img{width:26px;height:26px}
+ .bag-item{padding:3px;gap:3px;font-size:11px}
+ .bag-item .item-sprite{width:20px;height:20px}
+ .bag-member-item{flex-wrap:wrap}
+}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
@@ -1725,8 +1773,8 @@ Object.assign(cards,{
   joltikSpark:{...joltikCard,name:'Spark',kind:'Attack',cost:1,damage:7,draw:1,text:'Deal 7 damage and draw 1 card.'},
   joltikCharge:{...joltikCard,name:'Charge',kind:'Skill',cost:0,temp:2,text:'Gain 2 Strength this turn.'},
   joltikThunderFang:{...joltikCard,name:'Thunder Fang',kind:'Attack',cost:1,damage:8,weak:1,text:'Deal 8 damage and apply 1 Weak.'},
-  joltikPinMissile:{...joltikCard,name:'Pin Missile',kind:'Attack',cost:1,damage:3,hits:2,text:'Deal 3 damage twice.'},
-  joltikStringShot:{...joltikCard,name:'String Shot',kind:'Skill',cost:1,weak:2,text:'Apply 2 Weak to the target.'},
+  joltikPinMissile:{...joltikCard,type:'Grass',name:'Pin Missile',kind:'Attack',cost:1,damage:3,hits:2,text:'Deal 3 damage twice.'},
+  joltikStringShot:{...joltikCard,type:'Grass',name:'String Shot',kind:'Skill',cost:1,weak:2,text:'Apply 2 Weak to the target.'},
   joltikAgility:{...joltikCard,name:'Agility',kind:'Skill',cost:0,dodge:1,exhaust:true,text:'Gain 1 Dodge to negate the next attack hit. Exhaust.'},
   joltikChargeBeam:{...joltikCard,name:'Charge Beam',kind:'Attack',cost:1,damage:6,temp:2,draftPts:2,maxCopies:1,text:'Deal 6 damage. Gain 2 Strength this turn.'},
   joltikElectroBall:{...joltikCard,name:'Electro Ball',kind:'Attack',cost:2,damage:13,draw:1,draftPts:2,maxCopies:1,text:'Deal 13 damage. Draw 1 card.'},
@@ -1801,8 +1849,8 @@ function evolvedMoveText(move){
     damage&&('Deal '+damage+' damage'+(hits===2?' twice':hits?' '+hits+' times':'')+
       (aoe?' to all enemies':'')+(pierce?' ignoring Damage Reduction':'')+
       (bonus?', or '+(damage+bonus)+condition:'')),
-    move.burn&&'Apply '+move.burn+' Burn'+(aoe?' to each survivor':''),
-    move.weak&&'Apply '+move.weak+' Weak'+(aoe?' to each survivor':''),
+    move.burn&&'Apply '+move.burn+' Burn'+(hits>1?' per connecting strike':aoe?' to each survivor':''),
+    move.weak&&'Apply '+move.weak+' Weak'+(hits>1?' per connecting strike':aoe?' to each survivor':''),
     move.burnWeak&&'Apply '+move.burnWeak+' Weak if the target has Burn',
     move.heal&&'Heal the caster for '+move.heal+' HP',
     move.reduction&&'Gain '+move.reduction+' Damage Reduction until your next turn',
@@ -1954,7 +2002,13 @@ function equipRelic(s,id,uid){
      !hasRelic(s,id)||relics[id]?.kind!=='Held')return false;
   const next=uid===undefined?null:s.party.find(mon=>mon.uid===uid&&living(mon));
   if(uid!==undefined&&!next)return false;
-  for(const mon of s.party)if(held(mon,id))delete mon.heldRelic;
+  const previous=s.party.find(mon=>held(mon,id));
+  if(previous===next)return true;
+  const displaced=next?.heldRelic;
+  if(previous){
+    if(next&&displaced&&living(previous))previous.heldRelic=displaced;
+    else delete previous.heldRelic;
+  }
   if(next)next.heldRelic=id;
   return true;
 }
@@ -2130,6 +2184,10 @@ function upgradeSave(save) {
   }
   s.caughtFamilies??=[...new Set([...s.party,...(s.combat?.captures??[])]
     .map(mon=>speciesFamily(mon.id)).filter(id=>!isStarterFamily(id)))];
+  if(['map','rest','mart','event','reward','relic','evolution','victory'].includes(s.phase)){
+    retireKnockedOut(s);
+    pruneUnavailableCards(s);
+  }
   if(s.version!==2&&s.version!==3)return s;
   for(const mon of s.party) mon.type=pokemon[mon.id].type;
   if(s.combat?.enemy){
@@ -2471,6 +2529,7 @@ function check(s){
     c.target=next>=0?next:c.enemies.findIndex(living);
   }
   if(c.target>=0) return;
+  retireKnockedOut(s);
   pruneUnavailableCards(s);
   s.gold+=battleGold(s);
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
@@ -2534,7 +2593,7 @@ function captureProblem(s,enemy){
   if(enemy.hp*divisor>enemy.maxHp)return 'Weaken the '+(enemy.alpha?'Alpha':'wild Pokémon')+' to '+(100/divisor)+'% HP or less';
   return '';
 }
-function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
+function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike){
   if(s.phase!=='combat') return false;
   const c=s.combat,id=c.hand[index],card=cards[id];
   if(!card||c.energy<card.cost) return false;
@@ -2603,7 +2662,11 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
       const raw=attackDamage(actor,moveDamage(card,actor,target)+(actor.alpha?2:0)+(compoundEyes?2:0))+(first&&actor.id==='pikachu'?2:0);
       let damage=0;
       const attack=Math.floor(typedDamage(target,raw,card.type)*(held(actor,'powerAnklet')?.75:1));
-      for(let hit=0;hit<(card.hits||1)&&living(target);hit++)damage+=resolveHit(target,attack+(lens&&hit===0?2:0),compoundEyes||card.pierce);
+      for(let hit=0;hit<(card.hits||1)&&living(target);hit++){
+        const strike=resolveStrike(s,target,attack+(lens&&hit===0?2:0),card,actor,compoundEyes||card.pierce);
+        damage+=strike.damage;
+        onStrike?.({...strike,strike:hit,target:c.enemies.indexOf(target)});
+      }
       if(damage>0&&card.type==='Water'&&target.id==='hooh')target.tookWaterDamage=true;
       totalDamage+=damage;
       if(!living(target))knockouts++;
@@ -2637,7 +2700,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
   for(const key of ['dodge','reduction','strength']) ally[key]+=card[key]||0;
   const affected=card.aoe?c.enemies.filter((target,index)=>living(target)&&
     (card.allLanes||inReach(s.party,s.party.indexOf(actor),c.enemies.length,index))):[enemy];
-  for(const target of affected)applyMoveDebuffs(s,target,card,actor);
+  if(!card.damage)for(const target of affected)applyMoveDebuffs(s,target,card,actor);
   if(eligibleForEviolite(ally)&&!['Item','Supporter'].includes(card.kind)&&(card.dodge||card.reduction)){
     ally.reduction+=3;
     activateRelic(s,'eviolite');
@@ -2679,6 +2742,17 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random){
   (card.exhaust?c.exhaust:c.discard).push(id);
   check(s);
   return true;
+}
+function resolveStrike(s,target,value,move,source,pierce){
+  const {hp:before,maxHp,weak,burn,dodge}=target;
+  const damage=resolveHit(target,value,pierce,s,move?.ignoreDodge);
+  const dodged=target.dodge<dodge;
+  // Single strikes keep their existing status rules. Multi-hit moves apply
+  // their effects once per connecting strike.
+  if(move&&((move.hits??1)===1||!dodged))applyMoveDebuffs(s,target,move,source);
+  const statuses={dodge:target.dodge,reduction:target.reduction,weak:target.weak,burn:target.burn,
+    strength:target.strength,tempStrength:target.tempStrength};
+  return {before,after:target.hp,maxHp,damage,dodged,statuses,weak:(target.weak??0)-(weak??0),burn:(target.burn??0)-(burn??0)};
 }
 function applyMoveDebuffs(s,target,card,source){
   if(!living(target))return;
@@ -2778,8 +2852,11 @@ function endTurn(s,onAttack,onSwap){
         for(const target of targets){
           const before=target.hp;
           let damage=0;
-          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++)damage+=resolveHit(target,typedDamage(target,value,move?.type??enemy.type),move?.pierce,s,move?.ignoreDodge);
-          if(move)applyMoveDebuffs(s,target,move);
+          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
+            const strike=resolveStrike(s,target,typedDamage(target,value,move?.type??enemy.type),move,undefined,move?.pierce);
+            damage+=strike.damage;
+            onAttack?.({...strike,enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(target),raidAction:enemy.step,strike:hit});
+          }
           if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
             const returned=takeDamage(enemy,5,true,s);
             runSummary(s).damage+=returned;
@@ -2788,7 +2865,6 @@ function endTurn(s,onAttack,onSwap){
             if(!living(enemy))shareExperience(s,target);
           }
           if(target.sashActive&&target.hp===1&&before>1)log(s,'Focus Sash: '+target.name+' hangs on at 1 HP.');
-          onAttack?.({enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(target),before,after:target.hp,damage,raidAction:splash?enemy.step:undefined});
           log(s,(enemy.label||enemy.name)+(action.move?' uses '+move.name+' for ':' deals ')+damage+' damage to '+target.name+'.');
         }
       }
@@ -2947,6 +3023,12 @@ function chooseNode(s,index,rng=Math.random){
     }
   }
 }
+function retireKnockedOut(s){
+  const fallen=s.party.filter(mon=>!living(mon));
+  if(!fallen.length)return;
+  s.party=s.party.filter(living);
+  for(const mon of fallen)log(s,mon.name+' left the party after being knocked out.');
+}
 function pruneUnavailableCards(s){
   const allies=s.party.filter(living);
   s.deck=s.deck.filter(id=>{
@@ -3081,6 +3163,7 @@ function collectCaptures(s){
   if(s.combat)s.combat.captures=[];
 }
 function advance(s){
+  retireKnockedOut(s);
   collectCaptures(s);
   pruneUnavailableCards(s);
   s.floor++;
@@ -3251,7 +3334,7 @@ function card(id,index=null,draftTile=false,action='inspect:'+id){
  return `<${tag} class="game-card tactile-card type-${c.type.toLowerCase()} ${['Signature','Alpha'].includes(c.kind)?'signature-card':''} ${reason?'unplayable':''} ${chosen?'tap-card-selected':''}" ${draftTile?'':attrs} data-affinity-type="${c.type}" ${reason?`title="${reason}"`:''}>
    <span class="cost" aria-label="${c.cost} Energy">${c.cost}</span><span class="type-seal" aria-label="${isItem?'Item':c.type}">${seal}</span>
    <span class="card-name">${c.name}</span>
-   <span class="card-art">${artwork}<span class="card-kind">${c.kind}</span></span>
+   <span class="card-art">${artwork}${isItem&&itemSpriteNames[id]?itemSprite(id):''}<span class="card-kind">${c.kind}</span></span>
    <span class="card-effect">${effect}</span>
    <span class="card-footer" title="${escapeDeckName(linkedLabel)}">${owner?`<img class="card-owner-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${owner.number}.png" alt="" loading="lazy" onerror="this.hidden=true">`:''}<span>${footer}${draftTile?' · '+c.draftPts+' pt':''}${reason?`<small>${reason}</small>`:''}</span></span>
  </${tag}>`;
@@ -3304,7 +3387,7 @@ function outcomeSound(){
   const cue={victory:'victory',reward:'victory',defeat:'defeat'}[state.phase];
   if(cue)playSound(cue);
 }
-function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Spire of Tacos main menu"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Relics">◆ <span>Relics</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
+function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Spire of Tacos main menu"><span class="brand-mark">◉</span><span>SPIRE <b>OF TACOS</b></span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
 const routeSymbols={
   wild:'<path d="m12 4 8 8-8 8-8-8z"/>',
   rest:'<path d="M12 5v14M5 12h14" stroke-width="3"/>',
@@ -3493,16 +3576,24 @@ function affinityBadge(kind,type,resistances){
     '" data-affinity-type="'+(type??'')+'" data-affinity-description="'+description+'" aria-label="'+label+
     '" aria-expanded="false">'+energySymbol(type)+'</button>';
 }
-const relicIcons={
-  leftovers:'🍎',quickClaw:'🐾',sootheBell:'🔔',wideLens:'🔍',eviolite:'💎',rockyHelmet:'⛑️',
-  expShare:'🏅',clearAmulet:'🧿',shellBell:'🐚',focusSash:'🎗️',lifeOrb:'🔴',choiceBand:'🥋',
-  choiceScarf:'🧣',laggingTail:'⚓',powerAnklet:'🪶'
+const itemSpriteNames={
+  leftovers:'leftovers',quickClaw:'quick-claw',sootheBell:'soothe-bell',wideLens:'wide-lens',
+  eviolite:'eviolite',rockyHelmet:'rocky-helmet',expShare:'exp-share',clearAmulet:'clear-amulet',
+  shellBell:'shell-bell',focusSash:'focus-sash',lifeOrb:'life-orb',choiceBand:'choice-band',
+  choiceScarf:'choice-scarf',laggingTail:'lagging-tail',powerAnklet:'power-anklet',
+  pokeBall:'poke-ball',potion:'potion',superPotion:'super-potion',smokeBall:'smoke-ball',xAttack:'x-attack',campSupplies:'berry-juice',
+  fireStone:'fire-stone',waterStone:'water-stone',thunderStone:'thunder-stone',leafStone:'leaf-stone',moonStone:'moon-stone',
+  sunStone:'sun-stone',shinyStone:'shiny-stone',duskStone:'dusk-stone',dawnStone:'dawn-stone',ironStone:'metal-coat'
 };
+function itemSprite(id){
+  return '<img class="item-sprite" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'+
+    itemSpriteNames[id]+'.png" onerror="this.hidden=true"><span class="item-sprite-fallback" aria-hidden="true">◆</span>';
+}
 function relicHudIcon(id,owner){
   const item=game.relics[id];
   const label=owner?owner+' holds '+item.name:item.name+' · Trainer Item';
   return '<button type="button" class="relic-hud-icon" data-relic-info="'+id+'" aria-label="'+escapeDeckName(label)+
-    '" aria-expanded="false"><span aria-hidden="true">'+relicIcons[id]+'</span></button>';
+    '" aria-expanded="false">'+itemSprite(id)+'</button>';
 }
 function trainerItemBar(outside=false){
   const items=(state.relics??[]).filter(id=>game.relics[id]?.kind==='Trainer');
@@ -3631,7 +3722,7 @@ function captureChoice(){
 }
 function relicTile(id,actions='',primaryAction=false){
   const relic=game.relics[id];
-  return `<article class="relic-card" data-rarity="${relic.rarity}"><div class="relic-icon" aria-hidden="true">${relicIcons[id]}</div>
+  return `<article class="relic-card" data-rarity="${relic.rarity}"><div class="relic-icon" aria-hidden="true">${itemSprite(id)}</div>
     <small>${relic.rarity} · ${relic.kind} Item</small><h3>${relic.name}</h3><p>${relic.text}</p>${primaryAction?`<div class="relic-cta">${actions}</div>`:actions}</article>`;
 }
 function relicReward(){
@@ -3641,23 +3732,71 @@ function relicReward(){
     ${state.legendaryReward?'<div class="legendary-reward-card">'+card(state.legendaryReward)+'</div>':''}
     <div class="relic-grid">${offer.ids.map(id=>relicTile(id,button('Take '+game.relics[id].name,'take-relic:'+id,'primary'),true)).join('')}</div></section>`;
 }
+let selectedBagItem;
 function relicInventory(){
   const canEquip=['map','rest','mart','event','reward','relic','evolution'].includes(state.phase);
-  const owned=state.relics??[];
-  const tiles=owned.map(id=>{
-    const item=game.relics[id];
-    if(!item)return '';
-    if(item.kind==='Trainer')return relicTile(id,'<b class="relic-owner">Active for the party</b>');
-    const holder=state.party.find(mon=>mon.heldRelic===id);
-    const options=canEquip?state.party.filter(game.living).filter(mon=>mon!==holder)
-      .map(mon=>button('Give to '+mon.name,'equip-relic:'+id+'~'+mon.uid)).join('')+
-      (holder?button('Unequip','equip-relic:'+id,'text-button'):''):'';
-    return relicTile(id,'<b class="relic-owner">'+(holder?'Held by '+holder.name+(holder.ko?' · KO':''):'In bag')+
-      '</b><div class="relic-actions">'+options+'</div>');
+  const owned=(state.relics??[]).filter(id=>game.relics[id]);
+  const selected=owned.includes(selectedBagItem)?selectedBagItem:owned[0];
+  const selectedItem=game.relics[selected];
+  const heldItems=owned.filter(id=>game.relics[id].kind==='Held');
+  const trainerItems=owned.filter(id=>game.relics[id].kind==='Trainer');
+  const dragAttrs=id=>canEquip&&game.relics[id]?.kind==='Held'?'draggable="true" data-bag-drag="'+id+'"':'';
+  const party=state.party.filter(game.living).map(mon=>{
+    const uid=escapeDeckName(mon.uid);
+    const item=game.relics[mon.heldRelic];
+    return `<article class="bag-member" data-bag-drop="${uid}">
+      <div class="bag-member-summary">${art(mon.number)}<div><b>${mon.name}</b><small>${mon.hp}/${mon.maxHp} HP</small></div></div>
+      <div class="bag-member-item">${item?`<button type="button" data-action="bag-select:${mon.heldRelic}" ${dragAttrs(mon.heldRelic)}>${itemSprite(mon.heldRelic)}${item.name}</button>`:'<span>No held item</span>'}
+      ${canEquip&&selectedItem?.kind==='Held'&&mon.heldRelic!==selected?button('Equip','equip-relic:'+selected+'~'+uid):''}</div></article>`;
   }).join('');
-  return '<h2>Relics</h2><p>'+(canEquip?'Assign one Held Item per Pokémon. Giving an item replaces its current Held Item.':'Held Items can be reassigned between battles.')+
-    '</p>'+(tiles?'<div class="relic-grid">'+tiles+'</div>':'<p>No relics collected yet.</p>');
+  const list=ids=>ids.map(id=>{
+    const item=game.relics[id];
+    const holder=state.party.find(mon=>game.living(mon)&&mon.heldRelic===id);
+    return `<button type="button" class="bag-item" data-action="bag-select:${id}" aria-pressed="${selected===id}" ${dragAttrs(id)}>
+      ${itemSprite(id)}<span><b>${item.name}</b><small>${item.rarity} · ${holder?'Held by '+holder.name:item.kind==='Trainer'?'Active for party':'In Bag'}</small></span></button>`;
+  }).join('');
+  return `<section class="bag-view"><h2>Bag</h2><div class="bag-layout">
+    <section class="bag-party"><h3>Party</h3>${party||'<p>No Pokémon in your party.</p>'}</section>
+    <section class="bag-stock"><h3>Items <small>${owned.length}</small></h3>
+      ${owned.length?`<div class="bag-item-list">${heldItems.length?'<h4>Held items</h4>'+list(heldItems):''}${trainerItems.length?'<h4>Trainer items</h4>'+list(trainerItems):''}</div>`:'<p>No items collected yet.</p>'}
+    </section>
+    ${selectedItem?`<section class="bag-detail"><div>${itemSprite(selected)}<h3>${selectedItem.name}</h3></div>
+      <p>${selectedItem.text}</p>${canEquip&&state.party.some(mon=>game.living(mon)&&mon.heldRelic===selected)?
+      button('Return to Bag','equip-relic:'+selected,'text-button'):''}</section>`:''}
+    ${canEquip&&heldItems.length?'<div class="bag-return" data-bag-drop="">Drop here to return a held item to the Bag.</div>':
+      heldItems.length?'<p class="bag-hint">Held items can be moved between battles.</p>':''}
+  </div></section>`;
 }
+let draggedBagItem;
+$.addEventListener('dragstart',event=>{
+  const item=event.target.closest('[data-bag-drag]');
+  if(!item||overlay!=='relics')return;
+  draggedBagItem=item.dataset.bagDrag;
+  event.dataTransfer.setData('text/plain',draggedBagItem);
+  event.dataTransfer.effectAllowed='move';
+});
+$.addEventListener('dragover',event=>{
+  if(!draggedBagItem||overlay!=='relics')return;
+  const target=event.target.closest('[data-bag-drop]');
+  if(!target)return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect='move';
+  $.querySelector('.bag-drop-active')?.classList.remove('bag-drop-active');
+  target.classList.add('bag-drop-active');
+});
+$.addEventListener('drop',event=>{
+  const target=event.target.closest('[data-bag-drop]');
+  if(!draggedBagItem||!target||overlay!=='relics')return;
+  event.preventDefault();
+  const id=draggedBagItem;
+  draggedBagItem=undefined;
+  target.classList.remove('bag-drop-active');
+  if(game.equipRelic(state,id,target.dataset.bagDrop||undefined)){selectedBagItem=id;render();}
+});
+$.addEventListener('dragend',()=>{
+  draggedBagItem=undefined;
+  $.querySelector('.bag-drop-active')?.classList.remove('bag-drop-active');
+});
 function martRelicStock(){
   return game.stockRelics(state).map(id=>{
     const relic=game.relics[id],price=game.relicPrices[relic.rarity];
@@ -3699,7 +3838,7 @@ function stoneStock(){
     const sold=state.martSold?.includes(stone.id);
     const eligible=game.evolutionCandidates(state,stone.type);
     const reason=sold?'Sold':!eligible.length?'No eligible '+stone.type+' partner':state.gold<stone.price?'Need '+stone.price+' Gold':'Buy · '+stone.price+' Gold';
-    return '<article class="mart-item evolution-stone" data-affinity-type="'+stone.type+'"><span class="stone-gem">'+energySymbol(stone.type)+'</span><h3>'+stone.name+'</h3><p>'+stone.type+' · '+stone.price+' Gold</p><p>Evolve 1 unevolved '+stone.type+' teammate</p>'+button(reason,'stone-buy:'+stone.id,'primary',Boolean(sold||!eligible.length||state.gold<stone.price))+'</article>';
+    return '<article class="mart-item evolution-stone" data-affinity-type="'+stone.type+'"><span class="stone-gem">'+itemSprite(stone.id)+'</span><h3>'+stone.name+'</h3><p>'+stone.type+' · '+stone.price+' Gold</p><p>Evolve 1 unevolved '+stone.type+' teammate</p>'+button(reason,'stone-buy:'+stone.id,'primary',Boolean(sold||!eligible.length||state.gold<stone.price))+'</article>';
   }).join('');
 }
 function mart(){
@@ -3714,7 +3853,7 @@ function mart(){
       return `<article class="mart-item">${card(id,null,true)}
       ${button(sold?'Sold':short?'Costs '+price+' gold':'Buy · '+price+' gold','mart-buy:'+id,'primary',sold||short)}</article>`;
     }).join('')}</div>
-    ${game.stockRelics(state).length?'<h2>Relics</h2><div class="relic-grid">'+martRelicStock()+'</div>':''}
+    ${game.stockRelics(state).length?'<h2>Held and Trainer Items</h2><div class="relic-grid">'+martRelicStock()+'</div>':''}
     <h2>Evolution Stones</h2><div class="mart-stock">${stoneStock()}</div>
     <div class="option-buttons">${button('Leave Poké Mart','mart-leave')}</div>
   </section>`;
@@ -3768,7 +3907,7 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Use Relics to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Normal wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less. Deep Caverns Alphas are eligible at 50% HP or less. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>Normal wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less. Deep Caverns Alphas are eligible at 50% HP or less. If the Pokémon breaks free, that Poké Ball is removed from your deck for the rest of the run.</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -3806,6 +3945,7 @@ $.addEventListener('click',e=>{
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='relic-event')game.resolveRelicEvent(state,arg==='take');
+else if(action==='bag-select'&&overlay==='relics')selectedBagItem=arg;
 else if(action==='equip-relic')game.equipRelic(state,...arg.split('~'));
 else if(action==='stone-buy'&&state.phase==='mart'){
   const stone=game.stockEvolutionStones(state).find(item=>item.id===arg);
@@ -3843,6 +3983,24 @@ function showOpponentKnockouts(opponents){
 function saveCombatOutcome(){
   try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{}
 }
+function strikeGroups(strikes,key){
+  const groups=new Map();
+  for(const strike of strikes){
+    const id=key(strike);
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(strike);
+  }
+  return groups.values();
+}
+function showStrike(unit,strike){
+  updateBattleHp(unit,strike.after,strike.maxHp);
+  const status=unit.querySelector('.unit-status');
+  if(status)status.innerHTML=unitStatuses(strike.statuses);
+  const label=strike.damage?'-'+strike.damage+' HP':strike.dodged?'Dodged':'No damage';
+  const effects=[strike.weak>0?'+'+strike.weak+' Weak':'',strike.burn>0?'+'+strike.burn+' Burn':''].filter(Boolean);
+  battleEffect(unit,[label,...effects].join(' · '),strike.damage?'damage':'status');
+  unit.classList.add('attack-impact');
+}
 async function animateEnemyTurn(){
   if(state.phase!=='combat'||resolvingTurn)return;
   resolvingTurn=true;
@@ -3857,37 +4015,31 @@ async function animateEnemyTurn(){
     const battle=$.querySelector('.battle');
     battle?.setAttribute('aria-busy','true');
     battle?.querySelector('[data-action="end"]')?.setAttribute('disabled','');
-    const groups=[];
-    for(const hit of attacks){
-      const prior=groups.at(-1);
-      if(hit.raidAction!==undefined&&prior?.[0].raidAction===hit.raidAction&&prior[0].enemy===hit.enemy)prior.push(hit);
-      else groups.push([hit]);
-    }
+    const groups=strikeGroups(attacks,hit=>hit.enemy+':'+hit.raidAction+':'+hit.strike);
     for(const group of groups){
       const attacker=combatant('target',group[0].enemy);
       const targets=group.map(hit=>({hit,ally:combatant('switch',hit.ally)})).filter(entry=>entry.ally);
       if(!targets.length)continue;
+      const repeated=group[0].strike>0||attacks.some(hit=>hit.enemy===group[0].enemy&&hit.raidAction===group[0].raidAction&&hit.strike>0);
       if(!reduced){
         attacker?.classList.add('attack-windup');
-        await wait(430);
+        await wait(repeated?320:430);
       }
       let reset=false;
       for(const {hit,ally} of targets){
         const label=ally.querySelector('.health-label b');
         if(Number(label.firstChild.nodeValue)!==hit.before){
-          updateBattleHp(ally,hit.before,state.party[hit.ally].maxHp);
+          updateBattleHp(ally,hit.before,hit.maxHp);
           reset=true;
         }
       }
       if(reset&&!reduced)await wait(170);
       playSound(group.some(hit=>hit.damage)?'hit':'status');
       for(const {hit,ally} of targets){
-        updateBattleHp(ally,hit.after,state.party[hit.ally].maxHp);
-        battleEffect(ally,hit.damage?'-'+hit.damage+' HP':'No damage',hit.damage?'damage':'status');
-        ally.classList.add('attack-impact');
+        showStrike(ally,hit);
         if(hit.after===0){ally.classList.add('hit-ko');playSound('ko');}
       }
-      await wait(reduced?460:850);
+      await wait(repeated?(reduced?230:410):reduced?460:850);
       for(const {ally} of targets)ally.classList.remove('attack-impact');
       attacker?.classList.remove('attack-windup');
     }
@@ -4116,13 +4268,50 @@ function chooseActor(slot){
   const {card,drop}=pendingCast;
   if(drop.ally!==undefined||!game.hasAllyEffect(card)||state.party.filter(game.living).length===1)finishCast(drop.ally);
 }
+async function animatePlayerStrikes(actor,strikes,combat){
+  resolvingTurn=true;
+  try{
+    saveCombatOutcome();
+    clearCardPreview();
+    $.querySelector('.battle')?.setAttribute('aria-busy','true');
+    const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const attacker=combatant('switch',actor);
+    for(const group of strikeGroups(strikes,hit=>hit.strike)){
+      if(!reduced){
+        attacker?.classList.add('ally-action');
+        await wait(170);
+      }
+      playSound(group.some(hit=>hit.damage)?'hit':'status');
+      const targets=[];
+      for(const hit of group){
+        const unit=combatant('target',hit.target);
+        if(!unit)continue;
+        targets.push(unit);
+        showStrike(unit,hit);
+      }
+      await wait(reduced?230:280);
+      for(const unit of targets)unit.classList.remove('attack-impact');
+      attacker?.classList.remove('ally-action');
+    }
+    if(strikes.some(hit=>hit.after===0)){
+      showOpponentKnockouts(combat.enemies);
+      await wait(state.phase==='combat'?650:1000);
+    }
+  }finally{
+    outcomeSound();
+    resolvingTurn=false;
+    render();
+  }
+}
 function finishCast(recipient){
   const {index,actor,card,drop}=pendingCast;
   const before=state.combat.enemies.map(mon=>mon.hp);
-  const allyBefore=state.party.map(mon=>mon.hp);
+  const allies=[...state.party];
+  const allyBefore=allies.map(mon=>mon.hp);
   const enemyStatus=state.combat.enemies.map(mon=>({burn:mon.burn,weak:mon.weak}));
   const allyStatus=state.party.map(mon=>({strength:mon.strength,dodge:mon.dodge,reduction:mon.reduction}));
-  const played=game.play(state,index,actor,recipient,drop.enemy);
+  const strikes=[];
+  const played=game.play(state,index,actor,recipient,drop.enemy,undefined,hit=>strikes.push(hit));
   const knockedOut=played&&state.combat.enemies.some((mon,i)=>before[i]>0&&mon.hp===0);
   if(played){
     playSound('card');
@@ -4143,7 +4332,7 @@ function finishCast(recipient){
           battleEffect(unit,mon.burn>enemyStatus[i].burn?'Burn':'Weak','status');
         }
       });
-      state.party.forEach((mon,i)=>{
+      allies.forEach((mon,i)=>{
         const unit=combatant('switch',i), change=mon.hp-allyBefore[i];
         if(change>0){healed=true;battleEffect(unit,'+'+change+' HP','heal');}
         else if(change<0){hit=true;battleEffect(unit,change+' HP');}
@@ -4156,7 +4345,9 @@ function finishCast(recipient){
       else if(healed)playSound('heal');
       else if(status)playSound('status');
     };
-    if(knockedOut){
+    if(card.hits>1&&strikes.length){
+      void animatePlayerStrikes(actor,strikes,combat);
+    }else if(knockedOut){
       resolvingTurn=true;
       saveCombatOutcome();
       clearCardPreview();
