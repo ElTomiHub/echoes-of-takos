@@ -159,6 +159,13 @@ Lava Surge (2 Energy, Fire) · Deal 13 damage. Apply 2 Burn.","","",""
 Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.","Volcanic Eruption (2 Energy, Fire) · Deal 12 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.","Magnitude (1 Energy, Fight) · Deal 6 damage to all enemies. Reaches all lanes.
 Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.
 Volcanic Eruption (2 Energy, Fire) · Deal 12 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.","","",""
+"Trapinch","trapinch","328","Fight","56","Grass","","Starter","","","Vibrava","Arena Trap","Attack hits deal 2 extra damage against enemies that already have Weak, before Weakness and Resistance.","","Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
+Bite (1 Energy, Dark) · Deal 7 damage. If the target already has Weak, draw 1 card.
+Sand Attack (1 Energy, Fight) · Apply 2 Weak to the target. Gain 1 Strength this turn.
+Burrow (1 Energy, Fight) · Gain 2 Damage Reduction until your next turn. Gain 1 Strength this turn.
+Dig (1 Energy, Fight) · Gain 1 Dodge. Gain 2 Strength at the start of your next turn. Exhaust.","Pitfall Slam (2 Energy, Fight) · Deal 14 damage. Apply 2 Weak.","","","",""
+"Vibrava","vibrava","329","Fight","80","Grass","","Starter evolution","","Trapinch","","Arena Trap","Attack hits deal 2 extra damage against enemies that already have Weak, before Weakness and Resistance.","Trapinch","Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
+Dragon Pulse (1 Energy, Dragon) · Deal 10 damage. Ignore Damage Reduction.","Earth Power (2 Energy, Fight) · Deal 16 damage. Apply 2 Weak to all living enemies.","","","",""
 "Bagon","bagon","371","Dragon","55","Dragon","","Catchable wild / Alpha","The Wilds","","Shelgon","","","","Headbutt (1 Energy, Incolor) · Deal 9 damage.
 Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 14 damage.","Headbutt (1 Energy, Incolor) · Deal 9 damage.
 Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","","",""

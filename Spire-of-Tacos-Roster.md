@@ -1,6 +1,6 @@
 # Echoes of Takos roster
 
-71 Pokémon from the current game, including 6 Legendary raid bosses. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Each Pokémon may have one resistance. Weakness takes priority if both match. A matching move and user type adds 25% attack damage per hit (STAB). The type multipliers combine before Damage Reduction.
+73 Pokémon from the current game, including 6 Legendary raid bosses. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Each Pokémon may have one resistance. Weakness takes priority if both match. A matching move and user type adds 25% attack damage per hit (STAB). The type multipliers combine before Damage Reduction.
 
 [Download the roster as CSV](Echoes-of-Takos-Roster.csv)
 
@@ -12,6 +12,7 @@
 | Joltik | 595 | Thunder | 48 | Fight | — | Starter | — | Compound Eyes (Grass) | Electro Web |
 | Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
 | Zorua | 570 | Dark | 48 | Fight | Psychic | Starter | — | Illusion | Illusory Strike |
+| Trapinch | 328 | Fight | 56 | Grass | — | Starter | — | Arena Trap | Pitfall Slam |
 | Slugma | 218 | Fire | 42 | Water | — | Catchable wild / Alpha | — | — | Magma Storm |
 | Houndour | 228 | Fire | 48 | Water | — | Catchable wild / Alpha | — | — | Dark Flame |
 | Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
@@ -45,6 +46,7 @@
 | Arcanine | 59 | Fire | 92 | Water | — | Starter evolution | Growlithe | Warm heart (retained from Growlithe) | Flare Blitz |
 | Galvantula | 596 | Thunder | 68 | Fight | — | Starter evolution | Joltik | Compound Eyes (Grass, retained from Joltik) | Sticky Web |
 | Zoroark | 571 | Dark | 70 | Fight | Psychic | Starter evolution | Zorua | Illusion (retained from Zorua) | Night Daze |
+| Vibrava | 329 | Fight | 80 | Grass | — | Starter evolution | Trapinch | Arena Trap (retained from Trapinch) | Earth Power |
 | Prinplup | 394 | Water | 82 | Thunder | — | Starter evolution | Piplup | Defiant Pride (retained from Piplup) | Brine |
 | Magcargo | 219 | Fire | 62 | Water | — | Catchable wild / Alpha | Slugma | — | Eruption |
 | Houndoom | 229 | Fire | 68 | Water | — | Catchable wild / Alpha | Houndour | — | Inferno Crunch |
@@ -74,7 +76,7 @@
 | Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
 | Ursaring | 217 | Incolor | 86 | Fight | — | Catchable wild / Alpha | Teddiursa | — | Thrash |
 
-Growlithe, Joltik, Piplup, and Zorua are selectable. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
+Growlithe, Joltik, Piplup, Zorua, and Trapinch are selectable. Trapinch’s opening deck uses only its own moves. Its line evolves through a Sun Stone or an evolution milestone. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
 ## Legendary raid bosses
 
@@ -710,6 +712,27 @@ Evolves into **Zoroark**.
 - Pursuit (1 Energy, Dark) · Deal 8 damage.
 - Night Slash (1 Energy, Dark) · Deal 10 damage.
 - **Signature** · Night Daze (1 Energy, Dark) · Deal 10 damage. If you have no Dodge, gain 1 Dodge.
+
+### Trapinch
+
+Evolves into **Vibrava** with a Sun Stone or at an evolution milestone.
+
+**Arena Trap** · Attack hits deal 2 extra damage against enemies that already have Weak, before Weakness and Resistance.
+
+- Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
+- Bite (1 Energy, Dark) · Deal 7 damage. If the target already has Weak, draw 1 card.
+- Sand Attack (1 Energy, Fight) · Apply 2 Weak to the target. Gain 1 Strength this turn.
+- Burrow (1 Energy, Fight) · Gain 2 Damage Reduction until your next turn. Gain 1 Strength this turn.
+- Dig (1 Energy, Fight) · Gain 1 Dodge. Gain 2 Strength at the start of your next turn. Exhaust.
+- **Signature** · Pitfall Slam (2 Energy, Fight) · Deal 14 damage. Apply 2 Weak.
+
+### Vibrava
+
+**Arena Trap** (retained from Trapinch) · Attack hits deal 2 extra damage against enemies that already have Weak, before Weakness and Resistance.
+
+- Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
+- Dragon Pulse (1 Energy, Dragon) · Deal 10 damage. Ignore Damage Reduction.
+- **Signature** · Earth Power (2 Energy, Fight) · Deal 16 damage. Apply 2 Weak to all living enemies.
 
 ### Foongus
 

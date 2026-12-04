@@ -310,6 +310,168 @@ function relicBattle(game,id,starter='growlithe'){
   return {run,enemy,holder:run.party[0]};
 }
 
+test('Trapinch opens with its own ten cards and is excluded from wild and Alpha pools', () => {
+  const {game,cards,pokemon,click,mainMenu}=loadGame();
+  click('builder');
+  assert.match(mainMenu(),/data-action="starter-select:trapinch"/);
+  click('starter-select:trapinch');
+  assert.match(mainMenu(),/Arena Trap/);
+  assert.match(mainMenu(),/Vibrava/);
+  const deck=game.getDefaultStarterDeck('trapinch');
+  assert.equal(deck.length,10);
+  assert.equal(game.getStarterDeckPoints(deck),12);
+  assert.equal(deck.filter(id=>id==='trapinchBurrow').length,2);
+  assert.equal(Object.keys(cards).filter(id=>game.starterCardAllowed(id,'trapinch')).length,6);
+  assert.ok(deck.every(id=>cards[id].owner==='trapinch'));
+  assert.equal(pokemon.trapinch.weakness,'Grass');
+  assert.equal(pokemon.vibrava.weakness,'Grass');
+  assert.equal(pokemon.trapinch.resistance,null);
+  assert.equal(pokemon.vibrava.resistance,null);
+  for(const floor of [1,7,18,23,31,44]){
+    for(const roll of [0,.25,.5,.75,.99]){
+      for(const node of ['wild','elite']){
+        const run=game.start('growlithe');
+        run.floor=floor-1;
+        game.beginBattle(run,node,()=>roll);
+        assert.ok(run.combat.enemies.every(mon=>!['trapinch','vibrava'].includes(mon.id)));
+      }
+    }
+  }
+});
+
+test('Arena Trap boosts a weakened target before STAB and type modifiers, and Dark Bite draws conditionally', () => {
+  const {game,run,target,play}=itemFixture([],undefined,'trapinch');
+  target.weakness='Fight';
+  run.combat.hand=[];
+  assert.ok(play('trapinchSandTomb'));
+  assert.equal(target.hp,189);
+  assert.equal(target.weak,1);
+  assert.ok(play('trapinchSandTomb'));
+  assert.equal(target.hp,174);
+  run.combat.draw=['trapinchSandAttack','trapinchDig'];
+  assert.ok(play('trapinchBite'));
+  assert.equal(target.hp,165);
+  assert.equal(run.combat.hand.length,1);
+  target.weak=0;
+  run.combat.energy=1;
+  assert.ok(play('trapinchBite'));
+  assert.equal(target.hp,158);
+  assert.equal(run.combat.hand.length,1);
+  assert.equal(game.cardActor(run,{owner:'trapinch',type:'Dark',kind:'Attack'}),run.party[0]);
+});
+
+test('Dig exhausts and grants its delayed Strength once after reloading', () => {
+  const {game,run,target,actor,play}=itemFixture([],undefined,'trapinch');
+  target.pattern=[{kind:'reduction',value:1}];
+  assert.ok(play('trapinchDig'));
+  assert.equal(actor.dodge,1);
+  assert.equal(actor.strength,0);
+  assert.ok(run.combat.exhaust.includes('trapinchDig'));
+  const reloaded=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  game.endTurn(reloaded);
+  assert.equal(reloaded.party[0].strength,2);
+  game.endTurn(reloaded);
+  assert.equal(reloaded.party[0].strength,2);
+});
+
+test('A Sun Stone keeps Trapinch’s linked cards and gives Vibrava both evolved moves', () => {
+  const {game,cards}=loadGame();
+  const run=game.start('trapinch');
+  const [mon]=run.party;
+  const {uid}=mon;
+  mon.hp=40;
+  run.phase='mart';
+  run.martStones=['sunStone'];
+  run.gold=145;
+  assert.ok(game.buyEvolutionStone(run,'sunStone'));
+  assert.equal(run.gold,0);
+  assert.equal(mon.hp,64);
+  assert.equal(mon.maxHp,80);
+  assert.equal(mon.ability,'Arena Trap');
+  assert.equal(mon.uid,uid);
+  assert.equal(mon.speciesId,'vibrava');
+  assert.ok(run.deck.includes('trapinchBite~'+uid));
+  assert.ok(!run.deck.some(id=>id.startsWith('pitfallSlam')));
+  game.beginBattle(run,'wild',()=>0);
+  const target=run.combat.enemies[0];
+  const allyOfTarget={...target,hp:100,maxHp:100};
+  Object.assign(target,{hp:100,maxHp:100,reduction:0,weak:0,weakness:null,id:'trialTarget'});
+  run.combat.enemies.push(allyOfTarget);
+  run.combat.hand=['vibravaSignature~'+uid,'vibravaMove~'+uid];
+  assert.equal(game.cardActor(run,cards['vibravaSignature~'+uid]),mon);
+  assert.ok(game.play(run,0,0,undefined,0));
+  assert.equal(target.hp,80);
+  assert.equal(target.weak,2);
+  assert.equal(allyOfTarget.hp,100);
+  assert.equal(allyOfTarget.weak,2);
+  target.reduction=99;
+  assert.ok(game.play(run,0,0,undefined,0));
+  assert.equal(target.hp,68);
+  const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.equal(saved.party[0].ability,'Arena Trap');
+  assert.equal(saved.party[0].uid,uid);
+});
+
+test('The first Act Boss milestone can evolve Trapinch', () => {
+  const {game}=loadGame();
+  const run=game.start('trapinch');
+  run.floor=12;
+  game.chooseNode(run,0,()=>0);
+  assert.equal(run.phase,'combat');
+  run.combat.enemies[0].hp=1;
+  run.combat.hand=['trapinchSandTomb'];
+  assert.ok(game.play(run,0));
+  assert.equal(run.phase,'evolution');
+  assert.ok(game.resolveMilestoneEvolution(run,run.party[0].uid));
+  assert.equal(run.party[0].id,'vibrava');
+});
+
+test('Incoming damage and status previews use real strikes and leave the live run alone', () => {
+  const {game,cards,setState,html}=loadGame('#/run');
+  const {run,enemy,holder}=relicBattle(game);
+  const move=Object.keys(cards).find(id=>cards[id].name==='Cross Poison');
+  enemy.pattern=[{kind:'move',move}];
+  holder.dodge=1;
+  holder.reduction=1;
+  const before=JSON.stringify(run);
+  const forecast=game.forecastEnemyTurn(run);
+  assert.equal(JSON.stringify(run),before);
+  assert.equal(forecast.links.length,1);
+  assert.equal(forecast.links[0].ally,0);
+  assert.ok(forecast.links[0].attack);
+  assert.equal(forecast.party[0].statuses.weak,1);
+  const resolved=JSON.parse(before);
+  game.endTurn(resolved);
+  assert.equal(forecast.party[0].loss,holder.hp-resolved.party[0].hp);
+  setState(run);
+  assert.match(html(),/data-intent-enemy="0" data-intent-ally="0"/);
+  assert.match(html(),/class="hp-preview hp-loss enemy-forecast"/);
+  assert.match(html(),/class="unit-status-chip status-dodge"/);
+  assert.match(html(),/class="pending-status-chip status-weak" title="Incoming: \+1 Weak"/);
+});
+
+test('Forecast assigns status-only intents, enemy buffs, and retargeting after a knockout', () => {
+  const {game}=loadGame();
+  const {run,enemy,holder}=relicBattle(game);
+  const second={...enemy,target:0};
+  run.combat.enemies.push(second);
+  run.party.push({...game.makeMon('piplup'),burn:0,weak:0,strength:0,dodge:0,reduction:0});
+  holder.hp=1;
+  let forecast=game.forecastEnemyTurn(run);
+  assert.deepEqual(Array.from(forecast.links,link=>[link.enemy,link.ally]),[[0,0],[1,1]]);
+  assert.equal(forecast.party[0].loss,1);
+  assert.ok(forecast.party[1].loss>0);
+  enemy.pattern=[{kind:'weak',value:2}];
+  second.pattern=[{kind:'reduction',value:3}];
+  forecast=game.forecastEnemyTurn(run);
+  assert.equal(forecast.links.length,1);
+  assert.equal(forecast.links[0].attack,false);
+  assert.equal(forecast.party[0].loss,0);
+  assert.equal(forecast.party[0].statuses.weak,2);
+  assert.equal(forecast.enemies[1].statuses.reduction,3);
+  assert.equal(run.party[0].weak,0);
+});
+
 test('starter relic is saved and held gear transfers between living allies outside combat', () => {
   const {game}=loadGame();
   let run=game.start();
@@ -546,11 +708,16 @@ test('Moltres hits all three lanes, follows with a second action and awakens onc
   run.floor=12;
   game.chooseNode(run,0,()=>0);
   const bird=run.combat.enemies[0], attacks=[];
+  const forecast=game.forecastEnemyTurn(run);
+  const hpBefore=run.party.map(mon=>mon.hp);
+  assert.equal(forecast.links.length,3);
+  assert.ok(forecast.party.every(mon=>mon.statuses.burn===1));
   game.endTurn(run,attack=>attacks.push(attack));
   assert.equal(attacks.length,4);
   assert.equal(new Set(attacks.slice(0,3).map(hit=>hit.ally)).size,3);
   assert.equal(bird.step,2);
   assert.ok(run.party.every(mon=>mon.burn===1));
+  run.party.forEach((mon,i)=>assert.equal(forecast.party[i].loss,hpBefore[i]-mon.hp));
   bird.hp=94;bird.burn=4;bird.weak=2;
   run.combat.hand=['growlitheTackle'];
   const before=run.party[0].burn;
