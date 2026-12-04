@@ -1284,6 +1284,11 @@ header .brand .brand-mark{
 .card-target-arrow .aim-line{stroke:var(--aim-color);stroke-width:var(--aim-stroke)}
 .card-target-arrow[data-matchup="resistance"] .aim-line{stroke-dasharray:5 5}
 .card-target-arrow .aim-tip{fill:var(--aim-color);stroke:#101828;stroke-width:1;stroke-linejoin:round}
+.aim-callout{display:none}
+.card-target-arrow[data-matchup="weakness"] .aim-callout{display:block}
+.aim-callout .aim-ribbon{fill:#5d293e;stroke:#ffd289;stroke-width:1.4;stroke-linejoin:round}
+.aim-callout text{fill:#fff3d6;font:900 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.25px}
+.aim-callout .aim-spark{fill:#ffe59b;stroke:#4b2738;stroke-width:.8;stroke-linejoin:round}
 .combatant[data-aim-matchup] .unit-plate{outline:2px solid var(--aim-color)}
 .combatant[data-aim-matchup] .hp-loss:not(.enemy-forecast){background:repeating-linear-gradient(115deg,var(--aim-color) 0 3px,#f1766a 3px 6px)}
 .aim-hp{margin-inline-start:3px;color:var(--aim-color);font-size:.86em;font-weight:850}
@@ -4648,7 +4653,13 @@ function enemyIntentLines(links){
 function cardTargetArrow(){
   return `<svg class="card-target-arrow" aria-hidden="true" hidden><defs>
     <marker id="card-aim-tip" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 16 16" markerWidth="14" markerHeight="14" refX="13" refY="8"><path class="aim-tip" d="M2 1L14 8 2 15 5 8Z"/></marker>
-  </defs><path class="aim-shadow"/><path class="aim-line" marker-end="url(#card-aim-tip)"/></svg>`;
+  </defs><path class="aim-shadow"/><path class="aim-line" marker-end="url(#card-aim-tip)"/>
+    <g class="aim-callout">
+      <path class="aim-ribbon" d="M-53 0-47-12H47L53 0 47 12H-47Z"/>
+      <path class="aim-spark" d="M-56-20l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM59 3l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/>
+      <text x="0" y="4" text-anchor="middle">Super effective!</text>
+    </g>
+  </svg>`;
 }
 const battleLogOpenTurns=new Map();
 let loggedCombat;
@@ -5060,21 +5071,36 @@ function layoutEnemyIntentLines(){
 let cardAim=null;
 function layoutCardTargetArrow(){
   if(!cardAim)return;
-  const {canvas,card,plate}=cardAim;
+  const {canvas,attacker,defender}=cardAim;
   const field=canvas.getBoundingClientRect();
-  const start=card.getBoundingClientRect();
-  const goal=plate.getBoundingClientRect();
-  const x1=start.left+start.width/2-field.left, y1=start.top-field.top;
-  const x2=goal.left+goal.width/2-field.left, y2=goal.bottom+3-field.top;
-  const bend=Math.max(28,Math.abs(y1-y2)*.48);
-  const curve=`M ${x1} ${y1} C ${x1} ${y1-bend} ${x2} ${y2+bend} ${x2} ${y2}`;
+  const start=attacker.getBoundingClientRect();
+  const goal=defender.getBoundingClientRect();
+  const startCenter=start.left+start.width/2;
+  const goalCenter=goal.left+goal.width/2;
+  const direction=Math.sign(goalCenter-startCenter)||1;
+  const startEdge=startCenter+direction*(start.width/2+2);
+  const goalEdge=goalCenter-direction*(goal.width/2+3);
+  const hasGap=direction*(goalEdge-startEdge)>=24;
+  const x1=(hasGap?startEdge:startCenter)-field.left;
+  const x2=(hasGap?goalEdge:goalCenter)-field.left;
+  const y1=start.bottom-Math.min(16,start.height*.3)-field.top;
+  const y2=goal.bottom-Math.min(16,goal.height*.3)-field.top;
+  const bend=Math.min(62,Math.max(32,Math.abs(x2-x1)*.22+Math.abs(y2-y1)*.14));
+  const curve=`M ${x1} ${y1} C ${x1+(x2-x1)*.28} ${y1-bend} ${x2-(x2-x1)*.28} ${y2-bend} ${x2} ${y2}`;
   for(const path of canvas.querySelectorAll('.aim-shadow,.aim-line'))path.setAttribute('d',curve);
+  if(canvas.dataset.matchup==='weakness'){
+    const x=Math.max(68,Math.min(field.width-68,(x1+x2)/2));
+    const y=Math.max(22,(y1+y2)/2-.75*bend);
+    canvas.querySelector('.aim-callout')?.setAttribute('transform',`translate(${x} ${y})`);
+  }
 }
-function showCardTargetArrow(card,index,matchup,damage){
+function showCardTargetArrow(actorSlot,index,matchup,damage){
+  const attacker=combatant('switch',actorSlot)?.querySelector('.unit-sprite');
   const target=combatant('target',index);
+  const defender=target?.querySelector('.unit-sprite');
   const plate=target?.querySelector('.unit-plate');
   const canvas=$.querySelector('.card-target-arrow');
-  if(!plate||!canvas)return;
+  if(!attacker||!defender||!plate||!canvas)return;
   target.dataset.aimMatchup=matchup;
   canvas.dataset.matchup=matchup;
   canvas.removeAttribute('hidden');
@@ -5085,14 +5111,13 @@ function showCardTargetArrow(card,index,matchup,damage){
     amount.setAttribute('aria-label',damage+' HP loss');
     plate.querySelector('.health-label').append(amount);
   }
-  cardAim={canvas,card,plate};
+  cardAim={canvas,attacker,defender};
   layoutCardTargetArrow();
 }
 globalThis.addEventListener?.('resize',()=>{
   layoutEnemyIntentLines();
   layoutCardTargetArrow();
 });
-$.addEventListener('scroll',layoutCardTargetArrow,true);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function showOpponentKnockouts(opponents){
   for(const [index,mon] of opponents.entries()){
@@ -5238,17 +5263,18 @@ function previewCard(element,drop,aim=false){
     panel.textContent=payment+' · '+reason+' · '+card.text;
     return;
   }
+  const actorSlot=state.party.indexOf(actor);
   const enemyIndex=drop?.enemy??state.combat.target;
   const enemy=state.combat.enemies[enemyIndex];
   if(card.capture){
     const issue=game.captureProblem(state,enemy);
     panel.textContent=payment+' · '+(issue||catchChanceLabel(enemy)+' · '+(enemy.label||enemy.name));
     combatant('target',enemyIndex)?.classList.add('effect-target');
-    if(aim&&!issue)showCardTargetArrow(element,enemyIndex,'neutral',0);
+    if(aim&&!issue)showCardTargetArrow(actorSlot,enemyIndex,'neutral',0);
     return;
   }
   const simulation=JSON.parse(JSON.stringify(state));
-  if(!game.play(simulation,index,state.party.indexOf(actor),drop?.ally,drop?.enemy)){
+  if(!game.play(simulation,index,actorSlot,drop?.ally,drop?.enemy)){
     panel.textContent=card.text;
     return;
   }
@@ -5279,7 +5305,7 @@ function previewCard(element,drop,aim=false){
   if(card.aoe||card.teamWeak)for(const [slot,opponent] of state.combat.enemies.entries()){
     if(slot===enemyIndex||!game.living(opponent))continue;
     const next=simulation.combat.enemies[slot];
-    const inRange=card.aoe&&(card.allLanes||game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,slot));
+    const inRange=card.aoe&&(card.allLanes||game.inReach(state.party,actorSlot,state.combat.enemies,slot));
     if(inRange||next.weak>opponent.weak)mark('target',slot,opponent,next.hp);
     if(card.damage&&inRange)changes.push(damagePreview(opponent,next));
     else if(next.weak>opponent.weak)changes.push(opponent.name+' +'+(next.weak-opponent.weak)+' Weak');
@@ -5305,7 +5331,7 @@ function previewCard(element,drop,aim=false){
       }
     }
   }
-  if(card.damage&&(actor.passiveId??actor.id)==='joltik'&&!state.combat.attackedBy.includes(state.party.indexOf(actor)))changes.push('Compound Eyes · +2 damage per hit, ignores Damage Reduction');
+  if(card.damage&&(actor.passiveId??actor.id)==='joltik'&&!state.combat.attackedBy.includes(actorSlot))changes.push('Compound Eyes · +2 damage per hit, ignores Damage Reduction');
   if(card.damage&&actor.ability==='Arena Trap'&&enemy.weak>0)changes.push('Arena Trap · +2 damage per hit before type modifiers');
   const stab=Boolean(card.damage&&matchesMoveType(actor,card.type));
   if(stab)changes.push('STAB ×1.25 (same type)');
@@ -5315,7 +5341,7 @@ function previewCard(element,drop,aim=false){
   if(card.exhaust)changes.push('Exhaust');
   if(aim){
     const damage=enemy.hp-predicted.hp;
-    showCardTargetArrow(element,enemyIndex,card.damage?modifier(enemy).style:'neutral',damage);
+    showCardTargetArrow(actorSlot,enemyIndex,card.damage?modifier(enemy).style:'neutral',damage);
     if(aiming){
       const effect=card.damage?damagePreview(enemy,predicted)+(stab?' · STAB ×1.25':''):changes.join(' · ')||card.text;
       panel.textContent=(actors.length>1?'With '+actor.name+' · ':'')+card.name+' · '+effect;

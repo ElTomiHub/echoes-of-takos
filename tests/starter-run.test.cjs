@@ -187,29 +187,34 @@ test('selecting a card switches the targeting guide while keeping the hand and c
   assert.doesNotMatch(html(), /class="command-dock choosing-target"/);
 });
 
-test('a selected card previews each hovered opponent with its own damage, aim style, and STAB', () => {
+test('a selected card aims from its linked Pokémon and calls out super-effective hits', () => {
   const nodes=new Map();
   const node=(left,top)=>{
     const attributes=new Map();
     return {
       attributes,dataset:{},style:{},children:[],classList:{add(){}},
       contains:()=>false, append(child){this.children.push(child);},
-      getBoundingClientRect:()=>({left,top,width:100,bottom:top+30}),
+      getBoundingClientRect:()=>({left,top,width:100,height:30,bottom:top+30}),
       setAttribute:(key,value)=>attributes.set(key,value), removeAttribute:key=>attributes.delete(key)
     };
   };
-  const arrow=node(0,0), path=node(), message=node(), selected=node(160,400);
+  const arrow=node(0,0), path=node(), badge=node(), message=node(), selected=node(160,400);
+  arrow.getBoundingClientRect=()=>({left:0,top:0,width:620,height:480});
   selected.dataset.preview='0';
   arrow.querySelectorAll=()=>[path];
+  arrow.querySelector=()=>badge;
   nodes.set('.card-target-arrow',arrow);
   nodes.set('.aim-message',message);
   nodes.set('[data-preview="0"]',selected);
+  nodes.set('.combatant[data-ally="0"]',{querySelector:()=>node(60,120)});
+  nodes.set('.combatant[data-ally="1"]',{querySelector:()=>node(70,220)});
   const createElement=()=>node();
-  const {game,cards,click,dispatch,setState}=loadGame('#/run',{
+  const {game,click,dispatch,setState,html}=loadGame('#/run',{
     root:{querySelector:selector=>nodes.get(selector)},createElement
   });
-  const run=game.start('growlithe');
-  run.floor=8;
+  const run=game.start('piplup');
+  run.party.push(game.makeMon('growlithe'));
+  run.floor=5;
   run.node='wild';
   game.beginBattle(run,'wild',()=>.1);
   run.combat.hand=['ember'];
@@ -217,13 +222,15 @@ test('a selected card previews each hovered opponent with its own damage, aim st
   const variants=[['Fire',null,'weakness',9],['Water','Fire','resistance',4],['Grass',null,'neutral',6]];
   setState(run);
   click('play:0');
-  for(const [index,[weakness,resistance,style,damage]] of variants.entries()){
+  assert.match(html(),/class="aim-callout"[\s\S]*?<text[^>]*>Super effective!<\/text>/);
+  for(const [i,[weakness,resistance,style,damage]] of variants.entries()){
+    const index=i%2;
     const mon=run.combat.enemies[index];
     Object.assign(mon,{id:'aim-test-'+index,name:'Opponent '+index,weakness,resistance});
     const unit=node(350,130+index*70), plate=node(350,140+index*70), label=node(), health=node();
     unit.dataset.action='target:'+index;
     unit.closest=selector=>selector==='.combatant.enemy'?unit:null;
-    unit.querySelector=selector=>selector==='.unit-plate'?plate:health;
+    unit.querySelector=selector=>({'.unit-plate':plate,'.unit-sprite':unit,'.health':health})[selector];
     plate.querySelector=()=>label;
     nodes.set('.combatant[data-action="target:'+index+'"]',unit);
     dispatch('pointerover',{target:unit,relatedTarget:null});
@@ -231,12 +238,14 @@ test('a selected card previews each hovered opponent with its own damage, aim st
     assert.equal(health.children.length,1);
     assert.equal(label.children[0].textContent,'−'+damage);
     assert.match(message.textContent,new RegExp(damage+' HP damage.*STAB ×1.25'));
-    assert.match(path.attributes.get('d'),/^M 210 400 C/);
+    assert.match(path.attributes.get('d'),/^M 172 241 C/);
+    assert.ok(path.attributes.get('d').endsWith('347 '+(151+index*70)));
+    if(style==='weakness')assert.match(badge.attributes.get('transform'),/^translate\(259\.5 [\d.]+\)$/);
   }
   assert.equal(run.combat.energy,JSON.parse(before).combat.energy);
   assert.deepEqual(Array.from(run.combat.hand),['ember']);
   assert.ok(run.combat.enemies.every(mon=>mon.hp>0&&mon.burn===0));
-  const last=nodes.get('.combatant[data-action="target:2"]');
+  const last=nodes.get('.combatant[data-action="target:0"]');
   dispatch('pointerout',{target:last,relatedTarget:null});
   assert.equal(arrow.attributes.get('hidden'),'');
 });
