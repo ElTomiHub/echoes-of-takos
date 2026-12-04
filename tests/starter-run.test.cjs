@@ -515,15 +515,23 @@ function birdFight(game,roll){
 
 test('Floor 13 selects from three solo, uncatchable birds at their specified base HP', () => {
   const {game,html,setState}=loadGame();
-  const specs=[[0,'moltres',185,'Water'],[.5,'zapdos',175,'Thunder'],[.9,'articuno',195,'Thunder']];
-  for(const [roll,id,hp,weakness] of specs){
+  const specs=[[0,'moltres',185,'Water','Grass','Steel'],[.5,'zapdos',175,'Thunder','Steel','Thunder'],[.9,'articuno',195,'Thunder','Grass','Water']];
+  for(const [roll,id,hp,weakness,resistance,removed] of specs){
     const {run,bird}=birdFight(game,roll);
     assert.equal(run.combat.enemies.length,1);
     assert.equal(bird.id,id);
     assert.equal(bird.hp,hp);
     assert.equal(game.captureProblem(run,bird),'Legendary Pokémon cannot be caught');
     assert.equal(game.typeMatchup(bird,weakness),1.5);
-    assert.equal(game.typeMatchup(bird,bird.resistances[0]),.75);
+    assert.equal(bird.resistance,resistance);
+    assert.equal(game.typeMatchup(bird,resistance),.75);
+    assert.equal(game.typeMatchup(bird,removed),removed===weakness?1.5:1);
+    const old=JSON.parse(JSON.stringify(run));
+    delete old.combat.enemies[0].resistance;
+    old.combat.enemies[0].resistances=[removed,resistance];
+    const resumed=game.upgradeSave(old).combat.enemies[0];
+    assert.equal(resumed.resistance,resistance);
+    assert.equal(resumed.resistances,undefined);
     assert.equal(game.intent(run,bird).move,bird.moves[0]);
     assert.equal(game.intent(run,bird,false,1).move,bird.moves[1]);
     setState(run);
@@ -621,7 +629,7 @@ test('Legendary rewards heal missing HP, add a type-locked Technique and present
     target.id='rattata';target.hp=100;target.reduction=30;
     trainer.combat.hand=[id];
     assert.ok(game.play(trainer,0));
-    if(type==='joltik')assert.equal(target.hp,80);
+    if(type==='joltik')assert.equal(target.hp,76);
     else{
       assert.equal(trainer.party[0].reduction,4);
       assert.equal(target.weak,2);
@@ -875,7 +883,7 @@ test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
   boss.burn=2; boss.weak=2;
   run.combat.hand=['piplupWaterGun'];
   assert.ok(game.play(run,0));
-  assert.equal(boss.hp,141);
+  assert.equal(boss.hp,138);
   assert.equal(boss.burn,0);
   assert.equal(boss.weak,0);
   assert.equal(game.intent(run,boss,false).move,'raidSacredFire');
@@ -920,7 +928,7 @@ test('Darkrai damages Weakened allies, bypasses Dodge with Feint Attack and drai
   ally.weak=1; ally.dodge=3; ally.reduction=10;
   boss.step=2;
   game.endTurn(run);
-  assert.equal(ally.hp,183);
+  assert.equal(ally.hp,180);
   assert.equal(ally.dodge,2);
   ally.dodge=0;
   ally.weak=0;
@@ -1308,6 +1316,67 @@ function itemFixture(trainers=[],heldItem,starter='growlithe',floor=0){
   return {...harness,run,actor,target,play,move};
 }
 
+test('move types are consistent across owners, inherited cards, and raid variants', () => {
+  const {cards,pokemon,game}=loadGame();
+  const expected={
+    Protect:'Incolor',Detect:'Incolor','Take Down':'Incolor','Play Rough':'Psychic','Fake Tears':'Incolor',
+    Bite:'Dark','Sand Tomb':'Fight',Headbutt:'Incolor','Wing Attack':'Incolor','Leech Life':'Grass',
+    Whirlpool:'Water','Iron Defense':'Steel',Aeroblast:'Incolor','Iron Head':'Steel','Clear Smog':'Dark',
+    'Sonic Boom':'Incolor','Confuse Ray':'Psychic',Yawn:'Incolor',Recover:'Incolor','Mud Shot':'Fight',
+    'Metal Claw':'Steel','Mud Bomb':'Fight','Earth Power':'Fight',Guard:'Incolor',Disable:'Psychic',Howl:'Incolor',
+    Magnitude:'Fight',Harden:'Incolor'
+  };
+  for(const [name,type] of Object.entries(expected)){
+    const variants=Object.values(cards).filter(card=>card.name===name);
+    assert.ok(variants.length,name);
+    for(const card of variants)assert.equal(card.type,type,card.owner+' '+name);
+  }
+  assert.equal(pokemon.joltik.type,'Thunder');
+  assert.equal(pokemon.joltik.abilityType,'Grass');
+  const run=game.start('piplup');
+  run.party.push(game.makeMon('growlithe'));
+  assert.equal(run.party[0].type,'Water');
+  assert.deepEqual(Array.from(game.cardActors(run,cards.piplupProtect),mon=>mon.id),['piplup']);
+  assert.equal(game.starterCardAllowed('piplupProtect','piplup'),true);
+  assert.equal(game.starterCardAllowed('piplupProtect','growlithe'),false);
+});
+
+test('STAB adds 25% damage per hit before rounding and reduction, with no bonus on off-type attacks or healing', () => {
+  const {run,target,actor,move,play}=itemFixture([],undefined,'piplup');
+  const water=move('matchingMove',{damage:8,type:'Water',owner:'piplup'});
+  const steel=move('offTypeMove',{damage:8,type:'Steel',owner:'piplup'});
+  assert.ok(play(water));
+  assert.equal(target.hp,190);
+  assert.ok(play(steel));
+  assert.equal(target.hp,182);
+  target.weakness='Water';
+  target.reduction=2;
+  assert.ok(play(water));
+  assert.equal(target.hp,169);
+  target.weakness='Fight';
+  target.resistance='Water';
+  assert.ok(play(water));
+  assert.equal(target.hp,164);
+  actor.hp=30;
+  assert.ok(play('piplupAquaRing'));
+  assert.equal(actor.hp,34);
+  assert.equal(run.phase,'combat');
+});
+
+test('enemy intent previews and actual attacks agree when a move does or does not match the attacker type', () => {
+  for(const type of ['Water','Steel']){
+    const {game,cards,run,target,actor,move}=itemFixture([],undefined,'piplup');
+    const attack=move('enemyElementTest',{type,damage:8,hits:2});
+    target.type='Water';
+    target.pattern=[{kind:'attack',value:8,move:attack}];
+    const hp=actor.hp;
+    const preview=game.previewAttack(actor,target,8,cards[attack],run);
+    game.endTurn(run);
+    assert.equal(hp-actor.hp,type==='Water'?20:16);
+    assert.equal(preview,hp-actor.hp);
+  }
+});
+
 test('item expansion registers 14 held and 14 trainer items in their priced rarity pools', () => {
   const {game}=loadGame();
   assert.equal(Object.values(game.relics).filter(item=>item.kind==='Held').length,28);
@@ -1427,7 +1496,7 @@ test('Air Balloon, Covert Cloak, Poké Doll, and Poison Barb respect connecting 
   barb.target.pattern=[{kind:'attack',value:8,move:barb.move('barbTest',{hits:2})}];
   const damage=[];
   barb.game.endTurn(barb.run,hit=>damage.push(hit.damage));
-  assert.deepEqual(damage,[8,6]);
+  assert.deepEqual(damage,[10,7]);
   assert.equal(barb.target.weak,2);
 });
 
@@ -1477,7 +1546,7 @@ test('Bike, Macho Brace, Professor’s Research, Poké Flute, and Rival’s Chal
   enemy.pattern=[{kind:'attack',value:8}];
   const hits=[];
   f.game.endTurn(f.run,hit=>hits.push(hit.damage));
-  assert.equal(hits[0],7);
+  assert.equal(hits[0],8);
   assert.equal(enemy.strength,0);
   assert.equal(f.run.combat.energy,4);
   assert.equal(f.run.combat.hand.length,5);
@@ -1569,12 +1638,12 @@ test('Sitrus Berry heals only a surviving holder once per battle and resets for 
   const {run,holder}=relicBattle(game,'sitrusBerry');
   holder.hp=40;
   game.endTurn(run);
-  assert.equal(holder.hp,40);
+  assert.equal(holder.hp,38);
   assert.equal(holder.sitrusUsed,true);
   const activation=run.relicActivations.sitrusBerry;
   assert.ok(activation>0);
   game.endTurn(run);
-  assert.equal(holder.hp,32);
+  assert.equal(holder.hp,28);
   assert.equal(run.relicActivations.sitrusBerry,activation);
   game.beginBattle(run,'wild',()=>0);
   assert.equal(holder.sitrusUsed,undefined);
@@ -1593,7 +1662,7 @@ test('Expert Belt increases the opening strike only when the move matches weakne
   run.combat.hand=['piplupWaterGun','piplupPeck'];
   const hp=enemy.hp;
   assert.equal(game.play(run,0),true);
-  assert.equal(hp-enemy.hp,12);
+  assert.equal(hp-enemy.hp,15);
   const activation=run.relicActivations.expertBelt;
   assert.ok(activation>0);
   assert.equal(game.play(run,0),true);
@@ -1605,7 +1674,7 @@ test('Expert Belt increases the opening strike only when the move matches weakne
   multi.run.combat.hand=['lightningRod'];
   const strikes=[];
   assert.equal(game.play(multi.run,0,undefined,undefined,0,()=>0,hit=>strikes.push(hit.damage)),true);
-  assert.deepEqual(strikes,[14,12]);
+  assert.deepEqual(strikes,[17,15]);
 });
 
 test('Town Map boosts the opening turn and Amulet Coin is included in the actual victory reward', () => {
@@ -1671,7 +1740,7 @@ test('Illusion starts each battle with one Dodge and Illusory Strike replenishes
   enemy.pattern=[{kind:'attack',value:8}];
   const hp=enemy.hp;
   assert.equal(game.play(run,0,0,1,0),true);
-  assert.equal(hp-enemy.hp,7);
+  assert.equal(hp-enemy.hp,8);
   assert.equal(holder.dodge,1);
   game.endTurn(run);
   assert.equal(run.combat.turn,2);

@@ -2111,7 +2111,7 @@ pokemon.growlithe.starterTemplate=['pokeBall','flameWheel','ember','ember','grow
 
 const joltikMoves=['joltikSpark','joltikCharge','joltikThunderFang','joltikPinMissile','joltikStringShot','joltikAgility','joltikChargeBeam','joltikElectroBall'];
 pokemon.joltik={
-  name:'Joltik',number:595,type:'Thunder',hp:48,ability:'Compound Eyes',
+  name:'Joltik',number:595,type:'Thunder',hp:48,ability:'Compound Eyes',abilityType:'Grass',
   description:'Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.',
   moves:joltikMoves,signature:'electroWeb',deck:[...joltikMoves,'electroWeb'],
   starterTemplate:['pokeBall','electroWeb','joltikSpark','joltikSpark','joltikCharge','joltikThunderFang','joltikPinMissile','joltikStringShot','joltikAgility','joltikStringShot']
@@ -2328,22 +2328,22 @@ cards.rocketCurse={name:'Rocket Trouble',type:'Incolor',kind:'Curse',cost:0,unpl
 
 
 const legendaryBosses={
-  moltres:{name:'Moltres',title:'The Blazing Sovereign',number:146,type:'Fire',hp:185,weakness:'Water',resistances:['Grass','Steel'],
+  moltres:{name:'Moltres',title:'The Blazing Sovereign',number:146,type:'Fire',hp:185,weakness:'Water',resistance:'Grass',
     ability:'Flame Body',description:'Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.',
     awakening:'Rebirth Pyre',shift:{heal:15,strength:2},moves:['heatWave','incinerate','stokeFlames'],signature:'skyBurn',technique:'sacredEmber'},
-  zapdos:{name:'Zapdos',title:'The Stormbringer',number:145,type:'Thunder',hp:175,weakness:'Thunder',resistances:['Steel','Thunder'],
+  zapdos:{name:'Zapdos',title:'The Stormbringer',number:145,type:'Thunder',hp:175,weakness:'Thunder',resistance:'Steel',
     ability:'Static Pressure',description:'Every third card played each turn deals 2 recoil damage to the Pokémon using that card.',
     awakening:'Overcharged Tempest',shift:{dodge:2},moves:['drillPeck','thunderShockwave','chargeUp'],signature:'thunderousRoar',technique:'lightningRod'},
-  articuno:{name:'Articuno',title:'The Frost Monarch',number:144,type:'Water',hp:195,weakness:'Thunder',resistances:['Water','Grass'],
+  articuno:{name:'Articuno',title:'The Frost Monarch',number:144,type:'Water',hp:195,weakness:'Thunder',resistance:'Grass',
     ability:'Permafrost Veil',description:'Starts with 3 Damage Reduction and gains 2 at the start of every even turn.',
     awakening:'Absolute Zero',shift:{reduction:5},moves:['iceShard','mistVeil','frostBreath'],signature:'sheerBlizzard',technique:'glacialFocus'},
-  hooh:{name:'Ho-Oh',title:'The Sacred Phoenix',number:250,type:'Fire',hp:250,weakness:'Water',resistances:['Grass'],
+  hooh:{name:'Ho-Oh',title:'The Sacred Phoenix',number:250,type:'Fire',hp:250,weakness:'Water',resistance:'Grass',
     ability:'Regenerator Flame',description:'Restores 6 HP at the end of each turn unless it took Water damage that turn.',
     awakening:'Sacred Ash',shift:{heal:25,strength:2},moves:['gustBurst','sunnyFlare','recoverWing'],signature:'raidSacredFire',technique:'rainbowFeather',signatureInterval:2},
-  lugia:{name:'Lugia',title:'Guardian of the Abyss',number:249,type:'Psychic',hp:265,weakness:'Dark',resistances:['Fight'],
+  lugia:{name:'Lugia',title:'Guardian of the Abyss',number:249,type:'Psychic',hp:265,weakness:'Dark',resistance:'Fight',
     ability:'Multiscale',description:'Takes 50% less damage from the first attack hit each turn.',
     awakening:'Abyssal Tempest',shift:{reduction:5},moves:['extrasensoryWave','raidWhirlpool','calmWaters'],signature:'aeroblast',technique:'silverGale',signatureInterval:2},
-  darkrai:{name:'Darkrai',title:'Lord of Deep Shadows',number:491,type:'Dark',hp:240,weakness:'Fight',resistances:['Psychic'],
+  darkrai:{name:'Darkrai',title:'Lord of Deep Shadows',number:491,type:'Dark',hp:240,weakness:'Fight',resistance:'Psychic',
     ability:'Bad Dreams',description:'At the end of your turn, deals 4 direct damage to each living ally with Weak.',
     awakening:'Endless Eclipse',shift:{teamWeak:2},moves:['shadowPulse','nightmareMist','raidFeintAttack'],signature:'darkVoid',technique:'nightfallStrike',signatureInterval:2}
 };
@@ -2386,6 +2386,21 @@ Object.assign(cards,{
   nightfallStrike:{name:'Nightfall Strike',type:'Dark',kind:'Technique',cost:1,legendaryTechnique:true,damage:11,bonus:7,text:'Deal 11 damage, or 18 if the target has Weak or Burn.'}
 });
 
+// A move keeps its element across owners, evolutions, and enemy variants.
+const moveTypes={
+  Protect:'Incolor',Detect:'Incolor','Take Down':'Incolor','Play Rough':'Psychic','Fake Tears':'Incolor',
+  Bite:'Dark','Sand Tomb':'Fight',Headbutt:'Incolor','Wing Attack':'Incolor','Leech Life':'Grass',
+  Whirlpool:'Water','Iron Defense':'Steel',Aeroblast:'Incolor','Iron Head':'Steel','Clear Smog':'Dark',
+  'Sonic Boom':'Incolor','Confuse Ray':'Psychic',Yawn:'Incolor',Recover:'Incolor','Mud Shot':'Fight',
+  'Metal Claw':'Steel','Mud Bomb':'Fight','Earth Power':'Fight',Guard:'Incolor',Disable:'Psychic',Howl:'Incolor',
+  Magnitude:'Fight',Harden:'Incolor'
+};
+for(const card of Object.values(cards)){
+  if(Object.hasOwn(moveTypes,card.name))card.type=moveTypes[card.name];
+}
+function matchesMoveType(actor,type){
+  return Boolean(type)&&actor.type===type;
+}
 const game=(()=>{const SAVE_KEY='pokemon-tacos-v1';
 function shuffle(a,rng=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function activateRelic(s,id){
@@ -2600,6 +2615,11 @@ function upgradeSave(save) {
     mon.speciesId??=mon.id;
     mon.uid??=mon.id;
     mon.passiveId??=mon.id;
+  }
+  for(const enemy of s.combat?.enemies??[]){
+    if(!Array.isArray(enemy.resistances))continue;
+    enemy.resistance=enemies[enemy.id]?.resistance??enemy.resistance??enemy.resistances[0]??null;
+    delete enemy.resistances;
   }
   s.caughtFamilies??=[...new Set([...s.party,...(s.combat?.captures??[])]
     .map(mon=>speciesFamily(mon.id)).filter(id=>!isStarterFamily(id)))];
@@ -2941,11 +2961,12 @@ function attackDamage(actor,n){
 function typeMatchup(target,type){
   const profile=pokemon[target.id]??enemies[target.id]??target;
   if(type&&profile.weakness===type)return 1.5;
-  if(type&&(profile.resistance===type||profile.resistances?.includes(type)))return .75;
+  if(type&&profile.resistance===type)return .75;
   return 1;
 }
-function typedDamage(target,damage,type){
-  return Math.floor(damage*typeMatchup(target,type));
+function typedDamage(target,damage,type,actor){
+  const sameTypeBonus=matchesMoveType(actor,type)?1.25:1;
+  return Math.floor(damage*sameTypeBonus*typeMatchup(target,type));
 }
 function previewAttack(target,actor,value,move,s){
   const preview={...target};
@@ -2953,7 +2974,7 @@ function previewAttack(target,actor,value,move,s){
   const forecast={party:[preview],log:[],relics:s?.relics,combat:{battleItems:{...s?.combat?.battleItems}}};
   const bonus=hasRelic(forecast,'machoBrace')?1:0;
   for(let hit=0;hit<(move?.hits||1)&&living(preview);hit++){
-    const damage=typedDamage(preview,attackDamage(attacker,value+(attacker.nextAttackStrength??0)),move?.type??attacker.type);
+    const damage=typedDamage(preview,attackDamage(attacker,value+(attacker.nextAttackStrength??0)),move?.type??attacker.type,attacker);
     const strike=resolveStrike(forecast,preview,damage+bonus,move,undefined,move?.pierce);
     if(strike.connected&&!move?.aoe&&held(preview,'poisonBarb'))attacker.weak=(attacker.weak??0)+1;
   }
@@ -3283,7 +3304,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike){
     for(const target of targets){
       const raw=attackDamage(actor,moveDamage(card,actor,target)+(actor.alpha?2:0)+(compoundEyes?2:0))+(first&&actor.id==='pikachu'?2:0);
       let damage=0;
-      const attack=Math.floor(typedDamage(target,raw,card.type)*(held(actor,'powerAnklet')?.75:1));
+      const attack=Math.floor(typedDamage(target,raw,card.type,actor)*(held(actor,'powerAnklet')?.75:1));
       const beltBonus=held(actor,'expertBelt')&&typeMatchup(target,card.type)>1?2:0;
       for(let hit=0;hit<(card.hits||1)&&living(target);hit++){
         const openingBonus=hit===0?(lens?2:0)+beltBonus:0;
@@ -3508,7 +3529,7 @@ function endTurn(s,onAttack,onSwap){
           const before=target.hp;
           let damage=0;
           for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
-            const value=typedDamage(target,attackDamage(enemy,base),move?.type??enemy.type);
+            const value=typedDamage(target,attackDamage(enemy,base),move?.type??enemy.type,enemy);
             const bonus=hasRelic(s,'machoBrace')?1:0;
             const strike=resolveStrike(s,target,value+bonus,move,undefined,move?.pierce);
             damage+=strike.damage;
@@ -4327,12 +4348,11 @@ function energySymbol(type){
   const icon=affinityIcons[type]??'<path fill="currentColor" d="M5 11h14v2H5z"/>';
   return '<svg class="energy-symbol" viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>';
 }
-function affinityBadge(kind,type,resistances){
-  const multiple=resistances?.length>1;
-  const label=kind==='type'?'Type: '+type:kind==='weakness'?'Weakness: '+type:multiple?'Resistances: '+resistances.join(', '):type?'Resistance: '+type:'No resistance';
+function affinityBadge(kind,type){
+  const label=kind==='type'?'Type: '+type:kind==='weakness'?'Weakness: '+type:type?'Resistance: '+type:'No resistance';
   const description=kind==='type'?'This Pokémon is '+type+' type.':
     kind==='weakness'?type+' attacks deal 50% more damage.':
-    multiple?resistances.join(' and ')+' attacks deal 25% less damage when they do not match its weakness.':type?type+' attacks deal 25% less damage.':'This Pokémon has no elemental resistance.';
+    type?type+' attacks deal 25% less damage.':'This Pokémon has no elemental resistance.';
   return '<button type="button" class="unit-affinity unit-affinity--'+kind+'" data-affinity="'+label+
     '" data-affinity-type="'+(type??'')+'" data-affinity-description="'+description+'" aria-label="'+label+
     '" aria-expanded="false">'+energySymbol(type)+'</button>';
@@ -4416,7 +4436,7 @@ function fighter(mon,index,enemy,position,count,alone){
       '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
-    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance??profile.resistances?.[0],profile.resistances)}
+    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i></span><span class="unit-status">${unitStatuses(mon)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
@@ -4712,7 +4732,7 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Weakness and resistance</h3><p>Each Pokémon has one weakness and may have a resistance. Matching attack cards deal 50% more or 25% less damage per hit, rounded down before Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Move types and damage</h3><p>Each Pokémon has one type, one weakness, and up to one resistance. Pokémon can use their own moves of any type. Attacks that match the user’s type deal 25% more damage per hit (STAB). A move that matches the target’s weakness deals 50% more, and a resisted move deals 25% less. Type multipliers combine before rounding down and applying Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -4956,6 +4976,7 @@ function previewCard(element,drop){
     }
   }
   if(card.damage&&(actor.passiveId??actor.id)==='joltik'&&!state.combat.attackedBy.includes(state.party.indexOf(actor)))changes.push('Compound Eyes · +2 damage per hit, ignores Damage Reduction');
+  if(card.damage&&matchesMoveType(actor,card.type))changes.push('STAB · +25% damage');
   if(card.draw||card.burnReward&&enemy.burn)changes.push('Draw '+((card.draw||0)+(card.burnReward&&enemy.burn?1:0)));
   if(card.exhaust)changes.push('Exhaust');
   panel.textContent=(game.cardActors(state,card).length>1||game.hasAllyEffect(card)&&state.party.filter(game.living).length>1?'Example with '+actor.name+' · ':'')+payment+' → '+simulation.combat.energy+' after play · '+(changes.join(' · ')||card.text);
@@ -5394,7 +5415,7 @@ function starterProfile(mon){
     '<section class="starter-history" aria-label="'+mon.name+' run history"><h3>Run history</h3><dl><div><dt>Runs started</dt><dd>'+
     (stats?.runs??0)+'</dd></div><div><dt>Wins</dt><dd>'+(stats?.wins??0)+'</dd></div><div><dt>Best floor</dt><dd>'+
     (stats?.bestFloor||'—')+'</dd></div></dl></section></div><div class="starter-moves">'+
-    '<div><span>Passive</span><b>'+mon.ability+'</b><p>'+mon.description+'</p></div>'+
+    '<div><span>'+(mon.abilityType?mon.abilityType+' passive':'Passive')+'</span><b>'+mon.ability+'</b><p>'+mon.description+'</p></div>'+
     '<div><span>Signature move</span><b>'+signature.name+'</b><p>'+signature.text+'</p></div>'+evolutionInfo+'</div></section>';
 }
 function draftControls(available,matching){
@@ -5546,10 +5567,10 @@ function dexDetails(id){
   const passive=mon.ability?mon:pokemon[mon.evolvesFrom];
   const move=(moveId,label)=>{
     const move=cards[moveId];
-    return '<li><b>'+move.name+'</b> · '+move.cost+' Energy'+(label?' · '+label:'')+'<br>'+move.text+'</li>';
+    return '<li><b>'+move.name+'</b> · '+move.type+' · '+move.cost+' Energy'+(label?' · '+label:'')+'<br>'+move.text+'</li>';
   };
   return '<h2>'+mon.name+'</h2><div class="dex-detail">'+art(mon.number)+'<div><p>'+mon.type+' · '+mon.hp+' base max HP</p>'+
-    (mon.evolvesFrom?'<p>Evolved from '+pokemon[mon.evolvesFrom].name+'</p>':'')+'<p>'+matchupLabel(mon)+'</p><p><b>Passive</b> '+(passive?.ability?passive.ability+' · '+passive.description:'None')+'</p><p>'+stats.caught+' caught · '+stats.defeated+
+    (mon.evolvesFrom?'<p>Evolved from '+pokemon[mon.evolvesFrom].name+'</p>':'')+'<p>'+matchupLabel(mon)+'</p><p><b>Passive</b> '+(passive?.ability?passive.ability+(passive.abilityType?' · '+passive.abilityType:'')+' · '+passive.description:'None')+'</p><p>'+stats.caught+' caught · '+stats.defeated+
     ' defeated · '+stats.wins+' successful runs survived · '+stats.alphaCaught+' Alphas caught</p></div></div>'+
     '<h3>Moves</h3><ul class="dex-moves">'+mon.moves.map(id=>move(id,'')).join('')+move(mon.signature,'Signature')+
     (stats.alphaCaught?move(alphaCards[mon.type],'Alpha'):'')+'</ul>'+button('Back to Pokédex','close');

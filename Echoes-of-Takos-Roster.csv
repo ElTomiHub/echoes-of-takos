@@ -5,12 +5,12 @@ Tail Whip (1 Energy, Incolor) · Apply 1 Weak.","","",""
 "Raticate","raticate","20","Incolor","54","Fight","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Rattata","","","","","Tail Whip (1 Energy, Incolor) · Apply 1 Weak.
 Hyper Fang (1 Energy, Incolor) · Deal 10 damage.","Endeavor (2 Energy, Incolor) · Deal 15 damage, or 20 if the caster is at 50% HP or less.","Tail Whip (1 Energy, Incolor) · Apply 1 Weak.
 Hyper Fang (1 Energy, Incolor) · Deal 10 damage.","","",""
-"Zubat","zubat","41","Dark","44","Thunder","Grass","Catchable wild / Alpha","Deep Caverns","","Golbat","","","","Wing Attack (1 Energy, Dark) · Deal 7 damage.
-Supersonic (1 Energy, Dark) · Apply 1 Weak. Gain 1 Dodge. Exhaust.","Leech Life (1 Energy, Dark) · Deal 7 damage. Heal the caster for 4 HP.","Wing Attack (1 Energy, Dark) · Deal 7 damage.
+"Zubat","zubat","41","Dark","44","Thunder","Grass","Catchable wild / Alpha","Deep Caverns","","Golbat","","","","Wing Attack (1 Energy, Incolor) · Deal 7 damage.
+Supersonic (1 Energy, Dark) · Apply 1 Weak. Gain 1 Dodge. Exhaust.","Leech Life (1 Energy, Grass) · Deal 7 damage. Heal the caster for 4 HP.","Wing Attack (1 Energy, Incolor) · Deal 7 damage.
 Supersonic (1 Energy, Dark) · Apply 1 Weak. Gain 1 Dodge. Exhaust.
-Leech Life (1 Energy, Dark) · Deal 7 damage. Heal the caster for 4 HP.","","",""
-"Golbat","golbat","42","Dark","68","Thunder","Grass","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Zubat","","","","","Wing Attack (1 Energy, Dark) · Deal 7 damage.
-Air Cutter (1 Energy, Dark) · Deal 6 damage to all enemies. Reaches all lanes.","Cross Poison (2 Energy, Dark) · Deal 7 damage twice. Apply 1 Weak per connecting strike.","Wing Attack (1 Energy, Dark) · Deal 7 damage.
+Leech Life (1 Energy, Grass) · Deal 7 damage. Heal the caster for 4 HP.","","",""
+"Golbat","golbat","42","Dark","68","Thunder","Grass","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Zubat","","","","","Wing Attack (1 Energy, Incolor) · Deal 7 damage.
+Air Cutter (1 Energy, Dark) · Deal 6 damage to all enemies. Reaches all lanes.","Cross Poison (2 Energy, Dark) · Deal 7 damage twice. Apply 1 Weak per connecting strike.","Wing Attack (1 Energy, Incolor) · Deal 7 damage.
 Air Cutter (1 Energy, Dark) · Deal 6 damage to all enemies. Reaches all lanes.
 Cross Poison (2 Energy, Dark) · Deal 7 damage twice. Apply 1 Weak per connecting strike.","","",""
 "Oddish","oddish","43","Grass","38","Fire","","Catchable wild / Alpha","The Wilds","","Gloom","","","","Absorb (1 Energy, Grass) · Deal 6 damage. Heal 4 HP.
@@ -20,8 +20,8 @@ Sleep Powder (1 Energy, Grass) · Apply 2 Weak.","","",""
 Giga Drain (1 Energy, Grass) · Deal 8 damage. Heal the caster for 5 HP.","Petal Dance (2 Energy, Grass) · Deal 6 damage 3 times. Apply 1 Weak to the caster.","Sleep Powder (1 Energy, Grass) · Apply 2 Weak.
 Giga Drain (1 Energy, Grass) · Deal 8 damage. Heal the caster for 5 HP.","","",""
 "Psyduck","psyduck","54","Water","46","Thunder","","Catchable wild / Alpha","The Wilds","","Golduck","","","","Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
-Disable (1 Energy, Water) · Apply 1 Weak. Draw 1 card.","Psychic Splash (2 Energy, Water) · Deal 10 damage. Draw 1 card. Gain 1 Energy.","Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
-Disable (1 Energy, Water) · Apply 1 Weak. Draw 1 card.","","",""
+Disable (1 Energy, Psychic) · Apply 1 Weak. Draw 1 card.","Psychic Splash (2 Energy, Water) · Deal 10 damage. Draw 1 card. Gain 1 Energy.","Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
+Disable (1 Energy, Psychic) · Apply 1 Weak. Draw 1 card.","","",""
 "Golduck","golduck","55","Water","68","Thunder","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Psyduck","","","","","Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
 Zen Headbutt (1 Energy, Water) · Deal 10 damage.","Hydro Pump (2 Energy, Water) · Deal 16 damage. Draw 1 card.","Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
 Zen Headbutt (1 Energy, Water) · Deal 10 damage.","","",""
@@ -54,40 +54,40 @@ Nightmare (1 Energy, Psychic) · Deal 8 damage, or 13 if the target has Weak.","
 Charge (0 Energy, Thunder) · Gain 2 Strength this turn.","Discharge (2 Energy, Thunder) · Deal 10 damage to all enemies.","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
 Charge (0 Energy, Thunder) · Gain 2 Strength this turn.","","",""
 "Electrode","electrode","101","Thunder","54","Fight","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Voltorb","","","","","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
-Sonic Boom (1 Energy, Thunder) · Deal 9 damage ignoring Damage Reduction.","Overload (2 Energy, Thunder) · Deal 14 damage to all enemies. Take 3 recoil damage. Reaches all lanes.","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
-Sonic Boom (1 Energy, Thunder) · Deal 9 damage ignoring Damage Reduction.","","",""
+Sonic Boom (1 Energy, Incolor) · Deal 9 damage ignoring Damage Reduction.","Overload (2 Energy, Thunder) · Deal 14 damage to all enemies. Take 3 recoil damage. Reaches all lanes.","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
+Sonic Boom (1 Energy, Incolor) · Deal 9 damage ignoring Damage Reduction.","","",""
 "Snorlax","snorlax","143","Incolor","95","Fight","","Catchable wild / Alpha","The Wilds","","","","","","Body Slam (2 Energy, Incolor) · Deal 13 damage.
 Rest (1 Energy, Incolor) · Heal 12 HP.","Giga Impact (2 Energy, Incolor) · Deal 18 damage.","Body Slam (2 Energy, Incolor) · Deal 13 damage.
 Rest (1 Energy, Incolor) · Heal 12 HP.","","",""
-"Articuno","articuno","144","Water","195","Thunder","Water, Grass","Legendary raid boss","","","","Permafrost Veil","Starts with 3 Damage Reduction and gains 2 at the start of every even turn.","","Ice Shard (Water) · Deal 11 damage and apply 1 Weak to one ally.
+"Articuno","articuno","144","Water","195","Thunder","Grass","Legendary raid boss","","","","Permafrost Veil","Starts with 3 Damage Reduction and gains 2 at the start of every even turn.","","Ice Shard (Water) · Deal 11 damage and apply 1 Weak to one ally.
 Mist Veil (Water) · Gain 3 Damage Reduction. Apply 1 Weak to all allies.
 Frost Breath (Water) · Deal 12 damage, or 16 if the target has Weak.","Sheer Blizzard (Water) · Deal 8 damage and apply 2 Weak to all allies.","Ice Shard (Water) · Deal 11 damage and apply 1 Weak to one ally.
 Mist Veil (Water) · Gain 3 Damage Reduction. Apply 1 Weak to all allies.
 Frost Breath (Water) · Deal 12 damage, or 16 if the target has Weak.","13","Absolute Zero at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Sheer Blizzard.","Glacial Focus (1 Energy, Water) · Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card."
-"Zapdos","zapdos","145","Thunder","175","Thunder","Steel, Thunder","Legendary raid boss","","","","Static Pressure","Every third card played each turn deals 2 recoil damage to the Pokémon using that card.","","Drill Peck (Incolor) · Deal 6 damage twice to one ally.
+"Zapdos","zapdos","145","Thunder","175","Thunder","Steel","Legendary raid boss","","","","Static Pressure","Every third card played each turn deals 2 recoil damage to the Pokémon using that card.","","Drill Peck (Incolor) · Deal 6 damage twice to one ally.
 Thunder Shockwave (Thunder) · Deal 7 damage to all allies.
 Charge Up (Thunder) · Gain 3 Strength for the next attack.","Thunderous Roar (Thunder) · Deal 16 damage to one ally. Apply 2 Weak to all allies.","Drill Peck (Incolor) · Deal 6 damage twice to one ally.
 Thunder Shockwave (Thunder) · Deal 7 damage to all allies.
 Charge Up (Thunder) · Gain 3 Strength for the next attack.","13","Overcharged Tempest at 50% HP or less · Clear Weak and Burn, gain 2 Dodge, and unlock Thunderous Roar.","Lightning Rod (1 Energy, Thunder) · Deal 8 damage twice. Ignore target Damage Reduction."
-"Moltres","moltres","146","Fire","185","Water","Grass, Steel","Legendary raid boss","","","","Flame Body","Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.","","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
+"Moltres","moltres","146","Fire","185","Water","Grass","Legendary raid boss","","","","Flame Body","Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.","","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
 Incinerate (Fire) · Deal 13 damage to one ally.
 Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.","Sky Burn (Fire) · Deal 9 damage and apply 2 Burn to all allies.","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
 Incinerate (Fire) · Deal 13 damage to one ally.
 Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.","13","Rebirth Pyre at 50% HP or less · Clear Weak and Burn, restore 15 HP, gain 2 Strength, and unlock Sky Burn.","Sacred Ember (1 Energy, Fire) · Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy."
 "Chinchou","chinchou","170","Thunder","54","Grass","Water","Catchable wild / Alpha","Deep Caverns","","Lanturn","","","","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
-Confuse Ray (1 Energy, Thunder) · Apply 1 Weak. Draw 1 card.","Signal Flash (2 Energy, Thunder) · Deal 11 damage. Gain 1 Energy. Draw 1 card.","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
-Confuse Ray (1 Energy, Thunder) · Apply 1 Weak. Draw 1 card.
+Confuse Ray (1 Energy, Psychic) · Apply 1 Weak. Draw 1 card.","Signal Flash (2 Energy, Thunder) · Deal 11 damage. Gain 1 Energy. Draw 1 card.","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
+Confuse Ray (1 Energy, Psychic) · Apply 1 Weak. Draw 1 card.
 Signal Flash (2 Energy, Thunder) · Deal 11 damage. Gain 1 Energy. Draw 1 card.","","",""
-"Lanturn","lanturn","171","Thunder","82","Grass","Water","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Chinchou","","","","","Confuse Ray (1 Energy, Thunder) · Apply 1 Weak. Draw 1 card.
-Parabolic Charge (1 Energy, Thunder) · Deal 8 damage. Heal the caster for 4 HP.","Hydro Volt (2 Energy, Thunder) · Deal 15 damage. Draw 2 cards.","Confuse Ray (1 Energy, Thunder) · Apply 1 Weak. Draw 1 card.
+"Lanturn","lanturn","171","Thunder","82","Grass","Water","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Chinchou","","","","","Confuse Ray (1 Energy, Psychic) · Apply 1 Weak. Draw 1 card.
+Parabolic Charge (1 Energy, Thunder) · Deal 8 damage. Heal the caster for 4 HP.","Hydro Volt (2 Energy, Thunder) · Deal 15 damage. Draw 2 cards.","Confuse Ray (1 Energy, Psychic) · Apply 1 Weak. Draw 1 card.
 Parabolic Charge (1 Energy, Thunder) · Deal 8 damage. Heal the caster for 4 HP.
 Hydro Volt (2 Energy, Thunder) · Deal 15 damage. Draw 2 cards.","","",""
-"Wooper","wooper","194","Water","52","Grass","Fire","Catchable wild / Alpha","Deep Caverns","","Quagsire","","","","Mud Shot (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
-Yawn (1 Energy, Water) · Apply 2 Weak.","Mud Bomb (2 Energy, Water) · Deal 12 damage. Apply 2 Weak.","Mud Shot (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
-Yawn (1 Energy, Water) · Apply 2 Weak.
-Mud Bomb (2 Energy, Water) · Deal 12 damage. Apply 2 Weak.","","",""
-"Quagsire","quagsire","195","Water","80","Grass","Fire","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Wooper","","","","","Mud Shot (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
-Haze (1 Energy, Water) · Gain 2 Damage Reduction until your next turn. Remove the target’s Strength buffs.","Earthquake (2 Energy, Water) · Deal 13 damage to all enemies. Reaches all lanes.","Mud Shot (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
+"Wooper","wooper","194","Water","52","Grass","Fire","Catchable wild / Alpha","Deep Caverns","","Quagsire","","","","Mud Shot (1 Energy, Fight) · Deal 7 damage. Apply 1 Weak.
+Yawn (1 Energy, Incolor) · Apply 2 Weak.","Mud Bomb (2 Energy, Fight) · Deal 12 damage. Apply 2 Weak.","Mud Shot (1 Energy, Fight) · Deal 7 damage. Apply 1 Weak.
+Yawn (1 Energy, Incolor) · Apply 2 Weak.
+Mud Bomb (2 Energy, Fight) · Deal 12 damage. Apply 2 Weak.","","",""
+"Quagsire","quagsire","195","Water","80","Grass","Fire","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Wooper","","","","","Mud Shot (1 Energy, Fight) · Deal 7 damage. Apply 1 Weak.
+Haze (1 Energy, Water) · Gain 2 Damage Reduction until your next turn. Remove the target’s Strength buffs.","Earthquake (2 Energy, Water) · Deal 13 damage to all enemies. Reaches all lanes.","Mud Shot (1 Energy, Fight) · Deal 7 damage. Apply 1 Weak.
 Haze (1 Energy, Water) · Gain 2 Damage Reduction until your next turn. Remove the target’s Strength buffs.
 Earthquake (2 Energy, Water) · Deal 13 damage to all enemies. Reaches all lanes.","","",""
 "Teddiursa","teddiursa","216","Incolor","52","Fight","","Catchable wild / Alpha","Deep Caverns","","Ursaring","","","","Slash (1 Energy, Incolor) · Deal 8 damage.
@@ -99,21 +99,21 @@ Roar (1 Energy, Incolor) · Apply 2 Weak. Gain 2 Strength this turn.","Thrash (2
 Roar (1 Energy, Incolor) · Apply 2 Weak. Gain 2 Strength this turn.
 Thrash (2 Energy, Incolor) · Deal 19 damage. Apply 1 Weak to the caster.","","",""
 "Slugma","slugma","218","Fire","42","Water","","Catchable wild / Alpha","The Wilds","","Magcargo","","","","Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
-Harden (1 Energy, Fire) · Gain 2 Damage Reduction this turn.","Magma Storm (2 Energy, Fire) · Deal 11 damage. Apply 3 Burn.","Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
-Harden (1 Energy, Fire) · Gain 2 Damage Reduction this turn.","","",""
+Harden (1 Energy, Incolor) · Gain 2 Damage Reduction this turn.","Magma Storm (2 Energy, Fire) · Deal 11 damage. Apply 3 Burn.","Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
+Harden (1 Energy, Incolor) · Gain 2 Damage Reduction this turn.","","",""
 "Magcargo","magcargo","219","Fire","62","Water","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Slugma","","","","","Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
 Shell Smash (1 Energy, Fire) · Gain 3 Strength this turn. Lose 1 Damage Reduction. Apply 1 Weak to the caster.","Eruption (2 Energy, Fire) · Deal 14 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.","Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
 Shell Smash (1 Energy, Fire) · Gain 3 Strength this turn. Lose 1 Damage Reduction. Apply 1 Weak to the caster.","","",""
-"Houndour","houndour","228","Fire","48","Water","","Catchable wild / Alpha","The Wilds","","Houndoom","","","","Bite (1 Energy, Fire) · Deal 8 damage.
-Howl (1 Energy, Fire) · Gain 2 Strength this turn.","Dark Flame (2 Energy, Fire) · Deal 12 damage. Apply 1 Weak if the target has Burn.","Bite (1 Energy, Fire) · Deal 8 damage.
-Howl (1 Energy, Fire) · Gain 2 Strength this turn.","","",""
-"Houndoom","houndoom","229","Fire","68","Water","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Houndour","","","","","Howl (1 Energy, Fire) · Gain 2 Strength this turn.
-Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","Inferno Crunch (2 Energy, Fire) · Deal 15 damage. Apply 2 Weak if the target has Burn.","Howl (1 Energy, Fire) · Gain 2 Strength this turn.
+"Houndour","houndour","228","Fire","48","Water","","Catchable wild / Alpha","The Wilds","","Houndoom","","","","Bite (1 Energy, Dark) · Deal 8 damage.
+Howl (1 Energy, Incolor) · Gain 2 Strength this turn.","Dark Flame (2 Energy, Fire) · Deal 12 damage. Apply 1 Weak if the target has Burn.","Bite (1 Energy, Dark) · Deal 8 damage.
+Howl (1 Energy, Incolor) · Gain 2 Strength this turn.","","",""
+"Houndoom","houndoom","229","Fire","68","Water","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Houndour","","","","","Howl (1 Energy, Incolor) · Gain 2 Strength this turn.
+Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","Inferno Crunch (2 Energy, Fire) · Deal 15 damage. Apply 2 Weak if the target has Burn.","Howl (1 Energy, Incolor) · Gain 2 Strength this turn.
 Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","","",""
 "Lugia","lugia","249","Psychic","265","Dark","Fight","Legendary raid boss","","","","Multiscale","Takes 50% less damage from the first attack hit each turn.","","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
-Whirlpool (Psychic) · Deal 8 damage to all allies.
-Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","Aeroblast (Psychic) · Deal 18 damage to one ally. Apply 2 Weak to all allies.","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
-Whirlpool (Psychic) · Deal 8 damage to all allies.
+Whirlpool (Water) · Deal 8 damage to all allies.
+Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","Aeroblast (Incolor) · Deal 18 damage to one ally. Apply 2 Weak to all allies.","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
+Whirlpool (Water) · Deal 8 damage to all allies.
 Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","26","Abyssal Tempest at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Aeroblast.","Silver Gale (1 Energy, Psychic) · Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies."
 "Ho-Oh","hooh","250","Fire","250","Water","Grass","Legendary raid boss","","","","Regenerator Flame","Restores 6 HP at the end of each turn unless it took Water damage that turn.","","Gust Burst (Fire) · Deal 14 damage to one ally.
 Sunny Flare (Fire) · Gain 2 Strength. Apply 1 Burn to all allies.
@@ -135,62 +135,62 @@ Force Palm (1 Energy, Fight) · Deal 6 damage twice.","39","",""
 "Sableye","sableye","302","Dark","46","Grass","","Catchable wild / Alpha","The Wilds","","","","","","Shadow Sneak (1 Energy, Dark) · Deal 8 damage.
 Taunt (1 Energy, Dark) · Apply 2 Weak.","Foul Play (2 Energy, Dark) · Deal 14 damage.","Shadow Sneak (1 Energy, Dark) · Deal 8 damage.
 Taunt (1 Energy, Dark) · Apply 2 Weak.","","",""
-"Mawile","mawile","303","Steel","66","Fire","Dragon","Catchable wild / Alpha","Deep Caverns","","","","","","Bite (1 Energy, Steel) · Deal 8 damage.
-Fake Tears (1 Energy, Steel) · Apply 2 Weak.","Play Rough (2 Energy, Steel) · Deal 15 damage. Apply 1 Weak.","Bite (1 Energy, Steel) · Deal 8 damage.
-Fake Tears (1 Energy, Steel) · Apply 2 Weak.
-Play Rough (2 Energy, Steel) · Deal 15 damage. Apply 1 Weak.","","",""
+"Mawile","mawile","303","Steel","66","Fire","Dragon","Catchable wild / Alpha","Deep Caverns","","","","","","Bite (1 Energy, Dark) · Deal 8 damage.
+Fake Tears (1 Energy, Incolor) · Apply 2 Weak.","Play Rough (2 Energy, Psychic) · Deal 15 damage. Apply 1 Weak.","Bite (1 Energy, Dark) · Deal 8 damage.
+Fake Tears (1 Energy, Incolor) · Apply 2 Weak.
+Play Rough (2 Energy, Psychic) · Deal 15 damage. Apply 1 Weak.","","",""
 "Aron","aron","304","Steel","48","Fire","Grass","Catchable wild / Alpha","The Wilds","","Lairon","","","","Metal Claw (1 Energy, Steel) · Deal 8 damage.
 Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.","Iron Tail (2 Energy, Steel) · Deal 13 damage. Gain 2 Damage Reduction this turn.","Metal Claw (1 Energy, Steel) · Deal 8 damage.
 Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.","","",""
 "Lairon","lairon","305","Steel","70","Fire","Grass","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Aron","","","","","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.
-Take Down (1 Energy, Steel) · Deal 11 damage. Take 2 recoil damage.","Heavy Slam (2 Energy, Steel) · Deal 15 damage. Gain 3 Damage Reduction until your next turn.","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.
-Take Down (1 Energy, Steel) · Deal 11 damage. Take 2 recoil damage.","","",""
+Take Down (1 Energy, Incolor) · Deal 11 damage. Take 2 recoil damage.","Heavy Slam (2 Energy, Steel) · Deal 15 damage. Gain 3 Damage Reduction until your next turn.","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.
+Take Down (1 Energy, Incolor) · Deal 11 damage. Take 2 recoil damage.","","",""
 "Electrike","electrike","309","Thunder","44","Fight","","Catchable wild / Alpha","The Wilds","","Manectric","","","","Quick Attack (1 Energy, Thunder) · Deal 5 damage twice.
 Thunder Wave (1 Energy, Thunder) · Deal 4 damage. Apply 1 Weak.","Volt Tackle (2 Energy, Thunder) · Deal 15 damage. Take 3 recoil damage.","Quick Attack (1 Energy, Thunder) · Deal 5 damage twice.
 Thunder Wave (1 Energy, Thunder) · Deal 4 damage. Apply 1 Weak.","","",""
 "Manectric","manectric","310","Thunder","64","Fight","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Electrike","","","","","Thunder Wave (1 Energy, Thunder) · Deal 4 damage. Apply 1 Weak.
 Wild Spark (1 Energy, Thunder) · Deal 6 damage twice.","Thunderbolt (2 Energy, Thunder) · Deal 17 damage. Apply 1 Weak.","Thunder Wave (1 Energy, Thunder) · Deal 4 damage. Apply 1 Weak.
 Wild Spark (1 Energy, Thunder) · Deal 6 damage twice.","","",""
-"Numel","numel","322","Fire","56","Water","Grass","Catchable wild / Alpha","Deep Caverns","","Camerupt","","","","Magnitude (1 Energy, Fire) · Deal 6 damage to all enemies. Reaches all lanes.
-Amnesia (1 Energy, Fire) · Gain 3 Damage Reduction until your next turn.","Lava Surge (2 Energy, Fire) · Deal 13 damage. Apply 2 Burn.","Magnitude (1 Energy, Fire) · Deal 6 damage to all enemies. Reaches all lanes.
+"Numel","numel","322","Fire","56","Water","Grass","Catchable wild / Alpha","Deep Caverns","","Camerupt","","","","Magnitude (1 Energy, Fight) · Deal 6 damage to all enemies. Reaches all lanes.
+Amnesia (1 Energy, Fire) · Gain 3 Damage Reduction until your next turn.","Lava Surge (2 Energy, Fire) · Deal 13 damage. Apply 2 Burn.","Magnitude (1 Energy, Fight) · Deal 6 damage to all enemies. Reaches all lanes.
 Amnesia (1 Energy, Fire) · Gain 3 Damage Reduction until your next turn.
 Lava Surge (2 Energy, Fire) · Deal 13 damage. Apply 2 Burn.","","",""
-"Camerupt","camerupt","323","Fire","84","Water","Grass","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Numel","","","","","Magnitude (1 Energy, Fire) · Deal 6 damage to all enemies. Reaches all lanes.
-Earth Power (1 Energy, Fire) · Deal 9 damage. Apply 1 Weak.","Volcanic Eruption (2 Energy, Fire) · Deal 12 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.","Magnitude (1 Energy, Fire) · Deal 6 damage to all enemies. Reaches all lanes.
-Earth Power (1 Energy, Fire) · Deal 9 damage. Apply 1 Weak.
+"Camerupt","camerupt","323","Fire","84","Water","Grass","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Numel","","","","","Magnitude (1 Energy, Fight) · Deal 6 damage to all enemies. Reaches all lanes.
+Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.","Volcanic Eruption (2 Energy, Fire) · Deal 12 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.","Magnitude (1 Energy, Fight) · Deal 6 damage to all enemies. Reaches all lanes.
+Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.
 Volcanic Eruption (2 Energy, Fire) · Deal 12 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.","","",""
-"Bagon","bagon","371","Dragon","55","Dragon","","Catchable wild / Alpha","The Wilds","","Shelgon","","","","Headbutt (1 Energy, Dragon) · Deal 9 damage.
-Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 14 damage.","Headbutt (1 Energy, Dragon) · Deal 9 damage.
+"Bagon","bagon","371","Dragon","55","Dragon","","Catchable wild / Alpha","The Wilds","","Shelgon","","","","Headbutt (1 Energy, Incolor) · Deal 9 damage.
+Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 14 damage.","Headbutt (1 Energy, Incolor) · Deal 9 damage.
 Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","","",""
 "Shelgon","shelgon","372","Dragon","78","Dragon","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Bagon","","","","","Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
 Protect Shell (1 Energy, Dragon) · Gain 4 Damage Reduction until your next turn.","Draco Impact (2 Energy, Dragon) · Deal 16 damage. Gain 2 Damage Reduction until your next turn.","Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
 Protect Shell (1 Energy, Dragon) · Gain 4 Damage Reduction until your next turn.","50","",""
 "Piplup","piplup","393","Water","60","Thunder","","Starter","","","Prinplup","Defiant Pride","The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.","","Peck (1 Energy, Incolor) · Deal 6 damage.
 Water Gun (1 Energy, Water) · Deal 7 damage.
-Guard (1 Energy, Water) · Gain 3 Damage Reduction until your next turn.
+Guard (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn.
 Aqua Ring (1 Energy, Water) · Restore 4 HP to yourself.
 Icy Wind (1 Energy, Water) · Deal 5 damage. Apply 1 Weak.
-Protect (1 Energy, Water) · Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.
+Protect (1 Energy, Incolor) · Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.
 Whirlpool (2 Energy, Water) · Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.
 Aqua Jet (0 Energy, Water) · Deal 5 damage. Exhaust.","Bubble Beam (1 Energy, Water) · Deal 8 damage and apply 2 Weak to the target.","","","",""
 "Prinplup","prinplup","394","Water","82","Thunder","","Starter evolution","","Piplup","","Defiant Pride","The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.","Piplup","Water Gun (1 Energy, Water) · Deal 7 damage.
-Metal Claw (1 Energy, Water) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.","Brine (2 Energy, Water) · Deal 11 damage, or 17 if the target is at 50% HP or less. Apply 2 Weak.","","","",""
+Metal Claw (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.","Brine (2 Energy, Water) · Deal 11 damage, or 17 if the target is at 50% HP or less. Apply 2 Weak.","","","",""
 "Shellos","shellos","422","Water","54","Thunder","","Catchable wild / Alpha","The Wilds","","Gastrodon","","","","Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
-Recover (1 Energy, Water) · Heal 7 HP.","Tidal Surge (2 Energy, Water) · Deal 9 damage to all enemies. Heal 4 HP.","Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
-Recover (1 Energy, Water) · Heal 7 HP.","","",""
+Recover (1 Energy, Incolor) · Heal 7 HP.","Tidal Surge (2 Energy, Water) · Deal 9 damage to all enemies. Heal 4 HP.","Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
+Recover (1 Energy, Incolor) · Heal 7 HP.","","",""
 "Gastrodon","gastrodon","423","Water","78","Thunder","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Shellos","","","","","Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
-Earth Power (1 Energy, Water) · Deal 9 damage. Apply 1 Weak.","Maelstrom (2 Energy, Water) · Deal 11 damage to all enemies. Heal the caster for 6 HP. Reaches all lanes.","Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
-Earth Power (1 Energy, Water) · Deal 9 damage. Apply 1 Weak.","","",""
+Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.","Maelstrom (2 Energy, Water) · Deal 11 damage to all enemies. Heal the caster for 6 HP. Reaches all lanes.","Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
+Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.","","",""
 "Bronzor","bronzor","436","Psychic","52","Dark","Steel","Catchable wild / Alpha","Deep Caverns","","Bronzong","","","","Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
-Iron Defense (1 Energy, Psychic) · Gain 3 Damage Reduction until your next turn.","Extrasensory (2 Energy, Psychic) · Deal 12 damage. Gain 2 Damage Reduction until your next turn.","Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
-Iron Defense (1 Energy, Psychic) · Gain 3 Damage Reduction until your next turn.
+Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.","Extrasensory (2 Energy, Psychic) · Deal 12 damage. Gain 2 Damage Reduction until your next turn.","Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
+Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
 Extrasensory (2 Energy, Psychic) · Deal 12 damage. Gain 2 Damage Reduction until your next turn.","","",""
-"Bronzong","bronzong","437","Psychic","80","Dark","Steel","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Bronzor","","","","","Iron Defense (1 Energy, Psychic) · Gain 3 Damage Reduction until your next turn.
-Gyro Ball (2 Energy, Psychic) · Deal 13 damage. Gain 2 Damage Reduction until your next turn.","Future Sight (2 Energy, Psychic) · Deal 17 damage. Gain 3 Damage Reduction until your next turn.","Iron Defense (1 Energy, Psychic) · Gain 3 Damage Reduction until your next turn.
+"Bronzong","bronzong","437","Psychic","80","Dark","Steel","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Bronzor","","","","","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
+Gyro Ball (2 Energy, Psychic) · Deal 13 damage. Gain 2 Damage Reduction until your next turn.","Future Sight (2 Energy, Psychic) · Deal 17 damage. Gain 3 Damage Reduction until your next turn.","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
 Gyro Ball (2 Energy, Psychic) · Deal 13 damage. Gain 2 Damage Reduction until your next turn.
 Future Sight (2 Energy, Psychic) · Deal 17 damage. Gain 3 Damage Reduction until your next turn.","","",""
-"Gible","gible","443","Dragon","58","Dragon","","Catchable wild / Alpha","The Wilds","","Gabite","","","","Sand Tomb (1 Energy, Dragon) · Deal 7 damage. Apply 1 Weak.
-Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.","Dragon Rush (2 Energy, Dragon) · Deal 15 damage. Apply 1 Weak.","Sand Tomb (1 Energy, Dragon) · Deal 7 damage. Apply 1 Weak.
+"Gible","gible","443","Dragon","58","Dragon","","Catchable wild / Alpha","The Wilds","","Gabite","","","","Sand Tomb (1 Energy, Fight) · Deal 7 damage. Apply 1 Weak.
+Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.","Dragon Rush (2 Energy, Dragon) · Deal 15 damage. Apply 1 Weak.","Sand Tomb (1 Energy, Fight) · Deal 7 damage. Apply 1 Weak.
 Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.","","",""
 "Gabite","gabite","444","Dragon","80","Dragon","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Gible","","","","","Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
 Dual Chop (1 Energy, Dragon) · Deal 6 damage twice.","Outrage (2 Energy, Dragon) · Deal 19 damage. Apply 1 Weak to the caster.","Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
@@ -212,7 +212,7 @@ Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","26"
 Pursuit (1 Energy, Dark) · Deal 8 damage.
 Feint Attack (1 Energy, Dark) · Deal 6 damage. Ignore Dodge.
 Taunt (1 Energy, Dark) · Apply 2 Weak to the target.
-Detect (1 Energy, Dark) · Gain 1 Dodge. Exhaust.
+Detect (1 Energy, Incolor) · Gain 1 Dodge. Exhaust.
 Hone Claws (0 Energy, Dark) · Gain 2 Strength this turn.
 Snarl (2 Energy, Dark) · Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.
 Low Sweep (1 Energy, Fight) · Deal 5 damage and apply 1 Weak.","Illusory Strike (1 Energy, Dark) · Deal 7 damage. If you have no Dodge, gain 1 Dodge.","","","",""
@@ -223,10 +223,10 @@ Stun Spore (1 Energy, Grass) · Apply 2 Weak.","Spore Cloud (2 Energy, Grass) ·
 Stun Spore (1 Energy, Grass) · Apply 2 Weak.
 Spore Cloud (2 Energy, Grass) · Apply 2 Weak to each survivor. Heal all living allies for 4 HP. Reaches all lanes.","","",""
 "Amoonguss","amoonguss","591","Grass","78","Fire","Water","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit","Foongus","","","","","Stun Spore (1 Energy, Grass) · Apply 2 Weak.
-Clear Smog (1 Energy, Grass) · Deal 9 damage. Draw 1 card.","Rage Powder (2 Energy, Grass) · Gain 4 Damage Reduction until your next turn. Heal all living allies for 6 HP.","Stun Spore (1 Energy, Grass) · Apply 2 Weak.
-Clear Smog (1 Energy, Grass) · Deal 9 damage. Draw 1 card.
+Clear Smog (1 Energy, Dark) · Deal 9 damage. Draw 1 card.","Rage Powder (2 Energy, Grass) · Gain 4 Damage Reduction until your next turn. Heal all living allies for 6 HP.","Stun Spore (1 Energy, Grass) · Apply 2 Weak.
+Clear Smog (1 Energy, Dark) · Deal 9 damage. Draw 1 card.
 Rage Powder (2 Energy, Grass) · Gain 4 Damage Reduction until your next turn. Heal all living allies for 6 HP.","","",""
-"Joltik","joltik","595","Thunder","48","Fight","","Starter","","","Galvantula","Compound Eyes","Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.","","Spark (1 Energy, Thunder) · Deal 7 damage and draw 1 card.
+"Joltik","joltik","595","Thunder","48","Fight","","Starter","","","Galvantula","Compound Eyes","Grass passive. Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.","","Spark (1 Energy, Thunder) · Deal 7 damage and draw 1 card.
 Charge (0 Energy, Thunder) · Gain 2 Strength this turn.
 Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
 Pin Missile (1 Energy, Grass) · Deal 3 damage twice.
@@ -234,14 +234,14 @@ String Shot (1 Energy, Grass) · Apply 2 Weak to the target.
 Agility (0 Energy, Thunder) · Gain 1 Dodge to negate the next attack hit. Exhaust.
 Charge Beam (1 Energy, Thunder) · Deal 6 damage. Gain 2 Strength this turn.
 Electro Ball (2 Energy, Thunder) · Deal 13 damage. Draw 1 card.","Electro Web (1 Energy, Thunder) · Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.","","","",""
-"Galvantula","galvantula","596","Thunder","68","Fight","","Starter evolution","","Joltik","","Compound Eyes","Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.","Joltik","Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
+"Galvantula","galvantula","596","Thunder","68","Fight","","Starter evolution","","Joltik","","Compound Eyes","Grass passive. Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.","Joltik","Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
 Signal Beam (1 Energy, Thunder) · Deal 9 damage. Apply 1 Weak.","Sticky Web (1 Energy, Thunder) · Deal 9 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.","","","",""
 "Ferroseed","ferroseed","597","Grass","50","Fire","Grass","Catchable wild / Alpha","The Wilds","","Ferrothorn","","","","Pin Missile (1 Energy, Grass) · Deal 4 damage twice.
 Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.","Gyro Ball (2 Energy, Grass) · Deal 13 damage. Gain 2 Damage Reduction this turn.","Pin Missile (1 Energy, Grass) · Deal 4 damage twice.
 Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.","","",""
 "Ferrothorn","ferrothorn","598","Grass","74","Fire","Grass","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Ferroseed","","","","","Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.
-Iron Head (1 Energy, Grass) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.","Power Whip (2 Energy, Grass) · Deal 16 damage. Gain 3 Damage Reduction until your next turn.","Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.
-Iron Head (1 Energy, Grass) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.","39","",""
+Iron Head (1 Energy, Steel) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.","Power Whip (2 Energy, Grass) · Deal 16 damage. Gain 3 Damage Reduction until your next turn.","Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.
+Iron Head (1 Energy, Steel) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.","39","",""
 "Klink","klink","599","Steel","44","Fire","Grass","Catchable wild / Alpha","The Wilds","","Klang","","","","Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
 Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.","Gear Up (2 Energy, Steel) · Deal 10 damage. All living allies gain 1 Strength this turn.","Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
 Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.","","",""
