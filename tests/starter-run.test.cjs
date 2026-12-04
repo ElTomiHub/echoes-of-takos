@@ -1946,6 +1946,61 @@ test('Scramble Switch and Trainer’s Whistle track actors and respect their sep
   assert.equal(run.phase,'reward');
 });
 
+test('wild victories recover 10% of each survivor’s max HP once and report the actual healing', () => {
+  const {game,html,setState}=loadGame();
+  const run=game.start('piplup');
+  run.node='wild';
+  run.party.push(game.makeMon('growlithe'),game.makeMon('joltik'));
+  game.beginBattle(run,'wild',()=>0);
+  const [piplup,growlithe,joltik]=run.party;
+  const enemy=run.combat.enemies[0];
+  piplup.hp=20;
+  growlithe.hp=growlithe.maxHp-1;
+  joltik.hp=0;
+  run.combat.hand=['piplupWaterGun','piplupWaterGun'];
+  assert.ok(game.play(run,0,0));
+  assert.equal(run.phase,'combat');
+  assert.equal(piplup.hp,20);
+  enemy.hp=1;
+  assert.ok(game.play(run,0,0));
+  assert.equal(run.phase,'reward');
+  assert.equal(piplup.hp,26);
+  assert.equal(growlithe.hp,growlithe.maxHp);
+  assert.equal(joltik.hp,0);
+  assert.ok(!run.party.includes(joltik));
+  assert.equal(run.log.filter(message=>message==='Piplup restores 6 HP after the battle.').length,1);
+  const reloaded=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  setState(reloaded);
+  assert.match(html(),/Recovered HP · Piplup \+6 HP · Growlithe \+1 HP/);
+  game.chooseReward(reloaded);
+  assert.equal(reloaded.phase,'map');
+  assert.equal(reloaded.party[0].hp,26);
+});
+
+test('wild recovery rounds up, and elite encounters keep their existing recovery rules', () => {
+  const {game}=loadGame();
+  for(const [node,expected] of [['wild',27],['elite',20]]){
+    const run=game.start('growlithe');
+    run.floor=node==='wild'?0:3;
+    run.node=node;
+    game.beginBattle(run,node,()=>0);
+    const actor=run.party[0];
+    actor.hp=20;
+    run.combat.enemies[0].hp=1;
+    run.combat.hand=['pokeBall','ember'];
+    if(node==='wild'){
+      assert.ok(game.play(run,0,0,undefined,0,()=>0));
+      assert.equal(run.phase,'reward');
+      assert.equal(run.combat.captures.length,1);
+    }else{
+      run.combat.attackedBy=[0];
+      assert.ok(game.play(run,1,0));
+      assert.equal(run.phase,'relic');
+    }
+    assert.equal(actor.hp,expected);
+  }
+});
+
 test('victory items honor survivor and Alpha conditions, and Lucky Egg HP persists through evolution', () => {
   const f=itemFixture(['dowsingMachine','luckyEgg','pokeRadar','rivalsChallenge']);
   f.run.node='elite';
