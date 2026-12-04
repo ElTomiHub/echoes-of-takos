@@ -322,6 +322,7 @@
 .starter-option-art img,.starter-option-art .art-fallback{position:absolute;inset:0;width:100%;height:100%}
 .starter-option-art img{display:block;object-fit:contain;object-position:center bottom;padding:0 3px 3px}
 .starter-option-art .art-fallback{display:grid;place-items:center;font-size:23px;line-height:1}
+.starter-option-art [hidden]{display:none}
 .starter-deck-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:12px 0 8px;padding:7px 10px;border:1px solid #344357;border-radius:9px;background:#111e2e}
 .starter-select-page .starter-deck-bar .builder-badges,.starter-select-page .starter-deck-bar .builder-actions{margin:0}
 .starter-select-page .starter-deck-bar button{min-height:36px;padding:6px 10px;font-size:13px}
@@ -432,6 +433,7 @@
 .relic-card h3,.modal .relic-card h3{margin:0;color:#ffdfae;font-size:16px}.relic-card p,.modal .relic-card p{margin:0;font-size:13px;line-height:1.4}
 .relic-card small,.relic-owner{color:var(--muted);font-size:11px}.relic-icon{color:var(--gold);font-size:23px;line-height:1}.relic-actions{display:flex;flex-wrap:wrap;gap:5px}.relic-card button{padding:7px 9px;font-size:12px}
 .relic-card .relic-cta{margin-top:auto;padding-top:4px}.relic-cta button{width:100%;min-height:36px}
+.mart-screen .relic-cta button{min-height:44px}
 @media(max-width:600px){header nav .relic-nav small{display:none}.relic-card{padding:9px}header nav .relic-nav{padding-inline:4px}}
 .ascent-node.elite,.legend-elite{color:#ffab8d}
 .act-route{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
@@ -2188,13 +2190,14 @@ for(const id of zoruaMoves){
 cards.nightDaze={...cards.illusoryStrike,owner:'zoroark',legacyStarterCard:true,name:'Night Daze',damage:8,
   text:'Deal 8 damage. If you have no Dodge, gain 1 Dodge.'};
 
-const trapinchMoves=['trapinchSandTomb','trapinchBite','trapinchSandAttack','trapinchBurrow','trapinchDig'];
+const trapinchMoves=['trapinchSandTomb','trapinchBite','trapinchSandAttack','trapinchBurrow','trapinchDig',
+  'trapinchMudSlap','trapinchBide','trapinchRockSlide'];
 pokemon.trapinch={
   name:'Trapinch',number:328,type:'Fight',hp:56,ability:'Arena Trap',starterOnly:true,
   description:'Your attacks deal 2 extra damage per hit against enemies that already have Weak.',
   moves:trapinchMoves,signature:'pitfallSlam',deck:[...trapinchMoves,'pitfallSlam'],
-  starterTemplate:['trapinchSandTomb','trapinchSandTomb','trapinchBite','trapinchBite','trapinchSandAttack',
-    'trapinchSandAttack','trapinchBurrow','trapinchBurrow','trapinchDig','pitfallSlam']
+  starterTemplate:['pokeBall','pitfallSlam','trapinchSandTomb','trapinchSandTomb','trapinchBite','trapinchBite',
+    'trapinchSandAttack','trapinchBurrow','trapinchDig','trapinchMudSlap']
 };
 const trapinchCard={type:'Fight',owner:'trapinch',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
 Object.assign(cards,{
@@ -2204,6 +2207,12 @@ Object.assign(cards,{
   trapinchBurrow:{...trapinchCard,name:'Burrow',kind:'Skill',reduction:2,temp:1,text:'Gain 2 Damage Reduction until your next turn. Gain 1 Strength this turn.'},
   trapinchDig:{...trapinchCard,name:'Dig',kind:'Skill',dodge:1,nextTurnStrength:2,exhaust:true,draftPts:2,maxCopies:1,
     text:'Gain 1 Dodge. Gain 2 Strength at the start of your next turn. Exhaust.'},
+  trapinchMudSlap:{...trapinchCard,name:'Mud-Slap',kind:'Attack',cost:0,damage:4,weak:1,exhaust:true,maxCopies:1,
+    text:'Deal 4 damage. Apply 1 Weak. Exhaust.'},
+  trapinchBide:{...trapinchCard,name:'Bide',type:'Incolor',kind:'Skill',reduction:3,draw:1,draftPts:2,maxCopies:1,
+    text:'Gain 3 Damage Reduction until your next turn. Draw 1 card.'},
+  trapinchRockSlide:{...trapinchCard,name:'Rock Slide',kind:'Attack',cost:2,damage:6,weak:1,aoe:true,draftPts:2,maxCopies:1,
+    text:'Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.'},
   pitfallSlam:{...trapinchCard,name:'Pitfall Slam',kind:'Signature',cost:2,damage:14,weak:2,draftPts:2,maxCopies:1,
     text:'Deal 14 damage. Apply 2 Weak.'}
 });
@@ -2508,15 +2517,31 @@ function chooseRelic(s,id){
 }
 function stockRelics(s,rng=Math.random,excluded=[]){
   if(!s.martRelics){
-    const first=rollRelic(s,rng,excluded);
-    s.martRelics=[first,rollRelic(s,rng,[...excluded,first])].filter(Boolean);
+    const unavailable=[...excluded,...(s.martSold??[])];
+    const first=rollRelic(s,rng,unavailable);
+    s.martRelics=[first,rollRelic(s,rng,[...unavailable,first])].filter(Boolean);
   }
   return s.martRelics;
 }
 function buyRelic(s,id){
   const price=relicPrices[relics[id]?.rarity];
-  if(s.phase!=='mart'||!s.martRelics?.includes(id)||!price||s.gold<price||!addRelic(s,id))return false;
+  if(s.phase!=='mart'||!s.martRelics?.includes(id)||s.martSold?.includes(id)||!price||s.gold<price||!addRelic(s,id))return false;
   s.gold-=price;
+  (s.martSold??=[]).push(id);
+  return true;
+}
+function relicSellPrice(id){
+  const rarity=relics[id]?.rarity;
+  return rarity==='Boss'?75:Math.floor((relicPrices[rarity]??0)/2);
+}
+function sellRelic(s,id){
+  const price=relicSellPrice(id);
+  if(s.phase!=='mart'||!price||!hasRelic(s,id))return false;
+  if(relics[id].kind==='Held')equipRelic(s,id);
+  s.relics=s.relics.filter(owned=>owned!==id);
+  if(!s.martSold?.includes(id))(s.martSold??=[]).push(id);
+  s.gold+=price;
+  log(s,'Sold '+relics[id].name+' for '+price+' gold.');
   return true;
 }
 const relicEvents=[
@@ -2559,7 +2584,6 @@ function starterCardAllowed(cardId,starterId,allowRetired=false){
   const card=cards[cardId], starter=pokemon[starterId];
   if(!card||!starter||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
   if(card.owner)return card.owner===starterId;
-  if(starter.starterOnly)return false;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
 function starterCardProblem(cardId,starterId,deck,allowRetired=false){
@@ -2620,6 +2644,12 @@ function recordRunSpecies(s,id,field){
 function log(s,t){s.log=[t,...s.log].slice(0,120);}
 function statuses(o){delete o.burnSource;o.dodge=0;o.reduction=0;o.burn=0;o.weak=0;o.strength=0;o.tempStrength=0;}
 function draw(s,n){for(let i=0;i<n;i++){if(!s.combat.draw.length){s.combat.draw=shuffle(s.combat.discard);s.combat.discard=[];}if(!s.combat.draw.length)break;s.combat.hand.push(s.combat.draw.pop());}}
+function isSupportEnemy(type,index,count,alpha){
+  return !alpha&&(index>0||type==='wild'&&count>1);
+}
+function supportAttackDamage(value){
+  return Math.max(1,Math.ceil(value*.6));
+}
 function enemyCount(floor, encounter, roll=Math.random(),longRun=false) {
   if(encounter==='boss')return longRun?1:3;
   if(encounter==='doubleElite')return roll<.5?2:3;
@@ -2650,7 +2680,9 @@ function upgradeSave(save) {
     mon.uid??=mon.id;
     mon.passiveId??=mon.id;
   }
-  for(const enemy of s.combat?.enemies??[]){
+  const opponents=s.combat?.enemies??[];
+  for(const [index,enemy] of opponents.entries()){
+    enemy.support??=isSupportEnemy(s.node,index,opponents.length,enemy.alpha||enemy.legendary);
     if(!Array.isArray(enemy.resistances))continue;
     enemy.resistance=enemies[enemy.id]?.resistance??enemy.resistance??enemy.resistances[0]??null;
     delete enemy.resistances;
@@ -2746,14 +2778,14 @@ function beginBattle(s,type,rng=Math.random) {
     const template=enemies[id];
     const alpha=index<alphaCount&&!template.legendary;
     const raidLead=raid&&index===0;
-    const support=!alpha&&(index>0||type==='wild'&&count>1);
+    const support=isSupportEnemy(type,index,count,alpha||template.legendary);
     const hpScale=cavernAlpha&&alpha?1:1+act*.12;
     const alphaMultiplier=alpha?(cavernAlpha?(s.floor+1===acts[1].elites[0]?1.3:1.55):raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
     const packMultiplier=long&&elite&&!alpha ? .78 : 1;
     const hp=template.legendary?template.hp:Math.ceil(template.hp*hpScale*alphaMultiplier*packMultiplier);
-    const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:Math.max(1,Math.ceil(action.value*.6))}:action):[...template.pattern];
+    const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:supportAttackDamage(action.value)}:action):[...template.pattern];
     if(alpha&&!raidLead)pattern.push({kind:'move',move:alphaCards[template.type]});
-    const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,step:0,target:0,
+    const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,support,step:0,target:0,
       power:template.legendary||cavernAlpha&&alpha?0:act+(raid?1:0),
       ...(cavernAlpha&&alpha?{captureHpDivisor:2}:{}),
       ...(alpha?{alpha:true,alphaMultiplier:hpScale*alphaMultiplier,label:(raidLead?'Raid ':'Alpha ')+template.name}: {})};
@@ -2905,7 +2937,10 @@ function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true,offse
   if(action.kind!=='move')return action.kind==='attack'?{...action,value:action.value+(enemy.power||0)}:action;
   const move=cards[action.move];
   const ally=enemyTarget(s,enemy);
-  const value=moveDamage(move,enemy,ally)+(move.damage?(enemy.alpha?2:0)+(enemy.power||0):0);
+  const baseDamage=moveDamage(move,enemy,ally);
+  const value=move.damage
+    ?(enemy.support?supportAttackDamage(baseDamage):baseDamage)+(enemy.alpha?2:0)+(enemy.power||0)
+    :baseDamage;
   return {...action,kind:move.damage?'attack':'move',value,move:action.move};
 
 }
@@ -4071,7 +4106,7 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
 const pagePaths={home:'/',run:'/run',builder:'/run/new',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
 const pageTitles={run:'Run',builder:'New Game',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
@@ -4740,8 +4775,8 @@ $.addEventListener('dragend',()=>{
 function martRelicStock(){
   return game.stockRelics(state).map(id=>{
     const relic=game.relics[id],price=game.relicPrices[relic.rarity];
-    const owned=state.relics?.includes(id);
-    return relicTile(id,button(owned?'Sold':'Buy · '+price+' gold','relic-buy:'+id,'primary',owned||state.gold<price),true);
+    const sold=state.martSold?.includes(id)||state.relics?.includes(id);
+    return relicTile(id,button(sold?'Sold':'Buy · '+price+' gold','relic-buy:'+id,'primary',sold||state.gold<price),true);
   }).join('');
 }
 function relicEventView(){
@@ -4781,21 +4816,42 @@ function stoneStock(){
     return '<article class="mart-item evolution-stone" data-affinity-type="'+stone.type+'"><span class="stone-gem">'+itemSprite(stone.id)+'</span><h3>'+stone.name+'</h3><p>'+stone.type+' · '+stone.price+' Gold</p><p>Evolve 1 unevolved '+stone.type+' teammate</p>'+button(reason,'stone-buy:'+stone.id,'primary',Boolean(sold||!eligible.length||state.gold<stone.price))+'</article>';
   }).join('');
 }
-function mart(){
-  return `<section class="choice-screen mart-screen">
-    <div class="eyebrow">FLOOR ${state.floor+1}</div>
-    <h1>Poké Mart</h1>
-    ${sceneMessage('Poké Mart','“Mira restocked on her way up. Take what your team needs.” Cards you buy go into your run deck.')}
-    <p class="mart-wallet" aria-live="polite">◈ ${state.gold} gold</p>
-    <div class="mart-stock">${game.martStock.map(({id,price})=>{
+function martPurchases(){
+  return `<div class="mart-stock">${game.martStock.map(({id,price})=>{
       const sold=state.martSold?.includes(id);
       const short=state.gold<price;
       return `<article class="mart-item">${card(id,null,true)}
       ${button(sold?'Sold':short?'Costs '+price+' gold':'Buy · '+price+' gold','mart-buy:'+id,'primary',sold||short)}</article>`;
     }).join('')}</div>
     ${game.stockRelics(state).length?'<h2>Held and Trainer Items</h2><div class="relic-grid">'+martRelicStock()+'</div>':''}
-    <h2>Evolution Stones</h2><div class="mart-stock">${stoneStock()}</div>
-    <div class="option-buttons">${rerollButton('Refresh shop')}${button('Leave Poké Mart','mart-leave')}</div>
+    <h2>Evolution Stones</h2><div class="mart-stock">${stoneStock()}</div>`;
+}
+let martSection='buy', martSaleMessage='';
+function martSales(){
+  const owned=state.relics.filter(id=>game.relicSellPrice(id));
+  const stock=owned.map(id=>{
+    const relic=game.relics[id],price=game.relicSellPrice(id);
+    const holder=state.party.find(mon=>mon.heldRelic===id);
+    const equipped=holder?'<p>Equipped by '+escapeDeckName(holder.name)+'</p>':'';
+    return relicTile(id,equipped+`<button type="button" data-action="relic-sell:${id}" aria-label="Sell ${escapeDeckName(relic.name)} for ${price} gold">Sell · ${price} gold</button>`,true);
+  }).join('');
+  return `<h2 id="mart-sell-heading" tabindex="-1">Sell relics</h2>
+    ${martSaleMessage?'<p role="status">'+escapeDeckName(martSaleMessage)+'</p>':''}
+    ${stock?'<div class="relic-grid">'+stock+'</div>':'<p class="muted">You have no relics to sell.</p>'}`;
+}
+function mart(){
+  const buying=martSection==='buy';
+  return `<section class="choice-screen mart-screen">
+    <div class="eyebrow">FLOOR ${state.floor+1}</div>
+    <h1>Poké Mart</h1>
+    ${sceneMessage('Poké Mart','“Mira restocked on her way up. Take what your team needs.” Cards you buy go into your run deck.')}
+    <p class="mart-wallet" aria-live="polite">◈ ${state.gold} gold</p>
+    <div class="option-buttons" role="group" aria-label="Shop sections">
+      <button type="button" data-action="mart-section:buy" aria-pressed="${buying}" class="${buying?'primary':''}">Buy</button>
+      <button type="button" data-action="mart-section:sell" aria-pressed="${!buying}" class="${buying?'':'primary'}">Sell</button>
+      ${button('Leave Poké Mart','mart-leave')}
+    </div>
+    ${buying?martPurchases()+rerollButton('Refresh shop'):martSales()}
   </section>`;
 }
 function event(){
@@ -4889,6 +4945,18 @@ $.addEventListener('click',e=>{
   const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
+else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell'].includes(arg)){
+  martSection=arg;
+  render();
+  $.querySelector('[data-action="mart-section:'+arg+'"]')?.focus({preventScroll:true});
+  return;
+}
+else if(action==='relic-sell'&&martSection==='sell'&&game.sellRelic(state,arg)){
+  martSaleMessage='Sold '+game.relics[arg].name+' for '+game.relicSellPrice(arg)+' gold.';
+  render();
+  ($.querySelector('[data-action^="relic-sell:"]')??$.querySelector('#mart-sell-heading'))?.focus();
+  return;
+}
 else if(action==='reroll-offers')game.rerollOffers(state);
 else if(action==='relic-event')game.resolveRelicEvent(state,arg==='take');
 else if(action==='bag-select'&&overlay==='relics')selectedBagItem=arg;
@@ -4904,7 +4972,12 @@ else if(action==='stone-buy'&&state.phase==='mart'){
   if(game.buyEvolutionStone(state,overlay.slice(6),arg))overlay=null;
 }else if(action==='milestone-evolve'){
   if(game.resolveMilestoneEvolution(state,arg||undefined))overlay=null;
-}else if(action==='mart-leave'&&state.phase==='mart')game.advance(state);render();if(action==='draft-panel')$.querySelector('[data-action="draft-panel:'+arg+'"]')?.focus({preventScroll:true});if(action==='starter-select')$.querySelector('[data-action="starter-select:'+starter+'"]')?.focus({preventScroll:true});if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+}else if(action==='mart-leave'&&state.phase==='mart'){
+  game.advance(state);
+  martSection='buy';
+  martSaleMessage='';
+}
+render();if(action==='draft-panel')$.querySelector('[data-action="draft-panel:'+arg+'"]')?.focus({preventScroll:true});if(action==='starter-select')$.querySelector('[data-action="starter-select:'+starter+'"]')?.focus({preventScroll:true});if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -5439,7 +5512,14 @@ document.addEventListener('keydown',event=>{
 
 function launchDraft(){
   const run=game.start(starter,draft);
-  if(run){state={...run,dex:state.dex};game.recordStarterRun(state);previewAct=null;game.offerStarterGift(state);navigatePage('run',true);}
+  if(!run)return;
+  state={...run,dex:state.dex};
+  martSection='buy';
+  martSaleMessage='';
+  game.recordStarterRun(state);
+  previewAct=null;
+  game.offerStarterGift(state);
+  navigatePage('run',true);
 }
 const draftView={query:'',type:'',kind:'',copies:'',sort:'default'};
 let draftPanel='';
@@ -5522,15 +5602,8 @@ function selectStarter(id){
   namedMessage='';
   saveDraft();
 }
-const starterPortraits={
-  growlithe:'https://www.serebii.net/cafemix/pokemon/058.png',
-  joltik:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/595.png',
-  piplup:'https://www.serebii.net/cafemix/pokemon/393.png',
-  zorua:'https://www.serebii.net/cafemix/pokemon/570.png'
-};
 function starterPortrait(id,mon){
-  const image=starterPortraits[id];
-  if(!image)return art(mon.number);
+  const image='https://img.pokemondb.net/sprites/shuffle/icons/'+id+'.png';
   const fallback='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+mon.number+'.png';
   return `<img src="${image}" alt="" data-fallback="${fallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" hidden>◉</span>`;
 }
@@ -5600,7 +5673,6 @@ function starterBuilder(){
   return '<section class="starter-builder gallery-builder starter-select-page"><div class="starter-page-title">'+
     '<h1>Build your starter deck</h1></div>'+
     '<div class="starter-selection">'+starterProfile(mon)+starterRoster()+'</div>'+draftControls(available,matching)+
-    (mon.starterOnly?'<p class="draft-legacy-note">Poké Balls are available as battle rewards.</p>':'')+
     (draft.some(id=>!game.starterCardAllowed(id,starter))?
       '<p class="draft-legacy-note">This saved draft contains retired shared moves. Choose Default Deck to load this starter’s current deck.</p>':'')+
     '<div class="draft-gallery" aria-label="Starter cards">'+(matching.map(tile).join('')||'<p>No matching cards.</p>')+'</div></section>';

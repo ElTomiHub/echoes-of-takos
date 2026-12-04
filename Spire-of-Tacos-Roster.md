@@ -76,7 +76,7 @@
 | Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
 | Ursaring | 217 | Incolor | 86 | Fight | — | Catchable wild / Alpha | Teddiursa | — | Thrash |
 
-Growlithe, Joltik, Piplup, Zorua, and Trapinch are selectable. Trapinch’s opening deck uses only its own moves. Its line evolves through a Sun Stone or an evolution milestone. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
+Growlithe, Joltik, Piplup, Zorua, and Trapinch are selectable. Trapinch drafts from eight species moves, its signature, and the shared starter cards. Its default deck includes a Poké Ball. Its line evolves through a Sun Stone or an evolution milestone. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
 ## Legendary raid bosses
 

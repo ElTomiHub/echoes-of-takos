@@ -227,9 +227,9 @@ test('clicking a reward card adds it once and returns directly to the map', () =
   assert.equal(run.deck.filter(id=>id==='ember').length,before+1);
 });
 
-test('all three starters offer 13 cards with the same draft price spread and a full default deck', () => {
+test('starters offer 13 cards with the same draft price spread and a full default deck', () => {
   const { game, cards } = loadGame();
-  for (const id of ['growlithe','joltik','piplup']) {
+  for (const id of ['growlithe','joltik','piplup','trapinch']) {
     const pool=Object.keys(cards).filter(key=>game.starterCardAllowed(key,id));
     assert.equal(pool.length,13,id);
     assert.equal(pool.filter(key=>cards[key].draftPts===1).length,6,id);
@@ -310,7 +310,7 @@ function relicBattle(game,id,starter='growlithe'){
   return {run,enemy,holder:run.party[0]};
 }
 
-test('Trapinch opens with its own ten cards and is excluded from wild and Alpha pools', () => {
+test('Trapinch can draft shared cards and remains excluded from wild and Alpha pools', () => {
   const {game,cards,pokemon,click,mainMenu}=loadGame();
   click('builder');
   assert.match(mainMenu(),/data-action="starter-select:trapinch"/);
@@ -320,9 +320,17 @@ test('Trapinch opens with its own ten cards and is excluded from wild and Alpha 
   const deck=game.getDefaultStarterDeck('trapinch');
   assert.equal(deck.length,10);
   assert.equal(game.getStarterDeckPoints(deck),12);
-  assert.equal(deck.filter(id=>id==='trapinchBurrow').length,2);
-  assert.equal(Object.keys(cards).filter(id=>game.starterCardAllowed(id,'trapinch')).length,6);
-  assert.ok(deck.every(id=>cards[id].owner==='trapinch'));
+  assert.equal(deck.filter(id=>id==='pokeBall').length,1);
+  assert.equal(deck.filter(id=>cards[id].owner==='trapinch').length,9);
+  for(const id of ['pokeBall','potion','campSupplies','research']){
+    assert.ok(game.canAddStarterCard(id,'trapinch',[]),id);
+  }
+  for(const id of ['trapinchMudSlap','trapinchBide','trapinchRockSlide']){
+    assert.ok(game.canAddStarterCard(id,'trapinch',[]),id);
+    assert.equal(game.canAddStarterCard(id,'growlithe',[]),false,id);
+  }
+  const legacyDeck=deck.map(id=>id==='pokeBall'?'trapinchBurrow':id==='trapinchMudSlap'?'trapinchSandAttack':id);
+  assert.ok(game.start('trapinch',legacyDeck));
   assert.equal(pokemon.trapinch.weakness,'Grass');
   assert.equal(pokemon.vibrava.weakness,'Grass');
   assert.equal(pokemon.trapinch.resistance,null);
@@ -372,6 +380,31 @@ test('Dig exhausts and grants its delayed Strength once after reloading', () => 
   assert.equal(reloaded.party[0].strength,2);
   game.endTurn(reloaded);
   assert.equal(reloaded.party[0].strength,2);
+});
+
+test('Trapinch can play Mud-Slap, Bide, and Rock Slide with their catalog effects', () => {
+  const {run,actor,target,play}=itemFixture([],undefined,'trapinch');
+  run.combat.hand=[];
+  run.combat.energy=3;
+  assert.ok(play('trapinchMudSlap'));
+  assert.equal(run.combat.energy,3);
+  assert.equal(target.hp,195);
+  assert.equal(target.weak,1);
+  assert.ok(run.combat.exhaust.includes('trapinchMudSlap'));
+
+  run.combat.draw=['pokeBall'];
+  assert.ok(play('trapinchBide'));
+  assert.equal(actor.reduction,3);
+  assert.deepEqual(run.combat.hand,['pokeBall']);
+
+  const second={...target,id:'secondOpponent',hp:200,weak:0};
+  run.combat.enemies.push(second);
+  assert.ok(play('trapinchRockSlide'));
+  assert.equal(run.combat.energy,0);
+  assert.equal(target.hp,185);
+  assert.equal(target.weak,2);
+  assert.equal(second.hp,193);
+  assert.equal(second.weak,1);
 });
 
 test('A Sun Stone keeps Trapinch’s linked cards and gives Vibrava both evolved moves', () => {
@@ -529,6 +562,47 @@ test('Poké Mart relics charge once and Soothe Bell heals on arrival', () => {
   assert.ok(game.buyRelic(run,stock[0]));
   assert.equal(game.buyRelic(run,stock[0]),false);
   assert.equal(run.gold,150-price);
+});
+
+test('Poké Mart sells held, trainer, and Boss relics exactly once and saves the proceeds', () => {
+  const {game,setState,click,html}=loadGame();
+  const run=game.start();
+  const owned=['leftovers','amuletCoin','pokeRadar','lifeOrb','vsSeeker'];
+  run.relics=[...owned];
+  run.gold=30;
+  assert.ok(game.equipRelic(run,'leftovers',run.party[0].uid));
+  assert.equal(game.sellRelic(run,'leftovers'),false);
+  run.phase='mart';
+  run.martRelics=['leftovers','wideLens'];
+  setState(run);
+  click('mart-section:sell');
+  assert.match(html(),/Sell Leftovers for 22 gold/);
+  assert.match(html(),/Equipped by Growlithe/);
+  assert.match(html(),/Sell Amulet Coin for 35 gold/);
+  assert.match(html(),/Sell Poké Radar for 50 gold/);
+  assert.match(html(),/Sell Life Orb for 75 gold/);
+  assert.equal(game.sellRelic(run,'potion'),false);
+  assert.equal(game.sellRelic(run,'wideLens'),false);
+  for(const id of owned.slice(0,-1))click('relic-sell:'+id);
+  assert.equal(run.party[0].heldRelic,undefined);
+  assert.equal(run.gold,212);
+  assert.match(html(),/Sold Life Orb for 75 gold/);
+  assert.doesNotMatch(html(),/data-action="relic-sell:leftovers"/);
+  click('mart-section:buy');
+  assert.match(html(),/data-action="relic-buy:leftovers" disabled/);
+  const reloaded=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.equal(game.sellRelic(reloaded,'lifeOrb'),false);
+  assert.equal(game.buyRelic(reloaded,'leftovers'),false);
+  assert.ok(game.rerollOffers(reloaded,()=>0));
+  assert.ok(reloaded.martRelics.every(id=>!owned.includes(id)));
+  assert.equal(reloaded.gold,212);
+  setState(reloaded);
+  click('mart-section:sell');
+  click('relic-sell:vsSeeker');
+  assert.match(html(),/no relics to sell/i);
+  assert.equal(game.canReroll(reloaded),false);
+  click('mart-leave');
+  assert.equal(reloaded.martSold,undefined);
 });
 
 test('mystery relic trades enforce their costs and Curse is unplayable', () => {
@@ -1296,8 +1370,8 @@ test('post-battle rewards and supply events can add another Poké Ball', () => {
 
 test('starter profiles show their evolution sprites, card changes and retained passives', () => {
   const {click,html}=loadGame('#/run/new');
-  assert.match(html(), /\/cafemix\/pokemon\/058\.png/);
-  assert.match(html(), /\/cafemix\/pokemon\/393\.png/);
+  assert.match(html(), /\/shuffle\/icons\/growlithe\.png/);
+  assert.match(html(), /\/shuffle\/icons\/piplup\.png/);
   for(const [id,number,name,move,signature,passive] of [
     ['growlithe',59,'Arcanine','Flame Charge','Flare Blitz','Warm heart'],
     ['joltik',596,'Galvantula','Signal Beam','Sticky Web','Compound Eyes'],
@@ -1541,6 +1615,34 @@ test('enemy intent previews and actual attacks agree when a move does or does no
     game.endTurn(run);
     assert.equal(hp-actor.hp,type==='Water'?20:16);
     assert.equal(preview,hp-actor.hp);
+  }
+});
+
+test('wild groups and Alpha escorts use support damage in both forecasts and combat', () => {
+  const {game,cards}=loadGame();
+  const attack='supportTestAttack';
+  cards[attack]={name:'Test attack',kind:'Attack',type:'Incolor',damage:10};
+  for(const [node,floor,roll,expected] of [
+    ['wild',0,.4,[10]],
+    ['wild',2,.1,[6,6]],
+    ['elite',3,.4,[12,6]],
+  ]){
+    const run=game.start('piplup');
+    run.floor=floor;
+    run.node=node;
+    game.beginBattle(run,node,()=>roll);
+    for(const enemy of run.combat.enemies){
+      enemy.pattern=[{kind:'move',move:attack}];
+      enemy.type='Fire';
+      delete enemy.support;
+    }
+    const resumed=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+    assert.deepEqual(Array.from(resumed.combat.enemies,enemy=>game.intent(resumed,enemy,false).value),expected);
+    const forecast=game.forecastEnemyTurn(resumed);
+    const ally=resumed.party[0], hp=ally.hp;
+    game.endTurn(resumed);
+    assert.equal(forecast.party[0].loss,expected.reduce((sum,hit)=>sum+hit,0));
+    assert.equal(hp-ally.hp,forecast.party[0].loss);
   }
 });
 
@@ -1865,7 +1967,7 @@ test('Town Map boosts the opening turn and Amulet Coin is included in the actual
   assert.match(html(),/ENCOUNTER COMPLETE · \+35 GOLD/);
 });
 
-test('Zorua is the Dark starter and shows its Café ReMix portrait and evolution', () => {
+test('Zorua is the Dark starter and all starter choices show Pokémon Shuffle icons', () => {
   const { game, cards, html, visit, click }=loadGame('#/');
   const deck=game.getDefaultStarterDeck('zorua');
   assert.equal(deck.length,10);
@@ -1879,7 +1981,9 @@ test('Zorua is the Dark starter and shows its Café ReMix portrait and evolution
   click('starter-select:zorua');
   assert.match(html(),/data-action="starter-select:zorua" aria-pressed="true"/);
   assert.doesNotMatch(html(),/data-action="starter-select:zoroark"/);
-  assert.match(html(),/cafemix\/pokemon\/570\.png/);
+  for(const id of ['growlithe','joltik','piplup','zorua','trapinch']){
+    assert.ok(html().includes('https://img.pokemondb.net/sprites/shuffle/icons/'+id+'.png'),id);
+  }
   assert.match(html(),/animated\/570\.gif/);
   assert.match(html(),/animated\/571\.gif/);
   assert.match(html(),/<b>Illusion<\/b>/);
