@@ -1260,7 +1260,11 @@ test('Poké Mart stocks new relics and previous consumable cards remain valid in
   run.floor=4;
   run.gold=200;
   const mart=run.route[4].findIndex(node=>node.type==='mart');
-  const rolls=[.2,.99,.01,.99];
+  const rollFor=id=>{
+    const pool=Object.keys(game.relics).filter(key=>game.relics[key].rarity===game.relics[id].rarity);
+    return (pool.indexOf(id)+.5)/pool.length;
+  };
+  const rolls=[.2,rollFor('amuletCoin'),.01,rollFor('townMap')];
   game.chooseNode(run,mart,()=>rolls.shift()??.8);
   setState(run);
   for(const id of ['amuletCoin','townMap']){
@@ -1278,6 +1282,286 @@ test('Poké Mart stocks new relics and previous consumable cards remain valid in
   run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   assert.ok(run.deck.includes('ether'));
   assert.ok(run.relics.includes('townMap'));
+});
+
+function itemFixture(trainers=[],heldItem,starter='growlithe',floor=0){
+  const harness=loadGame();
+  const {game,cards}=harness;
+  const run=game.start(starter);
+  run.floor=floor;
+  run.node='wild';
+  run.relics=[...trainers,...(heldItem?[heldItem]:[])];
+  if(heldItem)run.party[0].heldRelic=heldItem;
+  game.beginBattle(run,'wild',()=>0);
+  const target={id:'itemFixtureTarget',name:'Test opponent',type:'Incolor',hp:200,maxHp:200,
+    strength:0,weak:0,burn:0,dodge:0,reduction:0,step:0,target:0,pattern:[{kind:'attack',value:8}]};
+  run.combat.enemies=[target];
+  const actor=run.party[0];
+  const play=(id,slot,random=()=>0)=>{
+    run.combat.hand.unshift(id);
+    return game.play(run,0,slot,undefined,0,random);
+  };
+  const move=(name,extra={})=>{
+    cards[name]={name,type:'Incolor',kind:'Attack',cost:0,damage:5,text:'Test move.',...extra};
+    return name;
+  };
+  return {...harness,run,actor,target,play,move};
+}
+
+test('item expansion registers 14 held and 14 trainer items in their priced rarity pools', () => {
+  const {game}=loadGame();
+  assert.equal(Object.values(game.relics).filter(item=>item.kind==='Held').length,28);
+  assert.equal(Object.values(game.relics).filter(item=>item.kind==='Trainer').length,19);
+  const run=game.start('growlithe');
+  run.phase='mart';
+  run.gold=215;
+  run.martRelics=['blackBelt','bicycle','luckyEgg','machoBrace'];
+  for(const id of ['blackBelt','bicycle','luckyEgg'])assert.ok(game.buyRelic(run,id));
+  assert.equal(run.gold,0);
+  assert.equal(game.buyRelic(run,'machoBrace'),false);
+  assert.equal(game.relics.machoBrace.rarity,'Boss');
+});
+
+test('elemental held items check the actual move type and each strike’s target state', () => {
+  for(const [item,type,weak,expected] of [
+    ['blackBelt','Fight',0,16],['magnet','Thunder',1,18],['silkScarf','Incolor',0,14],['razorClaw','Incolor',1,16]
+  ]){
+    const {move,play,target,run}=itemFixture([],item);
+    target.weak=weak;
+    const hit=move('elementalTest',{type,hits:2,owner:'growlithe'});
+    assert.ok(play(hit));
+    assert.equal(200-target.hp,expected,item);
+    if(item==='razorClaw'){
+      assert.equal(run.combat.hand.length,6);
+      assert.ok(play(hit));
+      assert.equal(run.combat.hand.length,6);
+    }
+  }
+  const {move,play,target,actor,run}=itemFixture([],'mysticWater');
+  target.weakness='Water';
+  actor.hp=40;
+  run.combat.attackedBy=[0]; // Isolate the item from Warm Heart.
+  assert.ok(play(move('waterTest',{type:'Water',owner:'growlithe',hits:2})));
+  assert.equal(200-target.hp,18);
+  assert.equal(actor.hp,44);
+});
+
+test('Silk Scarf shows and spends the discount, then resets it on the next turn', () => {
+  const {game,cards,run,actor,move,play,setState,html}=itemFixture([],'silkScarf');
+  const id=move('scarfTest',{cost:1});
+  run.combat.energy=0;
+  run.combat.hand=[id];
+  setState(run);
+  assert.match(html(),/aria-label="0 Energy">0<\/span>/);
+  assert.ok(game.play(run,0));
+  assert.equal(run.combat.energy,0);
+  assert.equal(play(id),false);
+  game.endTurn(run);
+  assert.equal(game.cardEnergy(run,cards[id],actor),0);
+  assert.ok(play(id));
+  assert.equal(run.combat.energy,3);
+});
+
+test('Assault Vest, Light Clay, and Flame Orb apply their turn effects and handle a lethal Orb tick', () => {
+  const vest=itemFixture([],'assaultVest');
+  const block=vest.move('vestTest',{kind:'Skill',damage:0,reduction:4});
+  assert.equal(vest.actor.reduction,3);
+  assert.equal(vest.play(block),false);
+  assert.ok(vest.play('ember'));
+  vest.game.endTurn(vest.run);
+  assert.equal(vest.actor.reduction,3);
+  const clay=itemFixture([],'lightClay');
+  const guard=clay.move('clayTest',{kind:'Skill',damage:0,reduction:2});
+  assert.ok(clay.play(guard));
+  assert.equal(clay.actor.reduction,3);
+  assert.ok(clay.play(guard));
+  assert.equal(clay.actor.reduction,5);
+  clay.game.endTurn(clay.run);
+  assert.ok(clay.play(guard));
+  assert.equal(clay.actor.reduction,3);
+  const orb=itemFixture([],'flameOrb');
+  assert.equal(orb.actor.hp,orb.actor.maxHp-2);
+  assert.equal(orb.actor.strength,1);
+  orb.target.pattern=[{kind:'dodge',value:1}];
+  orb.actor.hp=2;
+  orb.game.endTurn(orb.run);
+  assert.equal(orb.run.phase,'defeat');
+});
+
+test('Charcoal adds Burn and Boots suppress move recoil, self-Burn, and the Weak damage penalty', () => {
+  const charcoal=itemFixture([],'charcoal');
+  assert.ok(charcoal.play('ember'));
+  assert.equal(charcoal.target.burn,3);
+  const boots=itemFixture([],'heavyDutyBoots');
+  const id=boots.move('bootsTest',{damage:8,recoil:3,burnSelf:2});
+  boots.actor.weak=2;
+  assert.ok(boots.play(id));
+  assert.equal(boots.target.hp,192);
+  assert.equal(boots.actor.hp,boots.actor.maxHp);
+  assert.equal(boots.actor.burn,0);
+});
+
+test('Air Balloon, Covert Cloak, Poké Doll, and Poison Barb respect connecting strikes and status timing', () => {
+  for(const [held,trainers] of [['airBalloon',[]],[undefined,['pokeDollRelic']]]){
+    const f=itemFixture(trainers,held);
+    const move=f.move('incomingTest',{weak:2,hits:2,type:'Fire'});
+    f.target.pattern=[{kind:'attack',value:8,move}];
+    const hits=[];
+    f.game.endTurn(f.run,hit=>hits.push(hit));
+    assert.deepEqual(hits.map(hit=>[hit.prevented,hit.damage,hit.weak]),[[true,0,0],[false,8,2]]);
+    f.game.endTurn(f.run,hit=>hits.push(hit));
+    assert.equal(hits[2].prevented,false);
+  }
+  const cloak=itemFixture([],'covertCloak');
+  const status=cloak.move('cloakTest',{burn:2,weak:2});
+  cloak.target.pattern=[{kind:'attack',value:8,move:status}];
+  cloak.game.endTurn(cloak.run);
+  assert.deepEqual([cloak.actor.burn,cloak.actor.weak],[0,0]);
+  const doll=itemFixture(['pokeDollRelic']);
+  doll.target.pattern=[{kind:'weak',value:2},{kind:'burn',value:3}];
+  doll.game.endTurn(doll.run);
+  assert.equal(doll.actor.weak,0);
+  doll.game.endTurn(doll.run);
+  assert.equal(doll.actor.burn,3);
+  const barb=itemFixture([],'poisonBarb');
+  barb.target.pattern=[{kind:'attack',value:8,move:barb.move('barbTest',{hits:2})}];
+  const damage=[];
+  barb.game.endTurn(barb.run,hit=>damage.push(hit.damage));
+  assert.deepEqual(damage,[8,6]);
+  assert.equal(barb.target.weak,2);
+});
+
+test('Metronome caps repeats across saved turns and Strategy Guide boosts the first eligible move', () => {
+  const {game,run,play,move,target,actor}=itemFixture([],'metronome');
+  const a=move('repeat',{name:'Repeated Move'});
+  const b=move('repeatCopy',{name:'Repeated Move'});
+  for(const id of [a,b,a,b,a])assert.ok(play(id));
+  assert.equal(target.hp,157);
+  const copy=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  copy.combat.hand=[b];
+  assert.ok(game.play(copy,0));
+  assert.equal(copy.combat.enemies[0].hp,146);
+  const buff=move('repeatBuff',{kind:'Skill',damage:0,dodge:1});
+  assert.ok(play(buff));
+  assert.ok(play(buff));
+  assert.equal(actor.strength,1);
+  const guide=itemFixture(['strategyGuide']);
+  const weak=guide.move('guideWeak',{kind:'Skill',damage:0,weak:1});
+  const signature=guide.move('guideSignature',{kind:'Signature'});
+  assert.ok(guide.play(weak));
+  assert.equal(guide.target.weak,2);
+  assert.ok(guide.play(signature));
+  assert.equal(guide.target.hp,195);
+  guide.game.endTurn(guide.run);
+  assert.ok(guide.play(signature));
+  assert.equal(guide.target.hp,188);
+});
+
+test('Bike, Macho Brace, Professor’s Research, Poké Flute, and Rival’s Challenge trigger at the right time', () => {
+  const f=itemFixture(['bicycle','machoBrace','professorsResearch','pokeFlute','rivalsChallenge']);
+  f.game.beginBattle(f.run,'wild',()=>0);
+  const enemy=f.run.combat.enemies[0];
+  assert.equal(f.run.combat.energy,5);
+  assert.equal(f.run.combat.hand.length,8);
+  assert.equal(enemy.weak,2);
+  assert.equal(enemy.strength,1);
+  f.setState(f.run);
+  assert.match(f.html(),/Select a card to discard/);
+  const discarded=f.run.combat.hand[0];
+  assert.equal(f.game.play(f.run,0),false);
+  f.game.endTurn(f.run);
+  assert.equal(f.run.combat.turn,1);
+  f.click('play:0');
+  assert.equal(f.run.combat.hand.length,7);
+  assert.deepEqual([...f.run.combat.discard],[discarded]);
+  enemy.pattern=[{kind:'attack',value:8}];
+  const hits=[];
+  f.game.endTurn(f.run,hit=>hits.push(hit.damage));
+  assert.equal(hits[0],7);
+  assert.equal(enemy.strength,0);
+  assert.equal(f.run.combat.energy,4);
+  assert.equal(f.run.combat.hand.length,5);
+  const even=itemFixture(['bicycle'],undefined,'growlithe',1);
+  assert.equal(even.run.combat.energy,4);
+  assert.equal(even.run.combat.hand.length,5);
+});
+
+test('Premier Ball Case adds 15 percentage points and saves only the first failed ball across reload', () => {
+  const {game,run,target,play}=itemFixture(['premierBallCase']);
+  Object.assign(target,{id:'slugma',capturable:true,hp:20,maxHp:42});
+  run.deck.push('pokeBall');
+  const prior=run.deck.filter(id=>id==='pokeBall').length;
+  assert.equal(game.captureChance(target,run),.65);
+  assert.ok(play('pokeBall',undefined,()=>.8));
+  assert.equal(run.deck.filter(id=>id==='pokeBall').length,prior);
+  assert.equal(game.captureChance(target,run),.5);
+  const copy=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  copy.combat.hand=['pokeBall'];
+  assert.ok(game.play(copy,0,undefined,undefined,0,()=>.8));
+  assert.equal(copy.deck.filter(id=>id==='pokeBall').length,prior-1);
+});
+
+test('Scramble Switch and Trainer’s Whistle track actors and respect their separate limits', () => {
+  const {game,run,target,play,move}=itemFixture(['scrambleSwitch','trainersWhistle']);
+  run.party.push(game.makeMon('piplup'));
+  Object.assign(run.party[1],{strength:0,dodge:0,reduction:0,weak:0,burn:0});
+  const first=move('switchFirst',{owner:'growlithe'}),second=move('switchSecond',{owner:'piplup'});
+  assert.ok(play(first,0));
+  assert.ok(play(second,1));
+  assert.ok(play(first,0));
+  assert.equal(run.combat.energy,4);
+  target.hp=1;
+  assert.ok(play(first,0));
+  assert.equal(run.combat.energy,5);
+  assert.equal(run.phase,'reward');
+});
+
+test('victory items honor survivor and Alpha conditions, and Lucky Egg HP persists through evolution', () => {
+  const f=itemFixture(['dowsingMachine','luckyEgg','pokeRadar','rivalsChallenge']);
+  f.run.node='elite';
+  f.target.hp=1;
+  assert.ok(f.play('ember'));
+  assert.equal(f.run.gold,40+20+15+15);
+  assert.ok(f.run.reward.slice(0,2).every(id=>f.cards[id].draftPts===2));
+  assert.equal(f.actor.maxHp,70);
+  assert.equal(f.actor.luckyEggHp,2);
+  const saved=f.game.upgradeSave(JSON.parse(JSON.stringify(f.run)));
+  saved.phase='evolution';
+  assert.ok(f.game.evolvePartyMember(saved,saved.party[0].uid));
+  assert.equal(saved.party[0].maxHp,94);
+  const lost=itemFixture(['dowsingMachine','luckyEgg']);
+  const fallen=lost.game.makeMon('piplup');
+  fallen.hp=0;
+  lost.run.party.push(fallen);
+  lost.run.luckyEggBonus=20;
+  lost.target.hp=1;
+  assert.ok(lost.play('ember'));
+  assert.equal(lost.run.gold,25);
+  assert.equal(lost.actor.maxHp,68);
+});
+
+test('Vs. Seeker refreshes shop or victory choices once per run while retaining sold stock and reward rules', () => {
+  const shop=itemFixture(['vsSeeker']);
+  shop.run.phase='mart';
+  shop.run.martSold=['potion','fireStone'];
+  shop.run.martStones=['fireStone','waterStone'];
+  shop.run.martRelics=['leftovers','wideLens'];
+  shop.setState(shop.run);
+  assert.match(shop.html(),/Vs\. Seeker · Refresh shop/);
+  assert.ok(shop.game.rerollOffers(shop.run,()=>0));
+  assert.ok(shop.run.martRelics.every(id=>!['leftovers','wideLens'].includes(id)));
+  assert.ok(shop.run.martStones.every(id=>!['fireStone','waterStone'].includes(id)));
+  assert.deepEqual(shop.run.martSold,['potion','fireStone']);
+  assert.equal(shop.game.rerollOffers(shop.game.upgradeSave(JSON.parse(JSON.stringify(shop.run)))),false);
+  const reward=itemFixture(['vsSeeker']);
+  reward.target.hp=1;
+  assert.ok(reward.play('ember'));
+  const old=[...reward.run.reward];
+  const gold=reward.run.gold;
+  assert.ok(reward.game.rerollOffers(reward.run,()=>0));
+  assert.ok(reward.run.reward.slice(0,2).every(id=>!old.includes(id)));
+  assert.equal(reward.run.reward.at(-1),'pokeBall');
+  assert.equal(reward.run.gold,gold);
 });
 
 test('Sitrus Berry heals only a surviving holder once per battle and resets for the next battle', () => {
