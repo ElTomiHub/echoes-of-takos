@@ -1253,42 +1253,93 @@ test('only Act 1 uses the Wilds clearing and keeps every combatant actionable', 
   assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
 });
 
-test('new Poké Mart items can be bought, targeted and exhausted through ordinary play', () => {
+test('Poké Mart stocks new relics and previous consumable cards remain valid in saves', () => {
   const { game, cards, setState, html, click } = loadGame();
-  const run=game.start('growlithe');
-  run.party.push(game.makeMon('joltik'));
+  let run=game.start('growlithe');
   run.floor=4;
-  run.gold=250;
+  run.gold=200;
   const mart=run.route[4].findIndex(node=>node.type==='mart');
-  game.chooseNode(run,mart,()=>.8);
+  const rolls=[.2,.99,.01,.99];
+  game.chooseNode(run,mart,()=>rolls.shift()??.8);
   setState(run);
-  const items=['pokeDoll','xDefense','direHit','ether'];
-  for(const id of items){
-    assert.ok(html().includes('data-action="mart-buy:'+id+'"'));
-    assert.equal(game.starterCardAllowed(id,'growlithe'),false);
-    click('mart-buy:'+id);
-    assert.ok(run.deck.includes(id));
-    assert.equal(game.buyMartCard(run,id),false);
+  for(const id of ['amuletCoin','townMap']){
+    assert.ok(html().includes('data-action="relic-buy:'+id+'"'));
+    click('relic-buy:'+id);
+    assert.ok(run.relics.includes(id));
   }
-  assert.equal(run.gold,55);
+  assert.equal(run.gold,30);
+  for(const id of ['pokeDoll','xDefense','direHit','ether']){
+    assert.doesNotMatch(html(),new RegExp('data-action="mart-buy:'+id+'"'));
+    assert.equal(game.buyMartCard(run,id),false);
+    assert.equal(cards[id].kind,'Item');
+    run.deck.push(id);
+  }
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.ok(run.deck.includes('ether'));
+  assert.ok(run.relics.includes('townMap'));
+});
+
+test('Sitrus Berry heals only a surviving holder once per battle and resets for the next battle', () => {
+  const { game } = loadGame();
+  const {run,holder}=relicBattle(game,'sitrusBerry');
+  holder.hp=40;
+  game.endTurn(run);
+  assert.equal(holder.hp,40);
+  assert.equal(holder.sitrusUsed,true);
+  const activation=run.relicActivations.sitrusBerry;
+  assert.ok(activation>0);
+  game.endTurn(run);
+  assert.equal(holder.hp,32);
+  assert.equal(run.relicActivations.sitrusBerry,activation);
   game.beginBattle(run,'wild',()=>0);
-  run.combat.hand=[...items];
-  run.combat.draw=['potion'];
-  const enemy=run.combat.enemies[0];
-  const ally=run.party[1];
-  assert.equal(game.cardTarget(cards.pokeDoll),'enemy');
-  assert.equal(game.cardTarget(cards.xDefense),'ally');
-  assert.equal(game.cardTarget(cards.direHit),'ally');
-  assert.equal(game.cardTarget(cards.ether),'field');
-  assert.equal(game.play(run,0,undefined,undefined,0),true);
-  assert.equal(enemy.weak,2);
-  assert.equal(game.play(run,0,undefined,1),true);
-  assert.equal(ally.reduction,4);
-  assert.equal(game.play(run,0,undefined,1),true);
-  assert.equal(ally.strength,2);
-  const energy=run.combat.energy;
+  assert.equal(holder.sitrusUsed,undefined);
+
+  const lethal=relicBattle(game,'sitrusBerry');
+  lethal.holder.hp=6;
+  game.endTurn(lethal.run);
+  assert.equal(lethal.run.phase,'defeat');
+  assert.equal(lethal.run.relicActivations?.sitrusBerry,undefined);
+});
+
+test('Expert Belt increases the opening strike only when the move matches weakness', () => {
+  const { game } = loadGame();
+  const {run,enemy}=relicBattle(game,'expertBelt','piplup');
+  enemy.id='slugma';
+  run.combat.hand=['piplupWaterGun','piplupPeck'];
+  const hp=enemy.hp;
   assert.equal(game.play(run,0),true);
-  assert.equal(run.combat.energy,energy+1);
-  assert.deepEqual(Array.from(run.combat.hand),['potion']);
-  assert.deepEqual(Array.from(run.combat.exhaust),items);
+  assert.equal(hp-enemy.hp,12);
+  const activation=run.relicActivations.expertBelt;
+  assert.ok(activation>0);
+  assert.equal(game.play(run,0),true);
+  assert.equal(run.relicActivations.expertBelt,activation);
+
+  const multi=relicBattle(game,'expertBelt','joltik');
+  multi.enemy.id='psyduck';
+  multi.run.combat.attackedBy=[0];
+  multi.run.combat.hand=['lightningRod'];
+  const strikes=[];
+  assert.equal(game.play(multi.run,0,undefined,undefined,0,()=>0,hit=>strikes.push(hit.damage)),true);
+  assert.deepEqual(strikes,[14,12]);
+});
+
+test('Town Map boosts the opening turn and Amulet Coin is included in the actual victory reward', () => {
+  const { game, setState, html } = loadGame();
+  const {run,enemy}=relicBattle(game,'townMap');
+  run.relics.push('amuletCoin');
+  assert.equal(run.combat.energy,4);
+  const opening=run.relicActivations.townMap;
+  assert.ok(opening>0);
+  game.endTurn(run);
+  assert.equal(run.combat.energy,3);
+  assert.equal(run.relicActivations.townMap,opening);
+  enemy.hp=1;
+  run.combat.hand=['ember'];
+  const previous=run.gold;
+  assert.equal(game.play(run,0),true);
+  assert.equal(run.phase,'reward');
+  assert.equal(run.gold-previous,35);
+  assert.ok(run.relicActivations.amuletCoin>0);
+  setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
+  assert.match(html(),/ENCOUNTER COMPLETE · \+35 GOLD/);
 });

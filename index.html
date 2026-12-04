@@ -2250,6 +2250,10 @@ const relics={
   clearAmulet:{name:'Clear Amulet',kind:'Held',rarity:'Uncommon',text:'The holder ignores enemy Weak, retaliation damage, and recoil from their own moves.'},
   shellBell:{name:'Shell Bell',kind:'Held',rarity:'Rare',text:'After attacking, heal for 20% of the HP damage dealt, rounded down. Heals up to 10 HP per turn.'},
   focusSash:{name:'Focus Sash',kind:'Held',rarity:'Rare',text:'Once per combat, survive a lethal hit at 1 HP and ignore further damage for the rest of the round.'},
+  sitrusBerry:{name:'Sitrus Berry',kind:'Held',rarity:'Common',text:'Once per battle, restore 8 HP if damage leaves the holder alive at 50% HP or less.'},
+  expertBelt:{name:'Expert Belt',kind:'Held',rarity:'Uncommon',text:'When a move hits a weakness, its first strike against that target deals 2 extra damage.'},
+  amuletCoin:{name:'Amulet Coin',kind:'Trainer',rarity:'Uncommon',text:'Earn 10 extra gold after each battle won.'},
+  townMap:{name:'Town Map',kind:'Trainer',rarity:'Rare',text:'Start the first turn of each battle with 1 extra Energy.'},
   lifeOrb:{name:'Life Orb',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder takes 3 damage after playing an attack, including damaging Signatures.'},
   choiceBand:{name:'Choice Band',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder’s first attack or skill locks them to that category for the turn.'},
   choiceScarf:{name:'Choice Scarf',kind:'Held',rarity:'Boss',text:'Start each turn with 1 extra Energy. The holder can play skills, items and supporters, but cannot attack.'},
@@ -2566,7 +2570,9 @@ function isFinalBattle(s){return s.floor+1===totalFloors(s)&&s.node==='boss';}
 function isCavernAlpha(s,type=s.node){return type==='elite'&&isExpedition(s)&&acts[1].elites.includes(s.floor+1);}
 function isBossMilestone(s){return s.node==='boss'||!isExpedition(s)&&s.floor===5&&s.node==='trainer';}
 function isMilestone(s){return isBossMilestone(s)||isCavernAlpha(s);}
-function battleGold(s){return isFinalBattle(s)?100:s.node==='boss'?75:['elite','doubleElite'].includes(s.node)?40:25;}
+function battleGold(s){
+  return s.combat?.goldEarned??(isFinalBattle(s)?100:s.node==='boss'?75:['elite','doubleElite'].includes(s.node)?40:25);
+}
 function randomWild(s,base,evolved,rng,stageBias=s.floor<8?.65:.25){
   const roll=rng();
   const baseChance=!base.length?0:evolved.length?stageBias:1;
@@ -2634,6 +2640,7 @@ function beginBattle(s,type,rng=Math.random) {
     statuses(mon);
     delete mon.sashUsed;
     delete mon.sashActive;
+    delete mon.sitrusUsed;
   }
   s.combat={enemies:pack,target:0,draw:shuffle(s.deck,rng),hand:[],discard:[],exhaust:[],energy:3,turn:1,attackedBy:[],partyOrder:s.party.map(mon=>mon.uid??mon.id)};
   s.log=[];
@@ -2649,7 +2656,9 @@ function turnStart(s){
   const c=s.combat;
   log(s,'Turn '+c.turn);
   const energyItems=s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic));
-  c.turnEnergy=Math.max(0,3+energyItems.length-(c.nextEnergyDrain??0));
+  const mapEnergy=c.turn===1&&hasRelic(s,'townMap')?1:0;
+  c.turnEnergy=Math.max(0,3+energyItems.length+mapEnergy-(c.nextEnergyDrain??0));
+  if(mapEnergy)activateRelic(s,'townMap');
   delete c.nextEnergyDrain;
   for(const mon of energyItems)activateRelic(s,mon.heldRelic);
   c.energy=c.turnEnergy;
@@ -2811,7 +2820,15 @@ function takeDamage(target,n,indirect=false,s){
     target.hp=1;
     activateRelic(s,'focusSash');
   }else target.hp=Math.max(0,before-n);
-  return before-target.hp;
+  const damage=before-target.hp;
+  if(s&&damage>0&&held(target,'sitrusBerry')&&!target.sitrusUsed&&living(target)&&target.hp*2<=target.maxHp){
+    const woundedHp=target.hp;
+    target.sitrusUsed=true;
+    heal(target,8);
+    activateRelic(s,'sitrusBerry');
+    log(s,'Sitrus Berry restores '+(target.hp-woundedHp)+' HP to '+target.name+'.');
+  }
+  return damage;
 }
 function incomingDamage(target,n){
   if(target.dodge>0||target.sashActive)return 0;
@@ -2872,10 +2889,16 @@ function check(s){
     const next=c.enemies.findIndex((mon,i)=>i>c.target&&living(mon));
     c.target=next>=0?next:c.enemies.findIndex(living);
   }
-  if(c.target>=0) return;
+  if(c.target>=0||c.goldEarned!==undefined)return;
   retireKnockedOut(s);
   pruneUnavailableCards(s);
-  s.gold+=battleGold(s);
+  const coinBonus=hasRelic(s,'amuletCoin')?10:0;
+  c.goldEarned=battleGold(s)+coinBonus;
+  s.gold+=c.goldEarned;
+  if(coinBonus){
+    activateRelic(s,'amuletCoin');
+    log(s,'Amulet Coin adds '+coinBonus+' gold.');
+  }
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
   s.history.push({floor:s.floor,type:s.node});
   const needsCaptureChoice=s.party.length+(c.captures?.length||0)>3;
@@ -3007,8 +3030,11 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike){
       const raw=attackDamage(actor,moveDamage(card,actor,target)+(actor.alpha?2:0)+(compoundEyes?2:0))+(first&&actor.id==='pikachu'?2:0);
       let damage=0;
       const attack=Math.floor(typedDamage(target,raw,card.type)*(held(actor,'powerAnklet')?.75:1));
+      const beltBonus=held(actor,'expertBelt')&&typeMatchup(target,card.type)>1?2:0;
       for(let hit=0;hit<(card.hits||1)&&living(target);hit++){
-        const strike=resolveStrike(s,target,attack+(lens&&hit===0?2:0),card,actor,compoundEyes||card.pierce);
+        const openingBonus=hit===0?(lens?2:0)+beltBonus:0;
+        const strike=resolveStrike(s,target,attack+openingBonus,card,actor,compoundEyes||card.pierce);
+        if(hit===0&&beltBonus&&strike.damage>0)activateRelic(s,'expertBelt');
         damage+=strike.damage;
         onStrike?.({...strike,strike:hit,target:c.enemies.indexOf(target)});
       }
@@ -3568,11 +3594,7 @@ const martStock=[
   {id:'campSupplies',price:35},
   {id:'smokeBall',price:40},
   {id:'xAttack',price:45},
-  {id:'superPotion',price:50},
-  {id:'pokeDoll',price:35},
-  {id:'xDefense',price:40},
-  {id:'direHit',price:55},
-  {id:'ether',price:65}
+  {id:'superPotion',price:50}
 ];
 function buyMartCard(s,id){
   const item=martStock.find(item=>item.id===id);
@@ -3989,6 +4011,7 @@ const itemSpriteNames={
   leftovers:'leftovers',quickClaw:'quick-claw',sootheBell:'soothe-bell',wideLens:'wide-lens',
   eviolite:'eviolite',rockyHelmet:'rocky-helmet',expShare:'exp-share',clearAmulet:'clear-amulet',
   shellBell:'shell-bell',focusSash:'focus-sash',lifeOrb:'life-orb',choiceBand:'choice-band',
+  sitrusBerry:'sitrus-berry',expertBelt:'expert-belt',amuletCoin:'amulet-coin',townMap:'town-map',
   choiceScarf:'choice-scarf',laggingTail:'lagging-tail',powerAnklet:'power-anklet',
   pokeBall:'poke-ball',potion:'potion',superPotion:'super-potion',smokeBall:'smoke-ball',xAttack:'x-attack',campSupplies:'berry-juice',
   pokeDoll:'poke-doll',xDefense:'x-defense',direHit:'dire-hit',ether:'ether',
