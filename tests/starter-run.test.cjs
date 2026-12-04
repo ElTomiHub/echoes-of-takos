@@ -1159,6 +1159,7 @@ test('the prologue and release label appear in the lobby and top-left logo', () 
   assert.match(page, /<a class="brand"[^>]*>.*<span class="release-label" id="game-release">Beta · v0.5<\/span><\/a>/);
   assert.equal(page.split('Beta · v0.5').length, 2);
   assert.match(page, /<h1>Echoes <em>of Takos<\/em><\/h1>/);
+  assert.match(page, /class="lobby-office-art" src="assets\/mira-office\.jpg"/);
   assert.match(page, /class="brand-mark" src="assets\/takos-emblem\.svg"/);
   assert.match(page, /Professor Mira vanished while studying how Pokémon work together in the Takos region/);
 });
@@ -1344,45 +1345,49 @@ test('Town Map boosts the opening turn and Amulet Coin is included in the actual
   assert.match(html(),/ENCOUNTER COMPLETE · \+35 GOLD/);
 });
 
-test('Zoroark is a selectable Dark starter with a legal deck and a working run launch', () => {
+test('Zorua is the Dark starter and shows its Café ReMix portrait and evolution', () => {
   const { game, cards, html, visit, click }=loadGame('#/');
-  const deck=game.getDefaultStarterDeck('zoroark');
+  const deck=game.getDefaultStarterDeck('zorua');
   assert.equal(deck.length,10);
   assert.equal(game.getStarterDeckPoints(deck),12);
-  assert.ok(deck.includes('nightDaze'));
-  assert.equal(game.starterCardAllowed('nightDaze','piplup'),false);
-  assert.equal(game.starterCardAllowed('nightDaze','zoroark'),true);
-  assert.equal(cards.nightDaze.kind,'Signature');
+  assert.ok(deck.includes('illusoryStrike'));
+  assert.equal(game.starterCardAllowed('illusoryStrike','piplup'),false);
+  assert.equal(game.starterCardAllowed('illusoryStrike','zorua'),true);
+  assert.equal(cards.illusoryStrike.kind,'Signature');
+  assert.equal(game.start('zoroark'),undefined);
   visit('#/run/new');
-  click('starter-select:zoroark');
-  assert.match(html(),/data-action="starter-select:zoroark" aria-pressed="true"/);
-  assert.match(html(),/<b>Illusion<\/b>/);
-  assert.match(html(),/<b>Night Daze<\/b>/);
+  click('starter-select:zorua');
+  assert.match(html(),/data-action="starter-select:zorua" aria-pressed="true"/);
+  assert.doesNotMatch(html(),/data-action="starter-select:zoroark"/);
+  assert.match(html(),/cafemix\/pokemon\/570\.png/);
+  assert.match(html(),/animated\/570\.gif/);
   assert.match(html(),/animated\/571\.gif/);
-  assert.doesNotMatch(html(),/<span>On evolution<\/span>/);
+  assert.match(html(),/<b>Illusion<\/b>/);
+  assert.match(html(),/<b>Illusory Strike<\/b>/);
+  assert.match(html(),/<strong>Night Daze<\/strong>/);
   click('launch');
   assert.match(html(),/Starter gift/);
-  const run=game.start('zoroark');
-  assert.equal(run.party[0].maxHp,52);
+  const run=game.start('zorua');
+  assert.equal(run.party[0].maxHp,48);
   assert.equal(game.typeMatchup(run.party[0],'Fight'),1.5);
   assert.equal(game.typeMatchup(run.party[0],'Psychic'),.75);
 });
 
-test('Illusion opens each battle with one Dodge and Night Daze only replenishes it for its user', () => {
+test('Illusion starts each battle with one Dodge and Illusory Strike replenishes it for Zorua only', () => {
   const { game }=loadGame();
-  let run=game.start('zoroark');
+  let run=game.start('zorua');
   run.node='wild';
   run.party.push(game.makeMon('piplup'));
   game.beginBattle(run,'wild',()=>0);
   let holder=run.party[0];
   assert.equal(holder.dodge,1);
   assert.equal(run.party[1].dodge,0);
-  run.combat.hand=['nightDaze'];
+  run.combat.hand=['illusoryStrike'];
   const enemy=run.combat.enemies[0];
   enemy.pattern=[{kind:'attack',value:8}];
   const hp=enemy.hp;
   assert.equal(game.play(run,0,0,1,0),true);
-  assert.equal(hp-enemy.hp,8);
+  assert.equal(hp-enemy.hp,7);
   assert.equal(holder.dodge,1);
   game.endTurn(run);
   assert.equal(run.combat.turn,2);
@@ -1390,10 +1395,60 @@ test('Illusion opens each battle with one Dodge and Night Daze only replenishes 
 
   run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   holder=run.party[0];
-  run.combat.hand=['nightDaze'];
+  run.combat.hand=['illusoryStrike'];
   assert.equal(game.play(run,0,0,1,0),true);
   assert.equal(holder.dodge,1);
   assert.equal(run.party[1].dodge,0);
   game.beginBattle(run,'wild',()=>0);
   assert.equal(holder.dodge,1);
+});
+
+test('Zorua can evolve and keep Illusion and its owned deck', () => {
+  const { game, cards, setState, html, visit, click }=loadGame('#/run');
+  const run=game.start('zorua');
+  run.floor=4;
+  run.gold=145;
+  const mart=run.route[4].findIndex(node=>node.type==='mart');
+  game.chooseNode(run,mart,()=>.8);
+  const holder=run.party[0];
+  holder.hp=40;
+  assert.equal(game.buyEvolutionStone(run,'duskStone'),true);
+  assert.equal(holder.id,'zoroark');
+  assert.equal(holder.uid,'zorua');
+  assert.equal(holder.maxHp,70);
+  assert.equal(holder.hp,62);
+  assert.equal(holder.ability,'Illusion');
+  assert.ok(run.deck.includes('zoruaPursuit~zorua'));
+  assert.ok(run.deck.includes('zoroarkMove~zorua'));
+  assert.ok(run.deck.includes('zoroarkSignature~zorua'));
+  assert.equal(cards.zoroarkSignature.damage,10);
+  assert.equal(cards.zoroarkSignature.dodgeIfEmpty,true);
+  assert.ok(!run.deck.includes('illusoryStrike'));
+  assert.ok(!game.rewardPool(run).includes('nightDaze'));
+  setState(run);
+  visit('#/pokedex');
+  click('dex-entry:zoroark');
+  assert.match(html(),/Passive<\/b> Illusion/);
+
+  game.beginBattle(run,'wild',()=>0);
+  assert.equal(holder.dodge,1);
+  holder.dodge=0;
+  run.combat.hand=['zoroarkSignature~zorua'];
+  assert.equal(game.play(run,0),true);
+  assert.equal(holder.dodge,1);
+});
+
+test('existing Zoroark runs retain their original cards and Illusion', () => {
+  const { game }=loadGame();
+  let run=game.start('zorua');
+  run.runStarter='zoroark';
+  Object.assign(run.party[0],{id:'zoroark',speciesId:'zoroark',uid:'zoroark',passiveId:'zoroark',
+    name:'Zoroark',number:571,hp:52,maxHp:52});
+  run.deck=['nightDaze','zoroarkPursuit','pokeBall'];
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.ok(run.deck.includes('nightDaze'));
+  game.beginBattle(run,'wild',()=>0);
+  assert.equal(run.party[0].dodge,1);
+  run.combat.hand=['nightDaze'];
+  assert.equal(game.play(run,0),true);
 });

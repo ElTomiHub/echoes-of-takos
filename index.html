@@ -254,7 +254,7 @@
 
 .lobby-layout{display:block;min-height:calc(100svh - 94px)}
 .lobby-layout main{width:min(1120px,100%);margin:auto;padding-inline:clamp(10px,3vw,34px)}
-.lobby-home{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;
+.lobby-home{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(14px,3vw,36px);
  min-height:clamp(370px,65svh,670px);padding:clamp(20px,5vw,68px);margin-top:12px;overflow:hidden;border:1px solid #685975;border-radius:20px;
  background:radial-gradient(ellipse at 83% 30%,#b270655c,transparent 44%),linear-gradient(152deg,#202638 22%,#3c2b48 70%,#161b2f)}
 .lobby-home h1,.lobby-page h1{font:800 clamp(33px,6vw,72px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0 12px;letter-spacing:-.04em}
@@ -264,15 +264,16 @@
 .lobby-tile{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:73px;padding:6px 2px;font-size:11px;font-weight:700;border-bottom:3px solid var(--tile)}
 .lobby-tile span{font-size:21px;color:var(--tile)}
 .lobby-dex{--tile:#73c7fb}.lobby-achievements{--tile:#f6bc60}.lobby-settings{--tile:#91dfc0}.lobby-lab{--tile:#c7a2fa}
-.lobby-art{display:flex;align-items:end;justify-content:center;gap:2%;filter:drop-shadow(0 15px 12px #16101e88);pointer-events:none}
-.lobby-art img{width:32%;height:auto;object-fit:contain}.lobby-art img:first-child{width:43%}
+.lobby-office-art{
+ display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:53% center;
+ border:1px solid #82acb599;border-radius:16px 9px 16px 9px;background:#14263c;box-shadow:0 14px 28px #0a182870
+}
 .lobby-page{max-width:850px;margin:12px auto;padding:clamp(12px,4vw,36px);border:1px solid var(--edge);border-radius:14px;background:#111e2e}
 .lobby-page h1{font-size:clamp(26px,5vw,46px);margin-top:12px}
 .lobby-run-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 14px}
 .lobby-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:380px;padding:8px 0}
 @media(max-width:600px){
  .lobby-home{grid-template-columns:1fr;gap:18px;min-height:0;padding:18px 12px}
- .lobby-art{width:min(220px,70%);margin:auto}
  .lobby-tile{font-size:10px;min-height:64px}
 }
 
@@ -607,8 +608,6 @@ header .rank{display:none}
 .sidebar{background:var(--panel)}
 .lobby-home{border-color:#46516d;border-radius:16px;box-shadow:var(--shadow);
   background:radial-gradient(ellipse at 79% 45%,#506285 0%,transparent 47%),linear-gradient(118deg,#34405c,#2b344f 45%,#263d53)}
-.lobby-art{position:relative;isolation:isolate;filter:drop-shadow(0 10px 8px #3b3d822b)}
-.lobby-art::before{content:'';position:absolute;z-index:-1;inset:auto 7% 1%;height:22%;border-radius:50%;background:#485977;border:2px solid #fff9}
 .lobby-home p,.lobby-page p,.route-intro p,.route-companion-info small,.route-key,.modal p,.starter-history dt,
 .starter-moves p,.recap-outcome p,.recap-metrics dt,.recap-totals dt,.recap-species-tile small{color:var(--muted)}
 .lobby-tile span{color:#f3ce89}
@@ -1002,7 +1001,10 @@ header nav small{border-color:#83add966;background:#0b203660}
 .lobby-home h1{font-family:var(--heading);font-weight:900;letter-spacing:.005em;text-shadow:0 4px 0 #0c243e88}
 .lobby-home h1 em{color:#ffd98c}
 .lobby-home p{max-width:42ch;color:#d0e8f4}
-.lobby-art::before{background:#13334c;border-color:#83dbd9;box-shadow:0 0 30px #7ce3c66b}
+@media(max-width:740px){
+ .lobby-home{grid-template-columns:minmax(0,1fr);min-height:0}
+ .lobby-office-art{aspect-ratio:3/2}
+}
 .lobby-links>a{color:#eaf6ff;background:#153752;border-color:#466f8b}
 .lobby-links .lobby-tile span{color:var(--tile)}
 .lobby-run-actions>a.primary, .choice-screen button.primary{
@@ -2022,10 +2024,10 @@ const typeMatchups={
 };
 const speciesMatchups={
   poochyena:['Fight','Psychic'], ferroseed:['Fire','Grass'],
-  sandshrew:['Grass','Thunder'], zubat:['Thunder','Fight'], zoroark:['Fight','Psychic']
+  sandshrew:['Grass','Thunder'], zubat:['Thunder','Fight'], zorua:['Fight','Psychic']
 };
 
-const playableStarterIds=['growlithe','joltik','piplup','zoroark'];
+const playableStarterIds=['growlithe','joltik','piplup','zorua'];
 const starterIds=[...playableStarterIds,...wildRoster.map(([id])=>id)];
 const pokeBallRules='Wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less, or at 50% HP or less in Deep Caverns Alpha encounters. A catch exhausts this copy for the battle. On failure, this copy is lost for the rest of the run.';
 cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Try to catch a weakened Pokémon. Lose this copy for the run if it escapes. Exhaust on catch.'};
@@ -2148,27 +2150,35 @@ Object.assign(cards,{
     text:'Deal 8 damage and apply 2 Weak to the target.'}
 });
 
-const zoroarkMoves=['zoroarkScratch','zoroarkPursuit','zoroarkFeintAttack','zoroarkTaunt','zoroarkDetect','zoroarkHoneClaws','zoroarkSnarl','zoroarkLowSweep'];
-pokemon.zoroark={
-  name:'Zoroark',number:571,type:'Dark',hp:52,ability:'Illusion',
+const zoruaMoves=['zoruaScratch','zoruaPursuit','zoruaFeintAttack','zoruaTaunt','zoruaDetect','zoruaHoneClaws','zoruaSnarl','zoruaLowSweep'];
+pokemon.zorua={
+  name:'Zorua',number:570,type:'Dark',hp:48,ability:'Illusion',
   description:'Start each battle with 1 Dodge.',
-  moves:zoroarkMoves,signature:'nightDaze',deck:[...zoroarkMoves,'nightDaze'],
-  starterTemplate:['pokeBall','nightDaze','zoroarkScratch','zoroarkScratch','zoroarkPursuit','zoroarkPursuit','zoroarkFeintAttack','zoroarkTaunt','zoroarkDetect','zoroarkHoneClaws']
+  moves:zoruaMoves,signature:'illusoryStrike',deck:[...zoruaMoves,'illusoryStrike'],
+  starterTemplate:['pokeBall','illusoryStrike','zoruaScratch','zoruaScratch','zoruaPursuit','zoruaPursuit','zoruaFeintAttack','zoruaTaunt','zoruaDetect','zoruaHoneClaws']
 };
-const zoroarkCard={type:'Dark',owner:'zoroark',rosterMove:true};
+const zoruaCard={type:'Dark',owner:'zorua',rosterMove:true};
 Object.assign(cards,{
-  zoroarkScratch:{...zoroarkCard,name:'Scratch',type:'Incolor',kind:'Attack',cost:1,damage:6,text:'Deal 6 damage.'},
-  zoroarkPursuit:{...zoroarkCard,name:'Pursuit',kind:'Attack',cost:1,damage:8,text:'Deal 8 damage.'},
-  zoroarkFeintAttack:{...zoroarkCard,name:'Feint Attack',kind:'Attack',cost:1,damage:6,ignoreDodge:true,text:'Deal 6 damage. Ignore Dodge.'},
-  zoroarkTaunt:{...zoroarkCard,name:'Taunt',kind:'Skill',cost:1,weak:2,text:'Apply 2 Weak to the target.'},
-  zoroarkDetect:{...zoroarkCard,name:'Detect',kind:'Skill',cost:1,dodge:1,exhaust:true,text:'Gain 1 Dodge. Exhaust.'},
-  zoroarkHoneClaws:{...zoroarkCard,name:'Hone Claws',kind:'Skill',cost:0,temp:2,text:'Gain 2 Strength this turn.'},
-  zoroarkSnarl:{...zoroarkCard,name:'Snarl',kind:'Attack',cost:2,damage:5,weak:1,aoe:true,text:'Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.'},
-  zoroarkLowSweep:{...zoroarkCard,name:'Low Sweep',type:'Fight',kind:'Attack',cost:1,damage:5,weak:1,text:'Deal 5 damage and apply 1 Weak.'},
-  nightDaze:{...zoroarkCard,name:'Night Daze',kind:'Signature',cost:1,damage:8,dodgeIfEmpty:true,text:'Deal 8 damage. If you have no Dodge, gain 1 Dodge.'}
+  zoruaScratch:{...zoruaCard,name:'Scratch',type:'Incolor',kind:'Attack',cost:1,damage:6,text:'Deal 6 damage.'},
+  zoruaPursuit:{...zoruaCard,name:'Pursuit',kind:'Attack',cost:1,damage:8,text:'Deal 8 damage.'},
+  zoruaFeintAttack:{...zoruaCard,name:'Feint Attack',kind:'Attack',cost:1,damage:6,ignoreDodge:true,text:'Deal 6 damage. Ignore Dodge.'},
+  zoruaTaunt:{...zoruaCard,name:'Taunt',kind:'Skill',cost:1,weak:2,text:'Apply 2 Weak to the target.'},
+  zoruaDetect:{...zoruaCard,name:'Detect',kind:'Skill',cost:1,dodge:1,exhaust:true,text:'Gain 1 Dodge. Exhaust.'},
+  zoruaHoneClaws:{...zoruaCard,name:'Hone Claws',kind:'Skill',cost:0,temp:2,text:'Gain 2 Strength this turn.'},
+  zoruaSnarl:{...zoruaCard,name:'Snarl',kind:'Attack',cost:2,damage:5,weak:1,aoe:true,text:'Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.'},
+  zoruaLowSweep:{...zoruaCard,name:'Low Sweep',type:'Fight',kind:'Attack',cost:1,damage:5,weak:1,text:'Deal 5 damage and apply 1 Weak.'},
+  illusoryStrike:{...zoruaCard,name:'Illusory Strike',kind:'Signature',cost:1,damage:7,dodgeIfEmpty:true,text:'Deal 7 damage. If you have no Dodge, gain 1 Dodge.'}
 });
 
+// Older runs already started with Zoroark may still have its original cards in their decks.
+for(const id of zoruaMoves){
+  cards[id.replace(/^zorua/,'zoroark')]={...cards[id],owner:'zoroark',legacyStarterCard:true};
+}
+cards.nightDaze={...cards.illusoryStrike,owner:'zoroark',legacyStarterCard:true,name:'Night Daze',damage:8,
+  text:'Deal 8 damage. If you have no Dodge, gain 1 Dodge.'};
+
 const evolvedRoster=[
+  ["zoroark","Zoroark",571,"zorua",70,"zoruaPursuit",["Night Slash",1,{"damage":10}],["Night Daze",1,{"damage":10,"dodgeIfEmpty":true}]],
   ["arcanine","Arcanine",59,"growlithe",92,"leer",["Flame Charge",1,{"damage":8,"temp":1}],["Flare Blitz",2,{"damage":18,"burn":3,"recoil":3}]],
   ["galvantula","Galvantula",596,"joltik",68,"joltikThunderFang",["Signal Beam",1,{"damage":9,"weak":1}],["Sticky Web",1,{"damage":9,"weak":2,"draw":1,"aoe":true,"allLanes":true}]],
   ["prinplup","Prinplup",394,"piplup",82,"piplupWaterGun",["Metal Claw",1,{"damage":8,"reduction":2}],["Brine",2,{"damage":11,"lowTargetBonus":6,"weak":2}]],
@@ -2224,6 +2234,7 @@ function evolvedMoveText(move){
     move.healAll&&'Heal all living allies for '+move.healAll+' HP',
     move.clearStrength&&'Remove the target’s Strength buffs',
     move.dodge&&'Gain '+move.dodge+' Dodge',
+    move.dodgeIfEmpty&&'If you have no Dodge, gain 1 Dodge',
     move.exhaust&&'Exhaust',
     move.energy&&'Gain '+move.energy+' Energy',
     move.draw&&'Draw '+move.draw+(move.draw===1?' card':' cards'),
@@ -2695,7 +2706,7 @@ function turnStart(s){
   for(const mon of s.party)delete mon.sashActive;
   for(const p of s.party) p.reduction=living(p)&&p.id==='squirtle'?2:0;
   if(c.turn===1)for(const mon of s.party.filter(living)){
-    if((mon.passiveId??mon.id)!=='zoroark')continue;
+    if(mon.ability!=='Illusion')continue;
     mon.dodge++;
     log(s,'Illusion grants '+mon.name+' 1 Dodge.');
   }
@@ -2965,6 +2976,7 @@ function rewardPool(s){
   const allies=s.party.filter(living);
   return Object.keys(cards).filter(id=>{
     const card=cards[id];
+    if(card.legacyStarterCard)return false;
     if(card.owner) return allies.some(mon=>mon.id===card.owner);
     return ['research','potion','campSupplies'].includes(id);
   });
@@ -3990,7 +4002,7 @@ const pokemonHeightDm={
   147:18,170:5,171:12,194:4,195:14,216:6,217:18,218:7,219:8,228:6,
   229:14,249:52,250:38,261:5,262:10,296:10,297:23,302:5,303:6,304:4,
   305:9,309:6,310:15,322:7,323:19,371:6,372:11,393:4,394:8,422:3,
-  423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,571:16,590:2,591:6,
+  423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,570:7,571:16,590:2,591:6,
   595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14
 };
 function battleSpriteSize(number){
@@ -4423,7 +4435,8 @@ function mainMenu(){
     '<div class="lobby-links">'+
     [['dex','◉','Pokédex'],['achievements','✦','Achievements'],['settings','⚙','Settings'],['lab','⚗','Lab']].map(([page,icon,label])=>
       pageLink('<span aria-hidden="true">'+icon+'</span>'+label,page,'lobby-tile lobby-'+page)).join('')+
-    '</div></div><div class="lobby-art">'+art(58)+art(595)+art(393)+'</div></section>';
+    '</div></div><img class="lobby-office-art" src="assets/mira-office.jpg" width="1200" height="800" '+
+    'alt="Professor Mira with the Echo Receiver and an open field journal in her office." decoding="async"></section>';
 }
 function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':'wide-run-layout'}"><main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}</main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();if(overlay)$.querySelector('.modal')?.focus();try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
 $.addEventListener('click',e=>{
@@ -5036,7 +5049,8 @@ function selectStarter(id){
 const starterPortraits={
   growlithe:'https://www.serebii.net/cafemix/pokemon/058.png',
   joltik:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/595.png',
-  piplup:'https://www.serebii.net/cafemix/pokemon/393.png'
+  piplup:'https://www.serebii.net/cafemix/pokemon/393.png',
+  zorua:'https://www.serebii.net/cafemix/pokemon/570.png'
 };
 function starterPortrait(id,mon){
   const image=starterPortraits[id];
@@ -5217,12 +5231,13 @@ function dexRows(){
 function dexDetails(id){
   const mon=pokemon[id], stats=state.dex?.species[id];
   if(!mon||!(stats?.caught||stats?.evolved))return '<h2>Entry locked</h2>'+button('Back to Pokédex','close');
+  const passive=mon.ability?mon:pokemon[mon.evolvesFrom];
   const move=(moveId,label)=>{
     const move=cards[moveId];
     return '<li><b>'+move.name+'</b> · '+move.cost+' Energy'+(label?' · '+label:'')+'<br>'+move.text+'</li>';
   };
   return '<h2>'+mon.name+'</h2><div class="dex-detail">'+art(mon.number)+'<div><p>'+mon.type+' · '+mon.hp+' base max HP</p>'+
-    (mon.evolvesFrom?'<p>Evolved from '+pokemon[mon.evolvesFrom].name+'</p>':'')+'<p>'+matchupLabel(mon)+'</p><p><b>Passive</b> '+(mon.ability?mon.ability+' · '+mon.description:'None')+'</p><p>'+stats.caught+' caught · '+stats.defeated+
+    (mon.evolvesFrom?'<p>Evolved from '+pokemon[mon.evolvesFrom].name+'</p>':'')+'<p>'+matchupLabel(mon)+'</p><p><b>Passive</b> '+(passive?.ability?passive.ability+' · '+passive.description:'None')+'</p><p>'+stats.caught+' caught · '+stats.defeated+
     ' defeated · '+stats.wins+' successful runs survived · '+stats.alphaCaught+' Alphas caught</p></div></div>'+
     '<h3>Moves</h3><ul class="dex-moves">'+mon.moves.map(id=>move(id,'')).join('')+move(mon.signature,'Signature')+
     (stats.alphaCaught?move(alphaCards[mon.type],'Alpha'):'')+'</ul>'+button('Back to Pokédex','close');
