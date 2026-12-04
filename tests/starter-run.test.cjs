@@ -1343,3 +1343,57 @@ test('Town Map boosts the opening turn and Amulet Coin is included in the actual
   setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
   assert.match(html(),/ENCOUNTER COMPLETE · \+35 GOLD/);
 });
+
+test('Zoroark is a selectable Dark starter with a legal deck and a working run launch', () => {
+  const { game, cards, html, visit, click }=loadGame('#/');
+  const deck=game.getDefaultStarterDeck('zoroark');
+  assert.equal(deck.length,10);
+  assert.equal(game.getStarterDeckPoints(deck),12);
+  assert.ok(deck.includes('nightDaze'));
+  assert.equal(game.starterCardAllowed('nightDaze','piplup'),false);
+  assert.equal(game.starterCardAllowed('nightDaze','zoroark'),true);
+  assert.equal(cards.nightDaze.kind,'Signature');
+  visit('#/run/new');
+  click('starter-select:zoroark');
+  assert.match(html(),/data-action="starter-select:zoroark" aria-pressed="true"/);
+  assert.match(html(),/<b>Illusion<\/b>/);
+  assert.match(html(),/<b>Night Daze<\/b>/);
+  assert.match(html(),/animated\/571\.gif/);
+  assert.doesNotMatch(html(),/<span>On evolution<\/span>/);
+  click('launch');
+  assert.match(html(),/Starter gift/);
+  const run=game.start('zoroark');
+  assert.equal(run.party[0].maxHp,52);
+  assert.equal(game.typeMatchup(run.party[0],'Fight'),1.5);
+  assert.equal(game.typeMatchup(run.party[0],'Psychic'),.75);
+});
+
+test('Illusion opens each battle with one Dodge and Night Daze only replenishes it for its user', () => {
+  const { game }=loadGame();
+  let run=game.start('zoroark');
+  run.node='wild';
+  run.party.push(game.makeMon('piplup'));
+  game.beginBattle(run,'wild',()=>0);
+  let holder=run.party[0];
+  assert.equal(holder.dodge,1);
+  assert.equal(run.party[1].dodge,0);
+  run.combat.hand=['nightDaze'];
+  const enemy=run.combat.enemies[0];
+  enemy.pattern=[{kind:'attack',value:8}];
+  const hp=enemy.hp;
+  assert.equal(game.play(run,0,0,1,0),true);
+  assert.equal(hp-enemy.hp,8);
+  assert.equal(holder.dodge,1);
+  game.endTurn(run);
+  assert.equal(run.combat.turn,2);
+  assert.equal(holder.dodge,0);
+
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  holder=run.party[0];
+  run.combat.hand=['nightDaze'];
+  assert.equal(game.play(run,0,0,1,0),true);
+  assert.equal(holder.dodge,1);
+  assert.equal(run.party[1].dodge,0);
+  game.beginBattle(run,'wild',()=>0);
+  assert.equal(holder.dodge,1);
+});

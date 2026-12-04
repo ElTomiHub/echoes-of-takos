@@ -1,6 +1,6 @@
 # Echoes of Takos roster
 
-69 Pokémon from the current game, including 6 Legendary raid bosses. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Weakness takes priority if both match.
+70 Pokémon from the current game, including 6 Legendary raid bosses. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Weakness takes priority if both match.
 
 [Download the roster as CSV](Echoes-of-Takos-Roster.csv)
 
@@ -11,6 +11,7 @@
 | Growlithe | 58 | Fire | 68 | Water | — | Starter | — | Warm heart | Flame Wheel |
 | Joltik | 595 | Thunder | 48 | Fight | — | Starter | — | Compound Eyes | Electro Web |
 | Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
+| Zoroark | 571 | Dark | 52 | Fight | Psychic | Starter | — | Illusion | Night Daze |
 | Slugma | 218 | Fire | 42 | Water | — | Catchable wild / Alpha | — | — | Magma Storm |
 | Houndour | 228 | Fire | 48 | Water | — | Catchable wild / Alpha | — | — | Dark Flame |
 | Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
@@ -72,7 +73,7 @@
 | Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
 | Ursaring | 217 | Incolor | 86 | Fight | — | Catchable wild / Alpha | Teddiursa | — | Thrash |
 
-Growlithe, Joltik, and Piplup are selectable. Their evolutions keep the starter passive and are acquired through evolution. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
+Growlithe, Joltik, Piplup, and Zoroark are selectable. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
 ## Legendary raid bosses
 
@@ -684,6 +685,20 @@ Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Su
 - **Signature** · Dark Void (Dark) · Deal 9 damage to all allies. They start their next turn with 1 less Energy.
 - **Mythic Awakening** · Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.
 - **Reward technique** · Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn.
+
+### Zoroark
+
+**Illusion** · Start each battle with 1 Dodge.
+
+- Scratch (1 Energy, Incolor) · Deal 6 damage.
+- Pursuit (1 Energy, Dark) · Deal 8 damage.
+- Feint Attack (1 Energy, Dark) · Deal 6 damage. Ignore Dodge.
+- Taunt (1 Energy, Dark) · Apply 2 Weak to the target.
+- Detect (1 Energy, Dark) · Gain 1 Dodge. Exhaust.
+- Hone Claws (0 Energy, Dark) · Gain 2 Strength this turn.
+- Snarl (2 Energy, Dark) · Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.
+- Low Sweep (1 Energy, Fight) · Deal 5 damage and apply 1 Weak.
+- **Signature** · Night Daze (1 Energy, Dark) · Deal 8 damage. If you have no Dodge, gain 1 Dodge.
 
 ### Foongus
 
