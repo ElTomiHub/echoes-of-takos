@@ -191,6 +191,11 @@ test('Potion and Poké Ball retain their artwork and share the Item seal', () =>
   const { card, cards } = loadGame();
   assert.equal(cards.pokeBall.type,'Incolor');
   assert.match(card('pokeBall'), /class="card-art"><svg class="energy-symbol poke-ball-symbol"/);
+  const effect=card('pokeBall').match(/<span class="card-effect" title="([^"]+)">([\s\S]*?)<\/span>/);
+  assert.match(effect[1],/75% chance below 25% HP/);
+  assert.match(effect[1],/Deep Caverns Alpha encounters/);
+  assert.equal(effect[2],'Try to catch a weakened Pokémon.<br>Lose this copy for the run if it escapes. <strong>Exhaust</strong> on catch.');
+
   assert.match(card('potion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
   assert.match(card('superPotion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
   for(const [id,definition] of Object.entries(cards)){
@@ -1246,4 +1251,44 @@ test('only Act 1 uses the Wilds clearing and keeps every combatant actionable', 
   setState(run);
   assert.match(html(), /data-act="2"><div class="act-landscape"/);
   assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
+});
+
+test('new Poké Mart items can be bought, targeted and exhausted through ordinary play', () => {
+  const { game, cards, setState, html, click } = loadGame();
+  const run=game.start('growlithe');
+  run.party.push(game.makeMon('joltik'));
+  run.floor=4;
+  run.gold=250;
+  const mart=run.route[4].findIndex(node=>node.type==='mart');
+  game.chooseNode(run,mart,()=>.8);
+  setState(run);
+  const items=['pokeDoll','xDefense','direHit','ether'];
+  for(const id of items){
+    assert.ok(html().includes('data-action="mart-buy:'+id+'"'));
+    assert.equal(game.starterCardAllowed(id,'growlithe'),false);
+    click('mart-buy:'+id);
+    assert.ok(run.deck.includes(id));
+    assert.equal(game.buyMartCard(run,id),false);
+  }
+  assert.equal(run.gold,55);
+  game.beginBattle(run,'wild',()=>0);
+  run.combat.hand=[...items];
+  run.combat.draw=['potion'];
+  const enemy=run.combat.enemies[0];
+  const ally=run.party[1];
+  assert.equal(game.cardTarget(cards.pokeDoll),'enemy');
+  assert.equal(game.cardTarget(cards.xDefense),'ally');
+  assert.equal(game.cardTarget(cards.direHit),'ally');
+  assert.equal(game.cardTarget(cards.ether),'field');
+  assert.equal(game.play(run,0,undefined,undefined,0),true);
+  assert.equal(enemy.weak,2);
+  assert.equal(game.play(run,0,undefined,1),true);
+  assert.equal(ally.reduction,4);
+  assert.equal(game.play(run,0,undefined,1),true);
+  assert.equal(ally.strength,2);
+  const energy=run.combat.energy;
+  assert.equal(game.play(run,0),true);
+  assert.equal(run.combat.energy,energy+1);
+  assert.deepEqual(Array.from(run.combat.hand),['potion']);
+  assert.deepEqual(Array.from(run.combat.exhaust),items);
 });
