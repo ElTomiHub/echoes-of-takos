@@ -1,340 +1,805 @@
-# Spire of Tacos roster
+# Echoes of Takos roster
 
-This reference is generated from the game data. HP values are base maximums. Growlithe, Joltik, and Piplup are selectable starters. Their evolution lines are exclusive to party evolution. The other entries can appear as wild or Alpha encounters. Once you catch a Pokémon, every form in its evolution line has 35% of its usual encounter weight for the rest of the run.
+69 Pokémon from the current game, including 6 Legendary raid bosses. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Weakness takes priority if both match.
 
-| Pok�mon | Type | Weakness | Resistance | Base HP | Availability | Passive | Regular moves | Signature |
-|---|---|---|---|---:|---|---|---|---|
-| Growlithe | Fire | Water | - | 68 | Starter | Your first attack each turn restores 2 HP. | Ember, Tackle, Leer, Sidestep, Brace | Flame Wheel |
-| Joltik | Thunder | Fight | - | 48 | Starter | Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction. | Spark, Charge, Thunder Fang | Electro Web |
-| Piplup | Water | Thunder | - | 60 | Starter | The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive. | Peck, Water Gun, Guard | Bubble Beam |
-| Slugma | Fire | Water | - | 42 | Catchable | None | Lava Plume, Harden | Magma Storm |
-| Houndour | Fire | Water | - | 48 | Catchable | None | Bite, Howl | Dark Flame |
-| Psyduck | Water | Thunder | - | 46 | Catchable | None | Water Pulse, Disable | Psychic Splash |
-| Shellos | Water | Thunder | - | 54 | Catchable | None | Muddy Water, Recover | Tidal Surge |
-| Oddish | Grass | Fire | - | 38 | Catchable | None | Absorb, Sleep Powder | Mega Drain |
-| Ferroseed | Grass | Fire | Grass | 50 | Catchable | None | Pin Missile, Ingrain | Gyro Ball |
-| Voltorb | Thunder | Fight | - | 36 | Catchable | None | Spark, Charge | Discharge |
-| Electrike | Thunder | Fight | - | 44 | Catchable | None | Quick Attack, Thunder Wave | Volt Tackle |
-| Abra | Psychic | Dark | Fight | 34 | Catchable | None | Psybeam, Calm Mind | Psyshock |
-| Drowzee | Psychic | Dark | Fight | 52 | Catchable | None | Confusion, Hypnosis | Dream Eater |
-| Machop | Fight | Psychic | - | 50 | Catchable | None | Karate Chop, Bulk Up | Cross Chop |
-| Makuhita | Fight | Psychic | - | 62 | Catchable | None | Arm Thrust, Focus Energy | Close Combat |
-| Aron | Steel | Fire | Grass | 48 | Catchable | None | Metal Claw, Iron Defense | Iron Tail |
-| Klink | Steel | Fire | Grass | 44 | Catchable | None | Gear Grind, Shift Gear | Gear Up |
-| Poochyena | Dark | Fight | Psychic | 40 | Catchable | None | Snarl, Assurance | Crunch |
-| Sableye | Dark | Grass | - | 46 | Catchable | None | Shadow Sneak, Taunt | Foul Play |
-| Bagon | Dragon | Dragon | - | 55 | Catchable | None | Headbutt, Dragon Dance | Dragon Claw |
-| Gible | Dragon | Dragon | - | 58 | Catchable | None | Sand Tomb, Dragon Breath | Dragon Rush |
-| Rattata | Incolor | Fight | - | 35 | Catchable | None | Quick Attack, Tail Whip | Super Fang |
-| Snorlax | Incolor | Fight | - | 95 | Catchable | None | Body Slam, Rest | Giga Impact |
-| Arcanine | Fire | Water | - | 92 | Evolved from Growlithe | None | Leer, Flame Charge | Flare Blitz |
-| Galvantula | Thunder | Fight | - | 68 | Evolved from Joltik | None | Thunder Fang, Signal Beam | Sticky Web |
-| Prinplup | Water | Thunder | - | 82 | Evolved from Piplup | None | Water Gun, Metal Claw | Brine |
-| Magcargo | Fire | Water | - | 62 | Evolved from Slugma | None | Lava Plume, Shell Smash | Eruption |
-| Houndoom | Fire | Water | - | 68 | Evolved from Houndour | None | Howl, Fire Fang | Inferno Crunch |
-| Golduck | Water | Thunder | - | 68 | Evolved from Psyduck | None | Water Pulse, Zen Headbutt | Hydro Pump |
-| Gastrodon | Water | Thunder | - | 78 | Evolved from Shellos | None | Muddy Water, Earth Power | Maelstrom |
-| Gloom | Grass | Fire | - | 56 | Evolved from Oddish | None | Sleep Powder, Giga Drain | Petal Dance |
-| Ferrothorn | Grass | Fire | Grass | 74 | Evolved from Ferroseed | None | Ingrain, Iron Head | Power Whip |
-| Electrode | Thunder | Fight | - | 54 | Evolved from Voltorb | None | Spark, Sonic Boom | Overload |
-| Manectric | Thunder | Fight | - | 64 | Evolved from Electrike | None | Thunder Wave, Wild Spark | Thunderbolt |
-| Kadabra | Psychic | Dark | Fight | 52 | Evolved from Abra | None | Calm Mind, Psycut | Psychic |
-| Hypno | Psychic | Dark | Fight | 74 | Evolved from Drowzee | None | Hypnosis, Nightmare | Mind Shatter |
-| Machoke | Fight | Psychic | - | 72 | Evolved from Machop | None | Bulk Up, Brick Break | Dynamic Punch |
-| Hariyama | Fight | Psychic | - | 88 | Evolved from Makuhita | None | Focus Energy, Force Palm | Belly Drum Slam |
-| Lairon | Steel | Fire | Grass | 70 | Evolved from Aron | None | Iron Defense, Take Down | Heavy Slam |
-| Klang | Steel | Fire | Grass | 64 | Evolved from Klink | None | Shift Gear, Mirror Shot | Magnet Rise |
-| Mightyena | Dark | Fight | Psychic | 60 | Evolved from Poochyena | None | Assurance, Sucker Punch | Throat Chop |
-| Shelgon | Dragon | Dragon | - | 78 | Evolved from Bagon | None | Dragon Dance, Protect Shell | Draco Impact |
-| Gabite | Dragon | Dragon | - | 80 | Evolved from Gible | None | Dragon Breath, Dual Chop | Outrage |
-| Raticate | Incolor | Fight | - | 54 | Evolved from Rattata | None | Tail Whip, Hyper Fang | Endeavor |
+[Download the roster as CSV](Echoes-of-Takos-Roster.csv)
 
-Weakness increases matching attack damage by 50%. Resistance reduces it by 25%. These rules apply to wild, allied, starter and Alpha Pok�mon.
+## Starters and catchable Pokémon
 
-## Wild Alphas
+| Pokémon | Dex | Type | Base HP | Weakness | Resistance | Availability | Evolves from | Passive | Signature |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Growlithe | 58 | Fire | 68 | Water | — | Starter | — | Warm heart | Flame Wheel |
+| Joltik | 595 | Thunder | 48 | Fight | — | Starter | — | Compound Eyes | Electro Web |
+| Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
+| Slugma | 218 | Fire | 42 | Water | — | Catchable wild / Alpha | — | — | Magma Storm |
+| Houndour | 228 | Fire | 48 | Water | — | Catchable wild / Alpha | — | — | Dark Flame |
+| Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
+| Shellos | 422 | Water | 54 | Thunder | — | Catchable wild / Alpha | — | — | Tidal Surge |
+| Oddish | 43 | Grass | 38 | Fire | — | Catchable wild / Alpha | — | — | Mega Drain |
+| Ferroseed | 597 | Grass | 50 | Fire | Grass | Catchable wild / Alpha | — | — | Gyro Ball |
+| Voltorb | 100 | Thunder | 36 | Fight | — | Catchable wild / Alpha | — | — | Discharge |
+| Electrike | 309 | Thunder | 44 | Fight | — | Catchable wild / Alpha | — | — | Volt Tackle |
+| Abra | 63 | Psychic | 34 | Dark | Fight | Catchable wild / Alpha | — | — | Psyshock |
+| Drowzee | 96 | Psychic | 52 | Dark | Fight | Catchable wild / Alpha | — | — | Dream Eater |
+| Machop | 66 | Fight | 50 | Psychic | — | Catchable wild / Alpha | — | — | Cross Chop |
+| Makuhita | 296 | Fight | 62 | Psychic | — | Catchable wild / Alpha | — | — | Close Combat |
+| Aron | 304 | Steel | 48 | Fire | Grass | Catchable wild / Alpha | — | — | Iron Tail |
+| Klink | 599 | Steel | 44 | Fire | Grass | Catchable wild / Alpha | — | — | Gear Up |
+| Poochyena | 261 | Dark | 40 | Fight | Psychic | Catchable wild / Alpha | — | — | Crunch |
+| Sableye | 302 | Dark | 46 | Grass | — | Catchable wild / Alpha | — | — | Foul Play |
+| Bagon | 371 | Dragon | 55 | Dragon | — | Catchable wild / Alpha | — | — | Dragon Claw |
+| Gible | 443 | Dragon | 58 | Dragon | — | Catchable wild / Alpha | — | — | Dragon Rush |
+| Rattata | 19 | Incolor | 35 | Fight | — | Catchable wild / Alpha | — | — | Super Fang |
+| Snorlax | 143 | Incolor | 95 | Fight | — | Catchable wild / Alpha | — | — | Giga Impact |
+| Numel | 322 | Fire | 56 | Water | Grass | Catchable wild / Alpha | — | — | Lava Surge |
+| Wooper | 194 | Water | 52 | Grass | Fire | Catchable wild / Alpha | — | — | Mud Bomb |
+| Foongus | 590 | Grass | 50 | Fire | Water | Catchable wild / Alpha | — | — | Spore Cloud |
+| Chinchou | 170 | Thunder | 54 | Grass | Water | Catchable wild / Alpha | — | — | Signal Flash |
+| Bronzor | 436 | Psychic | 52 | Dark | Steel | Catchable wild / Alpha | — | — | Extrasensory |
+| Riolu | 447 | Fight | 48 | Psychic | Dark | Catchable wild / Alpha | — | — | Vacuum Wave |
+| Mawile | 303 | Steel | 66 | Fire | Dragon | Catchable wild / Alpha | — | — | Play Rough |
+| Zubat | 41 | Dark | 44 | Thunder | Grass | Catchable wild / Alpha | — | — | Leech Life |
+| Deino | 633 | Dragon | 56 | Dragon | Fire | Catchable wild / Alpha | — | — | Crunch |
+| Teddiursa | 216 | Incolor | 52 | Fight | — | Catchable wild / Alpha | — | — | Fury Swipes |
+| Arcanine | 59 | Fire | 92 | Water | — | Starter evolution | Growlithe | Warm heart (retained from Growlithe) | Flare Blitz |
+| Galvantula | 596 | Thunder | 68 | Fight | — | Starter evolution | Joltik | Compound Eyes (retained from Joltik) | Sticky Web |
+| Prinplup | 394 | Water | 82 | Thunder | — | Starter evolution | Piplup | Defiant Pride (retained from Piplup) | Brine |
+| Magcargo | 219 | Fire | 62 | Water | — | Catchable wild / Alpha | Slugma | — | Eruption |
+| Houndoom | 229 | Fire | 68 | Water | — | Catchable wild / Alpha | Houndour | — | Inferno Crunch |
+| Golduck | 55 | Water | 68 | Thunder | — | Catchable wild / Alpha | Psyduck | — | Hydro Pump |
+| Gastrodon | 423 | Water | 78 | Thunder | — | Catchable wild / Alpha | Shellos | — | Maelstrom |
+| Gloom | 44 | Grass | 56 | Fire | — | Catchable wild / Alpha | Oddish | — | Petal Dance |
+| Ferrothorn | 598 | Grass | 74 | Fire | Grass | Catchable wild / Alpha · Floor 39 raid | Ferroseed | — | Power Whip |
+| Electrode | 101 | Thunder | 54 | Fight | — | Catchable wild / Alpha | Voltorb | — | Overload |
+| Manectric | 310 | Thunder | 64 | Fight | — | Catchable wild / Alpha | Electrike | — | Thunderbolt |
+| Kadabra | 64 | Psychic | 52 | Dark | Fight | Catchable wild / Alpha | Abra | — | Psychic |
+| Hypno | 97 | Psychic | 74 | Dark | Fight | Catchable wild / Alpha · Floor 50 raid | Drowzee | — | Mind Shatter |
+| Machoke | 67 | Fight | 72 | Psychic | — | Catchable wild / Alpha | Machop | — | Dynamic Punch |
+| Hariyama | 297 | Fight | 88 | Psychic | — | Catchable wild / Alpha · Floor 39 raid | Makuhita | — | Belly Drum Slam |
+| Lairon | 305 | Steel | 70 | Fire | Grass | Catchable wild / Alpha | Aron | — | Heavy Slam |
+| Klang | 600 | Steel | 64 | Fire | Grass | Catchable wild / Alpha · Floor 39 raid | Klink | — | Magnet Rise |
+| Mightyena | 262 | Dark | 60 | Fight | Psychic | Catchable wild / Alpha | Poochyena | — | Throat Chop |
+| Shelgon | 372 | Dragon | 78 | Dragon | — | Catchable wild / Alpha · Floor 50 raid | Bagon | — | Draco Impact |
+| Gabite | 444 | Dragon | 80 | Dragon | — | Catchable wild / Alpha · Floor 50 raid | Gible | — | Outrage |
+| Raticate | 20 | Incolor | 54 | Fight | — | Catchable wild / Alpha | Rattata | — | Endeavor |
+| Camerupt | 323 | Fire | 84 | Water | Grass | Catchable wild / Alpha | Numel | — | Volcanic Eruption |
+| Quagsire | 195 | Water | 80 | Grass | Fire | Catchable wild / Alpha | Wooper | — | Earthquake |
+| Amoonguss | 591 | Grass | 78 | Fire | Water | Catchable wild / Alpha | Foongus | — | Rage Powder |
+| Lanturn | 171 | Thunder | 82 | Grass | Water | Catchable wild / Alpha | Chinchou | — | Hydro Volt |
+| Bronzong | 437 | Psychic | 80 | Dark | Steel | Catchable wild / Alpha | Bronzor | — | Future Sight |
+| Lucario | 448 | Fight | 76 | Psychic | Dark | Catchable wild / Alpha | Riolu | — | Aura Sphere |
+| Golbat | 42 | Dark | 68 | Thunder | Grass | Catchable wild / Alpha | Zubat | — | Cross Poison |
+| Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
+| Ursaring | 217 | Incolor | 86 | Fight | — | Catchable wild / Alpha | Teddiursa | — | Thrash |
 
-Floors 6 and 12 each feature one Alpha from the catchable roster, with one and two regular wild allies respectively. Alphas have 30% more max HP on floor 6 or 55% on floor 12, rounded up, and deal 2 extra damage per attack hit. Catch an Alpha at 50% HP or less with a Pok� Ball and decide after battle whether to replace a teammate if your party is full. It keeps its Alpha stats and adds the shared card for its type after battle. Only a matching Alpha can play that card.
+Growlithe, Joltik, and Piplup are selectable. Their evolutions keep the starter passive and are acquired through evolution. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
-| Type | Shared Alpha card |
-|---|---|
-| Fire | Alpha Fire � Wildfire (2 Energy) - Deal 12 damage. Apply 3 Burn. |
-| Water | Alpha Water � Riptide (2 Energy) - Deal 12 damage. Apply 2 Weak. |
-| Grass | Alpha Grass � Life Bloom (2 Energy) - Deal 10 damage. Heal the caster for 8 HP. |
-| Thunder | Alpha Thunder � Stormbolt (2 Energy) - Deal 16 damage. |
-| Psychic | Alpha Psychic � Mind Crush (2 Energy) - Deal 10 damage. Apply 3 Weak. |
-| Fight | Alpha Fight � Breakthrough (2 Energy) - Deal 13 damage. Gain 2 temporary Strength. |
-| Steel | Alpha Steel � Iron Wall (2 Energy) - Deal 10 damage. Gain 5 Damage Reduction. |
-| Dark | Alpha Dark � Pursuit (2 Energy) - Deal 12 damage, or 18 if the target has Burn or Weak. |
-| Dragon | Alpha Dragon � Dragonfall (2 Energy) - Deal 18 damage. |
-| Incolor | Alpha Incolor � Second Wind (2 Energy) - Deal 12 damage. Heal the caster for 5 HP. |
+## Legendary raid bosses
 
-## Move effects
+| Pokémon | Dex | Type | Base HP | Weakness | Resistance | Availability | Evolves from | Passive | Signature |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Moltres | 146 | Fire | 185 | Water | Grass, Steel | Legendary raid boss · Floor 13 raid | — | Flame Body | Sky Burn |
+| Zapdos | 145 | Thunder | 175 | Thunder | Steel, Thunder | Legendary raid boss · Floor 13 raid | — | Static Pressure | Thunderous Roar |
+| Articuno | 144 | Water | 195 | Thunder | Water, Grass | Legendary raid boss · Floor 13 raid | — | Permafrost Veil | Sheer Blizzard |
+| Ho-Oh | 250 | Fire | 250 | Water | Grass | Legendary raid boss · Floor 26 raid | — | Regenerator Flame | Sacred Fire |
+| Lugia | 249 | Psychic | 265 | Dark | Fight | Legendary raid boss · Floor 26 raid | — | Multiscale | Aeroblast |
+| Darkrai | 491 | Dark | 240 | Fight | Psychic | Legendary raid boss · Floor 26 raid | — | Bad Dreams | Dark Void |
 
-### Growlithe
-
-- Ember (1 Energy) - Deal 5 damage. Apply 2 Burn.
-- Tackle (1 Energy) - Deal 6 damage.
-- Leer (1 Energy) - Apply 2 Weak. Enemy attacks deal 25% less damage.
-- Sidestep (1 Energy) - Gain 1 Dodge: negate the next attack hit. Exhaust.
-- Brace (1 Energy) - Gain 3 Damage Reduction until your next turn.
-- Flame Wheel (2 Energy) - Deal 13 damage. Apply 3 Burn.
-
-### Joltik
-
-- Spark (1 Energy) - Deal 7 damage and draw 1 card.
-- Charge (0 Energy) - Gain 2 Strength this turn.
-- Thunder Fang (1 Energy) - Deal 8 damage and apply 1 Weak.
-- Electro Web (1 Energy) - Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.
-
-### Piplup
-
-- Peck (1 Energy) - Deal 6 damage.
-- Water Gun (1 Energy) - Deal 7 damage.
-- Guard (1 Energy) - Gain 3 Damage Reduction until your next turn.
-- Bubble Beam (1 Energy) - Deal 8 damage and apply 2 Weak to the target.
-
-### Slugma
-
-- Lava Plume (1 Energy) - Deal 7 damage. Apply 1 Burn.
-- Harden (1 Energy) - Gain 2 Damage Reduction this turn.
-- Magma Storm (2 Energy) - Deal 11 damage. Apply 3 Burn.
-
-### Houndour
-
-- Bite (1 Energy) - Deal 8 damage.
-- Howl (1 Energy) - Gain 2 Strength this turn.
-- Dark Flame (2 Energy) - Deal 12 damage. Apply 1 Weak if the target has Burn.
-
-### Psyduck
-
-- Water Pulse (1 Energy) - Deal 7 damage. Apply 1 Weak.
-- Disable (1 Energy) - Apply 1 Weak. Draw 1 card.
-- Psychic Splash (2 Energy) - Deal 10 damage. Draw 1 card. Gain 1 Energy.
-
-### Shellos
-
-- Muddy Water (1 Energy) - Deal 8 damage. Apply 1 Weak.
-- Recover (1 Energy) - Heal 7 HP.
-- Tidal Surge (2 Energy) - Deal 9 damage to all enemies. Heal 4 HP.
-
-### Oddish
-
-- Absorb (1 Energy) - Deal 6 damage. Heal 4 HP.
-- Sleep Powder (1 Energy) - Apply 2 Weak.
-- Mega Drain (2 Energy) - Deal 10 damage. Heal 6 HP.
-
-### Ferroseed
-
-- Pin Missile (1 Energy) - Deal 4 damage twice.
-- Ingrain (1 Energy) - Heal 5 HP. Gain 1 Damage Reduction this turn.
-- Gyro Ball (2 Energy) - Deal 13 damage. Gain 2 Damage Reduction this turn.
-
-### Voltorb
-
-- Spark (1 Energy) - Deal 7 damage. Draw 1 card.
-- Charge (0 Energy) - Gain 2 Strength this turn.
-- Discharge (2 Energy) - Deal 10 damage to all enemies.
-
-### Electrike
-
-- Quick Attack (1 Energy) - Deal 5 damage twice.
-- Thunder Wave (1 Energy) - Deal 4 damage. Apply 1 Weak.
-- Volt Tackle (2 Energy) - Deal 15 damage. Take 3 recoil damage.
-
-### Abra
-
-- Psybeam (1 Energy) - Deal 8 damage.
-- Calm Mind (1 Energy) - Gain 2 Strength this turn. Draw 1 card.
-- Psyshock (2 Energy) - Deal 12 damage. Apply 1 Weak.
-
-### Drowzee
-
-- Confusion (1 Energy) - Deal 7 damage. Apply 1 Weak.
-- Hypnosis (1 Energy) - Apply 2 Weak.
-- Dream Eater (2 Energy) - Deal 13 damage. Heal 6 HP.
-
-### Machop
-
-- Karate Chop (1 Energy) - Deal 9 damage.
-- Bulk Up (1 Energy) - Gain 1 Damage Reduction this turn. Gain 2 Strength this turn.
-- Cross Chop (2 Energy) - Deal 15 damage.
-
-### Makuhita
-
-- Arm Thrust (1 Energy) - Deal 4 damage twice.
-- Focus Energy (1 Energy) - Gain 3 Strength this turn.
-- Close Combat (2 Energy) - Deal 16 damage. Take 1 Weak.
-
-### Aron
-
-- Metal Claw (1 Energy) - Deal 8 damage.
-- Iron Defense (1 Energy) - Gain 3 Damage Reduction this turn.
-- Iron Tail (2 Energy) - Deal 13 damage. Gain 2 Damage Reduction this turn.
-
-### Klink
-
-- Gear Grind (1 Energy) - Deal 5 damage twice.
-- Shift Gear (1 Energy) - Gain 2 Strength this turn. Draw 1 card.
-- Gear Up (2 Energy) - Deal 10 damage. All living allies gain 1 Strength this turn.
-
-### Poochyena
-
-- Snarl (1 Energy) - Deal 7 damage. Apply 1 Weak.
-- Assurance (1 Energy) - Deal 8 damage (12 if the target has Burn or Weak).
-- Crunch (2 Energy) - Deal 13 damage. Apply 1 Weak.
-
-### Sableye
-
-- Shadow Sneak (1 Energy) - Deal 8 damage.
-- Taunt (1 Energy) - Apply 2 Weak.
-- Foul Play (2 Energy) - Deal 14 damage.
-
-### Bagon
-
-- Headbutt (1 Energy) - Deal 9 damage.
-- Dragon Dance (1 Energy) - Gain 2 Strength this turn. Draw 1 card.
-- Dragon Claw (2 Energy) - Deal 14 damage.
-
-### Gible
-
-- Sand Tomb (1 Energy) - Deal 7 damage. Apply 1 Weak.
-- Dragon Breath (1 Energy) - Deal 8 damage. Apply 1 Burn.
-- Dragon Rush (2 Energy) - Deal 15 damage. Apply 1 Weak.
+## Moves and passives
 
 ### Rattata
 
-- Quick Attack (1 Energy) - Deal 6 damage.
-- Tail Whip (1 Energy) - Apply 1 Weak.
-- Super Fang (2 Energy) - Deal 12 damage.
+Regular encounters in The Wilds.
 
-### Snorlax
+Evolves into **Raticate**.
 
-- Body Slam (2 Energy) - Deal 13 damage.
-- Rest (1 Energy) - Heal 12 HP.
-- Giga Impact (2 Energy) - Deal 18 damage.
-
-### Arcanine
-
-- Leer (1 Energy) - Apply 2 Weak. Enemy attacks deal 25% less damage.
-- Flame Charge (1 Energy) - Deal 8 damage. Gain 1 Strength this turn.
-- Flare Blitz (2 Energy) - Deal 18 damage. Apply 3 Burn. Take 3 recoil damage.
-
-### Galvantula
-
-- Thunder Fang (1 Energy) - Deal 8 damage and apply 1 Weak.
-- Signal Beam (1 Energy) - Deal 9 damage. Apply 1 Weak.
-- Sticky Web (1 Energy) - Deal 9 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.
-
-### Prinplup
-
-- Water Gun (1 Energy) - Deal 7 damage.
-- Metal Claw (1 Energy) - Deal 8 damage. Gain 2 Damage Reduction until your next turn.
-- Brine (2 Energy) - Deal 11 damage, or 17 if the target is at 50% HP or less. Apply 2 Weak.
-
-### Magcargo
-
-- Lava Plume (1 Energy) - Deal 7 damage. Apply 1 Burn.
-- Shell Smash (1 Energy) - Gain 3 Strength this turn. Lose 1 Damage Reduction. Apply 1 Weak to the caster.
-- Eruption (2 Energy) - Deal 14 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.
-
-### Houndoom
-
-- Howl (1 Energy) - Gain 2 Strength this turn.
-- Fire Fang (1 Energy) - Deal 9 damage. Apply 2 Burn.
-- Inferno Crunch (2 Energy) - Deal 15 damage. Apply 2 Weak if the target has Burn.
-
-### Golduck
-
-- Water Pulse (1 Energy) - Deal 7 damage. Apply 1 Weak.
-- Zen Headbutt (1 Energy) - Deal 10 damage.
-- Hydro Pump (2 Energy) - Deal 16 damage. Draw 1 card.
-
-### Gastrodon
-
-- Muddy Water (1 Energy) - Deal 8 damage. Apply 1 Weak.
-- Earth Power (1 Energy) - Deal 9 damage. Apply 1 Weak.
-- Maelstrom (2 Energy) - Deal 11 damage to all enemies. Heal the caster for 6 HP. Reaches all lanes.
-
-### Gloom
-
-- Sleep Powder (1 Energy) - Apply 2 Weak.
-- Giga Drain (1 Energy) - Deal 8 damage. Heal the caster for 5 HP.
-- Petal Dance (2 Energy) - Deal 6 damage 3 times. Apply 1 Weak to the caster.
-
-### Ferrothorn
-
-- Ingrain (1 Energy) - Heal 5 HP. Gain 1 Damage Reduction this turn.
-- Iron Head (1 Energy) - Deal 9 damage. Gain 2 Damage Reduction until your next turn.
-- Power Whip (2 Energy) - Deal 16 damage. Gain 3 Damage Reduction until your next turn.
-
-### Electrode
-
-- Spark (1 Energy) - Deal 7 damage. Draw 1 card.
-- Sonic Boom (1 Energy) - Deal 9 damage ignoring Damage Reduction.
-- Overload (2 Energy) - Deal 14 damage to all enemies. Take 3 recoil damage. Reaches all lanes.
-
-### Manectric
-
-- Thunder Wave (1 Energy) - Deal 4 damage. Apply 1 Weak.
-- Wild Spark (1 Energy) - Deal 6 damage twice.
-- Thunderbolt (2 Energy) - Deal 17 damage. Apply 1 Weak.
-
-### Kadabra
-
-- Calm Mind (1 Energy) - Gain 2 Strength this turn. Draw 1 card.
-- Psycut (1 Energy) - Deal 10 damage.
-- Psychic (2 Energy) - Deal 15 damage. Apply 2 Weak.
-
-### Hypno
-
-- Hypnosis (1 Energy) - Apply 2 Weak.
-- Nightmare (1 Energy) - Deal 8 damage, or 13 if the target has Weak.
-- Mind Shatter (2 Energy) - Deal 15 damage. Heal the caster for 8 HP.
-
-### Machoke
-
-- Bulk Up (1 Energy) - Gain 1 Damage Reduction this turn. Gain 2 Strength this turn.
-- Brick Break (1 Energy) - Deal 11 damage.
-- Dynamic Punch (2 Energy) - Deal 17 damage. Apply 1 Weak.
-
-### Hariyama
-
-- Focus Energy (1 Energy) - Gain 3 Strength this turn.
-- Force Palm (1 Energy) - Deal 6 damage twice.
-- Belly Drum Slam (2 Energy) - Deal 20 damage. Apply 1 Weak to the caster.
-
-### Lairon
-
-- Iron Defense (1 Energy) - Gain 3 Damage Reduction this turn.
-- Take Down (1 Energy) - Deal 11 damage. Take 2 recoil damage.
-- Heavy Slam (2 Energy) - Deal 15 damage. Gain 3 Damage Reduction until your next turn.
-
-### Klang
-
-- Shift Gear (1 Energy) - Gain 2 Strength this turn. Draw 1 card.
-- Mirror Shot (1 Energy) - Deal 9 damage. Apply 1 Weak.
-- Magnet Rise (2 Energy) - Deal 12 damage. All living allies gain 2 Strength this turn.
-
-### Mightyena
-
-- Assurance (1 Energy) - Deal 8 damage (12 if the target has Burn or Weak).
-- Sucker Punch (1 Energy) - Deal 10 damage.
-- Throat Chop (2 Energy) - Deal 16 damage. Apply 2 Weak.
-
-### Shelgon
-
-- Dragon Dance (1 Energy) - Gain 2 Strength this turn. Draw 1 card.
-- Protect Shell (1 Energy) - Gain 4 Damage Reduction until your next turn.
-- Draco Impact (2 Energy) - Deal 16 damage. Gain 2 Damage Reduction until your next turn.
-
-### Gabite
-
-- Dragon Breath (1 Energy) - Deal 8 damage. Apply 1 Burn.
-- Dual Chop (1 Energy) - Deal 6 damage twice.
-- Outrage (2 Energy) - Deal 19 damage. Apply 1 Weak to the caster.
+- Quick Attack (1 Energy, Incolor) · Deal 6 damage.
+- Tail Whip (1 Energy, Incolor) · Apply 1 Weak.
+- **Signature** · Super Fang (2 Energy, Incolor) · Deal 12 damage.
+- **Enemy move pool** · Quick Attack, Tail Whip.
 
 ### Raticate
 
-- Tail Whip (1 Energy) - Apply 1 Weak.
-- Hyper Fang (1 Energy) - Deal 10 damage.
-- Endeavor (2 Energy) - Deal 15 damage, or 20 if the caster is at 50% HP or less.
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Tail Whip (1 Energy, Incolor) · Apply 1 Weak.
+- Hyper Fang (1 Energy, Incolor) · Deal 10 damage.
+- **Signature** · Endeavor (2 Energy, Incolor) · Deal 15 damage, or 20 if the caster is at 50% HP or less.
+- **Enemy move pool** · Tail Whip, Hyper Fang.
+
+### Zubat
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Golbat**.
+
+- Wing Attack (1 Energy, Dark) · Deal 7 damage.
+- Supersonic (1 Energy, Dark) · Apply 1 Weak. Gain 1 Dodge. Exhaust.
+- **Signature** · Leech Life (1 Energy, Dark) · Deal 7 damage. Heal the caster for 4 HP.
+- **Enemy move pool** · Wing Attack, Supersonic, Leech Life.
+
+### Golbat
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Wing Attack (1 Energy, Dark) · Deal 7 damage.
+- Air Cutter (1 Energy, Dark) · Deal 6 damage to all enemies. Reaches all lanes.
+- **Signature** · Cross Poison (2 Energy, Dark) · Deal 7 damage twice. Apply 1 Weak per connecting strike.
+- **Enemy move pool** · Wing Attack, Air Cutter, Cross Poison.
+
+### Oddish
+
+Regular encounters in The Wilds.
+
+Evolves into **Gloom**.
+
+- Absorb (1 Energy, Grass) · Deal 6 damage. Heal 4 HP.
+- Sleep Powder (1 Energy, Grass) · Apply 2 Weak.
+- **Signature** · Mega Drain (2 Energy, Grass) · Deal 10 damage. Heal 6 HP.
+- **Enemy move pool** · Absorb, Sleep Powder.
+
+### Gloom
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Sleep Powder (1 Energy, Grass) · Apply 2 Weak.
+- Giga Drain (1 Energy, Grass) · Deal 8 damage. Heal the caster for 5 HP.
+- **Signature** · Petal Dance (2 Energy, Grass) · Deal 6 damage 3 times. Apply 1 Weak to the caster.
+- **Enemy move pool** · Sleep Powder, Giga Drain.
+
+### Psyduck
+
+Regular encounters in The Wilds.
+
+Evolves into **Golduck**.
+
+- Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
+- Disable (1 Energy, Water) · Apply 1 Weak. Draw 1 card.
+- **Signature** · Psychic Splash (2 Energy, Water) · Deal 10 damage. Draw 1 card. Gain 1 Energy.
+- **Enemy move pool** · Water Pulse, Disable.
+
+### Golduck
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Water Pulse (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
+- Zen Headbutt (1 Energy, Water) · Deal 10 damage.
+- **Signature** · Hydro Pump (2 Energy, Water) · Deal 16 damage. Draw 1 card.
+- **Enemy move pool** · Water Pulse, Zen Headbutt.
+
+### Growlithe
+
+Evolves into **Arcanine**.
+
+**Warm heart** · Your first attack each turn restores 2 HP.
+
+- Ember (1 Energy, Fire) · Deal 5 damage. Apply 2 Burn.
+- Pounce (1 Energy, Incolor) · Deal 6 damage.
+- Warning Growl (1 Energy, Incolor) · Apply 2 Weak. Enemy attacks deal 25% less damage.
+- Sidestep (1 Energy, Incolor) · Gain 1 Dodge: negate the next attack hit. Exhaust.
+- Brace (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn.
+- **Signature** · Flame Wheel (2 Energy, Fire) · Deal 13 damage. Apply 3 Burn.
+
+### Arcanine
+
+**Warm heart** (retained from Growlithe) · Your first attack each turn restores 2 HP.
+
+- Leer (1 Energy, Incolor) · Apply 2 Weak. Enemy attacks deal 25% less damage.
+- Flame Charge (1 Energy, Fire) · Deal 8 damage. Gain 1 Strength this turn.
+- **Signature** · Flare Blitz (2 Energy, Fire) · Deal 18 damage. Apply 3 Burn. Take 3 recoil damage.
+
+### Abra
+
+Regular encounters in The Wilds.
+
+Evolves into **Kadabra**.
+
+- Psybeam (1 Energy, Psychic) · Deal 8 damage.
+- Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn. Draw 1 card.
+- **Signature** · Psyshock (2 Energy, Psychic) · Deal 12 damage. Apply 1 Weak.
+- **Enemy move pool** · Psybeam, Calm Mind.
+
+### Kadabra
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn. Draw 1 card.
+- Psycut (1 Energy, Psychic) · Deal 10 damage.
+- **Signature** · Psychic (2 Energy, Psychic) · Deal 15 damage. Apply 2 Weak.
+- **Enemy move pool** · Calm Mind, Psycut.
+
+### Machop
+
+Regular encounters in The Wilds.
+
+Evolves into **Machoke**.
+
+- Karate Chop (1 Energy, Fight) · Deal 9 damage.
+- Bulk Up (1 Energy, Fight) · Gain 1 Damage Reduction this turn. Gain 2 Strength this turn.
+- **Signature** · Cross Chop (2 Energy, Fight) · Deal 15 damage.
+- **Enemy move pool** · Karate Chop, Bulk Up.
+
+### Machoke
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Bulk Up (1 Energy, Fight) · Gain 1 Damage Reduction this turn. Gain 2 Strength this turn.
+- Brick Break (1 Energy, Fight) · Deal 11 damage.
+- **Signature** · Dynamic Punch (2 Energy, Fight) · Deal 17 damage. Apply 1 Weak.
+- **Enemy move pool** · Bulk Up, Brick Break.
+
+### Drowzee
+
+Regular encounters in The Wilds.
+
+Evolves into **Hypno**.
+
+- Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
+- Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
+- **Signature** · Dream Eater (2 Energy, Psychic) · Deal 13 damage. Heal 6 HP.
+- **Enemy move pool** · Confusion, Hypnosis.
+
+### Hypno
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
+- Nightmare (1 Energy, Psychic) · Deal 8 damage, or 13 if the target has Weak.
+- **Signature** · Mind Shatter (2 Energy, Psychic) · Deal 15 damage. Heal the caster for 8 HP.
+- **Enemy move pool** · Hypnosis, Nightmare.
+
+### Voltorb
+
+Regular encounters in The Wilds.
+
+Evolves into **Electrode**.
+
+- Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
+- Charge (0 Energy, Thunder) · Gain 2 Strength this turn.
+- **Signature** · Discharge (2 Energy, Thunder) · Deal 10 damage to all enemies.
+- **Enemy move pool** · Spark, Charge.
+
+### Electrode
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
+- Sonic Boom (1 Energy, Thunder) · Deal 9 damage ignoring Damage Reduction.
+- **Signature** · Overload (2 Energy, Thunder) · Deal 14 damage to all enemies. Take 3 recoil damage. Reaches all lanes.
+- **Enemy move pool** · Spark, Sonic Boom.
+
+### Snorlax
+
+Regular encounters in The Wilds.
+
+- Body Slam (2 Energy, Incolor) · Deal 13 damage.
+- Rest (1 Energy, Incolor) · Heal 12 HP.
+- **Signature** · Giga Impact (2 Energy, Incolor) · Deal 18 damage.
+- **Enemy move pool** · Body Slam, Rest.
+
+### Articuno
+
+**Permafrost Veil** · Starts with 3 Damage Reduction and gains 2 at the start of every even turn.
+
+- Ice Shard (Water) · Deal 11 damage and apply 1 Weak to one ally.
+- Mist Veil (Water) · Gain 3 Damage Reduction. Apply 1 Weak to all allies.
+- Frost Breath (Water) · Deal 12 damage, or 16 if the target has Weak.
+- **Signature** · Sheer Blizzard (Water) · Deal 8 damage and apply 2 Weak to all allies.
+- **Mythic Awakening** · Absolute Zero at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Sheer Blizzard.
+- **Reward technique** · Glacial Focus (1 Energy, Water) · Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card.
+
+### Zapdos
+
+**Static Pressure** · Every third card played each turn deals 2 recoil damage to the Pokémon using that card.
+
+- Drill Peck (Incolor) · Deal 6 damage twice to one ally.
+- Thunder Shockwave (Thunder) · Deal 7 damage to all allies.
+- Charge Up (Thunder) · Gain 3 Strength for the next attack.
+- **Signature** · Thunderous Roar (Thunder) · Deal 16 damage to one ally. Apply 2 Weak to all allies.
+- **Mythic Awakening** · Overcharged Tempest at 50% HP or less · Clear Weak and Burn, gain 2 Dodge, and unlock Thunderous Roar.
+- **Reward technique** · Lightning Rod (1 Energy, Thunder) · Deal 8 damage twice. Ignore target Damage Reduction.
+
+### Moltres
+
+**Flame Body** · Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.
+
+- Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
+- Incinerate (Fire) · Deal 13 damage to one ally.
+- Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.
+- **Signature** · Sky Burn (Fire) · Deal 9 damage and apply 2 Burn to all allies.
+- **Mythic Awakening** · Rebirth Pyre at 50% HP or less · Clear Weak and Burn, restore 15 HP, gain 2 Strength, and unlock Sky Burn.
+- **Reward technique** · Sacred Ember (1 Energy, Fire) · Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy.
+
+### Chinchou
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Lanturn**.
+
+- Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
+- Confuse Ray (1 Energy, Thunder) · Apply 1 Weak. Draw 1 card.
+- **Signature** · Signal Flash (2 Energy, Thunder) · Deal 11 damage. Gain 1 Energy. Draw 1 card.
+- **Enemy move pool** · Spark, Confuse Ray, Signal Flash.
+
+### Lanturn
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Confuse Ray (1 Energy, Thunder) · Apply 1 Weak. Draw 1 card.
+- Parabolic Charge (1 Energy, Thunder) · Deal 8 damage. Heal the caster for 4 HP.
+- **Signature** · Hydro Volt (2 Energy, Thunder) · Deal 15 damage. Draw 2 cards.
+- **Enemy move pool** · Confuse Ray, Parabolic Charge, Hydro Volt.
+
+### Wooper
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Quagsire**.
+
+- Mud Shot (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
+- Yawn (1 Energy, Water) · Apply 2 Weak.
+- **Signature** · Mud Bomb (2 Energy, Water) · Deal 12 damage. Apply 2 Weak.
+- **Enemy move pool** · Mud Shot, Yawn, Mud Bomb.
+
+### Quagsire
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Mud Shot (1 Energy, Water) · Deal 7 damage. Apply 1 Weak.
+- Haze (1 Energy, Water) · Gain 2 Damage Reduction until your next turn. Remove the target’s Strength buffs.
+- **Signature** · Earthquake (2 Energy, Water) · Deal 13 damage to all enemies. Reaches all lanes.
+- **Enemy move pool** · Mud Shot, Haze, Earthquake.
+
+### Teddiursa
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Ursaring**.
+
+- Slash (1 Energy, Incolor) · Deal 8 damage.
+- Sweet Scent (1 Energy, Incolor) · Apply 1 Weak to each survivor. Reaches all lanes.
+- **Signature** · Fury Swipes (1 Energy, Incolor) · Deal 4 damage 3 times.
+- **Enemy move pool** · Slash, Sweet Scent, Fury Swipes.
+
+### Ursaring
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Slash (1 Energy, Incolor) · Deal 8 damage.
+- Roar (1 Energy, Incolor) · Apply 2 Weak. Gain 2 Strength this turn.
+- **Signature** · Thrash (2 Energy, Incolor) · Deal 19 damage. Apply 1 Weak to the caster.
+- **Enemy move pool** · Slash, Roar, Thrash.
+
+### Slugma
+
+Regular encounters in The Wilds.
+
+Evolves into **Magcargo**.
+
+- Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
+- Harden (1 Energy, Fire) · Gain 2 Damage Reduction this turn.
+- **Signature** · Magma Storm (2 Energy, Fire) · Deal 11 damage. Apply 3 Burn.
+- **Enemy move pool** · Lava Plume, Harden.
+
+### Magcargo
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Lava Plume (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
+- Shell Smash (1 Energy, Fire) · Gain 3 Strength this turn. Lose 1 Damage Reduction. Apply 1 Weak to the caster.
+- **Signature** · Eruption (2 Energy, Fire) · Deal 14 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.
+- **Enemy move pool** · Lava Plume, Shell Smash.
+
+### Houndour
+
+Regular encounters in The Wilds.
+
+Evolves into **Houndoom**.
+
+- Bite (1 Energy, Fire) · Deal 8 damage.
+- Howl (1 Energy, Fire) · Gain 2 Strength this turn.
+- **Signature** · Dark Flame (2 Energy, Fire) · Deal 12 damage. Apply 1 Weak if the target has Burn.
+- **Enemy move pool** · Bite, Howl.
+
+### Houndoom
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Howl (1 Energy, Fire) · Gain 2 Strength this turn.
+- Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.
+- **Signature** · Inferno Crunch (2 Energy, Fire) · Deal 15 damage. Apply 2 Weak if the target has Burn.
+- **Enemy move pool** · Howl, Fire Fang.
+
+### Lugia
+
+**Multiscale** · Takes 50% less damage from the first attack hit each turn.
+
+- Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
+- Whirlpool (Psychic) · Deal 8 damage to all allies.
+- Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.
+- **Signature** · Aeroblast (Psychic) · Deal 18 damage to one ally. Apply 2 Weak to all allies.
+- **Mythic Awakening** · Abyssal Tempest at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Aeroblast.
+- **Reward technique** · Silver Gale (1 Energy, Psychic) · Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies.
+
+### Ho-Oh
+
+**Regenerator Flame** · Restores 6 HP at the end of each turn unless it took Water damage that turn.
+
+- Gust Burst (Fire) · Deal 14 damage to one ally.
+- Sunny Flare (Fire) · Gain 2 Strength. Apply 1 Burn to all allies.
+- Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.
+- **Signature** · Sacred Fire (Fire) · Deal 10 damage and apply 3 Burn to all allies.
+- **Mythic Awakening** · Sacred Ash at 50% HP or less · Clear Weak and Burn, restore 25 HP, gain 2 Strength, and unlock Sacred Fire.
+- **Reward technique** · Rainbow Feather (1 Energy, Fire) · Heal all living allies for 6 HP and apply 2 Burn to all enemies.
+
+### Poochyena
+
+Regular encounters in The Wilds.
+
+Evolves into **Mightyena**.
+
+- Snarl (1 Energy, Dark) · Deal 7 damage. Apply 1 Weak.
+- Assurance (1 Energy, Dark) · Deal 8 damage (12 if the target has Burn or Weak).
+- **Signature** · Crunch (2 Energy, Dark) · Deal 13 damage. Apply 1 Weak.
+- **Enemy move pool** · Snarl, Assurance.
+
+### Mightyena
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Assurance (1 Energy, Dark) · Deal 8 damage (12 if the target has Burn or Weak).
+- Sucker Punch (1 Energy, Dark) · Deal 10 damage.
+- **Signature** · Throat Chop (2 Energy, Dark) · Deal 16 damage. Apply 2 Weak.
+- **Enemy move pool** · Assurance, Sucker Punch.
+
+### Makuhita
+
+Regular encounters in The Wilds.
+
+Evolves into **Hariyama**.
+
+- Arm Thrust (1 Energy, Fight) · Deal 4 damage twice.
+- Focus Energy (1 Energy, Fight) · Gain 3 Strength this turn.
+- **Signature** · Close Combat (2 Energy, Fight) · Deal 16 damage. Take 1 Weak.
+- **Enemy move pool** · Arm Thrust, Focus Energy.
+
+### Hariyama
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Focus Energy (1 Energy, Fight) · Gain 3 Strength this turn.
+- Force Palm (1 Energy, Fight) · Deal 6 damage twice.
+- **Signature** · Belly Drum Slam (2 Energy, Fight) · Deal 20 damage. Apply 1 Weak to the caster.
+- **Enemy move pool** · Focus Energy, Force Palm.
+
+### Sableye
+
+Regular encounters in The Wilds.
+
+- Shadow Sneak (1 Energy, Dark) · Deal 8 damage.
+- Taunt (1 Energy, Dark) · Apply 2 Weak.
+- **Signature** · Foul Play (2 Energy, Dark) · Deal 14 damage.
+- **Enemy move pool** · Shadow Sneak, Taunt.
+
+### Mawile
+
+Regular encounters in Deep Caverns.
+
+- Bite (1 Energy, Steel) · Deal 8 damage.
+- Fake Tears (1 Energy, Steel) · Apply 2 Weak.
+- **Signature** · Play Rough (2 Energy, Steel) · Deal 15 damage. Apply 1 Weak.
+- **Enemy move pool** · Bite, Fake Tears, Play Rough.
+
+### Aron
+
+Regular encounters in The Wilds.
+
+Evolves into **Lairon**.
+
+- Metal Claw (1 Energy, Steel) · Deal 8 damage.
+- Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.
+- **Signature** · Iron Tail (2 Energy, Steel) · Deal 13 damage. Gain 2 Damage Reduction this turn.
+- **Enemy move pool** · Metal Claw, Iron Defense.
+
+### Lairon
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction this turn.
+- Take Down (1 Energy, Steel) · Deal 11 damage. Take 2 recoil damage.
+- **Signature** · Heavy Slam (2 Energy, Steel) · Deal 15 damage. Gain 3 Damage Reduction until your next turn.
+- **Enemy move pool** · Iron Defense, Take Down.
+
+### Electrike
+
+Regular encounters in The Wilds.
+
+Evolves into **Manectric**.
+
+- Quick Attack (1 Energy, Thunder) · Deal 5 damage twice.
+- Thunder Wave (1 Energy, Thunder) · Deal 4 damage. Apply 1 Weak.
+- **Signature** · Volt Tackle (2 Energy, Thunder) · Deal 15 damage. Take 3 recoil damage.
+- **Enemy move pool** · Quick Attack, Thunder Wave.
+
+### Manectric
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Thunder Wave (1 Energy, Thunder) · Deal 4 damage. Apply 1 Weak.
+- Wild Spark (1 Energy, Thunder) · Deal 6 damage twice.
+- **Signature** · Thunderbolt (2 Energy, Thunder) · Deal 17 damage. Apply 1 Weak.
+- **Enemy move pool** · Thunder Wave, Wild Spark.
+
+### Numel
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Camerupt**.
+
+- Magnitude (1 Energy, Fire) · Deal 6 damage to all enemies. Reaches all lanes.
+- Amnesia (1 Energy, Fire) · Gain 3 Damage Reduction until your next turn.
+- **Signature** · Lava Surge (2 Energy, Fire) · Deal 13 damage. Apply 2 Burn.
+- **Enemy move pool** · Magnitude, Amnesia, Lava Surge.
+
+### Camerupt
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Magnitude (1 Energy, Fire) · Deal 6 damage to all enemies. Reaches all lanes.
+- Earth Power (1 Energy, Fire) · Deal 9 damage. Apply 1 Weak.
+- **Signature** · Volcanic Eruption (2 Energy, Fire) · Deal 12 damage to all enemies. Apply 2 Burn to each survivor. Reaches all lanes.
+- **Enemy move pool** · Magnitude, Earth Power, Volcanic Eruption.
+
+### Bagon
+
+Regular encounters in The Wilds.
+
+Evolves into **Shelgon**.
+
+- Headbutt (1 Energy, Dragon) · Deal 9 damage.
+- Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
+- **Signature** · Dragon Claw (2 Energy, Dragon) · Deal 14 damage.
+- **Enemy move pool** · Headbutt, Dragon Dance.
+
+### Shelgon
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
+- Protect Shell (1 Energy, Dragon) · Gain 4 Damage Reduction until your next turn.
+- **Signature** · Draco Impact (2 Energy, Dragon) · Deal 16 damage. Gain 2 Damage Reduction until your next turn.
+- **Enemy move pool** · Dragon Dance, Protect Shell.
+
+### Piplup
+
+Evolves into **Prinplup**.
+
+**Defiant Pride** · The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.
+
+- Peck (1 Energy, Incolor) · Deal 6 damage.
+- Water Gun (1 Energy, Water) · Deal 7 damage.
+- Guard (1 Energy, Water) · Gain 3 Damage Reduction until your next turn.
+- Aqua Ring (1 Energy, Water) · Restore 4 HP to yourself.
+- Icy Wind (1 Energy, Water) · Deal 5 damage. Apply 1 Weak.
+- Protect (1 Energy, Water) · Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.
+- Whirlpool (2 Energy, Water) · Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.
+- Aqua Jet (0 Energy, Water) · Deal 5 damage. Exhaust.
+- **Signature** · Bubble Beam (1 Energy, Water) · Deal 8 damage and apply 2 Weak to the target.
+
+### Prinplup
+
+**Defiant Pride** (retained from Piplup) · The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.
+
+- Water Gun (1 Energy, Water) · Deal 7 damage.
+- Metal Claw (1 Energy, Water) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
+- **Signature** · Brine (2 Energy, Water) · Deal 11 damage, or 17 if the target is at 50% HP or less. Apply 2 Weak.
+
+### Shellos
+
+Regular encounters in The Wilds.
+
+Evolves into **Gastrodon**.
+
+- Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
+- Recover (1 Energy, Water) · Heal 7 HP.
+- **Signature** · Tidal Surge (2 Energy, Water) · Deal 9 damage to all enemies. Heal 4 HP.
+- **Enemy move pool** · Muddy Water, Recover.
+
+### Gastrodon
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Muddy Water (1 Energy, Water) · Deal 8 damage. Apply 1 Weak.
+- Earth Power (1 Energy, Water) · Deal 9 damage. Apply 1 Weak.
+- **Signature** · Maelstrom (2 Energy, Water) · Deal 11 damage to all enemies. Heal the caster for 6 HP. Reaches all lanes.
+- **Enemy move pool** · Muddy Water, Earth Power.
+
+### Bronzor
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Bronzong**.
+
+- Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
+- Iron Defense (1 Energy, Psychic) · Gain 3 Damage Reduction until your next turn.
+- **Signature** · Extrasensory (2 Energy, Psychic) · Deal 12 damage. Gain 2 Damage Reduction until your next turn.
+- **Enemy move pool** · Confusion, Iron Defense, Extrasensory.
+
+### Bronzong
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Iron Defense (1 Energy, Psychic) · Gain 3 Damage Reduction until your next turn.
+- Gyro Ball (2 Energy, Psychic) · Deal 13 damage. Gain 2 Damage Reduction until your next turn.
+- **Signature** · Future Sight (2 Energy, Psychic) · Deal 17 damage. Gain 3 Damage Reduction until your next turn.
+- **Enemy move pool** · Iron Defense, Gyro Ball, Future Sight.
+
+### Gible
+
+Regular encounters in The Wilds.
+
+Evolves into **Gabite**.
+
+- Sand Tomb (1 Energy, Dragon) · Deal 7 damage. Apply 1 Weak.
+- Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
+- **Signature** · Dragon Rush (2 Energy, Dragon) · Deal 15 damage. Apply 1 Weak.
+- **Enemy move pool** · Sand Tomb, Dragon Breath.
+
+### Gabite
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
+- Dual Chop (1 Energy, Dragon) · Deal 6 damage twice.
+- **Signature** · Outrage (2 Energy, Dragon) · Deal 19 damage. Apply 1 Weak to the caster.
+- **Enemy move pool** · Dragon Breath, Dual Chop.
+
+### Riolu
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Lucario**.
+
+- Force Palm (1 Energy, Fight) · Deal 6 damage twice.
+- Quick Guard (1 Energy, Fight) · Gain 1 Dodge. Exhaust.
+- **Signature** · Vacuum Wave (1 Energy, Fight) · Deal 9 damage. Draw 1 card.
+- **Enemy move pool** · Force Palm, Quick Guard, Vacuum Wave.
+
+### Lucario
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Force Palm (1 Energy, Fight) · Deal 6 damage twice.
+- Swords Dance (1 Energy, Fight) · Gain 3 Strength this turn.
+- **Signature** · Aura Sphere (2 Energy, Fight) · Deal 16 damage ignoring Damage Reduction.
+- **Enemy move pool** · Force Palm, Swords Dance, Aura Sphere.
+
+### Darkrai
+
+**Bad Dreams** · At the end of your turn, deals 4 direct damage to each living ally with Weak.
+
+- Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
+- Nightmare Mist (Dark) · Apply 2 Weak to all allies.
+- Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.
+- **Signature** · Dark Void (Dark) · Deal 9 damage to all allies. They start their next turn with 1 less Energy.
+- **Mythic Awakening** · Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.
+- **Reward technique** · Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn.
+
+### Foongus
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Amoonguss**.
+
+- Giga Drain (1 Energy, Grass) · Deal 7 damage. Heal the caster for 4 HP.
+- Stun Spore (1 Energy, Grass) · Apply 2 Weak.
+- **Signature** · Spore Cloud (2 Energy, Grass) · Apply 2 Weak to each survivor. Heal all living allies for 4 HP. Reaches all lanes.
+- **Enemy move pool** · Giga Drain, Stun Spore, Spore Cloud.
+
+### Amoonguss
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Stun Spore (1 Energy, Grass) · Apply 2 Weak.
+- Clear Smog (1 Energy, Grass) · Deal 9 damage. Draw 1 card.
+- **Signature** · Rage Powder (2 Energy, Grass) · Gain 4 Damage Reduction until your next turn. Heal all living allies for 6 HP.
+- **Enemy move pool** · Stun Spore, Clear Smog, Rage Powder.
+
+### Joltik
+
+Evolves into **Galvantula**.
+
+**Compound Eyes** · Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.
+
+- Spark (1 Energy, Thunder) · Deal 7 damage and draw 1 card.
+- Charge (0 Energy, Thunder) · Gain 2 Strength this turn.
+- Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
+- Pin Missile (1 Energy, Grass) · Deal 3 damage twice.
+- String Shot (1 Energy, Grass) · Apply 2 Weak to the target.
+- Agility (0 Energy, Thunder) · Gain 1 Dodge to negate the next attack hit. Exhaust.
+- Charge Beam (1 Energy, Thunder) · Deal 6 damage. Gain 2 Strength this turn.
+- Electro Ball (2 Energy, Thunder) · Deal 13 damage. Draw 1 card.
+- **Signature** · Electro Web (1 Energy, Thunder) · Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.
+
+### Galvantula
+
+**Compound Eyes** (retained from Joltik) · Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.
+
+- Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
+- Signal Beam (1 Energy, Thunder) · Deal 9 damage. Apply 1 Weak.
+- **Signature** · Sticky Web (1 Energy, Thunder) · Deal 9 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.
+
+### Ferroseed
+
+Regular encounters in The Wilds.
+
+Evolves into **Ferrothorn**.
+
+- Pin Missile (1 Energy, Grass) · Deal 4 damage twice.
+- Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.
+- **Signature** · Gyro Ball (2 Energy, Grass) · Deal 13 damage. Gain 2 Damage Reduction this turn.
+- **Enemy move pool** · Pin Missile, Ingrain.
+
+### Ferrothorn
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.
+- Iron Head (1 Energy, Grass) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.
+- **Signature** · Power Whip (2 Energy, Grass) · Deal 16 damage. Gain 3 Damage Reduction until your next turn.
+- **Enemy move pool** · Ingrain, Iron Head.
+
+### Klink
+
+Regular encounters in The Wilds.
+
+Evolves into **Klang**.
+
+- Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
+- Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
+- **Signature** · Gear Up (2 Energy, Steel) · Deal 10 damage. All living allies gain 1 Strength this turn.
+- **Enemy move pool** · Gear Grind, Shift Gear.
+
+### Klang
+
+Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+
+- Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
+- Mirror Shot (1 Energy, Steel) · Deal 9 damage. Apply 1 Weak.
+- **Signature** · Magnet Rise (2 Energy, Steel) · Deal 12 damage. All living allies gain 2 Strength this turn.
+- **Enemy move pool** · Shift Gear, Mirror Shot.
+
+### Deino
+
+Regular encounters in Deep Caverns.
+
+Evolves into **Zweilous**.
+
+- Dragon Rage (1 Energy, Dragon) · Deal 9 damage.
+- Focus Energy (1 Energy, Dragon) · Gain 3 Strength this turn.
+- **Signature** · Crunch (2 Energy, Dragon) · Deal 13 damage. Apply 1 Weak.
+- **Enemy move pool** · Dragon Rage, Focus Energy, Crunch.
+
+### Zweilous
+
+Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
+
+- Dragon Rage (1 Energy, Dragon) · Deal 9 damage.
+- Double Hit (1 Energy, Dragon) · Deal 6 damage twice.
+- **Signature** · Dragon Rush (2 Energy, Dragon) · Deal 15 damage. Apply 1 Weak.
+- **Enemy move pool** · Dragon Rage, Double Hit, Dragon Rush.
+
+## Shared Alpha cards
+
+| Type | Card |
+| --- | --- |
+| Fire | Alpha Fire · Wildfire (2 Energy, Fire) · Deal 12 damage. Apply 3 Burn. |
+| Water | Alpha Water · Riptide (2 Energy, Water) · Deal 12 damage. Apply 2 Weak. |
+| Grass | Alpha Grass · Life Bloom (2 Energy, Grass) · Deal 10 damage. Heal the caster for 8 HP. |
+| Thunder | Alpha Thunder · Stormbolt (2 Energy, Thunder) · Deal 16 damage. |
+| Psychic | Alpha Psychic · Mind Crush (2 Energy, Psychic) · Deal 10 damage. Apply 3 Weak. |
+| Fight | Alpha Fight · Breakthrough (2 Energy, Fight) · Deal 13 damage. Gain 2 temporary Strength. |
+| Steel | Alpha Steel · Iron Wall (2 Energy, Steel) · Deal 10 damage. Gain 5 Damage Reduction. |
+| Dark | Alpha Dark · Pursuit (2 Energy, Dark) · Deal 12 damage, or 18 if the target has Burn or Weak. |
+| Dragon | Alpha Dragon · Dragonfall (2 Energy, Dragon) · Deal 18 damage. |
+| Incolor | Alpha Incolor · Second Wind (2 Energy, Incolor) · Deal 12 damage. Heal the caster for 5 HP. |
