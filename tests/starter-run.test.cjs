@@ -765,7 +765,7 @@ test('the run recap uses run-local damage, knockouts and catches with no sidebar
   assert.match(page,/<dt>Damage dealt<\/dt><dd>5<\/dd>/);
   assert.match(page,/<dt>Pokémon caught<\/dt><dd>1<\/dd>/);
   assert.match(page,/Encounters by species[\s\S]*1 KO · 1 caught/);
-  assert.match(page,/aria-label="Spire of Tacos main menu"/);
+  assert.match(page,/aria-label="Echoes of Takos main menu"/);
   assert.doesNotMatch(page,/<aside class="sidebar"|<footer|data-action="cancel-run"/);
 });
 
@@ -1153,7 +1153,9 @@ test('the prologue and release label appear in the lobby and top-left logo', () 
   const page = html();
   assert.match(page, /<a class="brand"[^>]*>.*<span class="release-label" id="game-release">Beta · v0.5<\/span><\/a>/);
   assert.equal(page.split('Beta · v0.5').length, 2);
-  assert.match(page, /Professor Tacos vanished while studying how Pokémon work together/);
+  assert.match(page, /<h1>Echoes <em>of Takos<\/em><\/h1>/);
+  assert.match(page, /class="brand-mark" src="assets\/takos-emblem\.svg"/);
+  assert.match(page, /Professor Mira vanished while studying how Pokémon work together in the Takos region/);
 });
 
 test('the field journal reveals completed act clues after reload and keeps the summit ending hidden', () => {
@@ -1161,7 +1163,9 @@ test('the field journal reveals completed act clues after reload and keeps the s
   const run = game.start('growlithe');
   game.offerStarterGift(run, () => 0);
   setState(run);
-  assert.match(html(), /Professor Tacos’s field log/);
+  assert.match(html(), /Professor Mira’s field log/);
+  assert.match(html(), /assets\/professor-mira\.jpg/);
+  assert.match(html(), /My Echo Receiver picked up a reply/);
   click('take-relic:' + run.relicOffer.ids[0]);
   click('journal');
   assert.match(html(), /<h2>Field journal<\/h2>/);
@@ -1171,8 +1175,8 @@ test('the field journal reveals completed act clues after reload and keeps the s
   setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
   click('journal');
   assert.match(html(), /A mark on the ridge[\s\S]*The answering echo[\s\S]*A voice through the stone/);
-  assert.match(html(), /Cross the distortion and follow Tacos’s radio signal/);
-  assert.doesNotMatch(html(), /The way home|Professor Tacos found/);
+  assert.match(html(), /Cross the distortion and follow Mira’s radio signal/);
+  assert.doesNotMatch(html(), /The way home|Professor Mira found/);
 });
 
 test('act-specific events use the same saved choice IDs and relic trades keep their costs', () => {
@@ -1203,7 +1207,7 @@ test('defeating the summit guardian resolves the search on the victory recap', (
   if (run.phase === 'evolution') assert.ok(game.resolveMilestoneEvolution(run));
   assert.equal(run.phase, 'victory');
   setState(run);
-  assert.match(html(), /Professor Tacos found[\s\S]*your Pokémon answer Tacos’s signal/);
+  assert.match(html(), /Professor Mira found[\s\S]*your Pokémon answer Mira’s signal/);
 });
 
 test('combat sprite sizes track Pokédex height across the roster', () => {
@@ -1223,4 +1227,23 @@ test('combat sprite sizes track Pokédex height across the roster', () => {
   for (const { number } of [...Object.values(pokemon), ...Object.values(enemies)]) {
     assert.ok(Object.hasOwn(pokemonHeightDm, number), 'Missing height for Pokémon #' + number);
   }
+});
+
+test('only Act 1 uses the Wilds clearing and keeps every combatant actionable', () => {
+  const { game, setState, html } = loadGame();
+  const run = game.start('piplup');
+  run.party.push(game.makeMon('ferrothorn'), game.makeMon('aron'));
+  game.chooseNode(run, 0, () => 0);
+  setState(run);
+  assert.match(html(), /data-act="1"><div class="act-landscape wilds-landscape"/);
+  assert.match(html(), /assets\/the-wilds-clearing\.jpg/);
+  assert.match(html(), /The Wilds · Takos/);
+  assert.equal((html().match(/data-action="swap:\d"/g) ?? []).length, 3);
+  assert.match(html(), /data-action="target:0"/);
+  run.floor = 13;
+  run.node = 'wild';
+  game.beginBattle(run, 'wild', () => 0);
+  setState(run);
+  assert.match(html(), /data-act="2"><div class="act-landscape"/);
+  assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
 });
