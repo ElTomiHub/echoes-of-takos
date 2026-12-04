@@ -1265,9 +1265,28 @@ header .brand .brand-mark{
 .enemy-intent-lines .intent-status-line{stroke:#c4e4ff;stroke-dasharray:2 4;opacity:.8}
 .enemy-intent-arrow{fill:#ffe0b6}.enemy-intent-status-arrow{fill:#c4e4ff}
 .incoming-hp{margin-inline-start:4px;color:#ffce9f;font-size:.86em;font-weight:800}
-.pending-statuses{position:relative;z-index:5;grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
+.battlefield .formation .unit-plate>.unit-status{flex-wrap:nowrap}
+.unit-status-group{display:inline-flex;align-items:center;gap:2px;flex:none;white-space:nowrap}
+.formation .unit-plate>.unit-status:not(:empty):not(:has(.unit-status-chip)){position:absolute;top:50%;left:calc(100% + 3px);width:max-content;margin:0;transform:translateY(-50%)}
+.formation .enemy .unit-plate>.unit-status:not(:empty):not(:has(.unit-status-chip)){left:auto;right:calc(100% + 3px)}
 .pending-status-chip{display:inline-flex;align-items:center;gap:2px;padding:1px 3px;min-height:13px;border:1px dashed currentColor;border-radius:4px;background:#182638;color:var(--status-color,#bfddff);font-size:9px;font-weight:750;line-height:1;cursor:help}
 .pending-status-chip svg{width:10px;height:10px;fill:currentColor}
+.status-change{color:var(--status-color,#bfddff);font-size:9px;font-weight:900;line-height:1;white-space:nowrap;pointer-events:auto;text-shadow:0 1px 2px #101827}
+.pending-status-chip{pointer-events:auto}
+.battle{position:relative;isolation:isolate}
+.card-target-arrow{position:absolute;inset:0;z-index:12;width:100%;height:100%;pointer-events:none}
+.card-target-arrow[hidden],.aim-message[hidden],.aim-instructions[hidden]{display:none}
+.card-target-arrow,.combatant[data-aim-matchup]{--aim-color:#ffe5a4;--aim-stroke:2.5px}
+.card-target-arrow[data-matchup="weakness"],.combatant[data-aim-matchup="weakness"]{--aim-color:#ffab79;--aim-stroke:4px}
+.card-target-arrow[data-matchup="resistance"],.combatant[data-aim-matchup="resistance"]{--aim-color:#9ad9ff;--aim-stroke:2px}
+.card-target-arrow .aim-line,.card-target-arrow .aim-shadow{fill:none;stroke-linecap:round}
+.card-target-arrow .aim-shadow{stroke:#101828;stroke-width:calc(var(--aim-stroke) + 2px);opacity:.65}
+.card-target-arrow .aim-line{stroke:var(--aim-color);stroke-width:var(--aim-stroke)}
+.card-target-arrow[data-matchup="resistance"] .aim-line{stroke-dasharray:5 5}
+.card-target-arrow .aim-tip{fill:var(--aim-color);stroke:#101828;stroke-width:1;stroke-linejoin:round}
+.combatant[data-aim-matchup] .unit-plate{outline:2px solid var(--aim-color)}
+.combatant[data-aim-matchup] .hp-loss:not(.enemy-forecast){background:repeating-linear-gradient(115deg,var(--aim-color) 0 3px,#f1766a 3px 6px)}
+.aim-hp{margin-inline-start:3px;color:var(--aim-color);font-size:.86em;font-weight:850}
 .unit-plate:has(.hp-preview:not(.enemy-forecast)) :is(.incoming-hp,.enemy-forecast.hp-preview),
 .battle[aria-busy="true"] .enemy-forecast{visibility:hidden}
 </style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
@@ -2884,7 +2903,7 @@ function turnStart(s){
   }
   const allies=s.party.map((p,i)=>living(p)?i:-1).filter(i=>i>=0);
   c.enemies.forEach((mon,i)=>{
-    const reachable=isExpedition(s)&&s.floor>=18?allies.filter(j=>inReach(c.enemies.length,i,s.party,j)):null;
+    const reachable=isExpedition(s)&&s.floor>=18?allies.filter(j=>inReach(c.enemies,i,s.party,j)):null;
     mon.target=reachable?.sort((a,b)=>s.party[a].hp-s.party[b].hp)[0]??allies[(c.turn-1+i)%allies.length];
   });
   const extra=[];
@@ -2947,26 +2966,26 @@ function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true,offse
 function enemySwapPlan(s){
   const c=s.combat;
   if(!c||c.turn<2||c.enemySwapped||c.enemies.some(mon=>mon.raidSignature&&living(mon)))return null;
-  const middle=c.enemies.findIndex((mon,i)=>living(mon)&&lane(c.enemies.length,i)===1);
+  const middle=c.enemies.findIndex((mon,i)=>living(mon)&&lane(c.enemies,i)===1);
   if(middle<0)return null;
   const lead=c.enemies[middle];
   const candidates=c.enemies.map((mon,i)=>({mon,i})).filter(({mon,i})=>
-    i!==middle&&living(mon)&&Math.abs(lane(c.enemies.length,middle)-lane(c.enemies.length,i))===1);
-  const reach=i=>s.party.filter((mon,j)=>living(mon)&&inReach(c.enemies.length,i,s.party,j)).length;
+    i!==middle&&living(mon)&&Math.abs(lane(c.enemies,middle)-lane(c.enemies,i))===1);
+  const reach=i=>s.party.filter((mon,j)=>living(mon)&&inReach(c.enemies,i,s.party,j)).length;
   const partner=candidates.find(({i})=>reach(i)===0&&reach(middle)>0)||
     candidates.find(({mon})=>lead.hp*2<=lead.maxHp&&mon.hp/mon.maxHp>lead.hp/lead.maxHp);
   return partner?[middle,partner.i]:null;
 }
 function enemyTarget(s,enemy){
-  const options=s.party.filter((mon,i)=>living(mon)&&inReach(s.combat.enemies.length,s.combat.enemies.indexOf(enemy),s.party,i));
+  const options=s.party.filter((mon,i)=>living(mon)&&inReach(s.combat.enemies,s.combat.enemies.indexOf(enemy),s.party,i));
   return options.includes(s.party[enemy.target])?s.party[enemy.target]:options[0];
 }
 function lane(team,index){
-  if(Array.isArray(team)&&living(team[index])&&team.filter(living).length===1)return 1;
+  if(living(team[index])&&(!team.some((mon,slot)=>slot!==index&&living(mon))||index===2&&!living(team[0])))return 1;
   return [1,2,0][index];
 }
-function inReach(fromCount,from,toCount,to){
-  return from>=0&&to>=0&&Math.abs(lane(fromCount,from)-lane(toCount,to))<=1;
+function inReach(fromTeam,from,toTeam,to){
+  return from>=0&&to>=0&&Math.abs(lane(fromTeam,from)-lane(toTeam,to))<=1;
 }
 function switchAdjacent(s,from,to){
   if(s.phase!=='combat'||s.combat.researchDiscard||s.combat.energy<1||Math.abs(lane(s.party,from)-lane(s.party,to))!==1||
@@ -3002,7 +3021,7 @@ function cardActors(s,card,enemySlot,ignoreChoice=false){
     }
     if(card.capture||card.allLanes||!(card.damage||card.burn||card.weak||card.clearStrength)||!s.combat)return true;
     return s.combat.enemies.some((enemy,j)=>living(enemy)&&(card.aoe||enemySlot===undefined||j===enemySlot)
-      &&inReach(s.party,i,s.combat.enemies.length,j));
+      &&inReach(s.party,i,s.combat.enemies,j));
   });
 }
 function cardActor(s,card,slot,enemySlot){
@@ -3375,7 +3394,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike){
   if(card.damage){
     const slot=s.party.indexOf(actor), first=!c.attackedBy.includes(slot);
     const compoundEyes=first&&(actor.passiveId??actor.id)==='joltik';
-    const targets=card.aoe?c.enemies.filter((target,i)=>living(target)&&(card.allLanes||inReach(s.party,slot,c.enemies.length,i))):[enemy];
+    const targets=card.aoe?c.enemies.filter((target,i)=>living(target)&&(card.allLanes||inReach(s.party,slot,c.enemies,i))):[enemy];
     const lens=hasRelic(s,'wideLens')&&((card.hits||1)>1||card.aoe&&targets.length===3);
     if(lens)activateRelic(s,'wideLens');
     if(held(actor,'powerAnklet'))activateRelic(s,'powerAnklet');
@@ -3437,7 +3456,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike){
     log(s,card.name+' grants '+actor.name+' 1 Dodge.');
   }
   const affected=card.aoe?c.enemies.filter((target,index)=>living(target)&&
-    (card.allLanes||inReach(s.party,s.party.indexOf(actor),c.enemies.length,index))):[enemy];
+    (card.allLanes||inReach(s.party,s.party.indexOf(actor),c.enemies,index))):[enemy];
   if(!card.damage)for(const target of affected)applyMoveDebuffs(s,target,card,actor);
   if(card.teamWeak)for(const target of c.enemies)applyWeak(s,target,card.teamWeak);
   if(eligibleForEviolite(ally)&&!['Item','Supporter'].includes(card.kind)&&(card.dodge||card.reduction)){
@@ -3749,10 +3768,12 @@ function forecastEnemyTurn(s){
       const ally=party.indexOf(mon);
       const forecast=ally>=0?result.party[ally]:result.enemies[enemies.indexOf(mon)];
       for(const stat of forecastStats){
-        const gain=(mon[stat]??0)-before[stat];
-        if(gain<=0)continue;
-        forecast.statuses[stat]=(forecast.statuses[stat]??0)+gain;
-        if(ally>=0)link(enemies.indexOf(enemy),ally,false);
+        const delta=(mon[stat]??0)-before[stat];
+        if(!delta)continue;
+        const total=(forecast.statuses[stat]??0)+delta;
+        if(total)forecast.statuses[stat]=total;
+        else delete forecast.statuses[stat];
+        if(ally>=0&&delta>0)link(enemies.indexOf(enemy),ally,false);
       }
     }
   });
@@ -4465,11 +4486,22 @@ const statusDetails={
  dodge:{label:'Dodge',icon:'<path d="m9 1-6 8h4l-1 6 7-9H9z"/>',text:n=>'Negates the next '+n+' attack '+(n===1?'hit':'hits')+', spending one Dodge per hit. Burn still deals damage.'},
  reduction:{label:'Damage Reduction',icon:'<path d="M8 1 14 4v4c0 3-3 6-6 7-3-1-6-4-6-7V4zm-3 6v2h6V7z" fill-rule="evenodd"/>',text:n=>'Reduces each incoming attack hit by '+n+', to a minimum of 0. Expires at the start of its next turn. Does not reduce Burn.'}
 };
-function unitStatuses(mon){
-  return Object.entries(statusDetails).filter(([key])=>mon[key]>0).map(([key,status])=>`
-    <button type="button" class="unit-status-chip status-${key}" data-status="${key}" data-stacks="${mon[key]}" data-temp="${mon.tempStrength||0}" aria-label="${status.label}: ${mon[key]}" aria-expanded="false">
-      <svg viewBox="0 0 16 16" aria-hidden="true">${status.icon}</svg><span>${mon[key]}</span>
-    </button>`).join('');
+function unitStatuses(mon,forecast,enemy=false){
+  const changes=forecast?.statuses??{};
+  return [...Object.keys(statusDetails),'nextAttackStrength'].map(key=>{
+    const status=statusDetails[key==='nextAttackStrength'?'strength':key];
+    const active=key!=='nextAttackStrength'&&mon[key]>0;
+    const delta=changes[key];
+    if(!active&&!delta)return '';
+    const style='status-'+(key==='nextAttackStrength'?'strength':key);
+    const icon='<svg viewBox="0 0 16 16" aria-hidden="true">'+status.icon+'</svg>';
+    const current=active?`<button type="button" class="unit-status-chip ${style}" data-status="${key}" data-stacks="${mon[key]}" data-temp="${mon.tempStrength||0}" aria-label="${status.label}: ${mon[key]}" aria-expanded="false">${icon}<span>${mon[key]}</span></button>`:'';
+    if(!delta)return '<span class="unit-status-group">'+current+'</span>';
+    const signed=(delta>0?'+':'−')+Math.abs(delta);
+    const label=(enemy?'Planned: ':'Incoming: ')+signed+' '+status.label+(key==='nextAttackStrength'?' for the next attack':'');
+    const change=`<span class="${active?'status-change':'pending-status-chip'} ${style} enemy-forecast" title="${label}">${active?'':icon}<span aria-hidden="true">${signed}</span><span class="sr-only">${label}</span></span>`;
+    return '<span class="unit-status-group">'+current+change+'</span>';
+  }).join('');
 }
 function matchupLabel(mon){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
@@ -4546,51 +4578,52 @@ function enemyForecastHp(mon,forecast){
   if(!forecast?.loss)return '';
   return `<span class="hp-preview hp-loss enemy-forecast" aria-hidden="true" style="left:${100*(mon.hp-forecast.loss)/mon.maxHp}%;width:${100*forecast.loss/mon.maxHp}%"></span>`;
 }
-function pendingStatuses(forecast,enemy){
-  const chips=Object.entries(forecast?.statuses??{}).map(([key,n])=>{
-    const status=statusDetails[key==='nextAttackStrength'?'strength':key];
-    const label=(enemy?'Planned: ':'Incoming: ')+'+'+n+' '+status.label+(key==='nextAttackStrength'?' for the next attack':'');
-    return `<span class="pending-status-chip status-${key}" title="${label}"><svg viewBox="0 0 16 16" aria-hidden="true">${status.icon}</svg><span aria-hidden="true">+${n}</span><span class="sr-only">${label}</span></span>`;
-  }).join('');
-  return chips?'<span class="pending-statuses enemy-forecast">'+chips+'</span>':'';
+function canAimAtEnemy(card){
+  return game.cardTarget(card)==='enemy'||Boolean(card.aoe&&card.damage);
 }
-function fighter(mon,index,enemy,position,count,alone,forecast){
+function actorsInReach(card,index){
+  const actors=game.affordableActors(state,card,index);
+  if(!card.aoe||card.allLanes)return actors;
+  return actors.filter(actor=>game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,index));
+}
+function fighter(mon,index,enemy,team,alone,forecast){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
-  const lanes=enemy?count:state.party;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
+  const aiming=tapped&&canAimAtEnemy(tapped);
   const targetKind=tapped?game.cardTarget(tapped):null;
   const aimingCapture=enemy&&tapped?.capture;
   const catchBlock=aimingCapture?game.captureProblem(state,mon):'';
   const catchLabel=aimingCapture?(catchBlock?'Cannot catch':catchChanceLabel(mon)):'';
-  const legal=enemy&&targetKind==='enemy'&&game.affordableActors(state,tapped,index).length>0&&!catchBlock;
+  const legal=enemy&&aiming&&actorsInReach(tapped,index).length>0&&!catchBlock;
   const pendingLegal=!enemy&&(pendingCast?.actor!==undefined||pendingCast?.actors.includes(mon));
   const tapClass=pendingCast?(pendingLegal?'tap-target':'tap-unreachable'):
-    enemy&&targetKind==='enemy'?(legal?'tap-target':'tap-unreachable'):
+    enemy&&aiming?(legal?'tap-target':'tap-unreachable'):
     !enemy&&targetKind==='ally'?'tap-target':'';
   const selected=enemy&&index===state.combat.target;
   const swapping=!enemy&&index===swapFrom;
-  const adjacent=!enemy&&swapFrom!==null&&Math.abs(game.lane(lanes,swapFrom)-game.lane(lanes,index))===1;
+  const slot=game.lane(team,index);
+  const adjacent=!enemy&&swapFrom!==null&&Math.abs(game.lane(team,swapFrom)-slot)===1;
   const label=mon.label||mon.name;
   const alphaBadge=mon.alpha?'<span class="unit-alpha" role="img" aria-label="Alpha" title="Alpha">'+
     '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1.5 4.5 2.5 5.5 7 7-4.5 1.5-5.5 2.5-7 7-1.5-4.5-2.5-5.5-7-7C5.5 6.5 6.5 5.5 8 1Z"/></svg></span>':'';
   const action=enemy?game.intent(state,mon):null;
   const [intentName,intentDetail]=action&&!mon.raidSignature?intentLines(mon,action):[];
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
-  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${game.lane(lanes,position)};--stagger:${count>1&&(enemy||state.party.filter(game.living).length>1)&&game.lane(lanes,position)===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
+  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
     ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):
       '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
       '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
-    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b>${enemyForecastLabel(forecast)}</span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span><span class="unit-status">${unitStatuses(mon)}</span>${pendingStatuses(forecast,enemy)}${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':mon.ability==='Arena Trap'?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Arena Trap</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
+    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b>${enemyForecastLabel(forecast)}</span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span><span class="unit-status">${unitStatuses(mon,forecast,enemy)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':mon.ability==='Arena Trap'?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Arena Trap</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
 }
 function formation(team,enemy,forecast){
   const living=team.map((mon,index)=>({mon,index})).filter(({mon})=>game.living(mon));
-  return living.map(({mon,index})=>fighter(mon,index,enemy,index,team.length,living.length===1,forecast[index])).join('');
+  return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index])).join('');
 }
 function enemyIntentLines(links){
   if(!links.length)return '';
@@ -4598,6 +4631,11 @@ function enemyIntentLines(links){
     <marker id="enemy-intent-arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path class="enemy-intent-arrow" d="M0 0L6 3 0 6 2 3Z"/></marker>
     <marker id="enemy-intent-status-arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path class="enemy-intent-status-arrow" d="M0 0L6 3 0 6 2 3Z"/></marker>
   </defs>${links.map(({enemy,ally,attack})=>`<path data-intent-enemy="${enemy}" data-intent-ally="${ally}" class="intent-connector ${attack?'intent-attack-line':'intent-status-line'}" marker-end="url(#enemy-intent${attack?'':'-status'}-arrow)"/>`).join('')}</svg>`;
+}
+function cardTargetArrow(){
+  return `<svg class="card-target-arrow" aria-hidden="true" hidden><defs>
+    <marker id="card-aim-tip" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 16 16" markerWidth="14" markerHeight="14" refX="13" refY="8"><path class="aim-tip" d="M2 1L14 8 2 15 5 8Z"/></marker>
+  </defs><path class="aim-shadow"/><path class="aim-line" marker-end="url(#card-aim-tip)"/></svg>`;
 }
 const battleLogOpenTurns=new Map();
 let loggedCombat;
@@ -4657,7 +4695,7 @@ function combat(){
   const pileButton=pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile);
   const tapped=pendingCast?.card??(tapCardIndex===null?null:cards[c.hand[tapCardIndex]]);
   const fieldReady=tapped&&!pendingCast&&game.cardTarget(tapped)==='field';
-  const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?'Play':'an ally'):battleMessage();
+  const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?(canAimAtEnemy(tapped)?'an opponent or Play':'Play'):'an ally'):battleMessage();
   const act=game.actIndex(state)+1;
   return `<section class="battle"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
     <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':act===1?'<small class="wilds-location">The Wilds · Takos</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
@@ -4669,13 +4707,13 @@ function combat(){
     <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ ${c.turnEnergy??3}</small></div><span>Energy</span></div>${button('End turn','end','primary',c.researchDiscard)}</div>
   </div><div class="command-dock ${tapped?'choosing-target':''}">
     <div class="dialogue-frame battle-dialogue"><span class="dialogue-heading">Battle</span>
-      <div class="touch-guide" role="status"><span>${escapeDeckName(captureMessage||instruction)}${tapped?'<small class="touch-card-effect">'+escapeDeckName(tapped.text)+'</small>':''}</span><span class="touch-actions">${fieldReady?button('Play','play-field','primary'):''}${tapped?button('Cancel','tap-cancel','text-button'):''}</span></div>
+      <div class="touch-guide" role="status"><span><span class="aim-instructions">${escapeDeckName(captureMessage||instruction)}${tapped?'<small class="touch-card-effect">'+escapeDeckName(tapped.text)+'</small>':''}</span><span class="aim-message" hidden></span></span><span class="touch-actions">${fieldReady?button('Play','play-field','primary'):''}${tapped?button('Cancel','tap-cancel','text-button'):''}</span></div>
       <div class="card-preview" role="status">${escapeDeckName(battleMessage())}</div>
     </div>
     <div class="dock-piles dock-piles--left">${pileButton("discard")}${pileButton("exhaust")}</div>
     <div class="hand">${c.hand.map((id,i)=>card(id,i)).join('')||'<p class="empty-hand">No cards in hand</p>'}</div>
     <div class="dock-piles dock-piles--right">${pileButton("draw")}</div>
-  </div></section>`;
+  </div>${cardTargetArrow()}</section>`;
 }
 
 function captureChoice(){
@@ -4934,7 +4972,7 @@ function mainMenu(){
     '</div></div><img class="lobby-office-art" src="assets/mira-office.jpg" width="1200" height="800" '+
     'alt="Professor Mira with the Echo Receiver and an open field journal in her office." decoding="async"></section>';
 }
-function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':'wide-run-layout'}"><main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}</main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();if(overlay)$.querySelector('.modal')?.focus();try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':'wide-run-layout'}"><main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}</main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();cardAim=null;if(inBattle)layoutEnemyIntentLines();if(overlay)$.querySelector('.modal')?.focus();try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
 $.addEventListener('click',e=>{
   const logTurn=e.target.closest('.battle-log-turn > summary')?.parentElement;
   if(logTurn){battleLogOpenTurns.set(Number(logTurn.dataset.logTurn),!logTurn.open);return;}
@@ -4978,6 +5016,9 @@ else if(action==='stone-buy'&&state.phase==='mart'){
   martSaleMessage='';
 }
 render();if(action==='draft-panel')$.querySelector('[data-action="draft-panel:'+arg+'"]')?.focus({preventScroll:true});if(action==='starter-select')$.querySelector('[data-action="starter-select:'+starter+'"]')?.focus({preventScroll:true});if(action==='draft-add'||action==='draft-remove') { const selector='[data-action='+JSON.stringify(a)+']'; const control=$.querySelector(selector); if(e.detail===0){control?.focus({preventScroll:true});} }
+if(action==='play'&&e.detail===0&&tapCardIndex!==null){
+  ($.querySelector('.opponents .tap-target .combatant-action')??$.querySelector('[data-preview="'+tapCardIndex+'"]'))?.focus({preventScroll:true});
+}
 });
 document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
@@ -5001,7 +5042,42 @@ function layoutEnemyIntentLines(){
     line.setAttribute('d',`M ${x1} ${y1} Q ${(x1+x2)/2} ${(y1+y2)/2+bend} ${x2} ${y2}`);
   }
 }
-globalThis.addEventListener?.('resize',layoutEnemyIntentLines);
+let cardAim=null;
+function layoutCardTargetArrow(){
+  if(!cardAim)return;
+  const {canvas,card,plate}=cardAim;
+  const field=canvas.getBoundingClientRect();
+  const start=card.getBoundingClientRect();
+  const goal=plate.getBoundingClientRect();
+  const x1=start.left+start.width/2-field.left, y1=start.top-field.top;
+  const x2=goal.left+goal.width/2-field.left, y2=goal.bottom+3-field.top;
+  const bend=Math.max(28,Math.abs(y1-y2)*.48);
+  const curve=`M ${x1} ${y1} C ${x1} ${y1-bend} ${x2} ${y2+bend} ${x2} ${y2}`;
+  for(const path of canvas.querySelectorAll('.aim-shadow,.aim-line'))path.setAttribute('d',curve);
+}
+function showCardTargetArrow(card,index,matchup,damage){
+  const target=combatant('target',index);
+  const plate=target?.querySelector('.unit-plate');
+  const canvas=$.querySelector('.card-target-arrow');
+  if(!plate||!canvas)return;
+  target.dataset.aimMatchup=matchup;
+  canvas.dataset.matchup=matchup;
+  canvas.removeAttribute('hidden');
+  if(damage>0){
+    const amount=document.createElement('small');
+    amount.className='aim-hp';
+    amount.textContent='−'+damage;
+    amount.setAttribute('aria-label',damage+' HP loss');
+    plate.querySelector('.health-label').append(amount);
+  }
+  cardAim={canvas,card,plate};
+  layoutCardTargetArrow();
+}
+globalThis.addEventListener?.('resize',()=>{
+  layoutEnemyIntentLines();
+  layoutCardTargetArrow();
+});
+$.addEventListener('scroll',layoutCardTargetArrow,true);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function showOpponentKnockouts(opponents){
   for(const [index,mon] of opponents.entries()){
@@ -5107,23 +5183,39 @@ async function animateEnemyTurn(){
 function clearCardPreview(){
   $.querySelectorAll('.hp-preview:not(.enemy-forecast)').forEach(mark=>mark.remove());
   $.querySelectorAll('.effect-target').forEach(target=>target.classList.remove('effect-target'));
+  $.querySelectorAll('.aim-hp').forEach(amount=>amount.remove());
+  $.querySelectorAll('[data-aim-matchup]').forEach(target=>target.removeAttribute('data-aim-matchup'));
+  cardAim?.canvas.setAttribute('hidden','');
+  cardAim=null;
+  const message=$.querySelector('.aim-message');
+  if(message)message.hidden=true;
+  const instructions=$.querySelector('.aim-instructions');
+  if(instructions)instructions.hidden=false;
   const panel=$.querySelector('.card-preview');
   if(panel)panel.textContent=battleMessage();
 }
-function previewCard(element,drop){
+function previewCard(element,drop,aim=false){
   if(resolvingTurn||currentPage()!=='run'||overlay||pendingCast||state.phase!=='combat')return;
   clearCardPreview();
   const index=Number(element.dataset.preview);
   const card=cards[state.combat.hand[index]];
   if(!card)return;
-  const panel=$.querySelector('.card-preview');
+  const aiming=aim&&tapCardIndex===index;
+  const panel=$.querySelector(aiming?'.aim-message':'.card-preview');
+  if(!panel)return;
+  if(aiming){
+    const instructions=$.querySelector('.aim-instructions');
+    if(instructions)instructions.hidden=true;
+    panel.hidden=false;
+  }
   const energy=state.combat.energy;
   if(state.combat.researchDiscard){
     panel.textContent='Professor’s Research · Discard '+card.name;
     return;
   }
   const target=drop?.enemy??state.combat.target;
-  const actor=game.affordableActors(state,card,target)[0];
+  const actors=aim?actorsInReach(card,target):game.affordableActors(state,card,target);
+  const actor=actors[0];
   const payment=game.cardEnergy(state,card,actor??game.cardActor(state,card,undefined,target))+' Energy (AP) · '+energy+' available';
   if(!actor){
     const reason=game.cardActors(state,card,target).length?'Not enough Energy':
@@ -5137,10 +5229,14 @@ function previewCard(element,drop){
     const issue=game.captureProblem(state,enemy);
     panel.textContent=payment+' · '+(issue||catchChanceLabel(enemy)+' · '+(enemy.label||enemy.name));
     combatant('target',enemyIndex)?.classList.add('effect-target');
+    if(aim&&!issue)showCardTargetArrow(element,enemyIndex,'neutral',0);
     return;
   }
   const simulation=JSON.parse(JSON.stringify(state));
-  game.play(simulation,index,state.party.indexOf(actor),drop?.ally,drop?.enemy);
+  if(!game.play(simulation,index,state.party.indexOf(actor),drop?.ally,drop?.enemy)){
+    panel.textContent=card.text;
+    return;
+  }
   const predicted=simulation.combat.enemies[enemyIndex];
   const changes=[];
   const mark=(side,slot,mon,nextHp)=>{
@@ -5153,18 +5249,24 @@ function previewCard(element,drop){
     segment.style.width=100*Math.abs(mon.hp-nextHp)/mon.maxHp+'%';
     target.querySelector('.health').append(segment);
   };
-  const damagePreview=(target,next)=>{
+  const modifier=target=>{
     const multiplier=game.typeMatchup(target,card.type);
-    const matchup=multiplier>1?' · Weakness':multiplier<1?' · Resistance':'';
+    if(multiplier>1)return {style:'weakness',label:'Super effective ×'+multiplier};
+    if(multiplier<1)return {style:'resistance',label:'Resisted ×'+multiplier};
+    return {style:'neutral',label:'Neutral ×1'};
+  };
+  const damagePreview=(target,next)=>{
+    const matchup=modifier(target).label;
     const weak=next.weak>target.weak?' · +'+(next.weak-target.weak)+' Weak':'';
     const burn=next.burn>target.burn?' · +'+(next.burn-target.burn)+' Burn':'';
-    return (target.label||target.name)+' '+(target.hp-next.hp)+' HP damage'+matchup+weak+burn+(next.dodge<target.dodge?' (Dodged)':'');
+    return (target.label||target.name)+' '+(target.hp-next.hp)+' HP damage · '+matchup+weak+burn+(next.dodge<target.dodge?' (Dodged)':'');
   };
   if(card.aoe||card.teamWeak)for(const [slot,opponent] of state.combat.enemies.entries()){
     if(slot===enemyIndex||!game.living(opponent))continue;
     const next=simulation.combat.enemies[slot];
-    if(card.aoe||next.weak>opponent.weak)mark('target',slot,opponent,next.hp);
-    if(card.allLanes||opponent.hp!==next.hp)changes.push(damagePreview(opponent,next));
+    const inRange=card.aoe&&(card.allLanes||game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,slot));
+    if(inRange||next.weak>opponent.weak)mark('target',slot,opponent,next.hp);
+    if(card.damage&&inRange)changes.push(damagePreview(opponent,next));
     else if(next.weak>opponent.weak)changes.push(opponent.name+' +'+(next.weak-opponent.weak)+' Weak');
   }
   if(card.damage||card.burn||card.weak){
@@ -5190,19 +5292,43 @@ function previewCard(element,drop){
   }
   if(card.damage&&(actor.passiveId??actor.id)==='joltik'&&!state.combat.attackedBy.includes(state.party.indexOf(actor)))changes.push('Compound Eyes · +2 damage per hit, ignores Damage Reduction');
   if(card.damage&&actor.ability==='Arena Trap'&&enemy.weak>0)changes.push('Arena Trap · +2 damage per hit before type modifiers');
-  if(card.damage&&matchesMoveType(actor,card.type))changes.push('STAB · +25% damage');
+  const stab=Boolean(card.damage&&matchesMoveType(actor,card.type));
+  if(stab)changes.push('STAB ×1.25 (same type)');
   const drawCount=(card.draw||0)+(card.burnReward&&enemy.burn?1:0)+(enemy.weak>0?(card.drawIfWeak??0):0);
   if(drawCount)changes.push('Draw '+drawCount);
   if(card.nextTurnStrength)changes.push('Gain '+card.nextTurnStrength+' Strength next turn');
   if(card.exhaust)changes.push('Exhaust');
+  if(aim){
+    const damage=enemy.hp-predicted.hp;
+    showCardTargetArrow(element,enemyIndex,card.damage?modifier(enemy).style:'neutral',damage);
+    if(aiming){
+      const effect=card.damage?damagePreview(enemy,predicted)+(stab?' · STAB ×1.25':''):changes.join(' · ')||card.text;
+      panel.textContent=(actors.length>1?'With '+actor.name+' · ':'')+card.name+' · '+effect;
+      return;
+    }
+  }
   panel.textContent=(game.cardActors(state,card).length>1||game.hasAllyEffect(card)&&state.party.filter(game.living).length>1?'Example with '+actor.name+' · ':'')+payment+' → '+simulation.combat.energy+' after play · '+(changes.join(' · ')||card.text);
 }
 for(const [enter,leave] of [['pointerover','pointerout'],['focusin','focusout']]){
   $.addEventListener(enter,event=>{
+    if(tapCardIndex!==null&&!drag?.moving){
+      const enemy=event.target.closest('.combatant.enemy');
+      const card=cards[state.combat?.hand[tapCardIndex]];
+      const selected=$.querySelector('[data-preview="'+tapCardIndex+'"]');
+      if(enemy&&card&&selected&&canAimAtEnemy(card)&&!enemy.contains(event.relatedTarget)){
+        previewCard(selected,{enemy:Number(enemy.dataset.action.split(':')[1])},true);
+      }
+      return;
+    }
     const card=event.target.closest('[data-preview]');
     if(!drag?.moving&&card&&!card.contains(event.relatedTarget))previewCard(card);
   });
   $.addEventListener(leave,event=>{
+    if(tapCardIndex!==null){
+      const enemy=event.target.closest('.combatant.enemy');
+      if(enemy&&!enemy.contains(event.relatedTarget))clearCardPreview();
+      return;
+    }
     const card=event.target.closest('[data-preview]');
     if(card&&!card.contains(event.relatedTarget))clearCardPreview();
   });
@@ -5235,18 +5361,18 @@ function selectTapCard(index){
   if(!card||!game.affordableActors(state,card).length)return;
   swapFrom=null;
   captureMessage='';
-  if(game.cardTarget(card)==='field'&&!globalThis.matchMedia?.('(max-width: 600px) and (orientation: portrait)').matches){
+  if(game.cardTarget(card)==='field'&&!canAimAtEnemy(card)&&!globalThis.matchMedia?.('(max-width: 600px) and (orientation: portrait)').matches){
     tapCardIndex=null;
     beginCast(index);
   }else tapCardIndex=tapCardIndex===index?null:index;
 }
 function playTapTarget(kind,slot){
   const card=cards[state.combat.hand[tapCardIndex]];
-  if(!card||game.cardTarget(card)!==kind)return;
+  if(!card||(kind==='enemy'?!canAimAtEnemy(card):game.cardTarget(card)!==kind))return;
   if(kind==='enemy'){
     const enemy=state.combat.enemies[slot];
     const issue=card.capture?game.captureProblem(state,enemy):
-      !game.affordableActors(state,card,slot).length?'Target out of reach. Tap a highlighted opponent.':'';
+      !actorsInReach(card,slot).length?'Target out of reach. Tap a highlighted opponent.':'';
     if(issue){captureMessage=issue;return;}
   }
   const index=tapCardIndex;
@@ -5272,7 +5398,9 @@ function beginCast(index,drop={}){
   tapCardIndex=null;
   pendingCast=undefined;
   const card=cards[state.combat.hand[index]];
-  if(!card||!game.affordableActors(state,card,drop.enemy??state.combat.target).length)return;
+  if(!card)return;
+  const actors=drop.enemy===undefined?game.affordableActors(state,card,state.combat.target):actorsInReach(card,drop.enemy);
+  if(!actors.length)return;
   if(card.capture){
     const enemy=drop.enemy??state.combat.target;
     const issue=game.captureProblem(state,state.combat.enemies[enemy]);
@@ -5286,8 +5414,6 @@ function beginCast(index,drop={}){
     return;
   }
   captureMessage='';
-  const actors=game.affordableActors(state,card,drop.enemy??state.combat.target);
-  if(!actors.length){notice=captureMessage='Target out of reach. Choose a reachable opponent or swap lanes.';return;}
   swapFrom=null;
   pendingCast={index,card,actors,drop};
   if(actors.length===1||(!card.damage&&!card.burnSelf)){
@@ -5489,7 +5615,7 @@ document.addEventListener('pointermove',event=>{
   if(target?.node!==drag.drop?.node){
     drag.drop?.node.classList.remove('drop-ready');
     drag.drop=target;
-    if(target){target.node.classList.add('drop-ready');previewCard(drag.element,target);}
+    if(target){target.node.classList.add('drop-ready');previewCard(drag.element,target,target.enemy!==undefined);}
     else clearCardPreview();
   }
 });

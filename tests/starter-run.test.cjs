@@ -22,19 +22,19 @@ test('relic choices put all three selection buttons in aligned card footers', ()
   assert.ok(run.relics.includes('wideLens'));
 });
 
-function loadGame(initialHash) {
+function loadGame(initialHash, dom={}) {
   const handlers = {};
   const listeners = {};
   const location={hash:initialHash};
   const pages={};
   const setHash=(_state,_title,hash)=>{location.hash=hash;};
   const browser=initialHash===undefined?{}:{location,history:{pushState:setHash,replaceState:setHash},addEventListener:(name,handler)=>{pages[name]=handler;}};
-  const root = { addEventListener(name, handler) { handlers[name] = handler; (listeners[name]??=[]).push(handler); }, querySelector() {}, querySelectorAll() { return []; } };
+  const root = { addEventListener(name, handler) { handlers[name] = handler; (listeners[name]??=[]).push(handler); }, querySelector() {}, querySelectorAll() { return []; }, ...dom.root };
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
   const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, battleSpriteSize, pokemonHeightDm, pokemon, enemies, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
-    document: { querySelector: () => root, addEventListener() {} },
+    document: { querySelector: () => root, addEventListener() {}, createElement: dom.createElement },
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 },
     ...browser
@@ -185,6 +185,60 @@ test('selecting a card switches the targeting guide while keeping the hand and c
   assert.match(html(), /class="hand"[\s\S]*Ember[\s\S]*Tackle/);
   click('tap-cancel');
   assert.doesNotMatch(html(), /class="command-dock choosing-target"/);
+});
+
+test('a selected card previews each hovered opponent with its own damage, aim style, and STAB', () => {
+  const nodes=new Map();
+  const node=(left,top)=>{
+    const attributes=new Map();
+    return {
+      attributes,dataset:{},style:{},children:[],classList:{add(){}},
+      contains:()=>false, append(child){this.children.push(child);},
+      getBoundingClientRect:()=>({left,top,width:100,bottom:top+30}),
+      setAttribute:(key,value)=>attributes.set(key,value), removeAttribute:key=>attributes.delete(key)
+    };
+  };
+  const arrow=node(0,0), path=node(), message=node(), selected=node(160,400);
+  selected.dataset.preview='0';
+  arrow.querySelectorAll=()=>[path];
+  nodes.set('.card-target-arrow',arrow);
+  nodes.set('.aim-message',message);
+  nodes.set('[data-preview="0"]',selected);
+  const createElement=()=>node();
+  const {game,cards,click,dispatch,setState}=loadGame('#/run',{
+    root:{querySelector:selector=>nodes.get(selector)},createElement
+  });
+  const run=game.start('growlithe');
+  run.floor=8;
+  run.node='wild';
+  game.beginBattle(run,'wild',()=>.1);
+  run.combat.hand=['ember'];
+  const before=JSON.stringify(run);
+  const variants=[['Fire',null,'weakness',9],['Water','Fire','resistance',4],['Grass',null,'neutral',6]];
+  setState(run);
+  click('play:0');
+  for(const [index,[weakness,resistance,style,damage]] of variants.entries()){
+    const mon=run.combat.enemies[index];
+    Object.assign(mon,{id:'aim-test-'+index,name:'Opponent '+index,weakness,resistance});
+    const unit=node(350,130+index*70), plate=node(350,140+index*70), label=node(), health=node();
+    unit.dataset.action='target:'+index;
+    unit.closest=selector=>selector==='.combatant.enemy'?unit:null;
+    unit.querySelector=selector=>selector==='.unit-plate'?plate:health;
+    plate.querySelector=()=>label;
+    nodes.set('.combatant[data-action="target:'+index+'"]',unit);
+    dispatch('pointerover',{target:unit,relatedTarget:null});
+    assert.equal(arrow.dataset.matchup,style);
+    assert.equal(health.children.length,1);
+    assert.equal(label.children[0].textContent,'−'+damage);
+    assert.match(message.textContent,new RegExp(damage+' HP damage.*STAB ×1.25'));
+    assert.match(path.attributes.get('d'),/^M 210 400 C/);
+  }
+  assert.equal(run.combat.energy,JSON.parse(before).combat.energy);
+  assert.deepEqual(Array.from(run.combat.hand),['ember']);
+  assert.ok(run.combat.enemies.every(mon=>mon.hp>0&&mon.burn===0));
+  const last=nodes.get('.combatant[data-action="target:2"]');
+  dispatch('pointerout',{target:last,relatedTarget:null});
+  assert.equal(arrow.attributes.get('hidden'),'');
 });
 
 test('Potion and Poké Ball retain their artwork and share the Item seal', () => {
@@ -480,7 +534,13 @@ test('Incoming damage and status previews use real strikes and leave the live ru
   assert.match(html(),/data-intent-enemy="0" data-intent-ally="0"/);
   assert.match(html(),/class="hp-preview hp-loss enemy-forecast"/);
   assert.match(html(),/class="unit-status-chip status-dodge"/);
-  assert.match(html(),/class="pending-status-chip status-weak" title="Incoming: \+1 Weak"/);
+  assert.match(html(),/class="pending-status-chip status-weak enemy-forecast" title="Incoming: \+1 Weak"/);
+  assert.match(html(),/data-status="dodge"[^>]+>[\s\S]*?<\/button><span class="status-change status-dodge enemy-forecast" title="Incoming: −1 Dodge"/);
+  assert.equal(forecast.party[0].statuses.dodge,-1);
+  holder.weak=2;
+  setState(run);
+  assert.match(html(),/data-status="weak"[^>]+>[\s\S]*?<\/button><span class="status-change status-weak enemy-forecast" title="Incoming: \+1 Weak"/);
+  assert.doesNotMatch(html(),/pending-status-chip status-weak/);
 });
 
 test('Forecast assigns status-only intents, enemy buffs, and retargeting after a knockout', () => {
@@ -503,6 +563,38 @@ test('Forecast assigns status-only intents, enemy buffs, and retargeting after a
   assert.equal(forecast.party[0].statuses.weak,2);
   assert.equal(forecast.enemies[1].statuses.reduction,3);
   assert.equal(run.party[0].weak,0);
+});
+
+test('both teams keep a center lane as their formation shrinks', () => {
+  const {game,setState,html}=loadGame();
+  const run=game.start('growlithe');
+  run.floor=8;
+  run.node='wild';
+  run.party.push(game.makeMon('piplup'),game.makeMon('joltik'));
+  game.beginBattle(run,'wild',()=>.1);
+  const enemies=run.combat.enemies;
+  const slots=team=>Array.from(team,(mon,index)=>game.living(mon)?game.lane(team,index):null);
+  assert.deepEqual(slots(enemies),[1,2,0]);
+  assert.deepEqual(slots(run.party),[1,2,0]);
+  assert.equal(game.inReach(run.party,1,enemies,2),false);
+  enemies[0].hp=1;
+  run.combat.hand=['ember','ember'];
+  assert.ok(game.play(run,0,0,undefined,0));
+  assert.deepEqual(slots(enemies),[null,2,1]);
+  assert.equal(game.inReach(run.party,1,enemies,2),true);
+  setState(run);
+  assert.match(html(),/--slot:1;--stagger:1" data-action="target:2"/);
+  enemies[1].hp=1;
+  assert.ok(game.play(run,0,0,undefined,1));
+  assert.deepEqual(slots(enemies),[null,null,1]);
+  run.party[0].hp=0;
+  assert.deepEqual(slots(run.party),[null,2,1]);
+  run.party[2].hp=0;
+  assert.deepEqual(slots(run.party),[null,1,null]);
+  enemies[2].target=1;
+  assert.ok(game.forecastEnemyTurn(run).links.every(link=>link.enemy===2&&link.ally===1));
+  setState(run);
+  assert.match(html(),/data-alone="true" style="--slot:1;--stagger:0" data-action="target:2"/);
 });
 
 test('starter relic is saved and held gear transfers between living allies outside combat', () => {
