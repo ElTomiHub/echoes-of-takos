@@ -13,6 +13,7 @@
 | Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
 | Zorua | 570 | Dark | 48 | Fight | Psychic | Starter | — | Illusion | Illusory Strike |
 | Trapinch | 328 | Fight | 56 | Grass | — | Starter | — | Arena Trap | Pitfall Slam |
+| Varoom | 965 | Steel | 60 | Fire | Grass | Starter | — | Redline | Full Throttle |
 | Slugma | 218 | Fire | 42 | Water | — | Catchable wild / Alpha | — | — | Magma Storm |
 | Houndour | 228 | Fire | 48 | Water | — | Catchable wild / Alpha | — | — | Dark Flame |
 | Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
@@ -47,6 +48,7 @@
 | Galvantula | 596 | Thunder | 68 | Fight | — | Starter evolution | Joltik | Compound Eyes (Grass, retained from Joltik) | Sticky Web |
 | Zoroark | 571 | Dark | 70 | Fight | Psychic | Starter evolution | Zorua | Illusion (retained from Zorua) | Night Daze |
 | Vibrava | 329 | Fight | 80 | Grass | — | Starter evolution | Trapinch | Arena Trap (retained from Trapinch) | Earth Power |
+| Revavroom | 966 | Steel | 82 | Fire | Grass | Starter evolution | Varoom | Redline (retained from Varoom) | Spin Out |
 | Prinplup | 394 | Water | 82 | Thunder | — | Starter evolution | Piplup | Defiant Pride (retained from Piplup) | Brine |
 | Magcargo | 219 | Fire | 62 | Water | — | Catchable wild / Alpha | Slugma | — | Eruption |
 | Houndoom | 229 | Fire | 68 | Water | — | Catchable wild / Alpha | Houndour | — | Inferno Crunch |
@@ -76,7 +78,7 @@
 | Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
 | Ursaring | 217 | Incolor | 86 | Fight | — | Catchable wild / Alpha | Teddiursa | — | Thrash |
 
-Growlithe, Joltik, Piplup, Zorua, and Trapinch are selectable. Trapinch drafts from eight species moves, its signature, and the shared starter cards. Its default deck includes a Poké Ball. Its line evolves through a Sun Stone or an evolution milestone. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
+Growlithe, Joltik, Piplup, Zorua, Trapinch, and Varoom are selectable. Trapinch drafts from eight species moves, its signature, and the shared starter cards. Its default deck includes a Poké Ball. Its line evolves through a Sun Stone or an evolution milestone. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
 ## Legendary raid bosses
 
@@ -733,6 +735,31 @@ Evolves into **Vibrava** with a Sun Stone or at an evolution milestone.
 - Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
 - Dragon Pulse (1 Energy, Dragon) · Deal 10 damage. Ignore Damage Reduction.
 - **Signature** · Earth Power (2 Energy, Fight) · Deal 16 damage. Apply 2 Weak to all living enemies.
+
+
+### Varoom
+
+Evolves into **Revavroom** with an Iron Stone or at an evolution milestone.
+
+**Redline** · The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.
+
+- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 2 recoil damage.
+- Rev Up (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn. Gain 1 Strength this turn.
+- Metal Claw (1 Energy, Steel) · Deal 6 damage. Gain 1 Damage Reduction until your next turn.
+- Exhaust Cloud (1 Energy, Dark) · Apply 2 Weak to the target.
+- Gear Grind (1 Energy, Steel) · Deal 4 damage twice.
+- Magnet Rise (0 Energy, Steel) · Gain 1 Dodge. Exhaust.
+- Steel Roller (2 Energy, Steel) · Deal 11 damage. Apply 1 Weak.
+- Fuel Injection (1 Energy, Steel) · Draw 2 cards. Exhaust.
+- **Signature** · Full Throttle (2 Energy, Steel) · Deal 14 damage. Take 3 recoil damage.
+
+### Revavroom
+
+**Redline** (retained from Varoom) · The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.
+
+- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 2 recoil damage.
+- Torque Slam (1 Energy, Steel) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.
+- **Signature** · Spin Out (2 Energy, Steel) · Deal 16 damage. Apply 2 Weak. Take 3 recoil damage.
 
 ### Foongus
 

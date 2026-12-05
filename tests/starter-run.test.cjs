@@ -292,7 +292,7 @@ test('clicking a reward card adds it once and returns directly to the map', () =
 
 test('starters offer 13 cards with the same draft price spread and a full default deck', () => {
   const { game, cards } = loadGame();
-  for (const id of ['growlithe','joltik','piplup','trapinch']) {
+  for (const id of ['growlithe','joltik','piplup','trapinch','varoom']) {
     const pool=Object.keys(cards).filter(key=>game.starterCardAllowed(key,id));
     assert.equal(pool.length,13,id);
     assert.equal(pool.filter(key=>cards[key].draftPts===1).length,6,id);
@@ -373,7 +373,7 @@ function relicBattle(game,id,starter='growlithe'){
   return {run,enemy,holder:run.party[0]};
 }
 
-test('Trapinch can draft shared cards and remains excluded from wild and Alpha pools', () => {
+test('Trapinch can draft shared cards and starter-exclusive lines stay out of wild and Alpha pools', () => {
   const {game,cards,pokemon,click,mainMenu}=loadGame();
   click('builder');
   assert.match(mainMenu(),/data-action="starter-select:trapinch"/);
@@ -404,7 +404,7 @@ test('Trapinch can draft shared cards and remains excluded from wild and Alpha p
         const run=game.start('growlithe');
         run.floor=floor-1;
         game.beginBattle(run,node,()=>roll);
-        assert.ok(run.combat.enemies.every(mon=>!['trapinch','vibrava'].includes(mon.id)));
+        assert.ok(run.combat.enemies.every(mon=>!['trapinch','vibrava','varoom','revavroom'].includes(mon.id)));
       }
     }
   }
@@ -2123,7 +2123,90 @@ test('Town Map boosts the opening turn and Amulet Coin is included in the actual
   assert.match(html(),/ENCOUNTER COMPLETE · \+35 GOLD/);
 });
 
-test('Zorua is the Dark starter and all starter choices show Pokémon Shuffle icons', () => {
+test('Varoom is selectable with its Steel matchup, starter deck, and Revavroom evolution', () => {
+  const {game,pokemon,cards,html,visit,click}=loadGame('#/');
+  visit('#/run/new');
+  click('starter-select:varoom');
+  assert.match(html(),/data-action="starter-select:varoom" aria-pressed="true"/);
+  assert.match(html(),/<b>Redline<\/b>/);
+  assert.match(html(),/<b>Full Throttle<\/b>/);
+  assert.match(html(),/official-artwork\/965\.png/);
+  assert.match(html(),/official-artwork\/966\.png/);
+  assert.match(html(),/<strong>Spin Out<\/strong>/);
+  assert.doesNotMatch(html(),/shuffle\/icons\/varoom\.png/);
+  const run=game.start('varoom');
+  assert.equal(run.party[0].maxHp,60);
+  assert.ok(run.deck.includes('pokeBall'));
+  assert.equal(pokemon.varoom.weakness,'Fire');
+  assert.equal(pokemon.varoom.resistance,'Grass');
+  assert.equal(cards.varoomExhaustCloud.type,'Dark');
+  assert.equal(game.start('revavroom'),undefined);
+  assert.equal(game.canAddStarterCard('fullThrottle','growlithe',[]),false);
+});
+
+test('Redline refunds Energy only for actual recoil, once per turn across a reload', () => {
+  const {game,run,actor,target,play,setState,html}=itemFixture([],undefined,'varoom');
+  target.pattern=[{kind:'reduction',value:1}];
+  assert.ok(play('varoomRevUp'));
+  assert.equal(run.combat.energy,2);
+  assert.equal(actor.reduction,3);
+  assert.equal(actor.tempStrength,1);
+  setState(run);
+  assert.match(html(),/Redline · ready/);
+  assert.ok(play('varoomNitroCharge'));
+  assert.equal(run.combat.energy,2);
+  assert.equal(actor.hp,58);
+  setState(run);
+  assert.match(html(),/Redline · spent/);
+  const resumed=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  resumed.combat.hand=['varoomNitroCharge'];
+  assert.ok(game.play(resumed,0));
+  assert.equal(resumed.combat.energy,1);
+  assert.equal(resumed.party[0].hp,56);
+  game.endTurn(resumed);
+  resumed.combat.hand=['fullThrottle'];
+  assert.ok(game.play(resumed,0));
+  assert.equal(resumed.combat.energy,2);
+  assert.equal(resumed.party[0].hp,53);
+  assert.equal(resumed.combat.redlineTurn,resumed.combat.turn);
+  for(const item of ['heavyDutyBoots','clearAmulet']){
+    const protectedRun=itemFixture([],item,'varoom');
+    assert.ok(protectedRun.play('varoomNitroCharge'));
+    assert.equal(protectedRun.actor.hp,60,item);
+    assert.equal(protectedRun.run.combat.energy,2,item);
+    assert.equal(protectedRun.run.combat.redlineTurn,undefined,item);
+  }
+});
+
+test('Iron Stone evolves Varoom with its deck and Redline intact', () => {
+  const {game,cards}=loadGame();
+  const run=game.start('varoom');
+  run.phase='mart';
+  run.gold=145;
+  run.martStones=['ironStone'];
+  assert.ok(game.buyEvolutionStone(run,'ironStone'));
+  const [evolved]=run.party;
+  assert.equal(evolved.id,'revavroom');
+  assert.equal(evolved.maxHp,82);
+  assert.equal(evolved.ability,'Redline');
+  assert.equal(evolved.weakness,'Fire');
+  assert.equal(evolved.resistance,'Grass');
+  assert.ok(run.deck.includes('varoomNitroCharge~varoom'));
+  assert.ok(run.deck.includes('revavroomMove~varoom'));
+  assert.ok(!run.deck.some(id=>id.startsWith('fullThrottle')));
+  assert.ok(run.deck.includes('revavroomSignature~varoom'));
+  game.beginBattle(run,'wild',()=>0);
+  const target=run.combat.enemies[0];
+  target.hp=target.maxHp=100;
+  run.combat.hand=['revavroomSignature~varoom'];
+  assert.ok(game.play(run,0));
+  assert.equal(evolved.hp,79);
+  assert.equal(run.combat.energy,2);
+  assert.equal(target.weak,2);
+  assert.equal(cards.revavroomSignature.damage,16);
+});
+
+test('Zorua is the Dark starter and the original five choices show Pokémon Shuffle icons', () => {
   const { game, cards, html, visit, click }=loadGame('#/');
   const deck=game.getDefaultStarterDeck('zorua');
   assert.equal(deck.length,10);
