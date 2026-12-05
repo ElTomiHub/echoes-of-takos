@@ -144,6 +144,9 @@ test('the route screen shows the party and uses map nodes as the only route cont
   const { click, html } = loadGame();
   click('builder');
   click('launch');
+  assert.match(html(), /The empty lab/);
+  assert.match(html(), /Skip cinematic/);
+  click('cinematic-skip');
   assert.match(html(),/Starter gift/);
   click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.match(html(), /class="layout route-screen-layout"/);
@@ -351,6 +354,14 @@ test('a dedicated run link resumes the same run after visiting Pokédex', () => 
   const { click, html, location, visit } = loadGame('#/run/new');
   assert.match(html(),/Build your starter deck/);
   click('launch');
+  click('cinematic-next');
+  assert.match(html(), /Mira’s last recording/);
+  visit('#/pokedex');
+  visit('#/run');
+  assert.match(html(), /Mira’s last recording/);
+  click('cinematic-next');
+  assert.match(html(), /Into the Wilds/);
+  click('cinematic-next');
   assert.match(html(),/Starter gift/);
   click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.equal(location.hash,'#/run');
@@ -877,6 +888,35 @@ test('Floor 13 selects from three solo, uncatchable birds at their specified bas
     const shownIntent=html().match(/raid-intents[^>]*><span>([^<]+)<\/span><\/button>/);
     assert.equal(shownIntent?.[1],cards[bird.moves[0]].name);
   }
+});
+
+test('the Act 1 boss rewards lead to a resumable and skippable Deep Caverns cinematic', () => {
+  const {game,html,setState,click}=loadGame('#/run');
+  let {run,bird}=birdFight(game,0);
+  bird.hp=1;
+  run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(run,0));
+  assert.ok(game.resolveMilestoneEvolution(run));
+  setState(run);
+  click('take-relic:'+run.relicOffer.ids[0]);
+  assert.equal(run.phase,'reward');
+  click('reward:');
+  assert.equal(run.floor,13);
+  assert.match(html(), /Mira’s notebook/);
+  assert.doesNotMatch(html(), /Choose your route/);
+  click('node:0');
+  assert.equal(run.phase,'map');
+  click('cinematic-next');
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  setState(run);
+  assert.match(html(), /The reply from below/);
+  assert.match(html(), /assets\/deep-caverns\.jpg/);
+  click('cinematic-skip');
+  assert.equal(run.floor,13);
+  assert.equal(run.cinematic,undefined);
+  assert.match(html(), /Deep Caverns[\s\S]*Choose your route/);
+  setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
+  assert.doesNotMatch(html(), /Skip cinematic/);
 });
 
 test('Moltres plays one card per turn, including its all-lane attack and awakened signature', () => {
@@ -1594,7 +1634,7 @@ test('combat sprite sizes track Pokédex height across the roster', () => {
   }
 });
 
-test('only Act 1 uses the Wilds clearing and keeps every combatant actionable', () => {
+test('Acts 1 and 2 use their illustrated battlefields and keep each combatant actionable', () => {
   const { game, setState, html } = loadGame();
   const run = game.start('piplup');
   run.party.push(game.makeMon('ferrothorn'), game.makeMon('aron'));
@@ -1609,7 +1649,9 @@ test('only Act 1 uses the Wilds clearing and keeps every combatant actionable', 
   run.node = 'wild';
   game.beginBattle(run, 'wild', () => 0);
   setState(run);
-  assert.match(html(), /data-act="2"><div class="act-landscape"/);
+  assert.match(html(), /data-act="2"><div class="act-landscape cavern-landscape"/);
+  assert.match(html(), /assets\/deep-caverns\.jpg/);
+  assert.equal((html().match(/data-action="swap:\d"/g) ?? []).length, 3);
   assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
 });
 
@@ -2240,6 +2282,7 @@ test('Zorua is the Dark starter and the original five choices show Pokémon Shuf
   assert.match(html(),/<b>Illusory Strike<\/b>/);
   assert.match(html(),/<strong>Night Daze<\/strong>/);
   click('launch');
+  click('cinematic-skip');
   assert.match(html(),/Starter gift/);
   const run=game.start('zorua');
   assert.equal(run.party[0].maxHp,48);

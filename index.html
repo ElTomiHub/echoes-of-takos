@@ -673,10 +673,7 @@ header .rank{display:none}
   height:clamp(365px,50svh,542px);border-radius:16px;border-color:#526d75;
   background:linear-gradient(var(--sky),var(--horizon) 64%);box-shadow:var(--shadow);
 }
-.battlefield[data-act="2"]{
-  --sky:#586b9b;--horizon:#9fc8c9;--distant:#5c719e;--landmark:#535d93;--ridge:#638fa4;
-  --ground:#548da3;--foreground:#93bfc7;--sun:#bbdfda;--stage-ink:#ecf6ff
-}
+.battlefield[data-act="2"]{--stage-ink:#ecf6ff;background:linear-gradient(#263849,#586174 57%,#413d46)}
 .battlefield[data-act="3"]{
   --sky:#956c78;--horizon:#d7b79c;--distant:#ab776f;--landmark:#94615e;--ridge:#be926e;
   --ground:#9f7652;--foreground:#d1ae84;--sun:#e8cc96;--stage-ink:#fff1df
@@ -699,8 +696,6 @@ header .rank{display:none}
  radial-gradient(ellipse at 50% 12%,#ffffff55,transparent 57%),linear-gradient(var(--ground),var(--foreground) 78%);border-top:2px solid #fff8}
 .stage-turf::before,.stage-turf::after{content:'';position:absolute;inset:19% 9% 9%;border-radius:50%;border:1px solid #ffffff80}
 .stage-turf::after{inset:29% 19% 19%;opacity:.6}
-[data-act="2"] .stage-landmarks{clip-path:polygon(0 100%,0 0,8% 0,13% 44%,17% 0,30% 0,32% 22%,37% 0,65% 0,69% 34%,75% 0,85% 0,92% 58%,97% 0,100% 0,100% 100%,94% 100%,87% 65%,82% 91%,72% 82%,21% 87%,15% 56%,10% 84%,8% 100%)}
-[data-act="2"] .stage-light{top:16%;left:39%;width:24%;height:26%;opacity:.8}
 [data-act="3"] .stage-landmarks{clip-path:polygon(0 100%,3% 67%,7% 67%,7% 42%,14% 42%,14% 62%,22% 62%,22% 57%,28% 57%,28% 85%,70% 85%,70% 67%,75% 67%,75% 35%,79% 35%,79% 29%,88% 29%,88% 35%,92% 35%,92% 66%,98% 66%,100% 100%,89% 100%,89% 44%,79% 44%,79% 100%)}
 [data-act="4"] .stage-distance{background:linear-gradient(#c0c9e2 14%,var(--distant) 62%);clip-path:polygon(0 82%,16% 24%,27% 65%,45% 8%,56% 52%,72% 14%,94% 79%,100% 55%,100% 100%,0 100%)}
 [data-act="4"] .stage-landmarks{opacity:.32;clip-path:polygon(0 100%,0 78%,14% 56%,28% 79%,40% 68%,60% 90%,75% 63%,86% 84%,100% 58%,100% 100%)}
@@ -1049,12 +1044,17 @@ header nav small{border-color:#83add966;background:#0b203660}
   content:"";position:absolute;inset:0;
   background:linear-gradient(#0a2a22a0 0%,transparent 31%,transparent 70%,#112f23a0);
 }
-.wilds-location{color:#edf9de;font-size:12px;font-weight:800;text-shadow:0 1px 4px #122e22}
-[data-act="1"] .formation .unit-sprite::before{
+.cavern-landscape img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 46%}
+.cavern-landscape::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#111e32a0,transparent 25%,transparent 72%,#171d35a0);
+}
+.battle-location{color:var(--stage-ink);font-size:12px;font-weight:800;text-shadow:0 1px 4px #0f1b27}
+:is([data-act="1"],[data-act="2"]) .formation .unit-sprite::before{
   background:radial-gradient(ellipse,#16281670,transparent 69%);border:0;box-shadow:none;
   bottom:-4%;height:23%
 }
-[data-act="1"] .formation .combatant.focused .unit-sprite::after{
+:is([data-act="1"],[data-act="2"]) .formation .combatant.focused .unit-sprite::after{
   background:transparent;border:1px solid #f8dc95;box-shadow:0 0 3px #1e3519;
   inset:auto 13% 0;height:15%
 }
@@ -1075,7 +1075,7 @@ header nav small{border-color:#83add966;background:#0b203660}
 }
 @media(max-width:600px) and (orientation:portrait){
   .wilds-landscape img{position:absolute;inset:-23% 0 0;height:123%;object-position:50% 50%}
-  .wilds-location{font-size:10px}
+  .battle-location{font-size:10px}
 }
 @media(orientation:landscape) and (max-height:540px) and (min-width:620px){
   .wilds-landscape img{position:absolute;inset:-13% 0 0;height:113%}
@@ -1259,6 +1259,47 @@ header .brand .brand-mark{
 .field-journal h3,.recap-story h2{font-size:17px;color:var(--gold);margin:0 0 3px}
 .field-journal p,.recap-story p{margin:0;line-height:1.45}
 .recap-story{margin:0}
+.cinematic-screen{
+  width:min(100%,1320px);margin:0 auto;background:#101d2c;border:1px solid #486079;border-radius:16px;
+  overflow:hidden;box-shadow:var(--shadow);
+}
+.cinematic-frame{
+  position:relative;display:grid;align-content:end;isolation:isolate;overflow:hidden;
+  min-height:clamp(320px,62svh,645px);background:#162c41;
+}
+.cinematic-art{
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;
+  object-position:var(--shot-position,50% 48%);transform:scale(var(--shot-zoom,1.04));
+  animation:cinematic-drift 4.5s ease-out both,cinematic-appear .55s ease both;
+}
+.cinematic-frame[data-shot="receiver"]{--shot-position:57% 54%;--shot-zoom:1.20}
+.cinematic-frame[data-shot="ridge"]{--shot-position:45% 40%;--shot-zoom:1.10}
+.cinematic-frame[data-shot="reply"]{--shot-position:55% 31%;--shot-zoom:1.14}
+.cinematic-frame[data-shot="ridge"] .cinematic-art{filter:saturate(.75) brightness(.82)}
+.cinematic-frame::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#080f1cf5 0%,#0b1422d9 20%,#101b2c25 64%,#101b2c3d 100%);
+  box-shadow:inset 0 8px #0b1524,inset 0 -8px #0b1524;
+}
+.cinematic-copy{
+  width:min(100%,760px);padding:clamp(18px,4.5vw,64px);color:#f6f6f8;
+  text-shadow:0 2px 9px #060e1b;animation:cinematic-appear .55s ease both;
+}
+.cinematic-copy .eyebrow{margin:0;color:#ffda9d}
+.cinematic-copy h1{margin:.18em 0;font:800 clamp(32px,6vw,72px)/1.03 var(--heading);color:#fff4df}
+.cinematic-copy p:last-child{margin:.65em 0 0;max-width:53ch;font-size:clamp(15px,1.9vw,20px);line-height:1.55;color:#e5edf7}
+.cinematic-controls{display:flex;justify-content:space-between;gap:10px;padding:clamp(10px,2vw,22px) clamp(12px,4.5vw,64px)}
+.cinematic-controls button{min-height:44px}
+@keyframes cinematic-appear{from{opacity:.35}to{opacity:1}}
+@keyframes cinematic-drift{
+  from{transform:scale(var(--shot-zoom,1.04))}
+  to{transform:scale(calc(var(--shot-zoom,1.04) + .07))}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .cinematic-frame{min-height:clamp(200px,58svh,330px)}
+ .cinematic-copy{padding:16px 22px}
+ .cinematic-copy h1{font-size:clamp(26px,5vw,46px)}
+}
 @media(max-width:600px){
   .brand:has(.release-label){gap:4px}
   .brand .release-label{font-size:10px;padding:2px 4px}
@@ -1449,6 +1490,24 @@ const expeditionStory=[
   }
 ];
 const starterGiftNote='My Echo Receiver picked up a reply beyond the ridge. I’m heading into the Wilds to find out what answered. Take some of my spare gear if you’re coming after me. And mark your trail on the way.';
+const expeditionCinematics={
+  opening:{label:'Prologue',finish:'Choose a relic',shots:[
+    {id:'lab',image:'mira-office.jpg',title:'The empty lab',
+      text:'Professor Mira left before dawn. Her chair is empty, and her field journal is open beside the Echo Receiver.'},
+    {id:'receiver',image:'mira-office.jpg',title:'Mira’s last recording',
+      text:'“Two Pokémon took turns calling across the ridge. After the second call, something answered. I’m going to find out what it was.”'},
+    {id:'trail',image:'the-wilds-clearing.jpg',title:'Into the Wilds',
+      text:'A ranger marked the trail where Mira was last seen. Take one of her spare relics and follow it with your Pokémon.'}
+  ]},
+  caverns:{label:'Act II · Deep Caverns',finish:'Enter Deep Caverns',shots:[
+    {id:'ridge',image:'the-wilds-clearing.jpg',title:'Mira’s notebook',
+      text:'Under the Legendary Bird’s perch, you find a sketch of two calls separated by a pause. Mira underlined the pause three times.'},
+    {id:'reply',image:'deep-caverns.jpg',title:'The reply from below',
+      text:'Your partner calls into the quiet. A second note rises through the stone, right where Mira said the pause would end.'},
+    {id:'descent',image:'deep-caverns.jpg',title:'Deep Caverns',
+      text:'Mira’s chalk marks lead under the ridge. At a fork, the echoes come from two tunnels at once. You follow the one that answers your partner.'}
+  ]}
+};
 const researchCampNotes=[
   'The ranger kept a copy of Mira’s notes. She marked the places where calls from different Pokémon fell into a rhythm.',
   'A rubbing on the wall shows where Mira stopped to listen. She circled two spots where calls from separate tunnels met.',
@@ -4105,6 +4164,7 @@ function advance(s){
   s.floor++;
   updateStarterRunStats(s);
   s.phase=s.floor>=totalFloors(s)?'victory':'map';
+  if(isExpedition(s)&&s.node==='boss'&&s.floor===acts[0].last)s.cinematic={id:'caverns',beat:0};
   delete s.combat;
   delete s.martSold;
   delete s.martStones;
@@ -4504,6 +4564,7 @@ function intentLabel(enemy){
 }
 function arenaLandscape(act){
   if(act===1)return '<div class="act-landscape wilds-landscape" aria-hidden="true"><img src="assets/the-wilds-clearing.jpg" alt="" draggable="false" decoding="async"></div>';
+  if(act===2)return '<div class="act-landscape cavern-landscape" aria-hidden="true"><img src="assets/deep-caverns.jpg" alt="" draggable="false" decoding="async"></div>';
   return '<div class="act-landscape" aria-hidden="true"><span class="stage-light"></span><span class="stage-distance"></span>'+
     '<span class="stage-landmarks"></span><span class="stage-ridge"></span><span class="stage-turf"></span></div>';
 }
@@ -4743,6 +4804,32 @@ function sceneMessage(label,message){
   return '<div class="dialogue-frame scene-dialogue"><span class="dialogue-heading">'+escapeDeckName(label)+
     '</span><p>'+escapeDeckName(message)+'</p></div>';
 }
+function activeCinematic(){
+  const pending=state.cinematic;
+  if(currentPage()!=='run'||!pending||!Object.hasOwn(expeditionCinematics,pending.id))return;
+  const scene=expeditionCinematics[pending.id];
+  if(Number.isInteger(pending.beat)&&scene.shots[pending.beat])return scene;
+}
+function cinematicScreen(scene){
+  const {beat}=state.cinematic;
+  const shot=scene.shots[beat];
+  const nextLabel=beat+1===scene.shots.length?scene.finish:'Next';
+  return `<section class="cinematic-screen" aria-labelledby="cinematic-title">
+    <div class="cinematic-frame" data-shot="${shot.id}">
+      <img class="cinematic-art" src="assets/${shot.image}" alt="" draggable="false">
+      <div class="cinematic-copy"><p class="eyebrow">${scene.label}</p>
+        <h1 id="cinematic-title" tabindex="-1">${shot.title}</h1><p>${shot.text}</p></div>
+    </div>
+    <div class="cinematic-controls">${button('Skip cinematic','cinematic-skip','text-button')}${button(nextLabel,'cinematic-next','primary')}</div>
+  </section>`;
+}
+function stepCinematic(skip){
+  const scene=activeCinematic();
+  if(!scene)return;
+  if(skip||state.cinematic.beat+1===scene.shots.length)delete state.cinematic;
+  else state.cinematic.beat++;
+  render();
+}
 function battleMessage(){
   if(state.combat?.researchDiscard)return 'Professor’s Research · Select a card to discard';
   return captureMessage||state.log.find(line=>!/^Turn \d+$/.test(line))||'Choose a card to play.';
@@ -4757,8 +4844,9 @@ function combat(){
   const fieldReady=tapped&&!pendingCast&&game.cardTarget(tapped)==='field';
   const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?(canAimAtEnemy(tapped)?'an opponent or Play':'Play'):'an ally'):battleMessage();
   const act=game.actIndex(state)+1;
+  const location=act===1?'The Wilds · Takos':act===2?'Deep Caverns':'';
   return `<section class="battle"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
-    <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':act===1?'<small class="wilds-location">The Wilds · Takos</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
+    <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':location?'<small class="battle-location">'+location+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
     ${trainerItemBar()}
     ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
     ${enemyIntentLines(forecast.links)}
@@ -5009,7 +5097,7 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. After an ordinary wild victory, surviving teammates recover 10% of their max HP, rounded up. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, act twice per round, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Move types and damage</h3><p>Each Pokémon has one type, one weakness, and up to one resistance. Pokémon can use their own moves of any type. Attacks that match the user’s type deal 25% more damage per hit (STAB). A move that matches the target’s weakness deals 50% more, and a resisted move deals 25% less. Type multipliers combine before rounding down and applying Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. After an ordinary wild victory, surviving teammates recover 10% of their max HP, rounded up. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, play one card per turn, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Move types and damage</h3><p>Each Pokémon has one type, one weakness, and up to one resistance. Pokémon can use their own moves of any type. Attacks that match the user’s type deal 25% more damage per hit (STAB). A move that matches the target’s weakness deals 50% more, and a resisted move deals 25% less. Type multipliers combine before rounding down and applying Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -5035,7 +5123,46 @@ function mainMenu(){
     '</div></div><img class="lobby-office-art" src="assets/mira-office.jpg" width="1200" height="800" '+
     'alt="Professor Mira with the Echo Receiver and an open field journal in her office." decoding="async"></section>';
 }
-function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':'wide-run-layout'}"><main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}</main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();cardAim=null;if(inBattle)layoutEnemyIntentLines();if(overlay)$.querySelector('.modal')?.focus();saveCombatOutcome();globalThis.takosAccount?.showStatus();}
+function render(){
+  if(resolvingTurn)return;
+  const page=currentPage();
+  const inMenu=page!=='run'||state.phase==='setup';
+  const cinematic=activeCinematic();
+  const previousShot=$.querySelector('.cinematic-frame')?.dataset.shot;
+  document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';
+  if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';
+  closeStatus();
+  const handOffset=$.querySelector('.hand')?.scrollLeft??0;
+  const choosingReward=!inMenu&&state.phase==='reward';
+  const onJourney=!inMenu&&!cinematic&&(state.phase==='map'||choosingReward);
+  const inBattle=!inMenu&&!cinematic&&state.phase==='combat';
+  const previousFeed=$.querySelector('.chronicle-feed');
+  const runViews={map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result};
+  const view=inMenu?mainMenu():cinematic?cinematicScreen(cinematic):(runViews[state.phase]??mainMenu)();
+  const layout=inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):
+    inBattle?'battle-layout':'wide-run-layout';
+  const items=!inMenu&&!inBattle&&!cinematic?trainerItemBar(true):'';
+  $.innerHTML=header()+'<div class="layout '+layout+'"><main>'+items+view+'</main>'+
+    (inBattle?chronicle():'')+'</div>'+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
+  playRelicPulses();
+  const hand=$.querySelector('.hand');
+  if(hand)hand.scrollLeft=handOffset;
+  const feed=$.querySelector('.chronicle-feed');
+  if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;
+  if(page==='dex'&&!overlay)refreshDexControls();
+  cardAim=null;
+  if(inBattle)layoutEnemyIntentLines();
+  if(overlay)$.querySelector('.modal')?.focus();
+  else if(cinematic&&previousShot!==cinematic.shots[state.cinematic.beat].id){
+    $.querySelector('#cinematic-title')?.focus({preventScroll:true});
+  }else if(previousShot&&!cinematic){
+    const heading=$.querySelector('main h1');
+    heading?.setAttribute('tabindex','-1');
+    heading?.focus({preventScroll:true});
+  }
+  saveCombatOutcome();
+  globalThis.takosAccount?.showStatus();
+}
 $.addEventListener('click',e=>{
   const logTurn=e.target.closest('.battle-log-turn > summary')?.parentElement;
   if(logTurn){battleLogOpenTurns.set(Number(logTurn.dataset.logTurn),!logTurn.open);return;}
@@ -5043,7 +5170,10 @@ $.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
   }
-  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  const a=el.dataset.action;const [action,arg]=a.split(':');
+  if(action==='cinematic-next'||action==='cinematic-skip'){stepCinematic(action==='cinematic-skip');return;}
+  if(action==='node'&&activeCinematic())return;
+  if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell'].includes(arg)){
@@ -5747,6 +5877,7 @@ function launchDraft(){
   game.recordStarterRun(state);
   previewAct=null;
   game.offerStarterGift(state);
+  state.cinematic={id:'opening',beat:0};
   navigatePage('run',true);
 }
 const draftView={query:'',type:'',kind:'',copies:'',sort:'default'};
