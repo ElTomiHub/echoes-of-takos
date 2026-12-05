@@ -32,6 +32,14 @@ For deployment, run `node server/accounts.mjs` on a Node host with a private, pe
 
 Terminate HTTPS at the hosting platform or reverse proxy, preserve the original Host header, and run a single instance with the SQLite volume attached. Back up the database using SQLite’s backup facility.
 
-Run the game and account tests with `node --test tests/starter-run.test.cjs tests/account-sync.test.mjs`.
+## Co-op expeditions
+
+Sign in and open **Co-op Expedition** from the game menu. Create a private two- or three-trainer room and share its invite link. Everyone chooses a different starter and can bring a saved starter deck. Each trainer draws from their own deck and gets 2 Energy per round. Play in any order and press **Ready** when you’re done. Captures are disabled in co-op, and a downed starter returns at 10% HP after a win.
+
+This playtest covers Act 1. **Your rooms** lets each participant resume from the same account on another device. Route choices use group votes, with the host breaking ties. Rewards and decks are personal, while Gold and the gear inventory are shared.
+
+On Supabase, apply `server/supabase-coop.sql` and deploy `takos-account` with `server/supabase-account.mjs`, `server/account-validation.mjs`, `server/coop-service.mjs`, `server/coop-run.mjs`, and `server/game-core.mjs` in the same directory. The local account server creates the co-op table automatically.
+
+Run the game, account, and co-op tests with `node --test tests/*.test.*`.
 
 The Varoom and Revavroom animations use [archived PokéRogue sprite frames](https://github.com/pagefaultgames/pokerogue-assets/tree/9b3a0969c743baec2d4663b40d068a26e0a066fd/images/pokemon/exp) by the PokéRogue sprite contributors, repacked as animated PNGs. See the [source asset licensing terms](https://github.com/pagefaultgames/pokerogue-assets/blob/9b3a0969c743baec2d4663b40d068a26e0a066fd/README.md#licensing).

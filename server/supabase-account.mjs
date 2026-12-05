@@ -1,5 +1,6 @@
 import { bodyLimit, cleanProgress, credentials, digest, matchSecret, newToken, object,
   passwordRecord, RequestError, tokenLifetime } from './account-validation.mjs';
+import { cloudCoopStore, makeCoopService } from './coop-service.mjs';
 
 const accountFields = 'id,username,revision,progress';
 const snapshot = ({ username, revision, progress }) => ({ username, revision, progress });
@@ -52,6 +53,7 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
     if (!response.ok) throw new Error('Progress storage request failed with status ' + response.status);
     return response.status === 204 ? null : response.json();
   }
+  const coop=makeCoopService(cloudCoopStore(database));
 
   async function authenticate(request, signup) {
     const body = await readJSON(request);
@@ -82,11 +84,11 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
     return json(signup ? 201 : 200, { ...snapshot(account), token });
   }
 
-  async function sessionAccount(token) {
+  async function sessionAccount(token,fields=accountFields) {
     if (!token) return null;
     const sessions = await database('takos_sessions', {
       token: `eq.${token}`, expires: `gt.${new Date().toISOString()}`,
-      select: `account:takos_accounts(${accountFields})`
+      select: `account:takos_accounts(${fields})`
     });
     return sessions[0]?.account ?? null;
   }
@@ -96,7 +98,8 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
       return Response.json({ error: 'Open the account page from the game’s own address.' }, { status: 403 });
     }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const route = new URL(request.url).pathname.split('/takos-account')[1]?.replace(/\/$/, '') ?? '';
+    const url=new URL(request.url);
+    const route = url.pathname.split('/takos-account')[1]?.replace(/\/$/, '') ?? '';
     const method = request.method;
     try {
       if (method === 'POST' && ['/login', '/signup'].includes(route)) return await authenticate(request, route === '/signup');
@@ -105,6 +108,11 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
       if (method === 'POST' && route === '/logout') {
         if (token) await database('takos_sessions', { token: `eq.${token}` }, 'DELETE');
         return json(200, { username: null });
+      }
+      if(route==='/coop'||route.startsWith('/coop/')){
+        const account=await sessionAccount(token,'id,username');
+        const body=account&&method==='POST'?await readJSON(request):undefined;
+        return json(200,await coop({route,method,account,body,query:url.searchParams}));
       }
       const account = await sessionAccount(token);
       if (method === 'GET' && route === '') return json(200, account ? snapshot(account) : { username: null });

@@ -1,0 +1,131 @@
+:root {
+  color-scheme: dark;
+  --page: #0c1726;
+  --panel: #172942;
+  --inset: #101e30;
+  --line: #3b526c;
+  --ink: #f4f4ec;
+  --muted: #c3d2de;
+  --gold: #f4ce84;
+  --green: #a8edbe;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.45; }
+a { color: var(--gold); }
+button, input, select { font: inherit; }
+button, .button, input, select {
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--inset);
+  color: var(--ink);
+  padding: .5rem .75rem;
+}
+button, .button { cursor: pointer; text-align: center; }
+button:hover:not(:disabled), .button:hover { border-color: var(--gold); }
+button:disabled { opacity: .6; cursor: default; }
+button[aria-pressed=true] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+button.primary, .button.primary { background: var(--gold); color: #201924; border-color: var(--gold); font-weight: 750; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.top {
+  min-height: 4rem; padding: .6rem clamp(.85rem,4vw,3rem); background: #101f33;
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: .65rem; color: var(--ink); font-weight: 750; text-decoration: none; }
+.expedition { max-width: 72rem; margin: 0 auto; padding: clamp(.65rem,2vw,1.5rem); }
+h1, h2, h3, p { margin: 0 0 .7rem; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.65rem); line-height: 1.08; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+.subtle, small { color: var(--muted); }
+.stage, .panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: .85rem;
+  padding: clamp(.8rem,2vw,1.3rem); margin-bottom: .85rem;
+}
+.hero {
+  padding: clamp(1rem,5vw,3rem);
+  background: linear-gradient(90deg,#101d2cf2 20%,#101d2cad), url('../assets/the-wilds-clearing.jpg') center 62% / cover;
+}
+.hero p { max-width: 36rem; }
+.actions, .summary, .route-options, .gear-list { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.summary { justify-content: space-between; margin: .2rem 0 1rem; }
+.summary p, .actions p { margin: 0; }
+.form-grid, .choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .8rem; }
+.form-grid form, .choices form { display: grid; gap: .6rem; align-content: start; }
+label { display: grid; gap: .35rem; }
+.invite { min-width: 0; display: flex; align-items: end; gap: .45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.invite label { flex: 1 1 16rem; max-width: 40rem; }
+.players, .rooms { padding: 0; margin: .6rem 0; list-style: none; display: grid; gap: .45rem; }
+.players li, .rooms li {
+  background: var(--inset); border-radius: .45rem; padding: .5rem .65rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem;
+}
+.ready { color: var(--green); }
+.arena {
+  background: linear-gradient(#12233d6f,#102032ae), url('../assets/the-wilds-clearing.jpg') center / cover;
+  border: 1px solid #6b899a; border-radius: .85rem; padding: clamp(.35rem,2vw,1.2rem);
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(.35rem,3vw,2.5rem);
+}
+.squad { display: grid; grid-template-rows: repeat(3,minmax(7.25rem,auto)); gap: .4rem; min-width: 0; }
+.unit {
+  display: flex; align-items: center; min-width: 0; gap: .35rem; text-align: left;
+  background: #0d2033eb; border: 1px solid #7291a5; border-radius: .55rem; padding: .45rem;
+}
+.unit[data-lane="0"] { grid-row: 1; }
+.unit[data-lane="1"] { grid-row: 2; }
+.unit[data-lane="2"] { grid-row: 3; }
+.unit.is-you { border-color: var(--gold); }
+.unit.down { filter: grayscale(1); opacity: .7; }
+.unit.targetable { border: 2px solid var(--gold); cursor: pointer; }
+.unit.targetable:hover { background: #25405a; }
+.unit img { width: clamp(32px,8vw,74px); height: clamp(32px,8vw,74px); object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
+.unit-info { display: grid; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
+.unit-name { line-height: 1.2; }
+.unit-info small { font-size: .78rem; }
+.health { width: 100%; height: .45rem; appearance: none; background: #304153; border: 0; border-radius: .25rem; }
+.health::-webkit-progress-bar { background: #304153; border-radius: .25rem; }
+.health::-webkit-progress-value { background: var(--green); border-radius: .25rem; }
+.health::-moz-progress-bar { background: var(--green); border-radius: .25rem; }
+.battle-actions { margin-top: .8rem; }
+.hand {
+  display: flex; gap: .45rem; overflow-x: auto; padding: .35rem .2rem .6rem;
+  scroll-padding-inline: .2rem; align-items: stretch;
+}
+.card {
+  flex: 0 0 clamp(7.65rem, 20vw, 10.8rem);
+  display: grid; gap: .35rem; align-content: start; text-align: left;
+  min-height: 7.5rem; background: linear-gradient(#253b55,#17283e); border-color: #647f99;
+}
+.card b { line-height: 1.2; }
+.card small { font-size: .77rem; }
+.card-cost { color: var(--gold); font-size: .78rem; }
+.card[data-type=Fire] { border-top-color: #ef9b71; }
+.card[data-type=Water] { border-top-color: #9cd8f2; }
+.card[data-type=Thunder] { border-top-color: #f8d881; }
+.card[data-type=Steel] { border-top-color: #becbd7; }
+.card[data-type=Fight] { border-top-color: #dbae8f; }
+.card[data-type=Dark] { border-top-color: #c5adec; }
+.choice-card { max-width: 27rem; }
+.choice-card button { justify-self: start; }
+.log { max-height: 13rem; overflow-y: auto; }
+.log ol { padding-inline-start: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
+details { margin-top: .7rem; }
+summary { cursor: pointer; }
+.message {
+  position: fixed; z-index: 2; inset: auto .8rem .6rem;
+  margin: 0 auto; width: fit-content; max-width: calc(100vw - 1.6rem);
+  background: #1b3049; color: #ffe2a5; border: 1px solid #647f99; border-radius: .55rem; padding: .6rem .8rem;
+  overflow-wrap: anywhere;
+}
+.message:empty, [hidden] { display: none; }
+@media (max-width: 38rem) {
+  .unit { flex-direction: column; align-items: stretch; padding: .36rem; }
+  .unit img { align-self: center; width: 40px; height: 40px; }
+  .squad { grid-template-rows: repeat(3,minmax(8rem,auto)); }
+  .arena .unit-info small { font-size: .71rem; }
+}
+@media (min-width: 60rem) {
+  .arena { gap: 5vw; padding: 1.4rem 4vw; }
+}

@@ -22,7 +22,7 @@
     });
     const result = await response.json();
     if (!response.ok && !(response.status === 409 && path === '/progress')) {
-      throw new Error(result.error ?? 'The account service is unavailable.');
+      throw Object.assign(new Error(result.error ?? 'The account service is unavailable.'),{status:response.status});
     }
     return { status: response.status, result };
   }
@@ -188,7 +188,8 @@
         const { result } = await request(signup ? '/signup' : '/login', 'POST', data);
         rememberSession(result);
         form.reset();
-        location.replace('../');
+        const coop=location.hash.match(/^#coop(?:\/([0-9a-f]{14}))?$/);
+        location.replace(coop?'../coop.html'+(coop[1]?'#'+coop[1]:''):'../');
       } catch (error) {
         document.querySelector('#account-error').textContent =
           error instanceof SyntaxError ? 'This file is not a valid progress backup.' : error.message;
@@ -219,6 +220,12 @@
     if (document.visibilityState === 'hidden') flush(true);
   });
   window.addEventListener('online', () => { flush(); });
-  globalThis.takosAccount = { initialize, storage, showStatus: () => report(message) };
+  globalThis.takosAccount = {
+    initialize, storage, showStatus: () => report(message), username: () => account,
+    async coop(path='',body){
+      const {result}=await request('/coop'+path,body===undefined?'GET':'POST',body);
+      return result;
+    }
+  };
   if (document.querySelector('#account-console')) setupAccountPage();
 })();

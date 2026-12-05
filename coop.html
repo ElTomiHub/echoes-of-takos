@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111d32">
+  <title>Co-op Expedition · Echoes of Takos</title>
+  <link rel="icon" href="assets/takos-emblem.svg">
+  <link rel="stylesheet" href="server/coop.css">
+  <script src="server/account-config.js" defer></script>
+  <script src="server/account-client.js" defer></script>
+  <script src="server/coop-client.mjs" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/takos-emblem.svg" width="34" height="34" alt="">Echoes of Takos</a>
+    <button id="all-rooms" type="button" hidden>All rooms</button>
+  </header>
+  <main id="expedition" class="expedition">
+    <p role="status">Opening co-op expeditions…</p>
+    <noscript>Enable JavaScript to join an expedition.</noscript>
+  </main>
+  <p id="expedition-message" class="message" role="status" aria-live="polite"></p>
+</body>
+</html>

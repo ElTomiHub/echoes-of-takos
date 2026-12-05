@@ -7,7 +7,9 @@ const vm = require('node:vm');
 const index = path.join(__dirname, '..', 'index.html');
 const standalone = path.join(__dirname, '..', '..', 'outputs', 'Pokemon-Tacos.html');
 const html = fs.readFileSync(fs.existsSync(index) ? index : standalone, 'utf8');
-const script = html.match(/<script type="module">\s*await globalThis\.takosAccount\?\.initialize\(\);\s*([\s\S]+)<\/script>/)[1];
+const app = html.match(/<script type="module">[\s\S]*?await globalThis\.takosAccount\?\.initialize\(\);\s*([\s\S]+)<\/script>/)[1];
+const core = fs.readFileSync(path.join(__dirname, '..', 'server', 'game-core.mjs'), 'utf8').replace(/^export \{.*\};$/m, '');
+const script = app.replace('(()=>{', () => '(()=>{\n' + core);
 const closure = script.lastIndexOf('})();');
 
 test('relic choices put all three selection buttons in aligned card footers', () => {

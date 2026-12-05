@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { bodyLimit, cleanProgress, credentials, digest, matchSecret, newToken, object,
   passwordRecord, RequestError, tokenLifetime } from './account-validation.mjs';
+import { makeCoopService, sqliteCoopStore } from './coop-service.mjs';
 
 const gameRoot = fileURLToPath(new URL('../', import.meta.url));
 const staticFiles = new Map([
@@ -12,6 +13,10 @@ const staticFiles = new Map([
   ['/server/account.html', ['server/account.html', 'text/html; charset=utf-8']],
   ['/account-client.js', ['server/account-client.js', 'text/javascript; charset=utf-8']],
   ['/server/account-client.js', ['server/account-client.js', 'text/javascript; charset=utf-8']],
+  ['/coop.html', ['coop.html', 'text/html; charset=utf-8']],
+  ['/server/coop.css', ['server/coop.css', 'text/css; charset=utf-8']],
+  ['/server/coop-client.mjs', ['server/coop-client.mjs', 'text/javascript; charset=utf-8']],
+  ['/server/game-core.mjs', ['server/game-core.mjs', 'text/javascript; charset=utf-8']],
   ['/assets/takos-emblem.svg', ['assets/takos-emblem.svg', 'image/svg+xml']],
   ['/assets/mira-office.jpg', ['assets/mira-office.jpg', 'image/jpeg']],
   ['/assets/professor-mira.jpg', ['assets/professor-mira.jpg', 'image/jpeg']],
@@ -71,6 +76,7 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
   const local = site.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname);
   if (site.origin !== origin || (!secure && !local)) throw new Error('Set EOT_ORIGIN to the game’s HTTPS origin.');
   const db = openDatabase(database);
+  const coop=makeCoopService(sqliteCoopStore(db));
   const cookieName = secure ? '__Host-takos' : 'takos-local';
   const cookie = (value, age) =>
     `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure ? '; Secure' : ''}`;
@@ -151,6 +157,12 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
     }
     const token = sessionToken(request);
     const account = token ? sessionLookup.get(token, now()) : null;
+    if(path==='/api/account/coop'||path.startsWith('/api/account/coop/')){
+      const body=account&&request.method==='POST'?await readJSON(request):undefined;
+      const result=await coop({route:path.slice('/api/account'.length),method:request.method,account,body,
+        query:new URL(request.url,origin).searchParams});
+      return sendJSON(response,200,result);
+    }
     if (path === '/api/account' && request.method === 'GET') {
       return sendJSON(response, 200, account ? snapshot(account) : { username: null });
     }
