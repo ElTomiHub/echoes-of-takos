@@ -851,7 +851,7 @@ function birdFight(game,roll){
 }
 
 test('Floor 13 selects from three solo, uncatchable birds at their specified base HP', () => {
-  const {game,html,setState}=loadGame();
+  const {game,cards,html,setState}=loadGame();
   const specs=[[0,'moltres',185,'Water','Grass','Steel'],[.5,'zapdos',175,'Thunder','Steel','Thunder'],[.9,'articuno',195,'Thunder','Grass','Water']];
   for(const [roll,id,hp,weakness,resistance,removed] of specs){
     const {run,bird}=birdFight(game,roll);
@@ -870,13 +870,13 @@ test('Floor 13 selects from three solo, uncatchable birds at their specified bas
     assert.equal(resumed.resistance,resistance);
     assert.equal(resumed.resistances,undefined);
     assert.equal(game.intent(run,bird).move,bird.moves[0]);
-    assert.equal(game.intent(run,bird,false,1).move,bird.moves[1]);
     setState(run);
-    assert.match(html(),/raid-intents[^>]*><span>1\. [^<]+<\/span><span>2\./);
+    const shownIntent=html().match(/raid-intents[^>]*><span>([^<]+)<\/span><\/button>/);
+    assert.equal(shownIntent?.[1],cards[bird.moves[0]].name);
   }
 });
 
-test('Moltres hits all three lanes, follows with a second action and awakens once', () => {
+test('Moltres plays one card per turn, including its all-lane attack and awakened signature', () => {
   const {game}=loadGame();
   const run=game.start();
   run.party.push(game.makeMon('joltik'),game.makeMon('piplup'));
@@ -888,9 +888,10 @@ test('Moltres hits all three lanes, follows with a second action and awakens onc
   assert.equal(forecast.links.length,3);
   assert.ok(forecast.party.every(mon=>mon.statuses.burn===1));
   game.endTurn(run,attack=>attacks.push(attack));
-  assert.equal(attacks.length,4);
-  assert.equal(new Set(attacks.slice(0,3).map(hit=>hit.ally)).size,3);
-  assert.equal(bird.step,2);
+  assert.equal(attacks.length,3);
+  assert.equal(new Set(attacks.map(hit=>hit.ally)).size,3);
+  assert.equal(bird.step,1);
+  assert.equal(game.intent(run,bird).move,bird.moves[1]);
   assert.ok(run.party.every(mon=>mon.burn===1));
   run.party.forEach((mon,i)=>assert.equal(forecast.party[i].loss,hpBefore[i]-mon.hp));
   bird.hp=94;bird.burn=4;bird.weak=2;
@@ -903,8 +904,12 @@ test('Moltres hits all three lanes, follows with a second action and awakens onc
   assert.equal(bird.strength,2);
   assert.equal(run.party[0].burn,before+1);
   assert.equal(game.intent(run,bird).move,'skyBurn');
-  assert.notEqual(game.intent(run,bird,false,1).move,'skyBurn');
   assert.match(run.log[0],/Mythic Awakening.*Rebirth Pyre/);
+  attacks.length=0;
+  game.endTurn(run,attack=>attacks.push(attack));
+  assert.equal(bird.step,2);
+  assert.equal(attacks.length,3);
+  assert.equal(bird.signaturePending,false);
 });
 
 test('Zapdos applies Static Pressure every third card and Articuno gets its even-turn veil', () => {
@@ -928,12 +933,13 @@ test('Zapdos applies Static Pressure every third card and Articuno gets its even
   const ice=birdFight(game,.9);
   assert.equal(ice.bird.reduction,3);
   game.endTurn(ice.run);
-  assert.equal(ice.bird.reduction,5);
+  assert.equal(ice.bird.reduction,2);
+  assert.equal(game.intent(ice.run,ice.bird).move,'mistVeil');
   ice.bird.hp=98;ice.bird.burn=2;
   ice.ally.weak=0;
   ice.run.combat.hand=['growlitheTackle'];
   assert.ok(game.play(ice.run,0));
-  assert.equal(ice.bird.reduction,10);
+  assert.equal(ice.bird.reduction,7);
   assert.equal(ice.bird.burn,0);
   assert.equal(game.intent(ice.run,ice.bird).move,'sheerBlizzard');
 });
@@ -1213,7 +1219,7 @@ test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
   assert.equal(boss.maxHp,250);
   boss.hp=220;
   game.endTurn(run);
-  assert.equal(boss.step,2);
+  assert.equal(boss.step,1);
   assert.equal(boss.hp,226);
   run.combat.hand=['piplupWaterGun'];
   assert.ok(game.play(run,0));
@@ -1271,7 +1277,7 @@ test('Darkrai damages Weakened allies, bypasses Dodge with Feint Attack and drai
   boss.step=2;
   game.endTurn(run);
   assert.equal(ally.hp,180);
-  assert.equal(ally.dodge,2);
+  assert.equal(ally.dodge,3);
   ally.dodge=0;
   ally.weak=0;
   boss.hp=121;

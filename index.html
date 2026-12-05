@@ -2979,18 +2979,16 @@ function discardResearchCard(s,index){
   log(s,'Professor’s Research discards '+cards[id].name+'.');
   return true;
 }
-function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true,offset=0) {
+function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
   const pair=includeSwap?enemySwapPlan(s):null;
   const index=s.combat.enemies.indexOf(enemy);
   if(pair?.includes(index))return {kind:'swap',partner:pair.find(slot=>slot!==index)};
   const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
-  const step=enemy.step+offset;
   const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
   const signatureReady=shifted&&s.combat.turn-(enemy.signatureTurn??-Infinity)>=(enemy.signatureInterval??1);
-  const firstSignature=signatureReady&&(freshShift||enemy.step%2===0);
-  const signature=offset===0?firstSignature:signatureReady&&!firstSignature&&step%2===0;
+  const signature=signatureReady&&(freshShift||enemy.step%2===0);
   const pattern=enemy.pattern.filter(action=>!enemy.exhaustedMoves?.includes(action.move));
-  const action=signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:pattern[step%pattern.length];
+  const action=signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:pattern[enemy.step%pattern.length];
   if(action.kind!=='move')return action.kind==='attack'?{...action,value:action.value+(enemy.power||0)}:action;
   const move=cards[action.move];
   const ally=enemyTarget(s,enemy);
@@ -3677,98 +3675,95 @@ function endTurn(s,onAttack,onSwap,onEffects){
       check(s,forecasting);
       continue;
     }
-    const actions=enemy.raidSignature?2:1;
-    for(let actionIndex=0;actionIndex<actions&&s.phase==='combat'&&living(enemy);actionIndex++){
-      const tracked=onEffects&&[...s.party,...c.enemies].filter(living).map(mon=>({
-        mon,before:Object.fromEntries(forecastStats.map(stat=>[stat,mon[stat]??0]))
-      }));
-      const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
-      if(action.phaseShift&&ally){enemy.phaseShifted=true;log(s,enemy.name+' is enraged and unlocks its signature!');}
-      if(action.raidSignature&&ally){
-        enemy.signatureTurn=c.turn;
-        enemy.signaturePending=false;
-      }
-      const move=cards[action.move];
-      if(action.kind==='attack'&&ally){
-        const splash=move?.aoe&&(enemy.legendary||move.allLanes);
-        const targets=splash?s.party.filter(living):[ally];
-        const base=action.value+(enemy.nextAttackStrength??0);
-        enemy.nextAttackStrength=0;
-        for(const target of targets){
-          const before=target.hp;
-          let damage=0;
-          for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
-            const value=typedDamage(target,attackDamage(enemy,base),move?.type??enemy.type,enemy);
-            const bonus=hasRelic(s,'machoBrace')?1:0;
-            const strike=resolveStrike(s,target,value+bonus,move,undefined,move?.pierce);
-            damage+=strike.damage;
-            if(strike.connected&&!move?.aoe&&held(target,'poisonBarb')){
-              applyWeak(s,enemy,1);
-              weakenedByBarb=true;
-              activateRelic(s,'poisonBarb');
-            }
-            onAttack?.({...strike,enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(target),raidAction:enemy.step,strike:hit});
+    const tracked=onEffects&&[...s.party,...c.enemies].filter(living).map(mon=>({
+      mon,before:Object.fromEntries(forecastStats.map(stat=>[stat,mon[stat]??0]))
+    }));
+    const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
+    if(action.phaseShift&&ally){enemy.phaseShifted=true;log(s,enemy.name+' is enraged and unlocks its signature!');}
+    if(action.raidSignature&&ally){
+      enemy.signatureTurn=c.turn;
+      enemy.signaturePending=false;
+    }
+    const move=cards[action.move];
+    if(action.kind==='attack'&&ally){
+      const splash=move?.aoe&&(enemy.legendary||move.allLanes);
+      const targets=splash?s.party.filter(living):[ally];
+      const base=action.value+(enemy.nextAttackStrength??0);
+      enemy.nextAttackStrength=0;
+      for(const target of targets){
+        const before=target.hp;
+        let damage=0;
+        for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
+          const value=typedDamage(target,attackDamage(enemy,base),move?.type??enemy.type,enemy);
+          const bonus=hasRelic(s,'machoBrace')?1:0;
+          const strike=resolveStrike(s,target,value+bonus,move,undefined,move?.pierce);
+          damage+=strike.damage;
+          if(strike.connected&&!move?.aoe&&held(target,'poisonBarb')){
+            applyWeak(s,enemy,1);
+            weakenedByBarb=true;
+            activateRelic(s,'poisonBarb');
           }
-          if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
-            const returned=takeDamage(enemy,5,true,s);
-            runSummary(s).damage+=returned;
-            if(returned)activateRelic(s,'rockyHelmet');
-            log(s,'Rocky Helmet deals '+returned+' damage to '+enemy.name+'.');
-            if(!living(enemy))shareExperience(s,target);
-          }
-          if(target.sashActive&&target.hp===1&&before>1)log(s,'Focus Sash: '+target.name+' hangs on at 1 HP.');
-          log(s,(enemy.label||enemy.name)+(action.move?' uses '+move.name+' for ':' deals ')+damage+' damage to '+target.name+'.');
+          onAttack?.({...strike,enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(target),raidAction:enemy.step,strike:hit});
         }
-      }
-      if(!living(enemy)){
-        onEffects?.(enemy,tracked);
-        check(s,forecasting);
-        break;
-      }
-      expireStrength(enemy);
-      if(tracked)tracked.find(entry=>entry.mon===enemy).before.strength=enemy.strength;
-      if(move?.rosterMove){
-        if(!move.damage&&(move.weak||move.clearStrength)){
-          const targets=move.aoe&&move.allLanes?s.party.filter(living):[ally];
-          for(const target of targets)applyMoveDebuffs(s,target,move);
+        if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
+          const returned=takeDamage(enemy,5,true,s);
+          runSummary(s).damage+=returned;
+          if(returned)activateRelic(s,'rockyHelmet');
+          log(s,'Rocky Helmet deals '+returned+' damage to '+enemy.name+'.');
+          if(!living(enemy))shareExperience(s,target);
         }
-        if(move.exhaust)(enemy.exhaustedMoves??=[]).push(action.move);
-        if(move.heal)heal(enemy,move.heal);
-        if(move.healAll)for(const member of c.enemies.filter(living))heal(member,move.healAll);
-        enemy.dodge+=move.dodge??0;
-        enemy.strength+=move.strength??0;
-        if(move.teamBurn)for(const member of s.party.filter(living))applyMoveDebuffs(s,member,{burn:move.teamBurn});
-        if(move.energyDrain&&!blockWithPokeDoll(s))c.nextEnergyDrain=(c.nextEnergyDrain??0)+move.energyDrain;
-        if(move.reduction)enemy.reduction+=move.reduction;
-        if(move.temp){
-          if(enemy.legendary){
-            enemy.stokedTurn=c.turn;
-            enemy.stokeStrength=(enemy.stokeStrength??0)+move.temp;
-            enemy.strength+=move.temp;
-          }else grantTemporaryStrength(enemy,move.temp);
-        }
-        if(move.nextAttackStrength)enemy.nextAttackStrength=(enemy.nextAttackStrength??0)+move.nextAttackStrength;
-        if(move.teamWeak)for(const member of s.party.filter(living))applyWeak(s,member,move.teamWeak,true);
-        if(move.loseReduction)enemy.reduction=Math.max(0,enemy.reduction-move.loseReduction);
-        if(move.recoil)enemy.hp=Math.max(0,enemy.hp-move.recoil);
-        if(move.selfWeak)applyWeak(s,enemy,move.selfWeak);
-        if(!move.damage)log(s,enemy.name+' uses '+move.name+'.');
+        if(target.sashActive&&target.hp===1&&before>1)log(s,'Focus Sash: '+target.name+' hangs on at 1 HP.');
+        log(s,(enemy.label||enemy.name)+(action.move?' uses '+move.name+' for ':' deals ')+damage+' damage to '+target.name+'.');
       }
-      if(action.kind==='reduction') enemy.reduction+=action.value;
-      if(action.kind==='dodge') enemy.dodge+=action.value;
-      if(action.kind==='buff') enemy.strength+=action.value;
-      if(action.kind==='weak'&&ally)applyWeak(s,ally,action.value,true);
-      if(action.kind==='burn'&&ally)applyBurn(s,ally,action.value,undefined,true);
-      if(action.kind==='heal') heal(enemy,action.value);
-      if(!['attack','weak'].includes(action.kind)){
-        const label={heal:'heals',reduction:'gains Damage Reduction',dodge:'gains Dodge',buff:'gains Strength',weak:ally&&'applies Weak to '+ally.name,burn:ally&&'applies Burn to '+ally.name}[action.kind];
-        if(label) log(s,(enemy.label||enemy.name)+' '+label+' ('+action.value+').');
-      }
-      if(!ally&&['attack','weak','burn'].includes(action.kind))log(s,enemy.name+' has no target in reach.');
-      enemy.step++;
+    }
+    if(!living(enemy)){
       onEffects?.(enemy,tracked);
       check(s,forecasting);
+      continue;
     }
+    expireStrength(enemy);
+    if(tracked)tracked.find(entry=>entry.mon===enemy).before.strength=enemy.strength;
+    if(move?.rosterMove){
+      if(!move.damage&&(move.weak||move.clearStrength)){
+        const targets=move.aoe&&move.allLanes?s.party.filter(living):[ally];
+        for(const target of targets)applyMoveDebuffs(s,target,move);
+      }
+      if(move.exhaust)(enemy.exhaustedMoves??=[]).push(action.move);
+      if(move.heal)heal(enemy,move.heal);
+      if(move.healAll)for(const member of c.enemies.filter(living))heal(member,move.healAll);
+      enemy.dodge+=move.dodge??0;
+      enemy.strength+=move.strength??0;
+      if(move.teamBurn)for(const member of s.party.filter(living))applyMoveDebuffs(s,member,{burn:move.teamBurn});
+      if(move.energyDrain&&!blockWithPokeDoll(s))c.nextEnergyDrain=(c.nextEnergyDrain??0)+move.energyDrain;
+      if(move.reduction)enemy.reduction+=move.reduction;
+      if(move.temp){
+        if(enemy.legendary){
+          enemy.stokedTurn=c.turn;
+          enemy.stokeStrength=(enemy.stokeStrength??0)+move.temp;
+          enemy.strength+=move.temp;
+        }else grantTemporaryStrength(enemy,move.temp);
+      }
+      if(move.nextAttackStrength)enemy.nextAttackStrength=(enemy.nextAttackStrength??0)+move.nextAttackStrength;
+      if(move.teamWeak)for(const member of s.party.filter(living))applyWeak(s,member,move.teamWeak,true);
+      if(move.loseReduction)enemy.reduction=Math.max(0,enemy.reduction-move.loseReduction);
+      if(move.recoil)enemy.hp=Math.max(0,enemy.hp-move.recoil);
+      if(move.selfWeak)applyWeak(s,enemy,move.selfWeak);
+      if(!move.damage)log(s,enemy.name+' uses '+move.name+'.');
+    }
+    if(action.kind==='reduction') enemy.reduction+=action.value;
+    if(action.kind==='dodge') enemy.dodge+=action.value;
+    if(action.kind==='buff') enemy.strength+=action.value;
+    if(action.kind==='weak'&&ally)applyWeak(s,ally,action.value,true);
+    if(action.kind==='burn'&&ally)applyBurn(s,ally,action.value,undefined,true);
+    if(action.kind==='heal') heal(enemy,action.value);
+    if(!['attack','weak'].includes(action.kind)){
+      const label={heal:'heals',reduction:'gains Damage Reduction',dodge:'gains Dodge',buff:'gains Strength',weak:ally&&'applies Weak to '+ally.name,burn:ally&&'applies Burn to '+ally.name}[action.kind];
+      if(label) log(s,(enemy.label||enemy.name)+' '+label+' ('+action.value+').');
+    }
+    if(!ally&&['attack','weak','burn'].includes(action.kind))log(s,enemy.name+' has no target in reach.');
+    enemy.step++;
+    onEffects?.(enemy,tracked);
+    check(s,forecasting);
     if(s.phase!=='combat')return;
     tickBurn(s,enemy);
     if(enemy.weak>0&&(hadWeak||!weakenedByBarb))enemy.weak--;
@@ -4479,18 +4474,12 @@ function fieldJournal(){
     '<li><h3>'+game.currentAct(state).name+'</h3><p>'+expeditionStory[index].lead+'</p></li></ol>';
 }
 
-function raidIntents(enemy){
-  return [game.intent(state,enemy,false),game.intent(state,enemy,false,1)];
-}
-function raidIntentName(action){
-  return cards[action.move]?.name??(action.kind==='attack'?'Attack':action.kind);
-}
 function intentLines(enemy,action){
   const ally=game.enemyTarget(state,enemy);
   const {kind,value}=action;
   if(kind==='swap')return ['Swap with '+state.combat.enemies[action.partner].name,'Uses both actions'];
   const move=cards[action.move];
-  const name=move?.name??raidIntentName(action);
+  const name=move?.name??(kind==='attack'?'Attack':kind);
   if(!ally&&(kind==='attack'||kind==='weak'||kind==='burn'||move?.weak&&!move.aoe))return [name,'No target in reach'];
   if(kind==='move')return [name,move.text+(move.weak&&!move.aoe&&ally?' → '+ally.name:'')];
   if(kind==='attack'){
@@ -4502,11 +4491,10 @@ function intentLines(enemy,action){
   return [labels[kind]??name,'+'+value+' · Self'];
 }
 function intentLabel(enemy){
-  if(enemy.raidSignature){
-    return raidIntents(enemy).map((action,index)=>(index+1)+'. '+raidIntentName(action)+'\n'+
-      (cards[action.move]?.text??intentLines(enemy,action)[1])).join('\n\n');
-  }
-  return intentLines(enemy,game.intent(state,enemy)).join('\n');
+  const action=game.intent(state,enemy);
+  const [name,detail]=intentLines(enemy,action);
+  const cardText=enemy.raidSignature?cards[action.move]?.text:undefined;
+  return [name,cardText??detail].join('\n');
 }
 function arenaLandscape(act){
   if(act===1)return '<div class="act-landscape wilds-landscape" aria-hidden="true"><img src="assets/the-wilds-clearing.jpg" alt="" draggable="false" decoding="async"></div>';
@@ -4669,11 +4657,11 @@ function fighter(mon,index,enemy,team,alone,forecast){
   const alphaBadge=mon.alpha?'<span class="unit-alpha" role="img" aria-label="Alpha" title="Alpha">'+
     '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1.5 4.5 2.5 5.5 7 7-4.5 1.5-5.5 2.5-7 7-1.5-4.5-2.5-5.5-7-7C5.5 6.5 6.5 5.5 8 1Z"/></svg></span>':'';
   const action=enemy?game.intent(state,mon):null;
-  const [intentName,intentDetail]=action&&!mon.raidSignature?intentLines(mon,action):[];
+  const [intentName,intentDetail]=action?intentLines(mon,action):[];
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
   return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
-    ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming actions" aria-expanded="false">${mon.raidSignature?raidIntents(mon).map((move,slot)=>'<span>'+(slot+1)+'. '+raidIntentName(move)+'</span>').join(''):
+    ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming action" aria-expanded="false">${mon.raidSignature?'<span>'+escapeDeckName(intentName)+'</span>':
       '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
       '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
