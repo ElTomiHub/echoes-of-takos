@@ -37,13 +37,49 @@ function loadGame(initialHash, dom={}) {
   });
   const result = vm.runInNewContext('"use strict";\n' + script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, battleSpriteSize, pokemonHeightDm, pokemon, enemies, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
     document: { querySelector: () => root, addEventListener() {}, createElement: dom.createElement },
-    localStorage: { getItem: () => null, setItem() {} },
+    localStorage: dom.storage ?? { getItem: () => null, setItem() {} },
+    takosAccount: dom.account,
     performance: { now: () => 1000 },
     matchMedia: dom.matchMedia,
     ...browser
   });
   return { ...result, click, dispatch: (name,event)=>listeners[name].forEach(handler=>handler(event)), html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
 }
+
+test('Achievements renders solo records, legacy starter stats, and account-only co-op totals',async()=>{
+  const history=[
+    {id:'clear',starter:'piplup',outcome:'victory',floor:50,damage:1200,date:'2026-12-05T12:00:00.000Z'},
+    {id:'loss',starter:'piplup',outcome:'defeat',floor:7,damage:null,date:'2026-12-04T12:00:00.000Z'},
+    {id:'loss',starter:'piplup',outcome:'defeat',floor:7,damage:null},
+    {id:'abandoned',starter:'piplup',outcome:'map',floor:8}
+  ];
+  const storage={getItem:key=>key==='takos-run-history-v1'?JSON.stringify(history):null,setItem() {}};
+  let finishLoad;
+  const account={storage,username:()=> 'Trainer',showStatus(){},coop(path){
+    assert.equal(path,'/records');
+    return new Promise(resolve=>{finishLoad=resolve;});
+  }};
+  const {game,setState,html}=loadGame('#/achievements',{account});
+  const run=game.fresh();
+  run.dex={starterRuns:{varoom:{runs:3,wins:1,bestFloor:17}}};
+  setState(run);
+  assert.match(html(),/<dt>Finished<\/dt><dd>2<\/dd>/);
+  assert.match(html(),/<dt>Win rate<\/dt><dd>50%<\/dd>/);
+  assert.match(html(),/<dt>Best floor<\/dt><dd>50<\/dd>/);
+  assert.match(html(),/Varoom<\/th><td>3<\/td>\s*<td>1<\/td><td>17<\/td>/);
+  assert.match(html(),/Loading co-op records/);
+  finishLoad({
+    bySize:{2:{completed:3,wins:2,bestFloor:13},3:{completed:0,wins:0,bestFloor:0}},
+    recent:[{starter:'trapinch',size:2,outcome:'victory',floor:13,date:'2026-12-06T12:00:00.000Z'}]
+  });
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(html(),/2 trainers<\/th><td>3<\/td><td>2<\/td>\s*<td>67%<\/td><td>13<\/td>/);
+  assert.match(html(),/Trapinch<\/th><td>2 trainers<\/td>\s*<td class="record-win">Act 1 cleared<\/td>/);
+  const guest=loadGame('#/achievements',{storage});
+  guest.setState(guest.game.fresh());
+  assert.match(guest.html(),/Sign in to see your two- and three-trainer records/);
+  assert.match(guest.html(),/<dt>Finished<\/dt><dd>2<\/dd>/);
+});
 
 function defeatAlpha(game, run, floor) {
   run.floor = floor - 1;

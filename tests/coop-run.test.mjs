@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
+import { DatabaseSync } from 'node:sqlite';
 import { makeAccountServer } from '../server/accounts.mjs';
 import { applyCoopCommand, coopView, createCoopRoom } from '../server/coop-run.mjs';
+import { makeCoopService, sqliteCoopStore } from '../server/coop-service.mjs';
 import { cards, game } from '../server/game-core.mjs';
 
 const users=['Mira','Sora','Kai'].map((username,i)=>({id:'account-'+i,username}));
@@ -137,6 +139,33 @@ test('Act 1 co-op ends at the bird boss and scales bosses by trainer count',()=>
   assert.ok(hitPoints[1]>hitPoints[0]);
 });
 
+test('co-op records span older finished rooms and expose only the signed-in trainer’s results',async t=>{
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  const store=sqliteCoopStore(db);
+  const call=makeCoopService(store);
+  function seed(i,size,outcome,floor,members){
+    store.create({
+      code:i.toString(16).padStart(14,'0'),revision:0,updated_at:new Date(Date.UTC(2026,0,i)).toISOString(),members,
+      data:{size,players:members.map(accountId=>({accountId,starter:'piplup'})),run:{phase:outcome,floor}}
+    });
+  }
+  const [a,b,c]=users.map(user=>user.id);
+  for(let i=1;i<=101;i++)seed(i,2,i===1?'victory':'defeat',i===1?12:4,[a,b]);
+  seed(102,3,'victory',12,[a,b,c]);
+  seed(103,3,'combat',10,[a,b,c]);
+  seed(104,2,'victory',12,[b,c]);
+  const records=await call({method:'GET',route:'/coop/records',account:users[0]});
+  assert.deepEqual(records.bySize,{
+    2:{completed:101,wins:1,bestFloor:13},
+    3:{completed:1,wins:1,bestFloor:13}
+  });
+  assert.equal(records.recent.length,12);
+  assert.deepEqual(records.recent[0],{
+    size:3,starter:'piplup',outcome:'victory',floor:13,date:new Date(Date.UTC(2026,0,102)).toISOString()
+  });
+});
+
 test('authenticated rooms support private invites, concurrent actions and resume from a second login',async t=>{
   const origin='http://127.0.0.1';
   const server=makeAccountServer({origin,database:':memory:'});
@@ -167,6 +196,8 @@ test('authenticated rooms support private invites, concurrent actions and resume
   assert.equal((await send('/coop.html')).status,200);
   assert.equal((await send('/server/coop-client.mjs')).status,200);
   assert.equal((await api('/coop')).status,401);
+  assert.equal((await api('/coop/records')).status,401);
+  assert.deepEqual((await api('/coop/records',undefined,host)).data.recent,[]);
   const created=await api('/coop',{size:2},host);
   assert.equal(created.status,200);
   const path='/coop/'+created.data.code;

@@ -1385,6 +1385,23 @@ header .brand .brand-mark{
 .aim-hp{margin-inline-start:3px;color:var(--aim-color);font-size:.86em;font-weight:850}
 .unit-plate:has(.hp-preview:not(.enemy-forecast)) :is(.incoming-hp,.enemy-forecast.hp-preview),
 .battle[aria-busy="true"] .enemy-forecast{visibility:hidden}
+.records-page{max-width:1050px}
+.record-panel{margin-top:20px;border-top:1px solid var(--edge);padding-top:16px;min-width:0}
+.record-panel h2{margin:0 0 10px}
+.record-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.record-panel p{margin:8px 0}
+.record-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:8px;margin:0}
+.record-metrics>div{border:1px solid var(--edge);border-radius:8px;padding:9px 11px;background:#101e30}
+.record-metrics dt{color:var(--muted);font-size:.83rem}
+.record-metrics dd{color:var(--gold);font:750 1.55rem/1.2 "Barlow Semi Condensed",sans-serif;margin:5px 0 0}
+.record-table{overflow-x:auto}
+.record-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.record-table th,.record-table td{padding:8px 10px;border-bottom:1px solid var(--edge);text-align:left}
+.record-table thead th{color:var(--muted);font-size:.84rem;font-weight:700}
+.record-table tbody th{white-space:nowrap}
+.record-win{color:#9ae7b3}
+.record-loss{color:#f5b8a9}
+@media(max-width:520px){.record-table th,.record-table td{padding:7px 6px;font-size:.8rem}.record-panels{gap:0}}
 </style></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js"></script>
@@ -1394,6 +1411,7 @@ await globalThis.takosAccount?.initialize();
 (()=>{
 const progressStorage=globalThis.takosAccount?.storage??localStorage;
 const RUN_HISTORY_KEY='takos-run-history-v1';
+let coopRecordState={status:'idle'};
 let state;try{state=JSON.parse(progressStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
 const pagePaths={home:'/',run:'/run',builder:'/run/new',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
 const pageTitles={run:'Run',builder:'New Game',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
@@ -1408,6 +1426,7 @@ function currentPage(){
 function applyPage(page){
   if(selectedPage===page)return;
   selectedPage=page;
+  if(page==='achievements'&&coopRecordState.status!=='loading')coopRecordState={status:'idle'};
   overlay=null;
   cancelTargeting();
   swapFrom=null;
@@ -2324,6 +2343,95 @@ function modal(){if(!overlay)return '';let content='';if(overlay==='relics')cont
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
+function completedSoloRuns(){
+  let entries;
+  try{entries=JSON.parse(progressStorage.getItem(RUN_HISTORY_KEY)??'[]');}catch{return [];}
+  if(!Array.isArray(entries))return [];
+  const seen=new Set();
+  return entries.filter(run=>{
+    if(typeof run?.id!=='string'||seen.has(run.id)||!['victory','defeat'].includes(run.outcome)||
+      !Number.isSafeInteger(run.floor)||run.floor<1)return false;
+    seen.add(run.id);
+    return true;
+  });
+}
+function loadCoopRecords(){
+  const account=globalThis.takosAccount;
+  if(!account?.username?.()||coopRecordState.status!=='idle')return;
+  coopRecordState={status:'loading'};
+  account.coop('/records').then(data=>{
+    coopRecordState={status:'ready',data};
+  }).catch(()=>{
+    coopRecordState={status:'error'};
+  }).finally(()=>{
+    if(currentPage()==='achievements')render();
+  });
+}
+function recordTable(title,headers,rows){
+  return `<div class="record-table" role="region" aria-label="${title}" tabindex="0"><table aria-label="${title}">
+    <thead><tr>${headers.map(label=>'<th scope="col">'+label+'</th>').join('')}</tr></thead>
+    <tbody>${rows.join('')}</tbody></table></div>`;
+}
+function recordNumber(value){
+  return Number.isSafeInteger(value)&&value>=0?value:0;
+}
+function recordStarterName(id){
+  return typeof id==='string'&&Object.hasOwn(pokemon,id)?pokemon[id].name:'Unknown starter';
+}
+function achievementsPage(){
+  loadCoopRecords();
+  const solo=completedSoloRuns();
+  const wins=solo.filter(run=>run.outcome==='victory').length;
+  const bestFloor=solo.reduce((best,run)=>Math.max(best,run.floor),0);
+  const peakDamage=solo.reduce((best,run)=>Math.max(best,recordNumber(run.damage)),0);
+  const number=value=>recordNumber(value).toLocaleString();
+  const winRate=(clears,completed)=>completed?Math.round(100*clears/completed)+'%':'—';
+  const starterIds=new Set([...availableStarters,...solo.map(run=>run.starter)]);
+  const starterRows=[...starterIds].filter(id=>typeof id==='string'&&Object.hasOwn(pokemon,id)).flatMap(id=>{
+    const runs=solo.filter(run=>run.starter===id);
+    const saved=state.dex?.starterRuns?.[id];
+    const started=Math.max(recordNumber(saved?.runs),runs.length);
+    const cleared=Math.max(recordNumber(saved?.wins),runs.filter(run=>run.outcome==='victory').length);
+    const floor=runs.reduce((best,run)=>Math.max(best,run.floor),recordNumber(saved?.bestFloor));
+    return started||cleared||floor?[`<tr><th scope="row">${escapeDeckName(recordStarterName(id))}</th><td>${number(started)}</td>
+      <td>${number(cleared)}</td><td>${floor||'—'}</td></tr>`]:[];
+  });
+  const data=coopRecordState.data;
+  let coopPanel='<p>Sign in to see your two- and three-trainer records.</p><a href="server/account.html">Open account</a>';
+  if(coopRecordState.status==='loading')coopPanel='<p role="status">Loading co-op records…</p>';
+  else if(coopRecordState.status==='error')coopPanel='<p>Co-op records are temporarily unavailable.</p>'+button('Try again','records-retry');
+  else if(data){
+    const bySize=[2,3].map(size=>{
+      const stat=data.bySize[size];
+      return `<tr><th scope="row">${size} trainers</th><td>${number(stat.completed)}</td><td>${number(stat.wins)}</td>
+        <td>${winRate(stat.wins,stat.completed)}</td><td>${stat.bestFloor||'—'}</td></tr>`;
+    });
+    coopPanel=recordTable('Co-op team records',['Team','Finished','Act 1 clears','Clear rate','Best floor'],bySize);
+  }
+  const timestamp=run=>typeof run.date==='string'&&Number.isFinite(Date.parse(run.date))?Date.parse(run.date):0;
+  const recent=[...solo.map(run=>({...run,size:1})),...(data?.recent??[])]
+    .sort((a,b)=>timestamp(b)-timestamp(a)).slice(0,12);
+  const historyRows=recent.map(run=>{
+    const won=run.outcome==='victory';
+    const mode=run.size===1?'Solo':run.size+' trainers';
+    const outcome=won?(run.size===1?'Victory':'Act 1 cleared'):'Defeat';
+    const day=timestamp(run)?new Date(timestamp(run)).toLocaleDateString(undefined,{dateStyle:'medium'}):'—';
+    return `<tr><th scope="row">${escapeDeckName(recordStarterName(run.starter))}</th><td>${mode}</td>
+      <td class="${won?'record-win':'record-loss'}">${outcome}</td><td>${run.floor}</td><td>${escapeDeckName(day)}</td></tr>`;
+  });
+  const stats=[['Finished',number(solo.length)],['Wins',number(wins)],['Win rate',winRate(wins,solo.length)],
+    ['Best floor',bestFloor||'—'],['Most damage',solo.some(run=>Number.isSafeInteger(run.damage)&&run.damage>=0)?number(peakDamage):'—']];
+  return `<section class="lobby-page records-page"><h1>Achievements</h1>
+    <section class="record-panel"><h2>Solo records</h2><dl class="record-metrics">${stats.map(([label,value])=>recapMetric(label,value)).join('')}</dl></section>
+    <div class="record-panels">
+      <section class="record-panel"><h2>Solo starter stats</h2>
+        ${starterRows.length?recordTable('Stats by solo starter',['Starter','Starts','Wins','Best floor'],starterRows):'<p>Start a solo expedition to see your starter stats here.</p>'}</section>
+      <section class="record-panel"><h2>Co-op records</h2>${coopPanel}</section>
+    </div>
+    <section class="record-panel"><h2>Recent expeditions</h2>
+      ${historyRows.length?recordTable('Latest finished solo and co-op expeditions',['Starter','Mode','Result','Floor','Date'],historyRows):'<p>Finish an expedition to see it here.</p>'}</section>
+  </section>`;
+}
 function mainMenu(){
   const menuPage=currentPage();
   if(menuPage==='builder'||menuPage==='run')return starterBuilder();
@@ -2331,7 +2439,7 @@ function mainMenu(){
   if(menuPage==='settings')return '<section class="lobby-page">' +
     '<h1>Settings</h1><div class="lobby-setting"><span>Sound effects</span>'+button(soundEnabled?'Sound on':'Sound off','sound','sound-toggle')+
     '</div>'+button('Export progress','export-progress')+' '+button('How to play','help','text-button')+'</section>';
-  if(menuPage==='achievements')return '<section class="lobby-page"><h1>Achievements</h1><p>Coming later. This is where you’ll see the milestones you’ve earned.</p></section>';
+  if(menuPage==='achievements')return achievementsPage();
   if(menuPage==='lab')return '<section class="lobby-page"><h1>Lab</h1>'+
     miraMessage('Professor Mira’s field log',starterGiftNote)+
     '<p>Permanent upgrades will be available here in a later update.</p></section>';
@@ -2350,6 +2458,7 @@ function mainMenu(){
 function render(){
   if(resolvingTurn)return;
   const page=currentPage();
+  if(page==='achievements')saveCombatOutcome();
   const inMenu=page!=='run'||state.phase==='setup';
   const cinematic=activeCinematic();
   const evolution=activeEvolution();
@@ -2397,7 +2506,7 @@ function render(){
     heading?.setAttribute('tabindex','-1');
     heading?.focus({preventScroll:true});
   }
-  saveCombatOutcome();
+  if(page!=='achievements')saveCombatOutcome();
   globalThis.takosAccount?.showStatus();
 }
 $.addEventListener('animationend',event=>{
@@ -2411,6 +2520,11 @@ $.addEventListener('click',e=>{
     e.preventDefault();
   }
   const a=el.dataset.action;const [action,arg]=a.split(':');
+  if(action==='records-retry'&&currentPage()==='achievements'){
+    coopRecordState={status:'idle'};
+    render();
+    return;
+  }
   if(action==='cinematic-next'||action==='cinematic-skip'){
     if(!activeRewardChoice())stepCinematic(action==='cinematic-skip');
     return;
