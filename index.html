@@ -4184,7 +4184,9 @@ function event(s,option){
 }
 
 return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
-let state;try{state=JSON.parse(localStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
+const progressStorage=globalThis.takosAccount?.storage??localStorage;
+const RUN_HISTORY_KEY='takos-run-history-v1';
+let state;try{state=JSON.parse(progressStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
 const pagePaths={home:'/',run:'/run',builder:'/run/new',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
 const pageTitles={run:'Run',builder:'New Game',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
 let selectedPage=pageFromHash();
@@ -4222,7 +4224,7 @@ function validatedDraft(deck,id){
   return valid;
 }
 try{
-  const saved=JSON.parse(localStorage.getItem(DRAFT_KEY));
+  const saved=JSON.parse(progressStorage.getItem(DRAFT_KEY));
   for(const id of availableStarters){
     if(Array.isArray(saved?.decks?.[id]))starterDrafts[id]=validatedDraft(saved.decks[id],id);
   }
@@ -4234,7 +4236,7 @@ try{
 }catch{}
 function saveDraft(){
   starterDrafts[starter]=[...draft];
-  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks:starterDrafts}));}catch{}
+  try{progressStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks:starterDrafts}));}catch{}
 }
 let tapCardIndex=null;let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
 const $=document.querySelector('#app');
@@ -5022,7 +5024,7 @@ function mainMenu(){
   if(menuPage==='dex')return '<section class="lobby-page lobby-dex">'+dexGallery()+'</section>';
   if(menuPage==='settings')return '<section class="lobby-page">' +
     '<h1>Settings</h1><div class="lobby-setting"><span>Sound effects</span>'+button(soundEnabled?'Sound on':'Sound off','sound','sound-toggle')+
-    '</div>'+button('How to play','help','text-button')+'</section>';
+    '</div>'+button('Export progress','export-progress')+' '+button('How to play','help','text-button')+'</section>';
   if(menuPage==='achievements')return '<section class="lobby-page"><h1>Achievements</h1><p>Coming later. This is where you’ll see the milestones you’ve earned.</p></section>';
   if(menuPage==='lab')return '<section class="lobby-page"><h1>Lab</h1>'+
     miraMessage('Professor Mira’s field log',starterGiftNote)+
@@ -5034,10 +5036,11 @@ function mainMenu(){
     '<div class="lobby-links">'+
     [['dex','◉','Pokédex'],['achievements','✦','Achievements'],['settings','⚙','Settings'],['lab','⚗','Lab']].map(([page,icon,label])=>
       pageLink('<span aria-hidden="true">'+icon+'</span>'+label,page,'lobby-tile lobby-'+page)).join('')+
+    (globalThis.takosAccount?'<a class="lobby-tile" href="/account">Account &amp; run history <small data-account-status></small></a>':'')+
     '</div></div><img class="lobby-office-art" src="assets/mira-office.jpg" width="1200" height="800" '+
     'alt="Professor Mira with the Echo Receiver and an open field journal in her office." decoding="async"></section>';
 }
-function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':'wide-run-layout'}"><main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}</main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();cardAim=null;if(inBattle)layoutEnemyIntentLines();if(overlay)$.querySelector('.modal')?.focus();try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{notice='Browser storage unavailable. This run will not persist after refresh.';}}
+function render(){if(resolvingTurn)return;const page=currentPage();const inMenu=page!=='run'||state.phase==='setup';document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';if(!inMenu&&state.phase==='evolution'&&!overlay)overlay='evolution';closeStatus();const handOffset=$.querySelector('.hand')?.scrollLeft??0;const choosingReward=!inMenu&&state.phase==='reward';const onJourney=!inMenu&&(state.phase==='map'||choosingReward);const inBattle=!inMenu&&state.phase==='combat';const previousFeed=$.querySelector('.chronicle-feed');const view=inMenu?mainMenu:({map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result}[state.phase]||mainMenu);$.innerHTML=header()+`<div class="layout ${inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):state.phase==='combat'?'battle-layout':'wide-run-layout'}"><main>${!inMenu&&!inBattle?trainerItemBar(true):''}${view()}</main>${inBattle?chronicle():''}</div>`+modal()+`<div role="status" class="sr-only">${notice}</div>`;playRelicPulses();const hand=$.querySelector('.hand');if(hand)hand.scrollLeft=handOffset;const feed=$.querySelector('.chronicle-feed');if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;if(page==='dex'&&!overlay)refreshDexControls();cardAim=null;if(inBattle)layoutEnemyIntentLines();if(overlay)$.querySelector('.modal')?.focus();saveCombatOutcome();globalThis.takosAccount?.showStatus();}
 $.addEventListener('click',e=>{
   const logTurn=e.target.closest('.battle-log-turn > summary')?.parentElement;
   if(logTurn){battleLogOpenTurns.set(Number(logTurn.dataset.logTurn),!logTurn.open);return;}
@@ -5045,7 +5048,7 @@ $.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
   }
-  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  const a=el.dataset.action;const [action,arg]=a.split(':');if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell'].includes(arg)){
@@ -5173,7 +5176,30 @@ function showOpponentKnockouts(opponents){
   }
 }
 function saveCombatOutcome(){
-  try{localStorage.setItem(game.SAVE_KEY,JSON.stringify(state));}catch{}
+  try{
+    if(state.phase!=='setup'&&globalThis.crypto?.randomUUID)state.runId??=globalThis.crypto.randomUUID();
+    progressStorage.setItem(game.SAVE_KEY,JSON.stringify(state));
+    if(state.runId&&(state.phase==='victory'||state.phase==='defeat')){
+      const saved=JSON.parse(progressStorage.getItem(RUN_HISTORY_KEY)??'[]');
+      const records=Array.isArray(saved)?saved:[];
+      if(records.some(record=>record?.id===state.runId))return;
+      records.unshift({id:state.runId,starter:state.runStarter??state.party[0]?.id??'unknown',
+        outcome:state.phase,floor:Math.min(state.floor+1,game.totalFloors(state)),
+        damage:state.runSummary?.damage??null,date:new Date().toISOString()});
+      progressStorage.setItem(RUN_HISTORY_KEY,JSON.stringify(records));
+    }
+  }catch{notice='Could not save progress on this device.';}
+}
+function exportProgress(){
+  saveCombatOutcome();
+  const progress=Object.fromEntries([game.SAVE_KEY,DRAFT_KEY,NAMED_DECK_KEY,RUN_HISTORY_KEY]
+    .map(key=>[key,progressStorage.getItem(key)]).filter(([,value])=>value!==null));
+  const url=URL.createObjectURL(new Blob([JSON.stringify({progress},null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='echoes-of-takos-progress.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function strikeGroups(strikes,key){
   const groups=new Map();
@@ -5752,7 +5778,7 @@ const NAMED_DECK_KEY='spire-of-tacos-named-decks';
 const DECK_SLOTS=3;
 let namedDecks={};
 try{
-  const stored=JSON.parse(localStorage.getItem(NAMED_DECK_KEY));
+  const stored=JSON.parse(progressStorage.getItem(NAMED_DECK_KEY));
   if(stored&&typeof stored==='object'&&!Array.isArray(stored))namedDecks=stored;
 }catch{}
 let namedSlot=0;
@@ -5782,9 +5808,9 @@ function saveNamedDeck(){
   slots[namedSlot]={name,deck:[...draft]};
   const next={...namedDecks,[starter]:slots};
   try{
-    localStorage.setItem(NAMED_DECK_KEY,JSON.stringify(next));
+    progressStorage.setItem(NAMED_DECK_KEY,JSON.stringify(next));
     namedDecks=next;
-    namedMessage='Deck saved in this browser.';
+    namedMessage='Deck saved.';
   }catch{namedMessage='This browser could not save your deck.';}
 }
 function loadNamedDeck(){
