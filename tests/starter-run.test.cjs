@@ -553,7 +553,7 @@ test('Incoming damage and status previews use real strikes and leave the live ru
 });
 
 test('Forecast assigns status-only intents, enemy buffs, and retargeting after a knockout', () => {
-  const {game}=loadGame();
+  const {game,setState,html}=loadGame();
   const {run,enemy,holder}=relicBattle(game);
   const second={...enemy,target:0};
   run.combat.enemies.push(second);
@@ -572,6 +572,9 @@ test('Forecast assigns status-only intents, enemy buffs, and retargeting after a
   assert.equal(forecast.party[0].statuses.weak,2);
   assert.equal(forecast.enemies[1].statuses.reduction,3);
   assert.equal(run.party[0].weak,0);
+  setState(run);
+  assert.match(html(),/<span class="unit-status"><span class="unit-status-group"><span class="pending-status-chip status-weak enemy-forecast" title="Incoming: \+2 Weak"/);
+  assert.match(html(),/<span class="unit-status"><span class="unit-status-group"><span class="pending-status-chip status-reduction enemy-forecast" title="Planned: \+3 Damage Reduction"/);
 });
 
 test('both teams keep a center lane as their formation shrinks', () => {

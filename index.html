@@ -150,10 +150,14 @@
 .formation .unit-plate{position:relative;padding-inline:13px;padding-bottom:9px}
 .formation .unit-plate>.unit-affinity{position:absolute;width:22px;height:22px}
 .formation .unit-plate>.unit-affinity svg{width:13px;height:13px}
-.formation .unit-plate>.unit-status{position:relative;z-index:6;display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:1px;pointer-events:none}
-.formation .unit-plate>.unit-status:empty{display:none}
-.formation .unit-status .unit-status-chip{min-width:22px;min-height:20px;padding:2px 3px}
-.formation .unit-status-chip svg{width:11px;height:11px}
+.formation .unit-plate>.unit-status{
+  position:relative;z-index:6;display:flex;align-items:center;justify-content:safe center;
+  min-width:0;height:var(--status-row-height,20px);gap:2px;margin-top:1px;
+  overflow-x:auto;scrollbar-width:none;pointer-events:none
+}
+.formation .unit-status :is(.unit-status-chip,.pending-status-chip){min-width:22px;min-height:var(--status-row-height,20px);padding:2px 3px}
+.formation .unit-status :is(.unit-status-chip,.pending-status-chip) svg{width:11px;height:11px}
+.formation .unit-status-chip:focus-visible{outline-offset:-2px}
 
 [data-affinity-type="Fire"]{--affinity-color:#ef704f}
 [data-affinity-type="Water"]{--affinity-color:#56bfff}
@@ -218,14 +222,14 @@
  .battlefield .formation .unit-sprite{height:clamp(26px,6svh,49px)}
  .battlefield .unit-sprite .sprite-bob{height:max(clamp(18px,3.5svh,24px),var(--sprite-size,76%))}
  .battlefield .formation .unit-intent{box-sizing:border-box;width:100%;max-width:none;bottom:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;padding:2px 3px}
- .battlefield .formation .unit-plate{padding:2px 8px 4px;gap:1px 3px}
+ .battlefield .formation .unit-plate{--status-row-height:15px;padding:2px 8px 4px;gap:1px 3px}
  .battlefield .unit-plate strong,.battlefield .unit-plate .health-label{font-size:9px}
  .battlefield .unit-plate .health{height:3px}
  .battlefield .unit-matchup{font-size:8px}
  .battlefield .formation .unit-plate>.unit-affinity{width:15px;height:15px}
  .battlefield .formation .unit-plate>.unit-affinity svg{width:10px;height:10px}
- .battlefield .formation .unit-status .unit-status-chip{min-height:13px;min-width:17px;font-size:8px;padding:1px 2px}
- .battlefield .formation .unit-status-chip svg{width:9px;height:9px}
+ .battlefield .formation .unit-status :is(.unit-status-chip,.pending-status-chip){min-width:17px;font-size:8px;padding:1px 2px}
+ .battlefield .formation .unit-status :is(.unit-status-chip,.pending-status-chip) svg{width:9px;height:9px}
  .battle-turn-controls{inset:auto 5px 4px}
  .battle-turn-controls .dock-energy{display:flex;align-items:center;gap:3px}
  .battle-turn-controls .energy-orb{width:30px;height:30px;font-size:15px;margin:0}
@@ -843,11 +847,11 @@ header .rank{display:none}
  .battlefield .formation .combatant[data-alone="true"]{--visual-slot:1}
  .battlefield .formation .unit-sprite{height:clamp(35px,14svh,66px)}
  .battlefield .formation .unit-intent{font-size:9px;padding:2px 4px;max-width:100%}
- .battlefield .formation .unit-plate{gap:2px 3px;padding:3px 8px 5px;border-radius:9px}
+ .battlefield .formation .unit-plate{--status-row-height:15px;gap:2px 3px;padding:3px 8px 5px;border-radius:9px}
  .battlefield .unit-plate strong,.battlefield .unit-plate .health-label{font-size:9px}
  .battlefield .formation .unit-plate>.unit-affinity{width:15px;height:15px}
  .battlefield .formation .unit-plate>.unit-affinity svg{width:9px;height:9px}
- .battlefield .formation .unit-status .unit-status-chip{min-width:17px;min-height:15px;padding:1px 2px;font-size:8px}
+ .battlefield .formation .unit-status :is(.unit-status-chip,.pending-status-chip){min-width:17px;padding:1px 2px;font-size:8px}
  .unit-alpha{width:15px;height:15px}
  .unit-alpha svg{width:9px;height:9px}
  .formation .unit-plate>.held-item-badge{right:1px;top:auto;bottom:calc(100% + 14px);transform:none}
@@ -1265,12 +1269,9 @@ header .brand .brand-mark{
 .enemy-intent-lines .intent-status-line{stroke:#c4e4ff;stroke-dasharray:2 4;opacity:.8}
 .enemy-intent-arrow{fill:#ffe0b6}.enemy-intent-status-arrow{fill:#c4e4ff}
 .incoming-hp{margin-inline-start:4px;color:#ffce9f;font-size:.86em;font-weight:800}
-.battlefield .formation .unit-plate>.unit-status{flex-wrap:nowrap}
 .unit-status-group{display:inline-flex;align-items:center;gap:2px;flex:none;white-space:nowrap}
-.formation .unit-plate>.unit-status:not(:empty):not(:has(.unit-status-chip)){position:absolute;top:50%;left:calc(100% + 3px);width:max-content;margin:0;transform:translateY(-50%)}
-.formation .enemy .unit-plate>.unit-status:not(:empty):not(:has(.unit-status-chip)){left:auto;right:calc(100% + 3px)}
-.pending-status-chip{display:inline-flex;align-items:center;gap:2px;padding:1px 3px;min-height:13px;border:1px dashed currentColor;border-radius:4px;background:#182638;color:var(--status-color,#bfddff);font-size:9px;font-weight:750;line-height:1;cursor:help}
-.pending-status-chip svg{width:10px;height:10px;fill:currentColor}
+.pending-status-chip{display:inline-flex;align-items:center;justify-content:center;gap:2px;border:1px dashed currentColor;border-radius:5px;background:#182638;color:var(--status-color,#bfddff);font-size:9px;font-weight:750;line-height:1;cursor:help}
+.pending-status-chip svg{fill:currentColor}
 .status-change{color:var(--status-color,#bfddff);font-size:9px;font-weight:900;line-height:1;white-space:nowrap;pointer-events:auto;text-shadow:0 1px 2px #101827}
 .pending-status-chip{pointer-events:auto}
 .battle{position:relative;isolation:isolate}
