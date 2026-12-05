@@ -2130,6 +2130,8 @@ test('Varoom is selectable with its Steel matchup, starter deck, and Revavroom e
   assert.match(html(),/data-action="starter-select:varoom" aria-pressed="true"/);
   assert.match(html(),/<b>Redline<\/b>/);
   assert.match(html(),/<b>Full Throttle<\/b>/);
+  assert.match(html(),/class="battle-pixel" src="https:\/\/play\.pokemonshowdown\.com\/sprites\/ani\/varoom\.gif"/);
+  assert.match(html(),/class="battle-pixel" src="https:\/\/play\.pokemonshowdown\.com\/sprites\/ani\/revavroom\.gif"/);
   assert.match(html(),/official-artwork\/965\.png/);
   assert.match(html(),/official-artwork\/966\.png/);
   assert.match(html(),/<strong>Spin Out<\/strong>/);

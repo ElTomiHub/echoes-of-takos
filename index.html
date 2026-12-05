@@ -4533,9 +4533,12 @@ function battleSpriteSize(number){
 }
 function battleSprite(mon){
   const root='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
-  const animated=mon.number<=649;
+  const showdownSprite={965:'varoom',966:'revavroom'}[mon.number];
+  const animated=mon.number<=649||Boolean(showdownSprite);
   const artwork=root+'other/official-artwork/'+mon.number+'.png';
-  const sprite=animated?root+'versions/generation-v/black-white/animated/'+mon.number+'.gif':artwork;
+  const sprite=showdownSprite
+    ?'https://play.pokemonshowdown.com/sprites/ani/'+showdownSprite+'.gif'
+    :animated?root+'versions/generation-v/black-white/animated/'+mon.number+'.gif':artwork;
   return `<span class="sprite-bob"><img class="${animated?'battle-pixel':'battle-artwork'}" src="${sprite}" alt="" ${animated?'data-fallback="'+artwork+'"':''} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;this.className='battle-artwork'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" aria-hidden="true" hidden>◉</span></span>`;
 }
 const statusDetails={
