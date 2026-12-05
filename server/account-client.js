@@ -9,6 +9,7 @@
   }
   const keys = ['pokemon-tacos-v1', 'pokemon-tacos-starter-draft', 'spire-of-tacos-named-decks', historyKey];
   let account, conflict, revision = 0, progress = {};
+  let accountRecoveryEmail;
   let dirty = false, timer, saving, ready, message = '';
 
   async function request(path = '', method = 'GET', data, keepalive = false) {
@@ -65,6 +66,7 @@
       try {
         const { result: snapshot } = await request();
         account = snapshot.username;
+        accountRecoveryEmail = snapshot.recoveryEmail;
         if (!account) { rememberSession(); report('Guest'); return; }
         const cached = readCache();
         if (cached?.dirty && !sameProgress(cached.progress, snapshot.progress)) {
@@ -166,6 +168,13 @@
     const form = document.querySelector('#account-form');
     const password = form.elements.password;
     const toggle = document.querySelector('#password-visibility');
+    const signedIn = document.querySelector('#signed-in');
+    const submit = document.querySelector('#account-submit');
+    const modeButton = document.querySelector('#account-mode');
+    const forgot = document.querySelector('#forgot-password');
+    const recoveryForm = document.querySelector('#password-recovery');
+    const resetForm = document.querySelector('#password-reset');
+    const resetToken = globalThis.location?.hash.match(/^#reset=([A-Za-z0-9_-]{43})$/)?.[1];
     function setPasswordVisible(visible) {
       password.type = visible ? 'text' : 'password';
       if (toggle) toggle.textContent = visible ? 'Hide password' : 'Show password';
@@ -174,8 +183,22 @@
       toggle.addEventListener('click', () => setPasswordVisible(password.type === 'password'));
       toggle.hidden = false;
     }
-    document.querySelector('#signed-in').hidden = !account;
-    form.hidden = Boolean(account);
+    function registrationMode(signup) {
+      document.querySelector('#registration-fields').hidden = !signup;
+      document.querySelector('#account-form-title').textContent = signup ? 'Create account' : 'Sign in';
+      submit.value = signup ? 'signup' : 'login';
+      submit.textContent = signup ? 'Create account' : 'Sign in';
+      modeButton.textContent = signup ? 'Back to sign in' : 'Create account';
+      forgot.hidden = signup;
+      password.autocomplete = signup ? 'new-password' : 'current-password';
+      form.elements.recoveryEmail.disabled = !signup;
+      setPasswordVisible(false);
+      document.querySelector('#account-error').textContent = '';
+    }
+    modeButton?.addEventListener('click', () => registrationMode(submit.value === 'login'));
+    if (modeButton) registrationMode(false);
+    signedIn.hidden = !account || Boolean(resetToken);
+    form.hidden = Boolean(account || resetToken);
     if (account) {
       document.querySelector('#account-name').textContent = account;
       renderHistory();
@@ -183,12 +206,13 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       setPasswordVisible(false);
-      const signup = event.submitter?.value === 'signup';
+      const signup = (event.submitter?.value ?? submit?.value) === 'signup';
       const buttons = form.querySelectorAll('button[type=submit]');
       buttons.forEach(button => { button.disabled = true; });
       try {
         const data = { username: form.elements.username.value, password: form.elements.password.value };
         if (signup) {
+          data.recoveryEmail = form.elements.recoveryEmail.value;
           const backup = form.elements.backup.files[0];
           if (backup?.size > 480 * 1024) throw new Error('This backup is too large.');
           data.progress = backup ? JSON.parse(await backup.text()).progress : guestProgress();
@@ -206,6 +230,92 @@
           error instanceof SyntaxError ? 'This file is not a valid progress backup.' : error.message;
       } finally { buttons.forEach(button => { button.disabled = false; }); }
     });
+    if (recoveryForm && resetForm) {
+      const recoveryMessage = document.querySelector('#recovery-message');
+      const resetMessage = document.querySelector('#reset-message');
+      const recoverySubmit = recoveryForm.querySelector('button[type=submit]');
+      async function showRecovery() {
+        resetForm.hidden = true;
+        form.hidden = true;
+        signedIn.hidden = true;
+        recoveryForm.hidden = false;
+        recoveryForm.elements.username.value ||= form.elements.username.value || account || '';
+        recoveryMessage.textContent = '';
+        recoverySubmit.disabled = true;
+        try {
+          const { result } = await request('/password-recovery');
+          recoverySubmit.disabled = !result.enabled;
+          if (!result.enabled) recoveryMessage.textContent = 'Password reset emails are temporarily unavailable.';
+        } catch (error) { recoveryMessage.textContent = error.message; }
+        if (!recoveryForm.hidden) recoveryForm.elements.username.focus();
+      }
+      forgot.addEventListener('click', showRecovery);
+      document.querySelector('#reset-back').addEventListener('click', showRecovery);
+      document.querySelector('#recovery-back').addEventListener('click', () => {
+        recoveryForm.hidden = true;
+        form.hidden = Boolean(account);
+        signedIn.hidden = !account;
+        if (!account) form.elements.username.focus();
+      });
+      recoveryForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        recoverySubmit.disabled = true;
+        try {
+          const { result } = await request('/password-recovery', 'POST', {
+            username: recoveryForm.elements.username.value, recoveryEmail: recoveryForm.elements.recoveryEmail.value
+          });
+          recoveryMessage.textContent = result.message;
+        } catch (error) { recoveryMessage.textContent = error.message; }
+        finally { recoverySubmit.disabled = false; }
+      });
+      if (resetToken) {
+        resetForm.hidden = false;
+        globalThis.history?.replaceState(null, '', location.pathname + location.search);
+        resetForm.elements.password.focus();
+      }
+      resetForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const { password, confirmation } = resetForm.elements;
+        if (password.value !== confirmation.value) {
+          resetMessage.textContent = 'The passwords do not match.';
+          return;
+        }
+        const resetSubmit = resetForm.querySelector('button[type=submit]');
+        resetSubmit.disabled = true;
+        try {
+          await request('/password-reset', 'POST', { token: resetToken, password: password.value });
+          rememberSession();
+          account = undefined;
+          dirty = false;
+          resetForm.reset();
+          resetForm.hidden = true;
+          registrationMode(false);
+          form.hidden = false;
+          report('Password changed. Sign in with your new password.');
+          form.elements.username.focus();
+        } catch (error) { resetMessage.textContent = error.message; }
+        finally { resetSubmit.disabled = false; }
+      });
+    }
+    const emailForm = document.querySelector('#recovery-email-form');
+    if (emailForm && account) {
+      const { recoveryEmail, password } = emailForm.elements;
+      const status = document.querySelector('#recovery-email-message');
+      recoveryEmail.value = accountRecoveryEmail ?? '';
+      emailForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const save = emailForm.querySelector('button[type=submit]');
+        save.disabled = true;
+        try {
+          const { result } = await request('/recovery-email', 'PUT', {
+            recoveryEmail: recoveryEmail.value, password: password.value
+          });
+          recoveryEmail.value = result.recoveryEmail ?? '';
+          status.textContent = result.recoveryEmail ? 'Recovery email saved.' : 'Recovery email removed.';
+        } catch (error) { status.textContent = error.message; }
+        finally { password.value = ''; save.disabled = false; }
+      });
+    }
     document.querySelector('#retry-sync').addEventListener('click', () => { flush(); });
     document.querySelector('#use-cloud').addEventListener('click', () => {
       if (conflict) { acceptCloud(conflict); renderHistory(); }

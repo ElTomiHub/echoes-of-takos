@@ -1,9 +1,12 @@
 import { bodyLimit, cleanProgress, credentials, digest, matchSecret, newToken, object,
   passwordRecord, RequestError, tokenLifetime } from './account-validation.mjs';
 import { cloudCoopStore, makeCoopService } from './coop-service.mjs';
+import { createRecoveryMailer, deliverRecovery, invalidResetLink, recoveryAccepted, recoveryEmail,
+  recoveryIdentity, recoveryUnavailable, resetPasswordInput } from './account-recovery.mjs';
 
-const accountFields = 'id,username,revision,progress';
-const snapshot = ({ username, revision, progress }) => ({ username, revision, progress });
+const accountFields = 'id,username,revision,progress,recovery_email';
+const snapshot = ({ username, revision, progress, recovery_email }) =>
+  ({ username, revision, progress, ...(recovery_email ? { recoveryEmail: recovery_email } : {}) });
 
 async function readJSON(request) {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') {
@@ -29,7 +32,9 @@ async function readJSON(request) {
   return result;
 }
 
-export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetcher = fetch }) {
+export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetcher = fetch,
+  sendRecovery, accountUrl = new URL('/echoes-of-takos/server/account.html', origin).href,
+  defer = () => {} }) {
   if (!origin || !supabaseUrl || !serviceKey) throw new Error('Account service settings are incomplete.');
   const cors = {
     'Access-Control-Allow-Origin': origin,
@@ -55,30 +60,41 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
   }
   const coop=makeCoopService(cloudCoopStore(database));
 
+  async function rateLimit(request, key, scope = '') {
+    const peer = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-real-ip') ?? 'unknown';
+    const allowed = await database('rpc/takos_allow_auth', {}, 'POST',
+      { peer_key: digest(scope + peer), login_key: digest(scope + key) });
+    if (!allowed) throw new RequestError(429, 'Too many attempts. Try again later.');
+  }
+
+  async function hashPassword(password, salt) {
+    if (activeHashes >= 2) throw new RequestError(429, 'Too many attempts. Try again later.');
+    activeHashes++;
+    try { return await passwordRecord(password, salt); }
+    finally { activeHashes--; }
+  }
+
   async function authenticate(request, signup) {
     const body = await readJSON(request);
     const { username, password, login } = credentials(body, signup);
     const progress = signup ? cleanProgress(body.progress ?? {}) : undefined;
-    const peer = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-real-ip') ?? 'unknown';
-    const allowed = await database('rpc/takos_allow_auth', {}, 'POST', { peer_key: digest(peer), login_key: digest(login) });
-    if (!allowed || activeHashes >= 2) throw new RequestError(429, 'Too many attempts. Try again later.');
+    const email = signup ? recoveryEmail(body.recoveryEmail) : undefined;
+    await rateLimit(request, login);
     let account = signup ? undefined : (await database('takos_accounts', {
-      select: accountFields + ',salt,secret', login: `eq.${login}`
+      select: accountFields + ',salt,secret,credential_version', login: `eq.${login}`
     }))[0];
-    let record;
-    activeHashes++;
-    try { record = await passwordRecord(password, account?.salt); }
-    finally { activeHashes--; }
+    const record = await hashPassword(password, account?.salt);
 
     if (signup) {
-      [account] = await database('takos_accounts', { select: accountFields }, 'POST',
-        { username, login, progress, ...record });
+      [account] = await database('takos_accounts', { select: accountFields + ',credential_version' }, 'POST',
+        { username, login, progress, recovery_email: email, ...record });
     } else if (!account || !matchSecret(record.secret, account.secret)) {
       throw new RequestError(401, 'Username or password is incorrect.');
     }
     const token = newToken();
     await database('takos_sessions', {}, 'POST', {
       token: digest(token), account_id: account.id,
+      credential_version: account.credential_version,
       expires: new Date(Date.now() + tokenLifetime * 1000).toISOString()
     });
     return json(signup ? 201 : 200, { ...snapshot(account), token });
@@ -88,9 +104,51 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
     if (!token) return null;
     const sessions = await database('takos_sessions', {
       token: `eq.${token}`, expires: `gt.${new Date().toISOString()}`,
-      select: `account:takos_accounts(${fields})`
+      select: `credential_version,account:takos_accounts(${fields},credential_version)`
     });
-    return sessions[0]?.account ?? null;
+    const current = sessions[0];
+    return current?.account?.credential_version === current?.credential_version ? current?.account ?? null : null;
+  }
+
+  async function requestRecovery(request) {
+    if (!sendRecovery) throw new RequestError(503, recoveryUnavailable);
+    const { login, email } = recoveryIdentity(await readJSON(request));
+    await rateLimit(request, login, 'recover:');
+    const token = newToken();
+    const issued = await database('rpc/takos_issue_password_reset', {}, 'POST',
+      { login_name: login, recovery_address: email, token_hash: digest(token) });
+    if (issued) defer(deliverRecovery(sendRecovery, accountUrl, email, token));
+    return json(202, { message: recoveryAccepted });
+  }
+
+  async function resetPassword(request) {
+    const { hash, password } = resetPasswordInput(await readJSON(request));
+    await rateLimit(request, hash, 'reset:');
+    const active = await database('takos_accounts', {
+      select: 'id', reset_token_hash: `eq.${hash}`, reset_expires_at: `gt.${new Date().toISOString()}`
+    });
+    if (!active.length) throw new RequestError(400, invalidResetLink);
+    const { salt, secret } = await hashPassword(password);
+    const changed = await database('rpc/takos_finish_password_reset', {}, 'POST',
+      { token_hash: hash, new_salt: salt, new_secret: secret });
+    if (!changed) throw new RequestError(400, invalidResetLink);
+    return json(200, { changed: true });
+  }
+
+  async function changeRecovery(request, token) {
+    const account = await sessionAccount(token, 'id,username,salt,secret');
+    if (!account) throw new RequestError(401, 'Sign in to update your recovery email.');
+    const body = await readJSON(request);
+    const email = recoveryEmail(body.recoveryEmail);
+    const { password, login } = credentials({ username: account.username, password: body.password }, false);
+    await rateLimit(request, login, 'email:');
+    const record = await hashPassword(password, account.salt);
+    if (!matchSecret(record.secret, account.secret)) throw new RequestError(401, 'Current password is incorrect.');
+    const [updated] = await database('takos_accounts', {
+      id: `eq.${account.id}`, credential_version: `eq.${account.credential_version}`, select: 'recovery_email'
+    }, 'PATCH', { recovery_email: email, reset_token_hash: null, reset_expires_at: null });
+    if (!updated) throw new RequestError(401, 'Sign in again to update your recovery email.');
+    return json(200, { recoveryEmail: updated.recovery_email });
   }
 
   return async request => {
@@ -103,8 +161,14 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
     const method = request.method;
     try {
       if (method === 'POST' && ['/login', '/signup'].includes(route)) return await authenticate(request, route === '/signup');
+      if (route === '/password-recovery') {
+        if (method === 'GET') return json(200, { enabled: Boolean(sendRecovery) });
+        if (method === 'POST') return await requestRecovery(request);
+      }
+      if (method === 'POST' && route === '/password-reset') return await resetPassword(request);
       const bearer = request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
       const token = bearer ? digest(bearer) : undefined;
+      if (method === 'PUT' && route === '/recovery-email') return await changeRecovery(request, token);
       if (method === 'POST' && route === '/logout') {
         if (token) await database('takos_sessions', { token: `eq.${token}` }, 'DELETE');
         return json(200, { username: null });
@@ -143,6 +207,8 @@ export function makeCloudAccountHandler({ origin, supabaseUrl, serviceKey, fetch
 if (globalThis.Deno?.serve) {
   Deno.serve(makeCloudAccountHandler({
     origin: 'https://eltomihub.github.io', supabaseUrl: Deno.env.get('SUPABASE_URL'),
-    serviceKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    serviceKey: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
+    sendRecovery: createRecoveryMailer({ apiKey: Deno.env.get('RESEND_API_KEY'), from: Deno.env.get('TAKOS_RECOVERY_FROM') }),
+    defer: task => globalThis.EdgeRuntime?.waitUntil(task)
   }));
 }

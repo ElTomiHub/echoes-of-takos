@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Account · Echoes of Takos</title>
 <style>
   :root{color-scheme:dark;--page:#111c2f;--card:#172943;--line:#415670;--ink:#f2f5f7;--gold:#f2cb83}
@@ -21,6 +22,9 @@
   button.primary{background:var(--gold);color:var(--page);border-color:var(--gold);font-weight:750}
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .actions{display:flex;flex-wrap:wrap;gap:.5rem}small{color:#c8d7e8}li{margin:.5rem 0}
+  #registration-fields{display:grid;gap:.65rem}
+  #registration-fields[hidden]{display:none}
+  form>h2,form>p{margin:0}
   [role=alert]{color:#ffd0bd}p:empty{display:none}
 </style>
 </head>
@@ -30,6 +34,7 @@
   <h1>Account &amp; run history</h1>
   <p data-account-status role="status"></p>
   <form id="account-form" method="post" action="/api/account/login" hidden>
+    <h2 id="account-form-title">Sign in</h2>
     <label>Username <input name="username" autocomplete="username" required maxlength="24" spellcheck="false" autocapitalize="none"></label>
     <div class="password-field">
       <label for="account-password">Password</label>
@@ -38,11 +43,35 @@
         <button type="button" id="password-visibility" aria-controls="account-password" hidden>Show password</button>
       </div>
     </div>
-    <small>New accounts use 3–24 letters, numbers, underscores or hyphens and a password of at least 15 characters.</small>
-    <label>Import a progress backup <input type="file" name="backup" accept=".json,application/json"></label>
-    <small>Optional when creating an account. Otherwise, new accounts start with the guest progress on this device.</small>
-    <div class="actions"><button class="primary" type="submit" value="login">Sign in</button><button type="submit" value="signup">Create account</button></div>
+    <div id="registration-fields" hidden>
+      <small>Use 3-24 letters, numbers, underscores or hyphens and a password of at least 15 characters.</small>
+      <label>Recovery email (optional)
+        <input name="recoveryEmail" type="email" autocomplete="email" maxlength="254" aria-describedby="registration-email-help">
+      </label>
+      <small id="registration-email-help">Used if you forget your password. You can start playing right away.</small>
+      <label>Import a progress backup <input type="file" name="backup" accept=".json,application/json"></label>
+      <small>Otherwise, your account starts with the guest progress on this device.</small>
+    </div>
+    <div class="actions">
+      <button class="primary" id="account-submit" type="submit" value="login">Sign in</button>
+      <button type="button" id="account-mode">Create account</button>
+      <button type="button" id="forgot-password">Forgot password?</button>
+    </div>
     <p id="account-error" role="alert"></p>
+  </form>
+  <form id="password-recovery" method="post" hidden>
+    <h2>Forgot password?</h2>
+    <label>Username <input name="username" autocomplete="username" required maxlength="24" spellcheck="false" autocapitalize="none"></label>
+    <label>Recovery email <input name="recoveryEmail" type="email" autocomplete="email" required maxlength="254"></label>
+    <div class="actions"><button class="primary" type="submit">Send reset link</button><button id="recovery-back" type="button">Back to sign in</button></div>
+    <p id="recovery-message" role="status"></p>
+  </form>
+  <form id="password-reset" method="post" hidden>
+    <h2>Choose a new password</h2>
+    <label>New password <input name="password" type="password" autocomplete="new-password" required minlength="15" maxlength="128"></label>
+    <label>Confirm new password <input name="confirmation" type="password" autocomplete="new-password" required minlength="15" maxlength="128"></label>
+    <div class="actions"><button class="primary" type="submit">Change password</button><button id="reset-back" type="button">Request a new link</button></div>
+    <p id="reset-message" role="alert"></p>
   </form>
   <section id="signed-in" hidden>
     <h2 id="account-name"></h2>
@@ -51,11 +80,19 @@
       <div class="actions"><button id="use-cloud" type="button">Use online save</button><button id="keep-device" type="button">Keep this device’s save</button></div>
     </div>
     <div class="actions"><button id="retry-sync" type="button">Sync now</button><button id="logout" type="button">Sign out</button></div>
+    <form id="recovery-email-form" method="post">
+      <h2>Recovery email</h2>
+      <label>Email address <input name="recoveryEmail" type="email" autocomplete="email" maxlength="254"></label>
+      <label>Current password <input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <small>Leave the address blank to remove it.</small>
+      <div class="actions"><button class="primary" type="submit">Save recovery email</button></div>
+      <p id="recovery-email-message" role="status"></p>
+    </form>
     <h2>Completed runs</h2>
     <ul id="completed-runs"></ul>
   </section>
 </main>
 <script src="account-config.js"></script>
-<script src="account-client.js"></script>
+<script src="account-client.js?v=recovery"></script>
 </body>
 </html>

@@ -6,11 +6,17 @@ A browser roguelike deckbuilder set in the Takos region. Build your party and fo
 
 ## Accounts and cross-device saves
 
-On the live game, open **Account & run history** and choose **Create account**. Use a username and a password of at least 15 characters. The game saves your current run, completed runs, Pokédex, and decks. To resume on another device, open the same page, sign in with the same username and password, and select **Continue run**.
+On the live game, open **Account & run history** and choose **Create account**. Use a username and a password of at least 15 characters. You can add an optional recovery email at registration or from the signed-in account page. Registration is immediate. The game saves your current run, completed runs, Pokédex, and decks. To resume on another device, sign in with the same username and password and select **Continue run**.
 
 Creating your account brings in guest progress from the device you are using. To bring progress from a different device, use **Export progress** in Settings there and choose that backup when signing up. If two devices edit the same save before syncing, the account page asks which version to keep.
 
-GitHub Pages serves the game and account page. `server/account-config.js` points to the `takos-account` Supabase Edge Function. The live project uses `server/supabase.sql` for its storage schema. Deploy `server/supabase-account.mjs` with `server/account-validation.mjs` as a sibling. The function handles its own account tokens and limits access to the game's origin. Its service key is available only to the function.
+GitHub Pages serves the game and account page. `server/account-config.js` points to the `takos-account` Supabase Edge Function. Apply `server/supabase.sql`, `server/supabase-coop.sql`, and `server/supabase-account-recovery.sql` when provisioning a new project. The function handles its own account tokens and limits access to the game's origin. Its service key is available only to the function.
+
+### Password reset emails
+
+**Forgot password?** accepts a username and its saved recovery email. The reset link can be used once within 30 minutes. Changing the password signs out existing sessions while preserving the account's saves.
+
+To send these emails, verify a sending domain with [Resend](https://resend.com/docs/dashboard/domains/introduction). In the Echoes of Takos project's Edge Function secrets, set `RESEND_API_KEY` to a sending-only key and `TAKOS_RECOVERY_FROM` to the sender address on that domain. Keep link tracking disabled for password reset emails. For self-hosting, use the same variables in the Node process environment. Players can save a recovery email while delivery is being set up.
 
 For local development or self-hosting, the same account UI can use the Node.js 24 service and a SQLite database from one origin. It has no package dependencies.
 
@@ -38,7 +44,7 @@ Sign in and open **Co-op Expedition** from the game menu. Create a private two- 
 
 This playtest covers Act 1. **Your rooms** lets each participant resume from the same account on another device. Route choices use group votes, with the host breaking ties. Rewards and decks are personal, while Gold and the gear inventory are shared.
 
-On Supabase, apply `server/supabase-coop.sql` and deploy `takos-account` with `server/supabase-account.mjs`, `server/account-validation.mjs`, `server/coop-service.mjs`, `server/coop-run.mjs`, and `server/game-core.mjs` in the same directory. The local account server creates the co-op table automatically.
+Deploy `takos-account` with `server/supabase-account.mjs`, `server/account-validation.mjs`, `server/account-recovery.mjs`, `server/coop-service.mjs`, `server/coop-run.mjs`, and `server/game-core.mjs` in the same directory. The local account server creates and migrates its SQLite tables automatically.
 
 Run the game, account, and co-op tests with `node --test tests/*.test.*`.
 

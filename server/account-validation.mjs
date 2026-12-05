@@ -46,8 +46,14 @@ export function credentials(body, signup) {
     throw new RequestError(400, signup ? 'Use 3-24 letters, digits, underscores or hyphens and a password of 15-128 characters.' :
       'Enter your username and password.');
   }
-  if (signup && [...password].length < 15) throw new RequestError(400, 'Choose a password of at least 15 characters.');
+  if (signup) validateNewPassword(password);
   return { username, password, login: username.toLowerCase() };
+}
+
+export function validateNewPassword(password) {
+  if (typeof password !== 'string' || password.length > 128 || [...password].length < 15) {
+    throw new RequestError(400, 'Choose a password of 15 to 128 characters.');
+  }
 }
 
 export function passwordRecord(password, salt = randomBytes(16).toString('hex')) {

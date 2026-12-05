@@ -6,6 +6,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { bodyLimit, cleanProgress, credentials, digest, matchSecret, newToken, object,
   passwordRecord, RequestError, tokenLifetime } from './account-validation.mjs';
 import { makeCoopService, sqliteCoopStore } from './coop-service.mjs';
+import { createRecoveryMailer, deliverRecovery, invalidResetLink, recoveryAccepted, recoveryCooldown, recoveryEmail,
+  recoveryIdentity, recoveryLifetime, recoveryUnavailable, resetPasswordInput } from './account-recovery.mjs';
 
 const gameRoot = fileURLToPath(new URL('../', import.meta.url));
 const staticFiles = new Map([
@@ -64,14 +66,27 @@ function openDatabase(path) {
     );
     CREATE INDEX IF NOT EXISTS session_expires ON session(expires);
   `);
+  const accountColumns = new Set(db.prepare('PRAGMA table_info(account)').all().map(column => column.name));
+  if (!accountColumns.has('recovery_email')) db.exec(`
+    BEGIN IMMEDIATE;
+    ALTER TABLE account ADD COLUMN recovery_email TEXT;
+    ALTER TABLE account ADD COLUMN reset_token_hash TEXT;
+    ALTER TABLE account ADD COLUMN reset_expires_at INTEGER;
+    ALTER TABLE account ADD COLUMN reset_requested_at INTEGER;
+    ALTER TABLE account ADD COLUMN credential_version INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE session ADD COLUMN credential_version INTEGER NOT NULL DEFAULT 0;
+    CREATE UNIQUE INDEX account_reset_token ON account(reset_token_hash) WHERE reset_token_hash IS NOT NULL;
+    COMMIT;
+  `);
   return db;
 }
 
 function snapshot(account) {
-  return { username: account.username, revision: account.revision, progress: JSON.parse(account.progress) };
+  return { username: account.username, revision: account.revision, progress: JSON.parse(account.progress),
+    ...(account.recovery_email ? { recoveryEmail: account.recovery_email } : {}) };
 }
 
-export function makeAccountServer({ origin, database, trustedProxy = false }) {
+export function makeAccountServer({ origin, database, trustedProxy = false, sendRecovery }) {
   const site = new URL(origin);
   const secure = site.protocol === 'https:';
   const local = site.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname);
@@ -84,8 +99,9 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
   const now = () => Math.floor(Date.now() / 1000);
   const lookup = db.prepare('SELECT * FROM account WHERE login = ?');
   const sessionLookup = db.prepare(`
-    SELECT account.id, account.username, account.progress, account.revision FROM session
+    SELECT account.id, account.username, account.progress, account.revision, account.recovery_email FROM session
     JOIN account ON account.id = session.account_id WHERE session.token = ? AND expires > ?
+    AND session.credential_version = account.credential_version
   `);
   const attempts = new Map();
   let nextCleanup = 0;
@@ -114,39 +130,97 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
     return /^[a-zA-Z0-9_-]{43}$/.test(raw ?? '') ? digest(raw) : '';
   }
 
-  function beginSession(response, request, accountId) {
+  function beginSession(response, request, account) {
     const token = newToken();
     db.prepare('DELETE FROM session WHERE token = ?').run(sessionToken(request));
-    db.prepare('INSERT INTO session(token, account_id, expires) VALUES (?, ?, ?)')
-      .run(digest(token), accountId, now() + tokenLifetime);
+    db.prepare('INSERT INTO session(token, account_id, expires, credential_version) VALUES (?, ?, ?, ?)')
+      .run(digest(token), account.id, now() + tokenLifetime, account.credential_version);
     response.setHeader('Set-Cookie', cookie(token, tokenLifetime));
   }
 
-  async function authenticate(request, response, signup) {
+  function requestPeer(request) {
     const peer = trustedProxy ? request.headers['x-forwarded-for']?.split(',').at(-1).trim() : request.socket.remoteAddress;
-    limit('ip:' + (peer ?? request.socket.remoteAddress), 30);
+    return peer ?? request.socket.remoteAddress;
+  }
+
+  async function hashPassword(password, salt) {
+    if (activeHashes >= 2) throw new RequestError(429, 'The account service is busy. Try again shortly.');
+    activeHashes++;
+    try { return await passwordRecord(password, salt); }
+    finally { activeHashes--; }
+  }
+
+  async function authenticate(request, response, signup) {
+    limit('ip:' + requestPeer(request), 30);
     const body = await readJSON(request);
     const { username, password, login } = credentials(body, signup);
     limit('user:' + login, 10);
-    if (activeHashes >= 2) throw new RequestError(429, 'The account service is busy. Try again shortly.');
-
     const progress = signup ? JSON.stringify(cleanProgress(body.progress ?? {})) : undefined;
+    const email = signup ? recoveryEmail(body.recoveryEmail) : undefined;
     let account = lookup.get(login);
-    activeHashes++;
-    let record;
-    try { record = await passwordRecord(password, signup ? undefined : account?.salt); }
-    finally { activeHashes--; }
+    const record = await hashPassword(password, signup ? undefined : account?.salt);
     if (signup) {
-      const inserted = db.prepare('INSERT INTO account(login, username, salt, secret, progress) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING')
-        .run(login, username, record.salt, record.secret, progress);
+      const inserted = db.prepare(`INSERT INTO account(login, username, salt, secret, progress, recovery_email)
+        VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`).run(login, username, record.salt, record.secret, progress, email);
       if (!inserted.changes) throw new RequestError(409, 'That username is unavailable.');
       account = lookup.get(login);
     } else if (!account || !matchSecret(record.secret, account.secret)) {
       throw new RequestError(401, 'Username or password is incorrect.');
     }
     attempts.delete('user:' + login);
-    beginSession(response, request, account.id);
+    beginSession(response, request, account);
     sendJSON(response, signup ? 201 : 200, snapshot(account));
+  }
+
+  async function requestRecovery(request, response) {
+    if (!sendRecovery) throw new RequestError(503, recoveryUnavailable);
+    limit('recovery-ip:' + requestPeer(request), 30);
+    const { login, email } = recoveryIdentity(await readJSON(request));
+    limit('recovery-user:' + login, 10);
+    const token = newToken(), time = now();
+    const update = db.prepare(`UPDATE account SET reset_token_hash = ?, reset_expires_at = ?, reset_requested_at = ?
+      WHERE login = ? AND recovery_email = ? AND (reset_requested_at IS NULL OR reset_requested_at <= ?)`)
+      .run(digest(token), time + recoveryLifetime, time, login, email, time - recoveryCooldown);
+    if (update.changes) void deliverRecovery(sendRecovery, new URL('/server/account.html', origin), email, token);
+    sendJSON(response, 202, { message: recoveryAccepted });
+  }
+
+  async function resetPassword(request, response) {
+    limit('reset-ip:' + requestPeer(request), 30);
+    const { hash, password } = resetPasswordInput(await readJSON(request));
+    const active = db.prepare('SELECT id FROM account WHERE reset_token_hash = ? AND reset_expires_at > ?').get(hash, now());
+    if (!active) throw new RequestError(400, invalidResetLink);
+    const { salt, secret } = await hashPassword(password);
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const updated = db.prepare(`UPDATE account
+        SET salt = ?, secret = ?, credential_version = credential_version + 1, reset_token_hash = NULL, reset_expires_at = NULL
+        WHERE reset_token_hash = ? AND reset_expires_at > ? RETURNING id`).get(salt, secret, hash, now());
+      if (!updated) throw new RequestError(400, invalidResetLink);
+      db.prepare('DELETE FROM session WHERE account_id = ?').run(updated.id);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    response.setHeader('Set-Cookie', cookie('', 0));
+    sendJSON(response, 200, { changed: true });
+  }
+
+  async function changeRecovery(request, response, account) {
+    if (!account) throw new RequestError(401, 'Sign in to update your recovery email.');
+    const body = await readJSON(request);
+    const { password, login } = credentials({ username: account.username, password: body.password }, false);
+    const email = recoveryEmail(body.recoveryEmail);
+    limit('email-ip:' + requestPeer(request), 30);
+    limit('email-user:' + login, 10);
+    const { salt, secret, credential_version } = lookup.get(login);
+    const record = await hashPassword(password, salt);
+    if (!matchSecret(record.secret, secret)) throw new RequestError(401, 'Current password is incorrect.');
+    const changed = db.prepare(`UPDATE account SET recovery_email = ?, reset_token_hash = NULL, reset_expires_at = NULL
+      WHERE id = ? AND credential_version = ?`).run(email, account.id, credential_version);
+    if (!changed.changes) throw new RequestError(401, 'Sign in again to update your recovery email.');
+    sendJSON(response, 200, { recoveryEmail: email });
   }
 
   async function api(request, response, path) {
@@ -156,8 +230,14 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
     if (request.method === 'POST' && ['/api/account/signup', '/api/account/login'].includes(path)) {
       return authenticate(request, response, path.endsWith('/signup'));
     }
+    if (path === '/api/account/password-recovery') {
+      if (request.method === 'GET') return sendJSON(response, 200, { enabled: Boolean(sendRecovery) });
+      if (request.method === 'POST') return requestRecovery(request, response);
+    }
+    if (path === '/api/account/password-reset' && request.method === 'POST') return resetPassword(request, response);
     const token = sessionToken(request);
     const account = token ? sessionLookup.get(token, now()) : null;
+    if (path === '/api/account/recovery-email' && request.method === 'PUT') return changeRecovery(request, response, account);
     if(path==='/api/account/coop'||path.startsWith('/api/account/coop/')){
       const body=account&&request.method==='POST'?await readJSON(request):undefined;
       const result=await coop({route:path.slice('/api/account'.length),method:request.method,account,body,
@@ -230,6 +310,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     throw new Error('HTTP account testing is available on loopback only.');
   }
   const database = resolve(process.env.EOT_DATABASE ?? '.data/echoes-accounts.sqlite');
-  makeAccountServer({ origin, database, trustedProxy: process.env.EOT_TRUST_PROXY === '1' })
+  makeAccountServer({ origin, database, trustedProxy: process.env.EOT_TRUST_PROXY === '1',
+    sendRecovery: createRecoveryMailer({ apiKey: process.env.RESEND_API_KEY, from: process.env.TAKOS_RECOVERY_FROM }) })
     .listen(port, host, () => console.log('Echoes of Takos account server listening on ' + origin));
 }
