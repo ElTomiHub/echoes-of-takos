@@ -37,6 +37,7 @@ function loadGame(initialHash, dom={}) {
     document: { querySelector: () => root, addEventListener() {}, createElement: dom.createElement },
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 },
+    matchMedia: dom.matchMedia,
     ...browser
   });
   return { ...result, click, dispatch: (name,event)=>listeners[name].forEach(handler=>handler(event)), html: () => root.innerHTML, location, visit(hash) { location.hash=hash; pages.hashchange(); } };
@@ -863,6 +864,30 @@ function birdFight(game,roll){
   game.chooseNode(run,0,()=>roll);
   return {run,bird:run.combat.enemies[0],ally:run.party[0]};
 }
+
+test('the milestone evolution shows both forms, survives reload, and leads back to the boss rewards', () => {
+  const {game, setState, html, click, dispatch}=loadGame('#/run');
+  let {run,bird}=birdFight(game,0);
+  bird.hp=1;
+  run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(run,0));
+  setState(run);
+  click('milestone-evolve:'+run.party[0].uid);
+  assert.equal(run.party[0].id,'arcanine');
+  assert.equal(run.phase,'relic');
+  assert.match(html(),/Growlithe is evolving…/);
+  assert.match(html(),/evolution-before[^>]*><img[^>]*official-artwork\/58\.png/);
+  assert.match(html(),/evolution-after[^>]*><img[^>]*official-artwork\/59\.png/);
+  assert.doesNotMatch(html(),/Choose a relic/);
+
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  setState(run);
+  dispatch('animationend',{animationName:'evolution-arrival',target:{matches:selector=>selector==='.evolution-after'}});
+  assert.match(html(),/Growlithe evolved into Arcanine!/);
+  click('evolution-continue');
+  assert.equal(run.evolutionReveal,undefined);
+  assert.match(html(),/Choose a relic/);
+});
 
 test('Floor 13 selects from three solo, uncatchable birds at their specified base HP', () => {
   const {game,cards,html,setState}=loadGame();
@@ -2231,13 +2256,20 @@ test('Redline refunds Energy only for actual recoil, once per turn across a relo
   }
 });
 
-test('Iron Stone evolves Varoom with its deck and Redline intact', () => {
-  const {game,cards}=loadGame();
+test('Iron Stone reveals Revavroom and keeps its deck and Redline intact', () => {
+  const {game,cards,setState,html,click}=loadGame('#/run');
   const run=game.start('varoom');
   run.phase='mart';
   run.gold=145;
   run.martStones=['ironStone'];
-  assert.ok(game.buyEvolutionStone(run,'ironStone'));
+  setState(run);
+  click('stone-buy:ironStone');
+  assert.equal(run.gold,0);
+  assert.match(html(),/Varoom is evolving…/);
+  click('evolution-skip');
+  assert.match(html(),/Varoom evolved into Revavroom!/);
+  click('evolution-continue');
+  assert.match(html(),/Evolution Stones/);
   const [evolved]=run.party;
   assert.equal(evolved.id,'revavroom');
   assert.equal(evolved.maxHp,82);
@@ -2257,6 +2289,27 @@ test('Iron Stone evolves Varoom with its deck and Redline intact', () => {
   assert.equal(run.combat.energy,2);
   assert.equal(target.weak,2);
   assert.equal(cards.revavroomSignature.damage,16);
+});
+
+test('reduced motion reveals the selected stone evolution immediately', () => {
+  const {game,setState,html,click}=loadGame('#/run',{
+    matchMedia:query=>({matches:query==='(prefers-reduced-motion: reduce)'})
+  });
+  const run=game.start('varoom');
+  run.party.push(game.makeMon('aron'));
+  run.phase='mart';
+  run.gold=145;
+  run.martStones=['ironStone'];
+  setState(run);
+  click('stone-buy:ironStone');
+  assert.match(html(),/Choose a Steel teammate/);
+  click('stone-confirm:'+run.party[1].uid);
+  assert.equal(run.party[0].id,'varoom');
+  assert.equal(run.party[1].id,'lairon');
+  assert.match(html(),/Aron evolved into Lairon!/);
+  assert.doesNotMatch(html(),/Skip animation/);
+  click('evolution-continue');
+  assert.match(html(),/Evolution Stones/);
 });
 
 test('Zorua is the Dark starter and the original five choices show Pokémon Shuffle icons', () => {
