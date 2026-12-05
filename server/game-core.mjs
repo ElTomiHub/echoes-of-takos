@@ -2005,7 +2005,7 @@ function check(s,forecast=false){
   if(s.coop){
     c.goldEarned=battleGold(s)+victoryRelicGold(s,wholePartySurvived);
     s.gold+=c.goldEarned;
-    if(s.node==='wild')recoverAfterWildBattle(s);
+    recoverAfterFloor(s);
     for(const mon of s.party.filter(mon=>!living(mon))){
       mon.hp=Math.ceil(mon.maxHp/10);
       mon.ko=false;
@@ -2020,7 +2020,7 @@ function check(s,forecast=false){
   c.goldEarned=battleGold(s)+victoryRelicGold(s,wholePartySurvived);
   s.gold+=c.goldEarned;
   applyLuckyEgg(s);
-  if(s.node==='wild')recoverAfterWildBattle(s);
+  if(s.node!=='boss'||!isExpedition(s))recoverAfterFloor(s);
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
   s.history.push({floor:s.floor,type:s.node});
   const needsCaptureChoice=s.party.length+(c.captures?.length||0)>3;
@@ -2121,17 +2121,20 @@ function rewardPool(s){
   });
 }
 function heal(mon,hp){mon.hp=Math.min(mon.maxHp,mon.hp+hp);}
-function recoverAfterWildBattle(s){
+function recoverAfterFloor(s,boss=false){
+  if(s.floorRecovery?.floor===s.floor)return;
   const recovery=[];
   for(const mon of s.party.filter(living)){
     const before=mon.hp;
-    heal(mon,Math.ceil(mon.maxHp/10));
+    const passive=Math.ceil(mon.maxHp/10);
+    const amount=boss?Math.max(passive,Math.ceil((mon.maxHp-before)*.75)):passive;
+    heal(mon,amount);
     const restored=mon.hp-before;
     if(!restored)continue;
     recovery.push({name:mon.name,hp:restored});
-    log(s,mon.name+' restores '+restored+' HP after the battle.');
+    log(s,mon.name+' restores '+restored+' HP after the '+(s.combat?'battle.':'floor.'));
   }
-  if(recovery.length)s.combat.wildRecovery=recovery;
+  s.floorRecovery={floor:s.floor,party:recovery};
 }
 function cardTarget(card){
   if(card.aoe) return 'field';
@@ -2814,12 +2817,14 @@ function fillCaptureSlots(s){
 }
 function addCapture(s,caught){
   const basic=s.deck.filter(id=>['Attack','Skill'].includes(cards[id]?.kind));
-  const cut=s.recruitCut??={remaining:0,original:basic};
+  const cut=s.recruitCut??={remaining:0,original:basic,recruits:[]};
   cut.remaining++;
   caught.hp=Math.ceil(caught.maxHp/2);
   s.party.push(caught);
-  s.deck.push(...pokemon[caught.id].deck);
-  if(caught.alpha)s.deck.push(alphaCards[caught.type]);
+  const incoming=[...pokemon[caught.id].deck];
+  if(caught.alpha)incoming.push(alphaCards[caught.type]);
+  s.deck.push(...incoming);
+  (cut.recruits??=[]).push({uid:caught.uid,cards:incoming});
 }
 function recruitCutOptions(s){
   if(!s.recruitCut?.remaining||s.deck.length<=1)return [];
@@ -2907,7 +2912,7 @@ function buyEvolutionStone(s,id,memberUid){
   return true;
 }
 function finishAlphaEncounter(s){
-  if(isExpedition(s)&&s.node==='boss')for(const mon of s.party.filter(living))heal(mon,Math.ceil((mon.maxHp-mon.hp)*.75));
+  if(isExpedition(s)&&s.node==='boss')recoverAfterFloor(s,true);
   const bird=s.combat?.enemies.find(mon=>mon.legendary);
   if(bird?.technique&&!s.deck.includes(bird.technique))s.techniqueOffer=bird.technique;
   if(bird&&isExpedition(s)&&s.node==='boss'&&s.floor+1===acts[1].last){
@@ -2964,6 +2969,7 @@ function collectCaptures(s){
 }
 function advance(s){
   retireKnockedOut(s);
+  if(!s.combat)recoverAfterFloor(s);
   collectCaptures(s);
   pruneUnavailableCards(s);
   s.floor++;
@@ -3049,6 +3055,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

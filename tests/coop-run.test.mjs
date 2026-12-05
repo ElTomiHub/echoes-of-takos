@@ -120,6 +120,20 @@ test('a camp evolution updates only its trainer’s deck and leaves both trainer
   assert.equal(s.party.length,2);
 });
 
+test('co-op teammates recover after a cache even when the team takes Gold',()=>{
+  const {s,room,command}=roomWithTrainers(2);
+  s.phase='event';
+  s.party[0].hp=20;
+  s.party[1].hp=s.party[1].maxHp-1;
+  command(0,'supplies',{choice:'gold'});
+  assert.equal(s.party[0].hp,20);
+  command(1,'supplies',{choice:'gold'});
+  assert.equal(s.gold,30);
+  assert.equal(s.party[0].hp,26);
+  assert.equal(s.party[1].hp,s.party[1].maxHp);
+  assert.deepEqual(coopView(room,users[0]).floorRecovery.party,[{name:'Piplup',hp:6},{name:'Trapinch',hp:1}]);
+});
+
 test('Act 1 co-op ends at the bird boss and scales bosses by trainer count',()=>{
   const hitPoints=[];
   for(const size of [2,3]){

@@ -1094,13 +1094,14 @@ header nav small{border-color:#83add966;background:#0b203660}
   border-radius:13px 6px 13px 6px;box-shadow:0 2px 0 #4a2039;letter-spacing:.035em;font-size:15px
 }
 .command-dock{
-  grid-template-rows:minmax(52px,auto) auto;background:linear-gradient(135deg,#23465d,#172e48 70%);
+  grid-template-rows:62px auto;background:linear-gradient(135deg,#23465d,#172e48 70%);
   border:1px solid #5a9ab7;border-radius:15px 8px 15px 8px;padding-top:11px;
 }
-.battle-dialogue{grid-area:1/1/2/-1;align-self:stretch;grid-template-rows:auto minmax(0,1fr)}
+.battle-dialogue{grid-area:1/1/2/-1;align-self:stretch;min-height:0;grid-template-rows:auto minmax(0,1fr)}
 .command-dock .battle-dialogue :is(.card-preview,.touch-guide){grid-area:2/1/3/-1;color:var(--message-ink);padding:4px 8px 5px}
-.command-dock .battle-dialogue .card-preview{font-size:13px;font-weight:750;max-height:2.45rem}
-.command-dock .battle-dialogue .touch-guide>span:first-child{max-height:2.45rem;overflow:auto}
+.command-dock .battle-dialogue .card-preview{font-size:13px;font-weight:750;max-height:100%}
+.command-dock .battle-dialogue .touch-guide>span:first-child{max-height:100%;overflow:auto}
+.command-dock .game-card.tactile-card:hover,.command-dock .game-card.tactile-card:focus-visible{transform:none}
 .battle-dialogue .touch-card-effect,.battle-dialogue .card-preview{overflow-wrap:anywhere}
 .battle-dialogue .touch-card-effect{color:#344c61}
 .battle-dialogue .text-button{color:#20577e;border:1px solid #83b3c7;background:#e9f7f5;padding:3px 8px}
@@ -1126,8 +1127,8 @@ header nav small{border-color:#83add966;background:#0b203660}
  .command-dock .hand .card-name{font-size:10px}
 }
 @media(orientation:landscape) and (max-height:540px) and (min-width:620px){
- .command-dock{grid-template-rows:minmax(43px,auto) minmax(0,1fr) auto;padding-top:9px}
- .command-dock .battle-dialogue .card-preview{font-size:11px;max-height:2rem}
+ .command-dock{grid-template-rows:52px minmax(0,1fr) auto;padding-top:9px}
+ .command-dock .battle-dialogue .card-preview{font-size:11px}
  .command-dock .battle-dialogue .touch-guide{font-size:10px;padding:2px 5px}
  .command-dock .hand{max-height:calc(100svh - 136px)}
  .command-dock .game-card .card-name{font-size:10px}
@@ -1402,6 +1403,29 @@ header .brand .brand-mark{
 .record-win{color:#9ae7b3}
 .record-loss{color:#f5b8a9}
 @media(max-width:520px){.record-table th,.record-table td{padding:7px 6px;font-size:.8rem}.record-panels{gap:0}}
+.recruit-review{max-width:1320px;margin-inline:auto}
+.recruit-review h1{margin:0 0 8px}
+.recruit-review h2{margin:20px 0 8px;font-size:1.16rem}
+.recruit-review .draft-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,146px),1fr));gap:16px 12px;padding-inline:2px}
+.recruit-summary{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:10px 14px;margin:16px 0;background:#182b42;border:1px solid #496581;border-radius:10px;box-shadow:0 6px 12px #080f1b66}
+.recruit-summary p{margin:2px 0}
+.recruit-actions{display:flex;flex-wrap:wrap;gap:7px}
+.recruit-actions button,.recruit-tile button{min-height:40px}
+.recruit-tile{display:grid;grid-template-rows:1fr auto;min-width:0;border-radius:10px}
+.recruit-tile>.game-card{width:100%;min-width:0;max-width:none;text-align:left;cursor:default}
+.recruit-card-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 2px 0;font-size:12px}
+.recruit-card-controls button{padding:5px 8px;font-size:12px}
+.recruit-added .recruit-card-controls{color:#9ae7b3}
+.recruit-selected>.game-card{outline:2px solid var(--gold);outline-offset:2px}
+.recruit-selected .recruit-card-controls{color:var(--gold)}
+.event-party-review{max-width:680px;margin:18px auto;text-align:left}
+.event-party-review h2{font-size:1rem;margin:0 0 8px}
+.event-party-review>p{margin:8px 0 0}
+@media(max-width:520px){
+ .recruit-review .draft-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}
+ .recruit-summary{padding:8px 10px}
+ .recruit-actions button,.recruit-tile button{min-height:44px}
+}
 </style></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js"></script>
@@ -1512,7 +1536,10 @@ function pokeBallSymbol(){
     '<circle cx="12" cy="12" r="3" fill="#fff4dd" stroke="#192233" stroke-width="2"/>'+
     '</svg>';
 }
-function card(id,index=null,draftTile=false,action='inspect:'+id){
+function cardOwner(move){
+  return (move.bound?state.party.find(mon=>mon.uid===move.ownerId):null)??pokemon[move.owner];
+}
+function card(id,index=null,draftTile=false,action='inspect:'+id,showDraftPoints=draftTile){
  const c=cards[id], inHand=index!==null;
  const discard=inHand&&state.combat.researchDiscard;
  const actors=inHand&&!discard?game.cardActors(state,c):[];
@@ -1525,7 +1552,7 @@ function card(id,index=null,draftTile=false,action='inspect:'+id){
  const isItem=c.kind==='Item';
  const seal=isItem?itemSymbol():energySymbol(c.type);
  const artwork=c.capture?pokeBallSymbol():id==='potion'||id==='superPotion'?potionSymbol(id==='superPotion'):seal;
- const owner=(c.bound?state.party.find(mon=>mon.uid===c.ownerId):null)??pokemon[c.owner];
+ const owner=cardOwner(c);
  const linkedLabel=owner?"Used by "+owner.name:c.alphaOnly?"Used by a matching Alpha":c.legendaryTechnique?"Requires a "+c.type+" Pokémon":"Eligible Pokémon";
  const footer=c.alphaOnly?'Alpha '+c.type:owner?owner.name:c.kind==='Item'?'Shared / Item':inHand?cardUserLabel(c):'Shared';
  const tag=draftTile?'div':'button';
@@ -1535,7 +1562,7 @@ function card(id,index=null,draftTile=false,action='inspect:'+id){
    <span class="card-name">${c.name}</span>
    <span class="card-art">${artwork}${isItem&&itemSpriteNames[id]?itemSprite(id):''}<span class="card-kind">${c.kind}</span></span>
    <span class="card-effect"${c.capture?` title="${escapeDeckName(pokeBallRules)}"`:''}>${effect}</span>
-   <span class="card-footer" title="${escapeDeckName(linkedLabel)}">${owner?`<img class="card-owner-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${owner.number}.png" alt="" loading="lazy" onerror="this.hidden=true">`:''}<span>${footer}${draftTile?' · '+c.draftPts+' pt':''}${reason?`<small>${reason}</small>`:''}</span></span>
+   <span class="card-footer" title="${escapeDeckName(linkedLabel)}">${owner?`<img class="card-owner-icon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${owner.number}.png" alt="" loading="lazy" onerror="this.hidden=true">`:''}<span>${footer}${showDraftPoints?' · '+c.draftPts+' pt':''}${reason?`<small>${reason}</small>`:''}</span></span>
  </${tag}>`;
 }
 
@@ -1692,10 +1719,14 @@ function journeyOverview(eyebrow,title,description,action=''){
   return '<div class="route-overview"><div class="route-intro"><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1><p>'+description+'</p></div>'+
     '<section class="route-companions" aria-labelledby="route-party-title"><h2 id="route-party-title">Your companions</h2>'+routeParty()+'</section>'+action+'</div>';
 }
+function recoveredHpLabel(recovery){
+  return recovery?.length?'Recovered HP · '+recovery.map(({name,hp})=>escapeDeckName(name)+' +'+hp+' HP').join(' · '):'';
+}
 function map(){
   const lead=expeditionStory[game.actIndex(state)].lead;
+  const recovery=state.floorRecovery?.floor===state.floor-1?recoveredHpLabel(state.floorRecovery.party):'';
   return '<section class="journey route-screen">'+journeyOverview(game.currentAct(state).name+' · Floor '+(state.floor+1)+' of '+game.totalFloors(state),
-    'Choose your route',lead+' Choose a highlighted node.',button('Field journal','journal','journal-button'))+
+    'Choose your route',lead+' Choose a highlighted node.'+(recovery?'<br>'+recovery:''),button('Field journal','journal','journal-button'))+
     '<div class="route-chart">'+routeMap()+'</div></section>';
 }
 function fieldJournal(){
@@ -2099,14 +2130,15 @@ function relicReward(){
   }
   return `<section class="choice-screen relic-screen"><div class="eyebrow">${offer.source}</div><h1>Choose a relic</h1>
     ${note}
-    <p class="intro">${state.combat?.enemies.some(mon=>mon.legendary)?'Your party recovered 75% of its missing HP.':'Trainer Items affect your whole party. Each Pokémon can hold one Held Item.'}</p>
+    <p class="intro">${recoveredHpLabel(state.floorRecovery?.floor===state.floor?state.floorRecovery.party:[])||
+      'Trainer Items affect your whole party. Each Pokémon can hold one Held Item.'}</p>
     <div class="relic-grid">${offer.ids.map(id=>relicTile(id,button('Take '+game.relics[id].name,'take-relic:'+id,'primary'),true)).join('')}</div>
     ${rerollButton('Refresh relics')}</section>`;
 }
 function activeRewardChoice(){
   if(currentPage()!=='run')return;
   if(['relic','reward','map','victory'].includes(state.phase)&&cards[state.techniqueOffer]?.legendaryTechnique)return 'technique';
-  if(['relic','reward','map','victory','evolution'].includes(state.phase)&&game.recruitCutOptions(state).length)return 'recruit';
+  if(['relic','reward','map','victory','evolution'].includes(state.phase)&&state.recruitCut?.remaining)return 'recruit';
 }
 function techniqueReward(){
   const id=state.techniqueOffer;
@@ -2120,20 +2152,65 @@ function techniqueReward(){
     <div class="legendary-reward-card">${card(id)}</div>
     <div class="option-buttons">${button('Take '+name,'take-technique','primary')}${button('Skip Technique','skip-technique')}</div></section>`;
 }
+let recruitRemoval;
+function recruitCopyCounts(ids){
+  const counts=new Map();
+  for(const id of ids)counts.set(id,(counts.get(id)??0)+1);
+  return counts;
+}
+function recruitDeckTile(id,count,{added=false,index,selected=false}={}){
+  const status=count===1?'1 copy':count+' copies';
+  const amount=added?'+'+status:selected?'Copies · '+count+' → '+(count-1):status;
+  const move=cards[id];
+  const canSelect=move&&index!==undefined;
+  const owner=move&&cardOwner(move);
+  const label=move&&(move.name+(owner?' · '+owner.name:''));
+  return `<article class="recruit-tile${added?' recruit-added':''}${selected?' recruit-selected':''}">
+    ${move?card(id,null,true,undefined,false):'<div class="game-card">'+escapeDeckName(id)+'</div>'}
+    <div class="recruit-card-controls"><strong>${amount}</strong>
+      ${added?'<span>Added</span>':canSelect?
+        `<button type="button" data-action="recruit-select:${index}" aria-pressed="${selected}" aria-label="${selected?'Clear removal of ':'Select for removal, '}${escapeDeckName(label)}">${selected?'Undo selection':'Select removal'}</button>`:
+        '<span>Protected</span>'}</div></article>`;
+}
 function recruitReward(){
-  const {remaining}=state.recruitCut;
-  const options=game.recruitCutOptions(state).map(({id,index})=>{
-    const move=cards[id];
-    const owner=state.party.find(mon=>move.bound?mon.uid===move.ownerId:mon.id===move.owner);
-    const copies=state.deck.filter(entry=>entry===id).length;
-    const label=escapeDeckName(move.name)+(owner?' · '+escapeDeckName(owner.name):'')+(copies>1?' · '+copies+' copies':'');
-    return button('Remove '+label,'recruit-cut:'+index);
+  const {remaining,recruits}=state.recruitCut;
+  const options=new Map(game.recruitCutOptions(state).map(({id,index})=>[id,index]));
+  const selected=recruitRemoval?.cut===state.recruitCut&&options.get(recruitRemoval.id)===recruitRemoval.index
+    ?recruitRemoval.id:undefined;
+  const owner=selected&&cardOwner(cards[selected]);
+  const removalLabel=selected?cards[selected].name+(owner?' · '+owner.name:''):'';
+  const existing=recruitCopyCounts(state.deck);
+  const incoming=(recruits??[]).flatMap(recruit=>{
+    const member=state.party.find(mon=>mon.uid===recruit.uid);
+    if(!member)return [];
+    const tiles=[];
+    for(const [id,count] of recruitCopyCounts(recruit.cards)){
+      const added=Math.min(count,existing.get(id)??0);
+      if(!added)continue;
+      existing.set(id,existing.get(id)-added);
+      tiles.push(recruitDeckTile(id,added,{added:true}));
+    }
+    return tiles.length?[`<section><h2>Added by ${escapeDeckName(member.label||member.name)}</h2>
+      <div class="draft-gallery">${tiles.join('')}</div></section>`]:[];
   }).join('');
-  const message=remaining===1?'You can remove one basic attack or skill from your existing deck.':
-    'You can remove up to '+remaining+' basic attacks or skills from your existing deck.';
-  return `<section class="choice-screen" data-reward-choice="recruit"><h1 tabindex="-1">Make room for your recruit${remaining===1?'':'s'}</h1>
-    <p class="intro">${message}</p><div class="option-buttons">${options}</div>
-    <div class="option-buttons">${button('Continue with this deck','recruit-cut:','primary')}</div></section>`;
+  const deckSize=state.deck.length;
+  const note=options.size
+    ?(remaining===1?'You can remove one basic attack or skill from your existing deck.':
+      'You can remove up to '+remaining+' basic attacks or skills from your existing deck.')
+    :'There are no eligible basic attacks or skills to remove.';
+  return `<section class="gallery-builder recruit-review" data-reward-choice="recruit">
+    <h1 tabindex="-1">Make room for your recruit${recruits?.length>1?'s':''}</h1><p>${note}</p>
+    <div class="recruit-summary">
+      <div role="status"><strong>Deck · ${deckSize}${selected?' → '+(deckSize-1):''} cards</strong>
+        <p>${selected?'Remove one copy of '+escapeDeckName(removalLabel):'No card selected for removal'}</p></div>
+      <div class="recruit-actions">${selected?button('Confirm removal','recruit-cut:confirm','primary'):''}
+        ${button('Keep all cards','recruit-cut:',selected?'':'primary')}</div>
+    </div>
+    ${incoming||(!recruits?'<p class="muted">Incoming card details are unavailable for this saved recruit. Your full deck is shown below.</p>':'')}
+    <section><h2>${incoming?'Existing cards':'Your deck'}</h2>
+      <div class="draft-gallery" aria-label="Cards in your deck">${[...existing].filter(([,count])=>count>0).map(([id,count])=>
+        recruitDeckTile(id,count,{index:options.get(id),selected:id===selected})).join('')}</div></section>
+  </section>`;
 }
 let selectedBagItem;
 function relicInventory(){
@@ -2211,13 +2288,13 @@ function relicEventView(){
   const scene=game.relicEventScene(state);
   const problem=game.relicEventCost(state);
   return `<section class="choice-screen relic-screen"><h1>${escapeDeckName(scene.title)}</h1>${sceneMessage('Mystery Event',scene.text)}
+    ${eventPartyReview()}
     <div class="relic-grid">${relicTile(state.relicEvent.id,button(problem||'Accept trade','relic-event:take','primary',Boolean(problem)),true)}</div>
     ${button('Leave','relic-event:leave','text-button')}</section>`;
 }
 function reward(){
-  const recovery=state.combat?.wildRecovery;
-  const recoveryNote=recovery?.length?'<br>Recovered HP · '+recovery.map(({name,hp})=>escapeDeckName(name)+' +'+hp+' HP').join(' · '):'';
-  const overview=journeyOverview('ENCOUNTER COMPLETE · +'+game.battleGold(state)+' GOLD','Choose a reward','Select a card to add it to your deck.'+recoveryNote,
+  const recovery=recoveredHpLabel(state.floorRecovery?.floor===state.floor?state.floorRecovery.party:state.combat?.wildRecovery);
+  const overview=journeyOverview('ENCOUNTER COMPLETE · +'+game.battleGold(state)+' GOLD','Choose a reward','Select a card to add it to your deck.'+(recovery?'<br>'+recovery:''),
     rerollButton('Refresh cards')+button('Skip card reward','reward:','text-button reward-skip'));
   const offers=state.reward.map(id=>{
     const copies=state.deck.filter(entry=>entry===id).length;
@@ -2284,10 +2361,15 @@ function mart(){
     ${buying?martPurchases()+rerollButton('Refresh shop'):martSales()}
   </section>`;
 }
+function eventPartyReview(canRest=false){
+  return `<section class="event-party-review" aria-label="Current team"><h2>Current team</h2>${routeParty()}
+    ${canRest?'<p class="muted">Whichever option you choose, finishing the floor restores 10% max HP, up to full health.</p>':''}</section>`;
+}
 function event(){
   if(state.relicEvent)return relicEventView();
   const scene=game.encounterScene(state);
-  return '<section class="choice-screen"><h1>'+escapeDeckName(scene.title)+'</h1>'+sceneMessage('Mystery Event',scene.text)+'<div class="option-buttons">'+
+  return '<section class="choice-screen"><h1>'+escapeDeckName(scene.title)+'</h1>'+sceneMessage('Mystery Event',scene.text)+
+    eventPartyReview(scene.choices.some(([id])=>id==='heal'))+'<div class="option-buttons">'+
     scene.choices.map(([id,label])=>id==='prune'?'<details><summary>'+label+'</summary>'+
       state.deck.map((cardId,index)=>cards[cardId].kind==='Signature'?'':button('Remove '+cards[cardId].name,'event:remove-'+index,'',state.deck.length<=1)).join('')+'</details>':
       button(label,'event:'+id,'primary')).join('')+
@@ -2339,7 +2421,7 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. After an ordinary wild victory, surviving teammates recover 10% of their max HP, rounded up. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, play one card per turn, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Move types and damage</h3><p>Each Pokémon has one type, one weakness, and up to one resistance. Pokémon can use their own moves of any type. Attacks that match the user’s type deal 25% more damage per hit (STAB). A move that matches the target’s weakness deals 50% more, and a resisted move deals 25% less. Type multipliers combine before rounding down and applying Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. After completing a floor, surviving teammates recover 10% of their max HP, rounded up. Boss victories can restore more. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, play one card per turn, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Move types and damage</h3><p>Each Pokémon has one type, one weakness, and up to one resistance. Pokémon can use their own moves of any type. Attacks that match the user’s type deal 25% more damage per hit (STAB). A move that matches the target’s weakness deals 50% more, and a resisted move deals 25% less. Type multipliers combine before rounding down and applying Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -2471,7 +2553,9 @@ function render(){
   document.title=pageTitles[page]?pageTitles[page]+' · Echoes of Takos':'Echoes of Takos';
   if(!inMenu&&!interlude&&state.phase==='evolution'&&!overlay)overlay='evolution';
   closeStatus();
-  const handOffset=$.querySelector('.hand')?.scrollLeft??0;
+  const previousHand=$.querySelector('.hand');
+  const handLeft=previousHand?.scrollLeft??0;
+  const handTop=previousHand?.scrollTop??0;
   const choosingReward=!inMenu&&state.phase==='reward';
   const onJourney=!inMenu&&!interlude&&(state.phase==='map'||choosingReward);
   const inBattle=!inMenu&&!interlude&&state.phase==='combat';
@@ -2488,7 +2572,7 @@ function render(){
   if(evolution&&!evolution.revealed)playEvolutionAnimation();
   playRelicPulses();
   const hand=$.querySelector('.hand');
-  if(hand)hand.scrollLeft=handOffset;
+  if(hand){hand.scrollLeft=handLeft;hand.scrollTop=handTop;}
   const feed=$.querySelector('.chronicle-feed');
   if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;
   if(page==='dex'&&!overlay)refreshDexControls();
@@ -2539,8 +2623,25 @@ $.addEventListener('click',e=>{
     if(rewardChoice==='technique'&&game.resolveTechnique(state,action==='take-technique'))render();
     return;
   }
+  if(action==='recruit-select'){
+    if(rewardChoice!=='recruit')return;
+    const option=game.recruitCutOptions(state).find(({index})=>index===Number(arg));
+    if(!option)return;
+    recruitRemoval=recruitRemoval?.cut===state.recruitCut&&recruitRemoval.index===option.index
+      ?undefined:{cut:state.recruitCut,...option};
+    render();
+    $.querySelector('[data-action="recruit-select:'+option.index+'"]')?.focus({preventScroll:true});
+    return;
+  }
   if(action==='recruit-cut'){
-    if(rewardChoice==='recruit'&&game.resolveRecruitCut(state,arg===''?undefined:Number(arg)))render();
+    if(rewardChoice!=='recruit')return;
+    const validSelection=arg==='confirm'&&recruitRemoval?.cut===state.recruitCut&&
+      state.deck[recruitRemoval.index]===recruitRemoval.id;
+    if((arg===''||validSelection)&&game.resolveRecruitCut(state,validSelection?recruitRemoval.index:undefined)){
+      recruitRemoval=undefined;
+      render();
+      if(activeRewardChoice()==='recruit')$.querySelector('[data-reward-choice] h1')?.focus({preventScroll:true});
+    }
     return;
   }
   if(rewardChoice&&['take-relic','reward','reroll-offers','milestone-evolve'].includes(action))return;

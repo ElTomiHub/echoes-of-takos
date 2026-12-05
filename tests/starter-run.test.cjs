@@ -773,7 +773,7 @@ test('mystery relic trades enforce their costs and Curse is unplayable', () => {
     assert.equal(run.phase,'map');
     assert.equal(run.relics.length,1);
     if(cost==='gold')assert.equal(run.gold,15);
-    if(cost==='hp')assert.equal(run.party[0].hp,58);
+    if(cost==='hp')assert.equal(run.party[0].hp,65);
     if(cost==='curse'){
       assert.ok(run.deck.includes('rocketCurse'));
       assert.equal(game.cardActors(run,cards.rocketCurse).length,0);
@@ -2109,9 +2109,9 @@ test('wild victories recover 10% of each survivor’s max HP once and report the
   assert.equal(reloaded.party[0].hp,26);
 });
 
-test('wild recovery rounds up, and elite encounters keep their existing recovery rules', () => {
+test('wild and elite victories both round up floor recovery', () => {
   const {game}=loadGame();
-  for(const [node,expected] of [['wild',27],['elite',20]]){
+  for(const node of ['wild','elite']){
     const run=game.start('growlithe');
     run.floor=node==='wild'?0:3;
     run.node=node;
@@ -2129,8 +2129,34 @@ test('wild recovery rounds up, and elite encounters keep their existing recovery
       assert.ok(game.play(run,1,0));
       assert.equal(run.phase,'relic');
     }
-    assert.equal(actor.hp,expected);
+    assert.equal(actor.hp,27);
   }
+});
+
+test('mystery events show team HP and non-combat floors heal once after resolving the choice',()=>{
+  const {game,html,setState,click}=loadGame('#/run');
+  const run=game.start('piplup');
+  run.party[0].hp=20;
+  run.phase='event';
+  run.eventId=game.encounterEvents.findIndex((_,index)=>game.encounterScene({...run,eventId:index}).choices.some(([id])=>id==='heal'));
+  assert.ok(run.eventId>=0);
+  setState(run);
+  assert.match(html(),/Current team[\s\S]*Piplup[\s\S]*20\/60 HP/);
+  assert.match(html(),/finishing the floor restores 10% max HP/);
+  click('event:leave');
+  assert.equal(run.party[0].hp,26);
+  assert.equal(run.floor,1);
+  assert.match(html(),/Recovered HP · Piplup \+6 HP/);
+  const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  setState(saved);
+  assert.equal(saved.party[0].hp,26);
+  saved.phase='mart';
+  setState(saved);
+  click('mart-leave');
+  assert.equal(saved.party[0].hp,32);
+  saved.phase='rest';
+  game.rest(saved,'heal');
+  assert.equal(saved.party[0].hp,59);
 });
 
 test('victory items honor survivor and Alpha conditions, and Lucky Egg HP persists through evolution', () => {
@@ -2348,7 +2374,7 @@ test('ordinary card rewards include a payoff or setup for the current deck', () 
   assert.equal(new Set(run.reward).size,3);
 });
 
-test('keeping a recruit permits one cut from the old deck and saves the choice across reload', () => {
+test('recruit review shows exactly what was added and previews one optional cut before confirming', () => {
   const {game,run,target,play,html,click,setState}=itemFixture();
   run.deck=['growlitheTackle','growlitheTackle','flameWheel','pokeBall'];
   run.combat.captures=[game.makeMon('klink')];
@@ -2358,15 +2384,30 @@ test('keeping a recruit permits one cut from the old deck and saves the choice a
   const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   setState(saved);
   assert.match(html(),/Make room for your recruit/);
-  assert.match(html(),/Remove Pounce · Growlithe · 2 copies/);
-  assert.doesNotMatch(html(),/Remove (Flame Wheel|Gear Grind|Poké Ball)/);
+  assert.match(html(),/Added by Klink[\s\S]*Gear Grind[\s\S]*Existing cards/);
+  assert.match(html(),/Existing cards[\s\S]*Pounce[\s\S]*2 copies/);
+  assert.match(html(),/Existing cards[\s\S]*Flame Wheel[\s\S]*Poké Ball/);
+  assert.doesNotMatch(html(),/Select for removal, (Flame Wheel|Gear Grind|Poké Ball)/);
   assert.equal(game.resolveRecruitCut(saved,saved.deck.indexOf('flameWheel')),false);
-  click('recruit-cut:0');
+  click('recruit-cut:confirm');
+  assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,2);
+  click('recruit-select:0');
+  assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,2);
+  assert.match(html(),/Deck · 7 → 6 cards[\s\S]*Remove one copy of Pounce/);
+  assert.match(html(),/Copies · 2 → 1/);
+  click('recruit-select:0');
+  assert.doesNotMatch(html(),/Confirm removal/);
+  click('recruit-select:0');
+  click('recruit-cut:confirm');
   assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,1);
   assert.ok(saved.party.some(mon=>mon.id==='klink'));
   assert.equal(saved.recruitCut,undefined);
   assert.doesNotMatch(html(),/Make room for your recruit/);
-  assert.ok(game.resolveRecruitCut(run));
+  delete run.recruitCut.recruits;
+  setState(run);
+  assert.match(html(),/Incoming card details are unavailable for this saved recruit/);
+  assert.match(html(),/Your deck[\s\S]*Gear Grind/);
+  click('recruit-cut:');
   assert.equal(run.deck.filter(id=>id==='growlitheTackle').length,2);
 });
 

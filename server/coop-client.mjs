@@ -92,8 +92,14 @@ function lobby(){
     </section>`;
 }
 
+function recoveryNote(floor){
+  const recovery=room.floorRecovery;
+  return recovery?.floor===floor&&recovery.party.length
+    ?'<p class="subtle">Recovered HP · '+recovery.party.map(({name,hp})=>escape(name)+' +'+hp+' HP').join(' · ')+'</p>':'';
+}
 function route(){
   return `<section class="stage hero"><h1>Choose your route</h1><p>Everyone votes. On a tie, the host’s vote breaks it.</p>
+    ${recoveryNote(room.floor-1)}
     <div class="route-options">${room.routes.map(({type,index})=>button((nodeMeta[type]?.name??type)+' · Path '+(index+1),'vote',index,
       '','aria-pressed="'+(me().vote===index)+'"')).join('')}</div></section>`;
 }
@@ -202,7 +208,7 @@ function reward(){
   const team=room.relicOffer?`<h2>Shared relic</h2>${room.host===room.uid?
     '<div class="choices">'+room.relicOffer.map(id=>relicCard(id,button('Take '+relics[id].name,'relic',id))).join('')+'</div>'+button('Skip relic','relic'):
     '<p>The host chooses one relic for the group.</p>'}`:'';
-  return `<section class="stage"><h1>Battle won</h1><p>Each trainer chooses one card for their deck.</p>${choices}${team}</section>`;
+  return `<section class="stage"><h1>Battle won</h1>${recoveryNote(room.floor)}<p>Each trainer chooses one card for their deck.</p>${choices}${team}</section>`;
 }
 
 function camp(){
@@ -223,7 +229,9 @@ function mart(){
 }
 
 function supplies(){
-  return `<section class="stage hero"><h1>Supply cache</h1><p>Decide how the team uses the supplies.</p><div class="actions">
+  return `<section class="stage hero"><h1>Supply cache</h1>
+    <h2>Current team</h2><ul class="players">${room.party.map(mon=>`<li><strong>${escape(mon.name)}</strong><span>${mon.hp}/${mon.maxHp} HP</span></li>`).join('')}</ul>
+    <p>Whichever option you choose, finishing the floor restores 10% max HP, up to full health.</p><div class="actions">
     ${button('Heal everyone by 20%','supplies','heal','','aria-pressed="'+(me().vote==='heal')+'"')}
     ${button('Take 30 shared Gold','supplies','gold','','aria-pressed="'+(me().vote==='gold')+'"')}</div></section>`;
 }

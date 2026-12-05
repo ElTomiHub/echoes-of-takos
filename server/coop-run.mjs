@@ -64,6 +64,7 @@ function beginExpedition(room,rng){
 
 function nextFloor(room){
   const s=room.run;
+  if(!s.combat)game.recoverAfterFloor(s);
   s.floor++;
   s.phase='map';
   delete s.combat;
@@ -280,7 +281,7 @@ export function coopView(room,account){
     uid,host:room.host,lead:room.lead,size:room.size,status:coopStatus(room),players,
     floor:s?.floor,gold:s?.gold,party:s?.party,foes:c?.enemies,turn:c?.turn,node:s?.node,
     hand:s?.phase==='combat'?c.trainerPiles[uid].hand:[],deck:s?.coop.decks[uid]??member.deck,
-    log:s?.log.slice(0,14),relics:s?.relics,
+    log:s?.log.slice(0,14),relics:s?.relics,floorRecovery:s?.floorRecovery,
     routes:s?.phase==='map'?game.reachableNodes(s).map(index=>({index,...s.route[s.floor][index]})):[],
     cards:room.offers?.[uid],relicOffer:room.relicOffer,shop:room.shop,swap:room.swap,
     combat:c&&{redlineTurn:c.redlineTurn,defiantPrideTurn:c.defiantPrideTurn,attackedBy:c.attackedBy,
