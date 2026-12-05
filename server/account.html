@@ -22,14 +22,14 @@
 </head>
 <body>
 <main id="account-console">
-  <a href="/">Back to Echoes of Takos</a>
+  <a href="../">Back to Echoes of Takos</a>
   <h1>Account &amp; run history</h1>
   <p data-account-status role="status"></p>
   <form id="account-form" method="post" action="/api/account/login" hidden>
     <label>Username <input name="username" autocomplete="username" required maxlength="24" spellcheck="false" autocapitalize="none"></label>
     <label>Password <input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
     <small>New accounts use 3–24 letters, numbers, underscores or hyphens and a password of at least 15 characters.</small>
-    <label>Import a GitHub Pages save <input type="file" name="backup" accept=".json,application/json"></label>
+    <label>Import a progress backup <input type="file" name="backup" accept=".json,application/json"></label>
     <small>Optional when creating an account. Otherwise, new accounts start with the guest progress on this device.</small>
     <div class="actions"><button class="primary" type="submit" value="login">Sign in</button><button type="submit" value="signup">Create account</button></div>
     <p id="account-error" role="alert"></p>
@@ -45,6 +45,7 @@
     <ul id="completed-runs"></ul>
   </section>
 </main>
-<script src="/account-client.js"></script>
+<script src="account-config.js"></script>
+<script src="account-client.js"></script>
 </body>
 </html>

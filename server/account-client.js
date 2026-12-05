@@ -1,14 +1,23 @@
 (() => {
+  const settings = globalThis.takosAccountConfig;
+  if (!settings?.endpoint) return;
   const historyKey = 'takos-run-history-v1';
+  const sessionKey = 'takos-cloud-session';
+  let session;
+  if (settings.cloud) {
+    try { session = JSON.parse(sessionStorage.getItem(sessionKey)); } catch {}
+  }
   const keys = ['pokemon-tacos-v1', 'pokemon-tacos-starter-draft', 'spire-of-tacos-named-decks', historyKey];
   let account, conflict, revision = 0, progress = {};
   let dirty = false, timer, saving, ready, message = '';
 
   async function request(path = '', method = 'GET', data, keepalive = false) {
     const body = data === undefined ? undefined : JSON.stringify(data);
-    const response = await fetch('/api/account' + path, {
-      method, body, credentials: 'same-origin', cache: 'no-store',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    const headers = body === undefined ? {} : { 'Content-Type': 'application/json' };
+    if (settings.cloud && session?.token) headers.Authorization = 'Bearer ' + session.token;
+    const response = await fetch(settings.endpoint + path, {
+      method, body, credentials: settings.cloud ? 'omit' : 'same-origin', cache: 'no-store', headers,
+      signal: settings.cloud && !keepalive ? AbortSignal.timeout(8000) : undefined,
       keepalive: keepalive && new Blob([body ?? '']).size < 60 * 1024
     });
     const result = await response.json();
@@ -18,7 +27,17 @@
     return { status: response.status, result };
   }
 
+  function rememberSession(result) {
+    if (!settings.cloud) return;
+    session = result?.token ? { username: result.username, token: result.token } : undefined;
+    if (session) sessionStorage.setItem(sessionKey, JSON.stringify(session));
+    else sessionStorage.removeItem(sessionKey);
+  }
+
   const cacheKey = () => 'takos-account:' + account.toLowerCase();
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(cacheKey())); } catch { return null; }
+  }
   const sameProgress = (a, b) => keys.every(key => a?.[key] === b?.[key]);
   function remember() {
     try { localStorage.setItem(cacheKey(), JSON.stringify({ revision, progress, dirty })); } catch {}
@@ -41,13 +60,13 @@
   function initialize() {
     if (ready) return ready;
     ready = (async () => {
+      if (settings.cloud && !session?.token) { report('Guest'); return; }
       report('Connecting…');
       try {
         const { result: snapshot } = await request();
         account = snapshot.username;
-        if (!account) { report('Guest'); return; }
-        let cached;
-        try { cached = JSON.parse(localStorage.getItem(cacheKey())); } catch {}
+        if (!account) { rememberSession(); report('Guest'); return; }
+        const cached = readCache();
         if (cached?.dirty && !sameProgress(cached.progress, snapshot.progress)) {
           revision = cached.revision;
           progress = cached.progress;
@@ -58,7 +77,12 @@
             report('Choose which save to keep');
           }
         } else acceptCloud(snapshot);
-      } catch { report('Account service unavailable'); }
+      } catch {
+        account = session?.username;
+        const cached = account && readCache();
+        if (cached) ({ revision, progress, dirty } = cached);
+        report(cached ? 'Offline · save on this device' : 'Account service unavailable');
+      }
     })();
     return ready;
   }
@@ -161,9 +185,10 @@
             throw new Error('Choose a progress backup exported from Echoes of Takos.');
           }
         }
-        await request(signup ? '/signup' : '/login', 'POST', data);
+        const { result } = await request(signup ? '/signup' : '/login', 'POST', data);
+        rememberSession(result);
         form.reset();
-        location.replace('/');
+        location.replace('../');
       } catch (error) {
         document.querySelector('#account-error').textContent =
           error instanceof SyntaxError ? 'This file is not a valid progress backup.' : error.message;
@@ -184,7 +209,8 @@
       try {
         await flush();
         await request('/logout', 'POST');
-        location.replace('/');
+        rememberSession();
+        location.replace('../');
       } catch (error) { report(error.message); }
     });
   }

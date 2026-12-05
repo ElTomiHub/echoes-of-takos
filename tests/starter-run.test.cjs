@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const index = path.join(__dirname, '..', 'index.html');
 const standalone = path.join(__dirname, '..', '..', 'outputs', 'Pokemon-Tacos.html');
 const html = fs.readFileSync(fs.existsSync(index) ? index : standalone, 'utf8');
-const script = html.match(/<script>([\s\S]+)<\/script>/)[1];
+const script = html.match(/<script type="module">\s*await globalThis\.takosAccount\?\.initialize\(\);\s*([\s\S]+)<\/script>/)[1];
 const closure = script.lastIndexOf('})();');
 
 test('relic choices put all three selection buttons in aligned card footers', () => {
@@ -33,7 +33,7 @@ function loadGame(initialHash, dom={}) {
   const click = action => handlers.click({
     target: { closest: selector => selector === '[data-action]' ? { dataset: { action } } : null }
   });
-  const result = vm.runInNewContext(script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, battleSpriteSize, pokemonHeightDm, pokemon, enemies, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
+  const result = vm.runInNewContext('"use strict";\n' + script.slice(0, closure) + '\nreturn { game, cards, card, mainMenu, battleSpriteSize, pokemonHeightDm, pokemon, enemies, setState(next) { state=next; render(); } };\n' + script.slice(closure), {
     document: { querySelector: () => root, addEventListener() {}, createElement: dom.createElement },
     localStorage: { getItem: () => null, setItem() {} },
     performance: { now: () => 1000 },
@@ -2139,8 +2139,8 @@ test('Varoom is selectable with its Steel matchup, starter deck, and Revavroom e
   assert.match(html(),/data-action="starter-select:varoom" aria-pressed="true"/);
   assert.match(html(),/<b>Redline<\/b>/);
   assert.match(html(),/<b>Full Throttle<\/b>/);
-  assert.match(html(),/class="battle-pixel" src="https:\/\/play\.pokemonshowdown\.com\/sprites\/ani\/varoom\.gif"/);
-  assert.match(html(),/class="battle-pixel" src="https:\/\/play\.pokemonshowdown\.com\/sprites\/ani\/revavroom\.gif"/);
+  assert.match(html(),/class="battle-pixel" src="assets\/varoom\.png"/);
+  assert.match(html(),/class="battle-pixel" src="assets\/revavroom\.png"/);
   assert.match(html(),/official-artwork\/965\.png/);
   assert.match(html(),/official-artwork\/966\.png/);
   assert.match(html(),/<strong>Spin Out<\/strong>/);

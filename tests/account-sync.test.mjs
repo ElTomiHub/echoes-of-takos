@@ -15,6 +15,7 @@ test('account client keeps guest progress separate and syncs the signed-in save'
   const pending = new Set();
   let cloud = { username, revision: 2, progress: { [save]: '{"phase":"map","floor":9}' } };
   const scope = {
+    takosAccountConfig: { endpoint: '/api/account' },
     document: { querySelector: () => null, querySelectorAll: () => [], addEventListener() {} },
     window: { addEventListener() {} },
     localStorage: { getItem: key => local.get(key) ?? null, setItem: (key, value) => local.set(key, value) },
@@ -97,7 +98,7 @@ test('username accounts sync saves across devices and protect concurrent revisio
 
   const page = await send('/');
   assert.equal(page.status, 200);
-  assert.match(page.body, /await globalThis\.takosAccount\.initialize/);
+  assert.match(page.body, /await globalThis\.takosAccount\?\.initialize/);
   assert.deepEqual((await request()).data, { username: null });
   const first = await post('/signup', { username, password, progress: exported });
   assert.equal(first.status, 201);

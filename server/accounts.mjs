@@ -1,58 +1,24 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { promisify } from 'node:util';
+import { bodyLimit, cleanProgress, credentials, digest, matchSecret, newToken, object,
+  passwordRecord, RequestError, tokenLifetime } from './account-validation.mjs';
 
-const hashPassword = promisify(scrypt);
-const passwordOptions = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
-const tokenLifetime = 30 * 24 * 60 * 60;
-const bodyLimit = 512 * 1024;
 const gameRoot = fileURLToPath(new URL('../', import.meta.url));
-const saveKeys = new Set([
-  'pokemon-tacos-v1', 'pokemon-tacos-starter-draft', 'spire-of-tacos-named-decks', 'takos-run-history-v1'
-]);
 const staticFiles = new Map([
   ['/account', ['server/account.html', 'text/html; charset=utf-8']],
+  ['/server/account.html', ['server/account.html', 'text/html; charset=utf-8']],
   ['/account-client.js', ['server/account-client.js', 'text/javascript; charset=utf-8']],
+  ['/server/account-client.js', ['server/account-client.js', 'text/javascript; charset=utf-8']],
   ['/assets/takos-emblem.svg', ['assets/takos-emblem.svg', 'image/svg+xml']],
   ['/assets/mira-office.jpg', ['assets/mira-office.jpg', 'image/jpeg']],
   ['/assets/professor-mira.jpg', ['assets/professor-mira.jpg', 'image/jpeg']],
+  ['/assets/varoom.png', ['assets/varoom.png', 'image/png']],
+  ['/assets/revavroom.png', ['assets/revavroom.png', 'image/png']],
   ['/assets/the-wilds-clearing.jpg', ['assets/the-wilds-clearing.jpg', 'image/jpeg']]
 ]);
-
-class RequestError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
-
-function object(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function digest(value) {
-  return createHash('sha256').update(value).digest('hex');
-}
-
-function cleanProgress(progress) {
-  if (!object(progress)) throw new RequestError(400, 'Invalid save data.');
-  for (const [key, value] of Object.entries(progress)) {
-    if (!saveKeys.has(key) || typeof value !== 'string') throw new RequestError(400, 'Invalid save data.');
-    let parsed;
-    try { parsed = JSON.parse(value); } catch { throw new RequestError(400, 'Invalid save data.'); }
-    const valid = key === 'takos-run-history-v1'
-      ? Array.isArray(parsed) && parsed.every(record => object(record) && typeof record.id === 'string')
-      : object(parsed);
-    if (!valid) {
-      throw new RequestError(400, 'Invalid save data.');
-    }
-  }
-  return JSON.stringify(progress);
-}
 
 async function readJSON(request) {
   if (request.headers['content-type']?.split(';')[0] !== 'application/json') {
@@ -141,7 +107,7 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
   }
 
   function beginSession(response, request, accountId) {
-    const token = randomBytes(32).toString('base64url');
+    const token = newToken();
     db.prepare('DELETE FROM session WHERE token = ?').run(sessionToken(request));
     db.prepare('INSERT INTO session(token, account_id, expires) VALUES (?, ?, ?)')
       .run(digest(token), accountId, now() + tokenLifetime);
@@ -152,30 +118,22 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
     const peer = trustedProxy ? request.headers['x-forwarded-for']?.split(',').at(-1).trim() : request.socket.remoteAddress;
     limit('ip:' + (peer ?? request.socket.remoteAddress), 30);
     const body = await readJSON(request);
-    const username = typeof body.username === 'string' ? body.username.trim() : '';
-    const password = body.password;
-    if (!/^[A-Za-z0-9_-]{3,24}$/.test(username) || typeof password !== 'string' || password.length > 128) {
-      throw new RequestError(400, signup ? 'Use 3–24 letters, digits, underscores or hyphens and a password of 15–128 characters.' :
-        'Enter your username and password.');
-    }
-    if (signup && [...password].length < 15) throw new RequestError(400, 'Choose a password of at least 15 characters.');
-    const login = username.toLowerCase();
+    const { username, password, login } = credentials(body, signup);
     limit('user:' + login, 10);
     if (activeHashes >= 2) throw new RequestError(429, 'The account service is busy. Try again shortly.');
 
-    const progress = signup ? cleanProgress(body.progress ?? {}) : undefined;
+    const progress = signup ? JSON.stringify(cleanProgress(body.progress ?? {})) : undefined;
     let account = lookup.get(login);
-    const salt = signup || !account ? randomBytes(16).toString('hex') : account.salt;
     activeHashes++;
-    let secret;
-    try { secret = await hashPassword(password, salt, 64, passwordOptions); }
+    let record;
+    try { record = await passwordRecord(password, signup ? undefined : account?.salt); }
     finally { activeHashes--; }
     if (signup) {
       const inserted = db.prepare('INSERT INTO account(login, username, salt, secret, progress) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING')
-        .run(login, username, salt, secret.toString('hex'), progress);
+        .run(login, username, record.salt, record.secret, progress);
       if (!inserted.changes) throw new RequestError(409, 'That username is unavailable.');
       account = lookup.get(login);
-    } else if (!account || !timingSafeEqual(secret, Buffer.from(account.secret, 'hex'))) {
+    } else if (!account || !matchSecret(record.secret, account.secret)) {
       throw new RequestError(401, 'Username or password is incorrect.');
     }
     attempts.delete('user:' + login);
@@ -205,7 +163,7 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
       const { username, revision, progress } = await readJSON(request);
       if (username !== account.username) throw new RequestError(403, 'Sign in again to sync this account.');
       if (!Number.isSafeInteger(revision) || revision < 0) throw new RequestError(400, 'Invalid save revision.');
-      const serialized = cleanProgress(progress);
+      const serialized = JSON.stringify(cleanProgress(progress));
       const change = db.prepare('UPDATE account SET progress = ?, revision = revision + 1 WHERE id = ? AND revision = ?')
         .run(serialized, account.id, revision);
       const updated = db.prepare('SELECT username, progress, revision FROM account WHERE id = ?').get(account.id);
@@ -214,10 +172,7 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
     throw new RequestError(404, 'Not found.');
   }
 
-  const game = readFileSync(resolve(gameRoot, 'index.html'), 'utf8').replace(
-    '<script>(()=>{',
-    '<script src="/account-client.js"></script><script type="module">await globalThis.takosAccount.initialize();(()=>{'
-  );
+  const game = readFileSync(resolve(gameRoot, 'index.html'), 'utf8');
   const server = createServer({ requestTimeout: 15000 }, async (request, response) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'same-origin');
@@ -229,6 +184,11 @@ export function makeAccountServer({ origin, database, trustedProxy = false }) {
       const path = new URL(request.url, origin).pathname;
       if (path.startsWith('/api/')) return await api(request, response, path);
       if (request.method !== 'GET' && request.method !== 'HEAD') throw new RequestError(405, 'Method not allowed.');
+      if (path === '/server/account-config.js' || path === '/account-config.js') {
+        response.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+        response.setHeader('Cache-Control', 'no-cache');
+        return response.end(request.method === 'HEAD' ? undefined : "globalThis.takosAccountConfig = { endpoint: '/api/account' };");
+      }
       const file = staticFiles.get(path);
       if (!file && !['/', '/index.html'].includes(path)) throw new RequestError(404, 'Not found.');
       response.setHeader('Content-Type', file?.[1] ?? 'text/html; charset=utf-8');

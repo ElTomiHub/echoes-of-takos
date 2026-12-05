@@ -1295,7 +1295,12 @@ header .brand .brand-mark{
 .aim-hp{margin-inline-start:3px;color:var(--aim-color);font-size:.86em;font-weight:850}
 .unit-plate:has(.hp-preview:not(.enemy-forecast)) :is(.incoming-hp,.enemy-forecast.hp-preview),
 .battle[aria-busy="true"] .enemy-forecast{visibility:hidden}
-</style></head><body><div id="app"></div><script>(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
+</style></head><body><div id="app"></div>
+<script src="server/account-config.js"></script>
+<script src="server/account-client.js"></script>
+<script type="module">
+await globalThis.takosAccount?.initialize();
+(()=>{const types=['Fire','Water','Grass','Thunder','Dark','Psychic','Steel','Incolor','Dragon','Fight'];
 const pokemon={
  eevee:{"name":"Eevee","number":133,"type":"Incolor","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"quickAttack"},
  machop:{"name":"Machop","number":66,"type":"Fight","hp":54,"ability":"Tag Team","description":"Restore 2 HP after each victory.","signature":"karateChop"},
@@ -4522,12 +4527,10 @@ function battleSpriteSize(number){
 }
 function battleSprite(mon){
   const root='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
-  const showdownSprite={965:'varoom',966:'revavroom'}[mon.number];
-  const animated=mon.number<=649||Boolean(showdownSprite);
+  const customSprite={965:'assets/varoom.png',966:'assets/revavroom.png'}[mon.number];
+  const animated=mon.number<=649||Boolean(customSprite);
   const artwork=root+'other/official-artwork/'+mon.number+'.png';
-  const sprite=showdownSprite
-    ?'https://play.pokemonshowdown.com/sprites/ani/'+showdownSprite+'.gif'
-    :animated?root+'versions/generation-v/black-white/animated/'+mon.number+'.gif':artwork;
+  const sprite=customSprite??(animated?root+'versions/generation-v/black-white/animated/'+mon.number+'.gif':artwork);
   return `<span class="sprite-bob"><img class="${animated?'battle-pixel':'battle-artwork'}" src="${sprite}" alt="" ${animated?'data-fallback="'+artwork+'"':''} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;this.className='battle-artwork'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" aria-hidden="true" hidden>◉</span></span>`;
 }
 const statusDetails={
@@ -5028,7 +5031,7 @@ function mainMenu(){
     '<div class="lobby-links">'+
     [['dex','◉','Pokédex'],['achievements','✦','Achievements'],['settings','⚙','Settings'],['lab','⚗','Lab']].map(([page,icon,label])=>
       pageLink('<span aria-hidden="true">'+icon+'</span>'+label,page,'lobby-tile lobby-'+page)).join('')+
-    (globalThis.takosAccount?'<a class="lobby-tile" href="/account">Account &amp; run history <small data-account-status></small></a>':'')+
+(globalThis.takosAccount?'<a class="lobby-tile" href="server/account.html">Account &amp; run history <small data-account-status></small></a>':'')+
     '</div></div><img class="lobby-office-art" src="assets/mira-office.jpg" width="1200" height="800" '+
     'alt="Professor Mira with the Echo Receiver and an open field journal in her office." decoding="async"></section>';
 }
