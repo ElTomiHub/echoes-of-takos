@@ -164,6 +164,16 @@
   async function setupAccountPage() {
     await initialize();
     const form = document.querySelector('#account-form');
+    const password = form.elements.password;
+    const toggle = document.querySelector('#password-visibility');
+    function setPasswordVisible(visible) {
+      password.type = visible ? 'text' : 'password';
+      if (toggle) toggle.textContent = visible ? 'Hide password' : 'Show password';
+    }
+    if (toggle) {
+      toggle.addEventListener('click', () => setPasswordVisible(password.type === 'password'));
+      toggle.hidden = false;
+    }
     document.querySelector('#signed-in').hidden = !account;
     form.hidden = Boolean(account);
     if (account) {
@@ -172,6 +182,7 @@
     }
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      setPasswordVisible(false);
       const signup = event.submitter?.value === 'signup';
       const buttons = form.querySelectorAll('button[type=submit]');
       buttons.forEach(button => { button.disabled = true; });

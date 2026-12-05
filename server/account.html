@@ -14,6 +14,10 @@
   label{display:grid;gap:.3rem;font-weight:650}input,button{font:inherit}
   input{width:100%;min-height:2.7rem;padding:.45rem;background:var(--page);border:1px solid var(--line);border-radius:.4rem}
   button{min-height:2.65rem;padding:.45rem .95rem;border:1px solid var(--line);border-radius:.4rem;cursor:pointer}
+  .password-field{display:grid;gap:.3rem}
+  .password-entry{display:flex;gap:.45rem}
+  .password-entry input{flex:1;min-width:0}
+  .password-entry button{flex:none;white-space:nowrap}
   button.primary{background:var(--gold);color:var(--page);border-color:var(--gold);font-weight:750}
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .actions{display:flex;flex-wrap:wrap;gap:.5rem}small{color:#c8d7e8}li{margin:.5rem 0}
@@ -27,7 +31,13 @@
   <p data-account-status role="status"></p>
   <form id="account-form" method="post" action="/api/account/login" hidden>
     <label>Username <input name="username" autocomplete="username" required maxlength="24" spellcheck="false" autocapitalize="none"></label>
-    <label>Password <input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+    <div class="password-field">
+      <label for="account-password">Password</label>
+      <div class="password-entry">
+        <input id="account-password" type="password" name="password" autocomplete="current-password" required maxlength="128" spellcheck="false" autocapitalize="none">
+        <button type="button" id="password-visibility" aria-controls="account-password" hidden>Show password</button>
+      </div>
+    </div>
     <small>New accounts use 3–24 letters, numbers, underscores or hyphens and a password of at least 15 characters.</small>
     <label>Import a progress backup <input type="file" name="backup" accept=".json,application/json"></label>
     <small>Optional when creating an account. Otherwise, new accounts start with the guest progress on this device.</small>

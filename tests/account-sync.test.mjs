@@ -8,6 +8,53 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { makeAccountServer } from '../server/accounts.mjs';
 
+test('the account password toggle preserves the value and masks it on submission', async () => {
+  const page = readFileSync(new URL('../server/account.html', import.meta.url), 'utf8');
+  assert.match(page, /id="account-password" type="password" name="password" autocomplete="current-password"/);
+  assert.match(page, /type="button" id="password-visibility" aria-controls="account-password" hidden/);
+  const field = { type: 'password', value: 'test-only-long-passphrase' };
+  const handlers = new Map();
+  const element = name => ({
+    addEventListener: (event, handler) => handlers.set(name + ':' + event, handler)
+  });
+  const form = { ...element('form'), elements: { username: { value: 'Trainer' }, password: field }, querySelectorAll: () => [] };
+  const toggle = { ...element('toggle'), textContent: 'Show password', hidden: true };
+  const error = {};
+  const nodes = new Map([
+    ['#account-console', {}], ['#account-form', form], ['#password-visibility', toggle],
+    ['#signed-in', {}], ['#account-error', error], ['#retry-sync', element('sync')],
+    ['#use-cloud', element('cloud')], ['#keep-device', element('device')], ['#logout', element('logout')]
+  ]);
+  const requests = [];
+  const scope = {
+    takosAccountConfig: { endpoint: '/api/account' },
+    document: { querySelector: selector => nodes.get(selector), querySelectorAll: () => [], addEventListener() {} },
+    window: { addEventListener() {} },
+    fetch: async (path, options) => {
+      requests.push(path);
+      if (path === '/api/account') return { ok: true, status: 200, json: async () => ({ username: null }) };
+      assert.equal(JSON.parse(options.body).password, 'test-only-long-passphrase');
+      return { ok: false, status: 401, json: async () => ({ error: 'Username or password is incorrect.' }) };
+    }
+  };
+  runInNewContext(readFileSync(new URL('../server/account-client.js', import.meta.url), 'utf8'), scope);
+  await scope.takosAccount.initialize();
+  assert.equal(toggle.hidden, false);
+  const click = handlers.get('toggle:click');
+  click();
+  assert.equal(field.type, 'text');
+  assert.equal(toggle.textContent, 'Hide password');
+  click();
+  assert.equal(field.type, 'password');
+  assert.equal(toggle.textContent, 'Show password');
+  assert.deepEqual(requests, ['/api/account']);
+  click();
+  await handlers.get('form:submit')({ preventDefault() {}, submitter: { value: 'login' } });
+  assert.equal(field.type, 'password');
+  assert.equal(field.value, 'test-only-long-passphrase');
+  assert.equal(error.textContent, 'Username or password is incorrect.');
+});
+
 test('account client keeps guest progress separate and syncs the signed-in save', async () => {
   const save = 'pokemon-tacos-v1';
   const username = 'VaroomRider';
