@@ -886,6 +886,8 @@ test('the milestone evolution shows both forms, survives reload, and leads back 
   assert.match(html(),/Growlithe evolved into Arcanine!/);
   click('evolution-continue');
   assert.equal(run.evolutionReveal,undefined);
+  assert.match(html(),/Learn Sacred Ember\?/);
+  click('skip-technique');
   assert.match(html(),/Choose a relic/);
 });
 
@@ -923,6 +925,7 @@ test('the Act 1 boss rewards lead to a resumable and skippable Deep Caverns cine
   assert.ok(game.play(run,0));
   assert.ok(game.resolveMilestoneEvolution(run));
   setState(run);
+  click('skip-technique');
   click('take-relic:'+run.relicOffer.ids[0]);
   assert.equal(run.phase,'reward');
   click('reward:');
@@ -1012,7 +1015,7 @@ test('Zapdos applies Static Pressure every third card and Articuno gets its even
   assert.equal(game.intent(ice.run,ice.bird).move,'sheerBlizzard');
 });
 
-test('Legendary rewards heal missing HP, add a type-locked Technique and present three relics', () => {
+test('Legendary rewards heal missing HP, offer a type-locked Technique and present three relics', () => {
   const {game,cards}=loadGame();
   const {run,bird,ally}=birdFight(game,0);
   ally.hp=20;
@@ -1020,8 +1023,11 @@ test('Legendary rewards heal missing HP, add a type-locked Technique and present
   run.combat.hand=['growlitheTackle'];
   assert.ok(game.play(run,0));
   assert.equal(ally.hp,57);
-  assert.ok(run.deck.includes('sacredEmber'));
+  assert.ok(!run.deck.includes('sacredEmber'));
   assert.ok(game.resolveMilestoneEvolution(run));
+  assert.ok(game.resolveTechnique(run,true));
+  assert.equal(game.resolveTechnique(run,true),false);
+  assert.equal(run.deck.filter(id=>id==='sacredEmber').length,1);
   assert.equal(run.relicOffer.ids.length,3);
   assert.ok(game.chooseRelic(run,run.relicOffer.ids[0]));
   game.chooseReward(run);
@@ -1049,7 +1055,7 @@ test('Legendary rewards heal missing HP, add a type-locked Technique and present
     else{
       assert.equal(trainer.party[0].reduction,4);
       assert.equal(target.weak,2);
-      assert.equal(trainer.combat.hand.length,1);
+      assert.equal(trainer.combat.hand.length,2);
     }
   }
 });
@@ -1324,11 +1330,14 @@ test('Lugia halves its first hit every round and offers its Technique and boss r
   run.combat.hand=['tackle'];
   assert.ok(game.play(run,0));
   assert.equal(run.party[0].hp,54);
-  assert.ok(run.deck.includes('silverGale'));
+  assert.ok(!run.deck.includes('silverGale'));
   assert.equal(run.relicOffer.ids.length,3);
   assert.equal(run.phase,'relic');
   setState(run);
   assert.match(html(),/Silver Gale/);
+  assert.match(html(),/No living teammate has that type/);
+  click('skip-technique');
+  assert.ok(!run.deck.includes('silverGale'));
   click('take-relic:'+run.relicOffer.ids[0]);
   assert.equal(run.phase,'map');
   assert.equal(run.floor,26);
@@ -2253,6 +2262,130 @@ test('Redline refunds Energy only for actual recoil, once per turn across a relo
     assert.equal(protectedRun.actor.hp,60,item);
     assert.equal(protectedRun.run.combat.energy,2,item);
     assert.equal(protectedRun.run.combat.redlineTurn,undefined,item);
+  }
+});
+
+test('selected recoil cards show the Energy refund, or the item that prevents it', () => {
+  for(const [item,expected] of [
+    [undefined,/2 HP recoil · Redline \+1 Energy/],
+    ['heavyDutyBoots',/0 recoil · blocked by Heavy-Duty Boots · no Redline refund/],
+    ['clearAmulet',/0 recoil · blocked by Clear Amulet · no Redline refund/]
+  ]){
+    const {run,setState,click,html}=itemFixture([],item,'varoom');
+    run.combat.hand=['varoomNitroCharge'];
+    setState(run);
+    click('play:0');
+    assert.match(html(),expected);
+  }
+});
+
+test('Piplup applying Weak shares the Defiant Pride draw limit with the party receiving Weak', () => {
+  const {game,run,actor,target,play}=itemFixture([],undefined,'piplup');
+  target.pattern=[{kind:'weak',value:1}];
+  assert.ok(play('bubbleBeam'));
+  assert.equal(target.weak,2);
+  assert.equal(run.combat.defiantPrideTurn,1);
+  assert.ok(play('piplupIcyWind'));
+  game.endTurn(run);
+  assert.equal(actor.weak,1);
+  assert.equal(run.log.filter(line=>line.includes('Defiant Pride')).length,1);
+  assert.ok(play('piplupIcyWind'));
+  assert.equal(run.combat.defiantPrideTurn,2);
+  assert.equal(run.log.filter(line=>line.includes('Defiant Pride')).length,2);
+  const incoming=itemFixture([],undefined,'piplup');
+  incoming.target.pattern=[{kind:'weak',value:1}];
+  incoming.game.endTurn(incoming.run);
+  assert.equal(incoming.run.combat.defiantPrideTurn,1);
+});
+
+test('ordinary card rewards include a payoff or setup for the current deck', () => {
+  const {game,run,target,play,cards}=itemFixture([],undefined,'varoom');
+  run.party.push(game.makeMon('klink'));
+  run.deck=['varoomGearGrind','pokeBall'];
+  target.hp=1;
+  assert.ok(play('varoomGearGrind'));
+  assert.equal(run.phase,'reward');
+  assert.equal(cards[run.reward[0]].name,'Gear Up');
+  assert.equal(run.reward[2],'pokeBall');
+  assert.equal(new Set(run.reward).size,3);
+});
+
+test('keeping a recruit permits one cut from the old deck and saves the choice across reload', () => {
+  const {game,run,target,play,html,click,setState}=itemFixture();
+  run.deck=['growlitheTackle','growlitheTackle','flameWheel','pokeBall'];
+  run.combat.captures=[game.makeMon('klink')];
+  target.hp=1;
+  assert.ok(play('growlitheTackle'));
+  game.chooseReward(run);
+  const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  setState(saved);
+  assert.match(html(),/Make room for your recruit/);
+  assert.match(html(),/Remove Pounce · Growlithe · 2 copies/);
+  assert.doesNotMatch(html(),/Remove (Flame Wheel|Gear Grind|Poké Ball)/);
+  assert.equal(game.resolveRecruitCut(saved,saved.deck.indexOf('flameWheel')),false);
+  click('recruit-cut:0');
+  assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,1);
+  assert.ok(saved.party.some(mon=>mon.id==='klink'));
+  assert.equal(saved.recruitCut,undefined);
+  assert.doesNotMatch(html(),/Make room for your recruit/);
+  assert.ok(game.resolveRecruitCut(run));
+  assert.equal(run.deck.filter(id=>id==='growlitheTackle').length,2);
+});
+
+test('Moltres retaliates once per attacker per turn with Flame Body', () => {
+  const {game,run,actor,target,play,move}=itemFixture();
+  const ally=game.makeMon('klink');
+  run.party.push(ally);
+  Object.assign(target,{id:'moltres',pattern:[{kind:'reduction',value:0}]});
+  const attack=move('flameBodyTest');
+  assert.ok(play(attack,0));
+  assert.ok(play(attack,0));
+  assert.ok(play(attack,1));
+  assert.equal(actor.burn,1);
+  assert.equal(ally.burn,1);
+  game.endTurn(run);
+  const existing=actor.burn;
+  assert.ok(play(attack,0));
+  assert.equal(actor.burn,existing+1);
+});
+
+test('late Deep Caverns wild attacks spread when three attackers can reach the most wounded ally', () => {
+  const {game}=loadGame();
+  const run=game.start('growlithe');
+  run.party.push(game.makeMon('klink'),game.makeMon('poochyena'));
+  run.party[0].hp=20;
+  run.floor=19;
+  run.node='wild';
+  game.beginBattle(run,'wild',()=>.3);
+  for(const enemy of run.combat.enemies){
+    enemy.target=0;
+    enemy.pattern=[{kind:'attack',value:1}];
+  }
+  game.endTurn(run);
+  const targets=Array.from(run.combat.enemies,mon=>mon.target);
+  assert.equal(targets.filter(slot=>slot===0).length,2);
+  for(const [index,target] of targets.entries())assert.ok(game.inReach(run.combat.enemies,index,run.party,target));
+});
+
+test('Shelgon’s raid shell opens on two teammates’ hits or a solo multi-hit and resets each turn', () => {
+  for(const solo of [false,true]){
+    const {game,run,target,play,move,setState,html}=itemFixture();
+    if(!solo)run.party.push(game.makeMon('klink'));
+    Object.assign(target,{id:'shelgon',raidSignature:'shelgonSignature',pattern:[{kind:'reduction',value:0}]});
+    const single=move('shellSingle');
+    const double=move('shellDouble',{hits:2});
+    assert.ok(play(single,0));
+    assert.equal(target.hp,198);
+    assert.equal(game.bossShellClosed(run,target),true);
+    assert.ok(play(solo?double:single,solo?0:1));
+    assert.equal(target.hp,solo?194:196);
+    assert.equal(game.bossShellClosed(run,target),false);
+    setState(run);
+    assert.match(html(),/Shell open/);
+    assert.ok(play(single,0));
+    assert.equal(target.hp,solo?189:191);
+    game.endTurn(run);
+    assert.equal(game.bossShellClosed(run,target),true);
   }
 });
 
