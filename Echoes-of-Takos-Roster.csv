@@ -205,7 +205,7 @@ Earth Power (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.","","",""
 Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.","Extrasensory (2 Energy, Psychic) · Deal 12 damage. Gain 2 Damage Reduction until your next turn.","Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
 Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
 Extrasensory (2 Energy, Psychic) · Deal 12 damage. Gain 2 Damage Reduction until your next turn.","","",""
-"Bronzong","bronzong","437","Psychic","80","Dark","Steel","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins (including floor 29 Guardian), Distortion / Summit","Bronzor","","","","","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
+"Bronzong","bronzong","437","Psychic","80","Dark","Steel","Catchable wild / Alpha","Deep Caverns from floor 19, Ancient Ruins (including Ruins Guardians) (including floor 29 Guardian), Distortion / Summit","Bronzor","","","","","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
 Gyro Ball (2 Energy, Psychic) · Deal 13 damage. Gain 2 Damage Reduction until your next turn.","Future Sight (2 Energy, Psychic) · Deal 17 damage. Gain 3 Damage Reduction until your next turn.","Iron Defense (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn.
 Gyro Ball (2 Energy, Psychic) · Deal 13 damage. Gain 2 Damage Reduction until your next turn.
 Future Sight (2 Energy, Psychic) · Deal 17 damage. Gain 3 Damage Reduction until your next turn.","","",""
@@ -292,7 +292,7 @@ Magnetic Crash (2 Energy, Steel) · Deal 14 damage. Gain 2 Damage Reduction unti
 Bullet Punch (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.","Meteor Mash (2 Energy, Steel) · Deal 14 damage. Gain 2 Strength this turn.","Magnetic Guard (1 Energy, Steel) · Gain 4 Damage Reduction until your next turn. Draw 1 card.
 Bullet Punch (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
 Meteor Mash (2 Energy, Steel) · Deal 14 damage. Gain 2 Strength this turn.","","",""
-"Metagross","metagross","376","Steel","100","Fight","Psychic","Catchable wild / Alpha","Act 3 · Ancient Ruins from floor 33 (including Guardians and Act boss); Act 4 · Distortion / Summit; evolves from Metang","Metang","","","","","Bullet Punch (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
+"Metagross","metagross","376","Steel","100","Fight","Psychic","Catchable wild / Alpha","Act 3 · Ancient Ruins from floor 33 (wild encounters); Act 4 · Distortion / Summit (wild encounters); evolves from Metang","Metang","","","","","Bullet Punch (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
 Gravity Field (1 Energy, Psychic) · Apply 1 Weak to each survivor. Reaches all lanes.","Meteor Crush (2 Energy, Steel) · Deal 17 damage, or 22 if the target has Weak. Gain 3 Damage Reduction until your next turn.","Bullet Punch (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
 Gravity Field (1 Energy, Psychic) · Apply 1 Weak to each survivor. Reaches all lanes.
 Meteor Crush (2 Energy, Steel) · Deal 17 damage, or 22 if the target has Weak. Gain 3 Damage Reduction until your next turn.","","",""
@@ -304,3 +304,18 @@ Heavy Metal (2 Energy, Steel) · Deal 18 damage. Gain 4 Damage Reduction until y
 Steel Wing (1 Energy, Steel) · Deal 10 damage. Gain 3 Damage Reduction until your next turn.","Hydro Cannon (2 Energy, Water) · Deal 17 damage. Apply 2 Weak. Draw 1 card.","","","",""
 "Flygon","flygon","330","Fight","100","Grass","","Starter evolution","Act 3 onward · evolve Vibrava after a Guardian or boss, or with a Sun Stone","Vibrava","","Arena Trap","Your attacks deal 2 extra damage per hit against enemies that already have Weak.","Trapinch","Dragon Pulse (1 Energy, Dragon) · Deal 10 damage ignoring Damage Reduction.
 Tailwind (1 Energy, Incolor) · Gain 1 Dodge. Exhaust. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 16 damage, or 22 if the target has Weak.","","","",""
+"Regirock","regirock","377","Fight","255","Water","Thunder","Legendary raid boss","Ancient Ruins · Floor 39","","","Fault Sense","Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.","","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
+Stone Edge (Fight) · Deal 15 damage to the marked lane.
+Brace (Incolor) · Gain 4 Damage Reduction.","Fault Line (Fight) · Deal 17 damage to the marked lane and 4 to allies in adjacent lanes.","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
+Stone Edge (Fight) · Deal 15 damage to the marked lane.
+Brace (Incolor) · Gain 4 Damage Reduction.","39","Fractured Seal at 50% HP or less · Clear Weak and Burn, then unlock Fault Line.","Stone Sweep (1 Energy, Fight) · Deal 7 damage to one enemy and 4 to enemies in adjacent lanes."
+"Regice","regice","378","Water","240","Steel","Water","Legendary raid boss","Ancient Ruins · Floor 39","","","Frostmark","The last ally to lose HP to a single-target attack takes 4 extra base damage from Regice. That ally clears the mark by damaging Regice.","","Ice Beam (Water) · Deal 13 damage to one ally.
+Icy Wind (Water) · Deal 6 damage to all allies.
+Amnesia (Water) · Gain 4 Damage Reduction.","Glacial Pulse (Water) · Deal 8 damage to each ally. The Frostmarked ally takes 4 extra base damage.","Ice Beam (Water) · Deal 13 damage to one ally.
+Icy Wind (Water) · Deal 6 damage to all allies.
+Amnesia (Water) · Gain 4 Damage Reduction.","39","Shattered Archive at 50% HP or less · Clear Weak and Burn, then unlock Glacial Pulse.","Frost Pierce (1 Energy, Water) · Deal 9 damage ignoring Damage Reduction."
+"Registeel","registeel","379","Steel","260","Fire","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Tempered Shell","Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.","","Metal Claw (Steel) · Deal 11 damage to one ally. Gain 2 Damage Reduction.
+Flash Cannon (Steel) · Deal 14 damage to one ally.
+Iron Defense (Steel) · Gain 4 Damage Reduction.","Lock-On Cannon (Steel) · Deal 17 damage and apply 1 Weak to one ally.","Metal Claw (Steel) · Deal 11 damage to one ally. Gain 2 Damage Reduction.
+Flash Cannon (Steel) · Deal 14 damage to one ally.
+Iron Defense (Steel) · Gain 4 Damage Reduction.","39","Sentinel Overdrive at 50% HP or less · Clear Weak and Burn, then unlock Lock-On Cannon.","Tempered Strike (1 Energy, Steel) · Deal 9 damage. Gain 3 Damage Reduction."

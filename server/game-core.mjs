@@ -119,7 +119,7 @@ const floors=[['wild','wild'],['event','wild'],['rest','wild'],['wild','event'],
 const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
   {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['hooh','lugia','darkrai']},
-  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['ferrothorn','hariyama','klang','metagross']},
+  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['regirock','regice','registeel']},
   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
@@ -1192,7 +1192,16 @@ const legendaryBosses={
     awakening:'Abyssal Tempest',shift:{reduction:5},moves:['extrasensoryWave','raidWhirlpool','calmWaters'],signature:'aeroblast',technique:'silverGale',signatureInterval:2},
   darkrai:{name:'Darkrai',title:'Lord of Deep Shadows',number:491,type:'Dark',hp:240,weakness:'Fight',resistance:'Psychic',
     ability:'Bad Dreams',description:'At the end of your turn, deals 4 direct damage to each living ally with Weak.',
-    awakening:'Endless Eclipse',shift:{teamWeak:2},moves:['shadowPulse','nightmareMist','raidFeintAttack'],signature:'darkVoid',technique:'nightfallStrike',signatureInterval:2}
+    awakening:'Endless Eclipse',shift:{teamWeak:2},moves:['shadowPulse','nightmareMist','raidFeintAttack'],signature:'darkVoid',technique:'nightfallStrike',signatureInterval:2},
+  regirock:{name:'Regirock',title:'The Faultkeeper',number:377,type:'Fight',hp:255,weakness:'Water',resistance:'Thunder',
+    ability:'Fault Sense',description:'Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.',
+    awakening:'Fractured Seal',shift:{},moves:['regiRockTomb','regiStoneEdge','regiBrace'],signature:'faultLine',technique:'stoneSweep',signatureInterval:2},
+  regice:{name:'Regice',title:'The Frozen Archive',number:378,type:'Water',hp:240,weakness:'Steel',resistance:'Water',
+    ability:'Frostmark',description:'The last ally to lose HP to a single-target attack takes 4 extra base damage from Regice. That ally clears the mark by damaging Regice.',
+    awakening:'Shattered Archive',shift:{},moves:['regiIceBeam','regiIcyWind','regiAmnesia'],signature:'glacialPulse',technique:'frostPierce',signatureInterval:2},
+  registeel:{name:'Registeel',title:'The Iron Sentinel',number:379,type:'Steel',hp:260,weakness:'Fire',resistance:'Grass',
+    ability:'Tempered Shell',description:'Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.',
+    awakening:'Sentinel Overdrive',shift:{},moves:['regiMetalClaw','regiFlashCannon','regiIronDefense'],signature:'lockOnCannon',technique:'temperedStrike',signatureInterval:2}
 };
 const raidMoves={
   heatWave:{name:'Heat Wave',type:'Fire',damage:6,aoe:true,burn:1,text:'Deal 6 damage and apply 1 Burn to all allies.'},
@@ -1218,7 +1227,19 @@ const raidMoves={
   shadowPulse:{name:'Shadow Pulse',type:'Dark',damage:12,weakBonus:5,text:'Deal 12 damage, or 17 if the target has Weak.'},
   nightmareMist:{name:'Nightmare Mist',type:'Dark',teamWeak:2,text:'Apply 2 Weak to all allies.'},
   raidFeintAttack:{name:'Feint Attack',type:'Dark',damage:13,pierce:true,ignoreDodge:true,text:'Deal 13 damage ignoring Dodge and Damage Reduction.'},
-  darkVoid:{name:'Dark Void',type:'Dark',damage:9,aoe:true,energyDrain:1,text:'Deal 9 damage to all allies. They start their next turn with 1 less Energy.'}
+  darkVoid:{name:'Dark Void',type:'Dark',damage:9,aoe:true,energyDrain:1,text:'Deal 9 damage to all allies. They start their next turn with 1 less Energy.'},
+  regiRockTomb:{name:'Rock Tomb',type:'Fight',damage:11,weak:1,text:'Deal 11 damage and apply 1 Weak to the marked lane.'},
+  regiStoneEdge:{name:'Stone Edge',type:'Fight',damage:15,text:'Deal 15 damage to the marked lane.'},
+  regiBrace:{name:'Brace',type:'Incolor',reduction:4,text:'Gain 4 Damage Reduction.'},
+  faultLine:{name:'Fault Line',type:'Fight',damage:17,splashDamage:4,text:'Deal 17 damage to the marked lane and 4 to allies in adjacent lanes.'},
+  regiIceBeam:{name:'Ice Beam',type:'Water',damage:13,text:'Deal 13 damage to one ally.'},
+  regiIcyWind:{name:'Icy Wind',type:'Water',damage:6,aoe:true,text:'Deal 6 damage to all allies.'},
+  regiAmnesia:{name:'Amnesia',type:'Water',reduction:4,text:'Gain 4 Damage Reduction.'},
+  glacialPulse:{name:'Glacial Pulse',type:'Water',damage:8,aoe:true,text:'Deal 8 damage to each ally. The Frostmarked ally takes 4 extra base damage.'},
+  regiMetalClaw:{name:'Metal Claw',type:'Steel',damage:11,reduction:2,text:'Deal 11 damage to one ally. Gain 2 Damage Reduction.'},
+  regiFlashCannon:{name:'Flash Cannon',type:'Steel',damage:14,text:'Deal 14 damage to one ally.'},
+  regiIronDefense:{name:'Iron Defense',type:'Steel',reduction:4,text:'Gain 4 Damage Reduction.'},
+  lockOnCannon:{name:'Lock-On Cannon',type:'Steel',damage:17,weak:1,text:'Deal 17 damage and apply 1 Weak to one ally.'}
 };
 for(const [id,bird] of Object.entries(legendaryBosses)){
   enemies[id]={...bird,legendary:true,capturable:false,pattern:bird.moves.map(move=>({kind:'move',move}))};
@@ -1230,7 +1251,10 @@ Object.assign(cards,{
   glacialFocus:{name:'Glacial Focus',type:'Water',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,reduction:4,weak:2,draw:1,text:'Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card.'},
   rainbowFeather:{name:'Rainbow Feather',type:'Fire',kind:'Technique',cost:1,legendaryTechnique:true,aoe:true,allLanes:true,healAll:6,burn:2,text:'Heal all living allies for 6 HP and apply 2 Burn to all enemies.'},
   silverGale:{name:'Silver Gale',type:'Psychic',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,aoe:true,allLanes:true,reduction:4,draw:2,weak:1,text:'Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies.'},
-  nightfallStrike:{name:'Nightfall Strike',type:'Dark',kind:'Technique',cost:1,legendaryTechnique:true,damage:11,bonus:7,text:'Deal 11 damage, or 18 if the target has Weak or Burn.'}
+  nightfallStrike:{name:'Nightfall Strike',type:'Dark',kind:'Technique',cost:1,legendaryTechnique:true,damage:11,bonus:7,text:'Deal 11 damage, or 18 if the target has Weak or Burn.'},
+  stoneSweep:{name:'Stone Sweep',type:'Fight',kind:'Technique',cost:1,legendaryTechnique:true,damage:7,splashDamage:4,text:'Deal 7 damage to one enemy and 4 to enemies in adjacent lanes.'},
+  frostPierce:{name:'Frost Pierce',type:'Water',kind:'Technique',cost:1,legendaryTechnique:true,damage:9,pierce:true,text:'Deal 9 damage ignoring Damage Reduction.'},
+  temperedStrike:{name:'Tempered Strike',type:'Steel',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,damage:9,reduction:3,text:'Deal 9 damage. Gain 3 Damage Reduction.'}
 });
 
 // A move keeps its element across owners, evolutions, and enemy variants.
@@ -1577,6 +1601,37 @@ function randomWild(s,base,evolved,rng,stageBias=s.floor<8?.65:.25){
   }
   return candidates.at(-1);
 }
+function encounterRoster(floor,act,type){
+  const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id)&&(act===2||!ruinsBaseIds.has(id)));
+  const evolved=floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id)&&
+    (act>=2||!ruinsEvolvedIds.has(id))&&(!stageTwoIds.has(id)||act>2||act===2&&floor+1>=acts[2].elites[1])&&
+    (id!=='metagross'||type==='wild'));
+  return {wild,evolved};
+}
+function wildPools(floor,act,wild,evolved){
+  const lateCavern=act===1&&floor>=18;
+  const base=act===1?wild.filter(id=>cavernBaseIds.has(id)):act===2?wild.filter(id=>ruinsBaseIds.has(id)):
+    act===0?wild.filter(id=>!cavernBaseIds.has(id)):[];
+  const advanced=evolved.filter(id=>act===1?cavernEvolvedIds.has(id)===lateCavern:act>0||!cavernEvolvedIds.has(id));
+  if(lateCavern)base.push(...evolved.filter(id=>!cavernEvolvedIds.has(id)));
+  return {base,advanced};
+}
+function captureHabitats(){
+  const habitats={};
+  for(const [actIndex,act] of acts.entries()){
+    for(let floor=act.first-1;floor<act.last-1;floor++){
+      const {wild,evolved}=encounterRoster(floor,actIndex,'wild');
+      const {base,advanced}=wildPools(floor,actIndex,wild,evolved);
+      const candidates=[...base.filter(id=>floor>=2||enemies[id].hp<=48),...advanced];
+      for(const id of candidates){
+        if(!enemies[id].capturable)continue;
+        const locations=habitats[id]??=[];
+        if(locations.at(-1)?.act!==actIndex+1)locations.push({act:actIndex+1,floor:floor+1});
+      }
+    }
+  }
+  return habitats;
+}
 function beginBattle(s,type,rng=Math.random) {
   delete s.recruitCut;
   pruneUnavailableCards(s);
@@ -1588,24 +1643,19 @@ function beginBattle(s,type,rng=Math.random) {
   if(s.coop&&type==='wild'){
     count=s.coop.size===3&&s.floor>=2&&(count===3||s.floor%2===0)?3:2;
   }
-  const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id)&&(ruins||!ruinsBaseIds.has(id)));
+  const {wild,evolved}=encounterRoster(s.floor,act,type);
   const cavern=long&&act===1, lateCavern=cavern&&s.floor>=18;
   const elite=['elite','doubleElite'].includes(type);
   const raid=long&&type==='boss';
   const alphaCount=type==='doubleElite'?2:elite||type==='boss'||type==='trainer'?1:0;
-  const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id)&&
-    (act>=2||!ruinsEvolvedIds.has(id))&&(!stageTwoIds.has(id)||deepRuins||act>2));
   const bossPool=raid?currentAct(s).bosses.filter(id=>enemies[id]):[];
   const catchable=wild.concat(evolved).filter(id=>enemies[id].capturable);
   const lineup=bossPool.length?[bossPool[Math.floor(rng()*bossPool.length)]]:[];
   while(lineup.length<count){
-    let base=cavern?wild.filter(id=>cavernBaseIds.has(id)):ruins?wild.filter(id=>ruinsBaseIds.has(id)):
-      act===0?wild.filter(id=>!cavernBaseIds.has(id)):[];
-    let advanced=evolved.filter(id=>cavern?cavernEvolvedIds.has(id)===lateCavern:long&&act>0||!cavernEvolvedIds.has(id));
-    if(lateCavern)base.push(...evolved.filter(id=>!cavernEvolvedIds.has(id)));
+    let {base,advanced}=wildPools(s.floor,act,wild,evolved);
     if(cavernAlpha&&lineup.length===0){base=catchable;advanced=[];}
     if(ruins&&lineup.length===0&&(!base.length||guardian||roll<.65)){
-      advanced=guardian?(deepRuins?['aggron','metagross','claydol']:['claydol','metang','bronzong']):
+      advanced=guardian?(deepRuins?['aggron','bronzong','claydol']:['claydol','metang','bronzong']):
         evolved.filter(id=>['claydol','metang','bronzong','lairon','ferrothorn','klang','aggron','metagross'].includes(id));
       if(guardian)base=[];
     }
@@ -1703,6 +1753,10 @@ function turnStart(s){
     if(enemy.id==='hooh')enemy.tookWaterDamage=false;
     if(enemy.id==='lugia')enemy.multiscaleSpent=false;
     if(enemy.id==='articuno')enemy.reduction+=c.turn===1?3:c.turn%2===0?2:0;
+    if(enemy.id==='registeel'&&enemy.weak<2){
+      enemy.temperedArmor=3;
+      enemy.reduction+=enemy.temperedArmor;
+    }
   }
   for(const mon of s.party)delete mon.sashActive;
   for(const p of s.party)p.reduction=0;
@@ -1736,6 +1790,10 @@ function turnStart(s){
   c.enemies.forEach((mon,i)=>{
     const reachable=isExpedition(s)&&s.floor>=18?allies.filter(j=>inReach(c.enemies,i,s.party,j)):null;
     mon.target=reachable?.sort((a,b)=>s.party[a].hp-s.party[b].hp)[0]??allies[(c.turn-1+i)%allies.length];
+    if(mon.id==='regirock'){
+      const occupied=[1,0,2].filter(slot=>allies.some(i=>lane(s.party,i)===slot));
+      mon.markedLane=occupied[(c.turn-1)%occupied.length];
+    }
   });
   if(isExpedition(s)&&actIndex(s)===1&&s.floor>=18&&s.node==='wild')spreadWildAttacks(s,allies);
   if(c.trainerPiles){
@@ -1829,12 +1887,17 @@ function enemySwapPlan(s){
   return partner?[middle,partner.i]:null;
 }
 function enemyTarget(s,enemy){
+  if(enemy.id==='regirock')return s.party.find((mon,i)=>living(mon)&&lane(s.party,i)===enemy.markedLane);
   const options=s.party.filter((mon,i)=>living(mon)&&inReach(s.combat.enemies,s.combat.enemies.indexOf(enemy),s.party,i));
   return options.includes(s.party[enemy.target])?s.party[enemy.target]:options[0];
 }
 function lane(team,index){
   if(living(team[index])&&(!team.some((mon,slot)=>slot!==index&&living(mon))||index===2&&!living(team[0])))return 1;
   return [1,2,0][index];
+}
+function splashTargets(team,primary){
+  const slot=lane(team,team.indexOf(primary));
+  return [primary,...team.filter((mon,i)=>mon!==primary&&living(mon)&&Math.abs(lane(team,i)-slot)===1)];
 }
 function ruinsWard(s){
   if(s?.phase!=='combat'||actIndex(s)!==2)return;
@@ -1923,6 +1986,9 @@ function typedDamage(target,damage,type,actor){
   const sameTypeBonus=matchesMoveType(actor,type)?1.25:1;
   return Math.floor(damage*sameTypeBonus*typeMatchup(target,type));
 }
+function enemyAttackBase(enemy,target,value){
+  return value+(enemy.id==='regice'&&enemy.frostmarkUid===(target.uid??target.id)?4:0);
+}
 function previewAttack(target,actor,value,move,s){
   const preview={...target};
   const ward=ruinsWard(s);
@@ -1930,8 +1996,9 @@ function previewAttack(target,actor,value,move,s){
   const attacker={...actor};
   const forecast={party:[preview],log:[],relics:s?.relics,combat:{battleItems:{...s?.combat?.battleItems}}};
   const bonus=hasRelic(forecast,'machoBrace')?1:0;
+  const base=enemyAttackBase(actor,target,value)+(attacker.nextAttackStrength??0);
   for(let hit=0;hit<(move?.hits||1)&&living(preview);hit++){
-    const damage=typedDamage(preview,attackDamage(attacker,value+(attacker.nextAttackStrength??0)),move?.type??attacker.type,attacker);
+    const damage=typedDamage(preview,attackDamage(attacker,base),move?.type??attacker.type,attacker);
     const strike=resolveStrike(forecast,preview,damage+bonus,move,undefined,move?.pierce);
     if(strike.connected&&!move?.aoe&&held(preview,'poisonBarb'))attacker.weak=(attacker.weak??0)+1;
   }
@@ -2301,15 +2368,18 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
   if(card.damage){
     const slot=s.party.indexOf(actor), first=!c.attackedBy.includes(slot);
     const compoundEyes=first&&(actor.passiveId??actor.id)==='joltik';
-    const targets=card.aoe?c.enemies.filter((target,i)=>living(target)&&(card.allLanes||inReach(s.party,slot,c.enemies,i))):[enemy];
-    const lens=hasRelic(s,'wideLens')&&((card.hits||1)>1||card.aoe&&targets.length===3);
+    const area=card.aoe||card.splashDamage;
+    const targets=card.splashDamage?splashTargets(c.enemies,enemy):card.aoe?
+      c.enemies.filter((target,i)=>living(target)&&(card.allLanes||inReach(s.party,slot,c.enemies,i))):[enemy];
+    const lens=hasRelic(s,'wideLens')&&((card.hits||1)>1||area&&targets.length===3);
     if(lens)activateRelic(s,'wideLens');
     if(held(actor,'powerAnklet'))activateRelic(s,'powerAnklet');
     if(held(actor,'heavyDutyBoots')&&actor.weak>0)activateRelic(s,'heavyDutyBoots');
     let totalDamage=0;
     let knockouts=0;
     for(const target of targets){
-      const base=moveDamage(card,actor,target)+(actor.alpha?2:0)+(compoundEyes?2:0);
+      const damageValue=card.splashDamage&&target!==enemy?card.splashDamage:moveDamage(card,actor,target);
+      const base=damageValue+(actor.alpha?2:0)+(compoundEyes?2:0);
       let damage=0;
       const beltBonus=held(actor,'expertBelt')&&typeMatchup(target,card.type)>1?2:0;
       let connectedHits=0;
@@ -2330,10 +2400,14 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
         onStrike?.({...strike,strike:hit,target:c.enemies.indexOf(target)});
       }
       if(damage>0&&card.type==='Water'&&target.id==='hooh')target.tookWaterDamage=true;
+      if(damage>0&&target.id==='regice'&&target.frostmarkUid===(actor.uid??actor.id)){
+        delete target.frostmarkUid;
+        log(s,actor.name+' sheds the Frostmark.');
+      }
       totalDamage+=damage;
       if(!living(target))knockouts++;
       const bodyKey='flameBody:'+(actor.uid??actor.id);
-      if(damage>0&&!card.aoe&&target.id==='moltres'&&!(c.turnItems??={})[bodyKey]){
+      if(damage>0&&!area&&target.id==='moltres'&&!(c.turnItems??={})[bodyKey]){
         c.turnItems[bodyKey]=true;
         applyBurn(s,actor,1,undefined,true);
       }
@@ -2500,6 +2574,11 @@ function applyWeak(s,target,amount,enemyEffect=false,source){
   if(!(amount>0)||!living(target)||(enemyEffect&&resistEnemyStatus(s,target,'Weak')))return;
   target.weak=(target.weak||0)+amount;
   log(s,(target.label||target.name)+' gains '+amount+' Weak.');
+  if(target.temperedArmor&&target.weak>=2){
+    target.reduction=Math.max(0,target.reduction-target.temperedArmor);
+    delete target.temperedArmor;
+    log(s,'Weak breaks Registeel’s Tempered Shell.');
+  }
   const c=s.combat;
   const piplup=mon=>living(mon)&&(mon.passiveId??mon.id)==='piplup';
   const outgoing=s.party.includes(source)&&piplup(source)&&c.enemies?.includes(target);
@@ -2555,6 +2634,7 @@ function endTurn(s,onAttack,onSwap,onEffects){
     const hadWeak=enemy.weak>0;
     let weakenedByBarb=false;
     enemy.reduction=0;
+    delete enemy.temperedArmor;
     if(enemy.stokedTurn!==undefined&&enemy.stokedTurn<c.turn){
       enemy.strength-=enemy.stokeStrength??0;
       delete enemy.stokeStrength;
@@ -2572,32 +2652,35 @@ function endTurn(s,onAttack,onSwap,onEffects){
     }));
     const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
     if(action.phaseShift&&ally){enemy.phaseShifted=true;log(s,enemy.name+' is enraged and unlocks its signature!');}
-    if(action.raidSignature&&ally){
+    if(action.raidSignature&&(ally||enemy.id==='regirock')){
       enemy.signatureTurn=c.turn;
       enemy.signaturePending=false;
     }
     const move=cards[action.move];
     if(action.kind==='attack'&&ally){
-      const splash=move?.aoe&&(enemy.legendary||move.allLanes);
-      const targets=splash?s.party.filter(living):[ally];
-      const base=action.value+(enemy.nextAttackStrength??0);
+      const area=move?.aoe||move?.splashDamage;
+      const targets=move?.splashDamage?splashTargets(s.party,ally):
+        move?.aoe&&(enemy.legendary||move.allLanes)?s.party.filter(living):[ally];
+      const strength=enemy.nextAttackStrength??0;
       enemy.nextAttackStrength=0;
       for(const target of targets){
-        const before=target.hp;
+        const before=target.hp, valueForLane=move?.splashDamage&&target!==ally?move.splashDamage:action.value;
+        const base=enemyAttackBase(enemy,target,valueForLane)+strength;
         let damage=0;
         for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
           const value=typedDamage(target,attackDamage(enemy,base),move?.type??enemy.type,enemy);
           const bonus=hasRelic(s,'machoBrace')?1:0;
           const strike=resolveStrike(s,target,value+bonus,move,undefined,move?.pierce);
           damage+=strike.damage;
-          if(strike.connected&&!move?.aoe&&held(target,'poisonBarb')){
+          if(strike.connected&&!area&&held(target,'poisonBarb')){
             applyWeak(s,enemy,1);
             weakenedByBarb=true;
             activateRelic(s,'poisonBarb');
           }
           onAttack?.({...strike,enemy:c.enemies.indexOf(enemy),ally:s.party.indexOf(target),raidAction:enemy.step,strike:hit});
         }
-        if(damage>0&&!move?.aoe&&held(target,'rockyHelmet')){
+        if(damage>0&&enemy.id==='regice'&&!area&&living(target))enemy.frostmarkUid=target.uid??target.id;
+        if(damage>0&&!area&&held(target,'rockyHelmet')){
           const returned=takeDamage(enemy,5,true,s);
           runSummary(s).damage+=returned;
           if(returned)activateRelic(s,'rockyHelmet');
@@ -3105,6 +3188,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

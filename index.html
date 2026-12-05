@@ -1063,9 +1063,13 @@ header nav small{border-color:#83add966;background:#0b203660}
 .formation .combatant[data-ruins-ward] .unit-plate{
   border-color:#f2cb79;box-shadow:0 0 0 1px #f2cb7970,0 0 13px #ffe2a376
 }
+.ruins-boss-status{left:13px;right:auto;max-width:44%;text-align:left;border-color:#9bcfe6;color:#e1f5ff}
+.formation .combatant[data-boss-mark="fault"] .unit-plate{border-color:#f39475}
+.formation .combatant[data-boss-mark="frost"] .unit-plate{border-color:#9be3fa}
 @media(max-width:600px),(orientation:landscape) and (max-height:540px){
   .ruins-ward{top:28px;right:7px;padding:3px 5px;font-size:9px}
   .ruins-ward small{font-size:8px}
+  .ruins-boss-status{top:38px;left:7px;right:auto}
 }
 .battle-location{color:var(--stage-ink);font-size:12px;font-weight:800;text-shadow:0 1px 4px #0f1b27}
 :is([data-act="1"],[data-act="2"],[data-act="3"]) .formation .unit-sprite::before{
@@ -1439,6 +1443,31 @@ header .brand .brand-mark{
 .event-party-review{max-width:680px;margin:18px auto;text-align:left}
 .event-party-review h2{font-size:1rem;margin:0 0 8px}
 .event-party-review>p{margin:8px 0 0}
+.capture-planner{width:100%;max-width:1240px;margin:auto;padding-bottom:24px}
+.capture-planner-heading,.capture-browser-heading,.capture-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.capture-planner-heading h1,.capture-browser-heading h2{margin:0}
+.capture-back{display:inline-block;padding:9px 13px;border:1px solid var(--edge);border-radius:9px;color:var(--gold);background:var(--panel);text-decoration:none}
+.capture-plan-layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,3fr);align-items:start;gap:16px;margin-top:18px}
+.capture-plan,.capture-browser{min-width:0;padding:14px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+.capture-plan h2{margin:12px 0 8px;font-size:19px}
+.capture-plan ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.capture-plan li{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:7px 9px;min-height:43px;border:1px solid var(--edge);border-radius:7px}
+.capture-plan li button{padding:5px 8px;font-size:12px}
+.capture-filters{justify-content:flex-start;gap:8px}
+.capture-planner label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.capture-planner input,.capture-planner select{max-width:100%;padding:8px;color:var(--text);background:var(--bg);border:1px solid var(--edge);border-radius:7px}
+.capture-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+.capture-option{padding:9px;display:grid;gap:7px;align-content:start;border:1px solid var(--edge);border-top:2px solid var(--affinity-color,var(--edge));border-radius:9px;background:var(--bg)}
+.capture-option[data-planned]{border-color:var(--gold)}
+.capture-option header{padding:0;min-height:0;height:auto;border:0;justify-content:flex-start;gap:8px}
+.capture-option img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.capture-option h3,.capture-option p,.capture-option ul{margin:0}
+.capture-option small,.capture-option p,.capture-option details,.capture-option li{font-size:12px;line-height:1.4}
+.capture-option details summary{cursor:pointer;color:var(--gold)}
+.capture-option ul{padding-left:16px}
+.capture-option>button{width:100%;padding:8px 10px}
+.capture-synergy{color:#a8dfea}
+@media(max-width:700px){.capture-plan-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){
  .recruit-review .draft-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}
  .recruit-summary{padding:8px 10px}
@@ -1455,8 +1484,8 @@ const progressStorage=globalThis.takosAccount?.storage??localStorage;
 const RUN_HISTORY_KEY='takos-run-history-v1';
 let coopRecordState={status:'idle'};
 let state;try{state=JSON.parse(progressStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
-const pagePaths={home:'/',run:'/run',builder:'/run/new',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
-const pageTitles={run:'Run',builder:'New Game',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
+const pagePaths={home:'/',run:'/run',builder:'/run/new',planner:'/run/plan',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
+const pageTitles={run:'Run',builder:'New Game',planner:'Capture Planner',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
 let selectedPage=pageFromHash();
 function pageFromHash(){
   const path=globalThis.location?.hash.slice(1);
@@ -1487,6 +1516,8 @@ let draft=game.getDefaultStarterDeck(starter);
 const availableStarters=playableStarterIds;
 const DRAFT_KEY='pokemon-tacos-starter-draft';
 const starterDrafts={};
+const capturePlans={};
+const plannerHabitats=game.captureHabitats();
 function validatedDraft(deck,id){
   const valid=[];
   for(const cardId of deck) if(!game.starterCardProblem(cardId,id,valid,true))valid.push(cardId);
@@ -1496,6 +1527,8 @@ try{
   const saved=JSON.parse(progressStorage.getItem(DRAFT_KEY));
   for(const id of availableStarters){
     if(Array.isArray(saved?.decks?.[id]))starterDrafts[id]=validatedDraft(saved.decks[id],id);
+    if(Array.isArray(saved?.capturePlans?.[id]))capturePlans[id]=[...new Set(
+      saved.capturePlans[id].filter(target=>Object.hasOwn(plannerHabitats,target)))].slice(0,2);
   }
   if(availableStarters.includes(saved?.starter)){
     starter=saved.starter;
@@ -1505,7 +1538,7 @@ try{
 }catch{}
 function saveDraft(){
   starterDrafts[starter]=[...draft];
-  try{progressStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks:starterDrafts}));}catch{}
+  try{progressStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks:starterDrafts,capturePlans}));}catch{}
 }
 let tapCardIndex=null;let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
 const $=document.querySelector('#app');
@@ -1647,7 +1680,7 @@ function routeSymbol(kind){
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+routeSymbols[kind]+'</svg>';
 }
 function routeKind(type,floor,total){
-  return type==='boss'&&[12,25].includes(floor)&&total>12?'legendary':type;
+  return type==='boss'&&[12,25,38].includes(floor)&&total>12?'legendary':type;
 }
 function routeLegend(){
   const route=game.expeditionRoute(state);
@@ -1662,7 +1695,7 @@ function nodeLabel(type,floor){
   if(game.isRuinsGuardian({...state,floor},type))return 'Ruins Guardian';
   if(type!=='boss')return nodeMeta[type].name;
   if(game.totalFloors(state)===12)return 'Summit Alpha';
-  if([12,25].includes(floor))return 'Legendary Boss';
+  if(routeKind(type,floor,game.totalFloors(state))==='legendary')return 'Legendary Boss';
   return floor===game.totalFloors(state)-1?'Apex Boss':'Act Boss';
 }
 function routeMap(){
@@ -1795,7 +1828,7 @@ const pokemonHeightDm={
   147:18,170:5,171:12,194:4,195:14,216:6,217:18,218:7,219:8,228:6,
   229:14,249:52,250:38,261:5,262:10,296:10,297:23,302:5,303:6,304:4,
   305:9,306:21,309:6,310:15,322:7,323:19,328:7,329:11,330:20,343:5,344:15,371:6,372:11,
-  374:6,375:12,376:16,393:4,394:8,395:17,422:3,
+  374:6,375:12,376:16,377:17,378:18,379:19,393:4,394:8,395:17,422:3,
   423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,570:7,571:16,590:2,591:6,
   595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14,965:10,966:18
 };
@@ -1920,7 +1953,7 @@ function actorsInReach(card,index){
   if(!card.aoe||card.allLanes)return actors;
   return actors.filter(actor=>game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,index));
 }
-function fighter(mon,index,enemy,team,alone,forecast,warded){
+function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
   const aiming=tapped&&canAimAtEnemy(tapped);
@@ -1943,7 +1976,7 @@ function fighter(mon,index,enemy,team,alone,forecast,warded){
   const action=enemy?game.intent(state,mon):null;
   const [intentName,intentDetail]=action?intentLines(mon,action):[];
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
-  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} ${warded?'data-ruins-ward':''}>
+  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} ${warded?'data-ruins-ward':''} ${bossMark?'data-boss-mark="'+bossMark+'"':''}>
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
     ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming action" aria-expanded="false">${mon.raidSignature?'<span>'+escapeDeckName(intentName)+'</span>':
       '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
@@ -1957,9 +1990,10 @@ function fighter(mon,index,enemy,team,alone,forecast,warded){
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
 }
-function formation(team,enemy,forecast,warded){
+function formation(team,enemy,forecast,warded,bossStatus){
   const living=team.map((mon,index)=>({mon,index})).filter(({mon})=>game.living(mon));
-  return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index],mon===warded)).join('');
+  return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index],
+    mon===warded,mon===bossStatus?.member?bossStatus.mark:undefined)).join('');
 }
 function enemyIntentLines(links){
   if(!links.length)return '';
@@ -2095,6 +2129,20 @@ function recoilDescription(card,actor,outcome){
   if(!recoil)return '0 recoil'+(blockItem?' · blocked by '+blockItem:'')+(redline?' · no Redline refund':'');
   return (recoil+' HP recoil')+(refund?' · Redline +1 Energy':redline?' · Redline already used this turn':'');
 }
+function ruinsBossStatus(boss){
+  if(boss?.id==='regirock'){
+    const member=game.enemyTarget(state,boss);
+    return {label:'Fault Sense · '+(['Upper','Middle','Lower'][boss.markedLane]??'Empty lane'),
+      detail:member?.name??'Empty lane',member,mark:'fault'};
+  }
+  if(boss?.id==='regice'){
+    const member=state.party.find(mon=>game.living(mon)&&(mon.uid??mon.id)===boss.frostmarkUid);
+    return {label:'Frostmark',detail:member?member.name+' · +4 base damage':'No ally marked',member,mark:'frost'};
+  }
+  if(boss?.id==='registeel'){
+    return {label:'Tempered Shell',detail:boss.temperedArmor?'+3 Damage Reduction':'Shell open'};
+  }
+}
 function combat(){
   const c=state.combat;
   const forecast=game.forecastEnemyTurn(state);
@@ -2110,13 +2158,15 @@ function combat(){
   const location=act===1?'The Wilds · Takos':act===2?'Deep Caverns':act===3?'Ancient Ruins':'';
   const ward=game.ruinsWard(state);
   const wardDetail=ward?.member?'+'+ward.amount+' Damage Reduction for '+ward.member.name:'Empty lane';
+  const bossStatus=ruinsBossStatus(bird);
   return `<section class="battle"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
     <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':location?'<small class="battle-location">'+location+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
     ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
+    ${bossStatus?`<div class="ruins-ward ruins-boss-status" role="status"><b>${bossStatus.label}</b><small>${bossStatus.detail}</small></div>`:''}
     ${trainerItemBar()}
     ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
     ${enemyIntentLines(forecast.links)}
-    <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party,ward?.member)}</div>
+    <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party,ward?.member,bossStatus)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true,forecast.enemies)}</div>
     <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ ${c.turnEnergy??3}</small></div><span>Energy</span></div>${button('End turn','end','primary',c.researchDiscard)}</div>
   </div><div class="command-dock ${tapped?'choosing-target':''}">
@@ -2541,6 +2591,7 @@ function achievementsPage(){
 function mainMenu(){
   const menuPage=currentPage();
   if(menuPage==='builder'||menuPage==='run')return starterBuilder();
+  if(menuPage==='planner')return capturePlanner();
   if(menuPage==='dex')return '<section class="lobby-page lobby-dex">'+dexGallery()+'</section>';
   if(menuPage==='settings')return '<section class="lobby-page">' +
     '<h1>Settings</h1><div class="lobby-setting"><span>Sound effects</span>'+button(soundEnabled?'Sound on':'Sound off','sound','sound-toggle')+
@@ -2628,6 +2679,17 @@ $.addEventListener('click',e=>{
     e.preventDefault();
   }
   const a=el.dataset.action;const [action,arg]=a.split(':');
+  if(action==='plan-toggle'&&currentPage()==='planner'&&Object.hasOwn(plannerHabitats,arg)){
+    const targets=capturePlans[starter]??=[];
+    const index=targets.indexOf(arg);
+    if(index>=0)targets.splice(index,1);
+    else if(targets.length<2)targets.push(arg);
+    saveDraft();
+    render();
+    ($.querySelector('.capture-option [data-action="plan-toggle:'+arg+'"]:not(:disabled)')??
+      $.querySelector('#capture-plan-heading'))?.focus({preventScroll:true});
+    return;
+  }
   if(action==='records-retry'&&currentPage()==='achievements'){
     coopRecordState={status:'idle'};
     render();
@@ -3529,13 +3591,90 @@ function starterBuilder(){
   const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>draft.includes(id)||game.starterCardAllowed(id,starter));
   const matching=filterDraftCards(available);
   return '<section class="starter-builder gallery-builder starter-select-page"><div class="starter-page-title">'+
-    '<h1>Build your starter deck</h1></div>'+
+    '<h1>Build your starter deck</h1>'+pageLink('Plan captures · '+(capturePlans[starter]?.length??0)+'/2','planner','capture-back')+'</div>'+
     '<div class="starter-selection">'+starterProfile(mon)+starterRoster()+'</div>'+draftControls(available,matching)+
     (draft.some(id=>!game.starterCardAllowed(id,starter))?
       '<p class="draft-legacy-note">This saved draft contains retired shared moves. Choose Default Deck to load this starter’s current deck.</p>':'')+
     '<div class="draft-gallery" aria-label="Starter cards">'+(matching.map(tile).join('')||'<p>No matching cards.</p>')+'</div></section>';
 }
+const captureFilters={query:'',act:''};
+const captureComboRules=[
+  {setup:move=>move.weak||move.teamWeak, payoff:move=>move.weakBonus||move.bonus||move.drawIfWeak, effect:'Weak'},
+  {setup:move=>move.burn||move.teamBurn, payoff:move=>move.bonus||move.burnWeak||move.burnReward, effect:'Burn'}
+];
+function captureMoves(id){
+  const mon=pokemon[id];
+  return [...mon.moves,mon.signature].map(id=>cards[id]);
+}
+function captureCombos(id,targets){
+  const candidate=captureMoves(id);
+  const team=[...new Set(draft)].map(id=>cards[id]).concat(targets.filter(other=>other!==id).flatMap(captureMoves));
+  const combos=[];
+  for(const {setup,payoff,effect} of captureComboRules){
+    for(const [sources,receivers] of [[candidate,team],[team,candidate]]){
+      const source=sources.find(setup), finisher=receivers.find(payoff);
+      if(source&&finisher)combos.push(source.name+' applies '+effect+' for '+finisher.name+'.');
+    }
+  }
+  const primer=candidate.find(move=>move.weak||move.teamWeak);
+  if(starter==='trapinch'&&primer)combos.push(primer.name+' sets up Trapinch’s Arena Trap.');
+  const aid=candidate.find(move=>move.healAll||(move.energy||move.draw>1));
+  if(aid)combos.push(aid.name+(aid.healAll?' heals the whole party.':aid.energy?' makes extra Energy available.':' draws extra cards.'));
+  return combos;
+}
+function captureResults(){
+  const targets=capturePlans[starter]??[];
+  const query=captureFilters.query.trim().toLowerCase();
+  const choices=Object.entries(plannerHabitats).filter(([id,locations])=>
+    (!captureFilters.act||locations.some(({act})=>act===Number(captureFilters.act)))&&
+    [pokemon[id].name,pokemon[id].type,...captureMoves(id).map(move=>move.name)].some(text=>text.toLowerCase().includes(query)))
+    .map(([id,locations])=>({id,locations,combos:captureCombos(id,targets)}))
+    .sort((a,b)=>Number(targets.includes(b.id))-Number(targets.includes(a.id))||b.combos.length-a.combos.length||
+      a.locations[0].floor-b.locations[0].floor||pokemon[a.id].name.localeCompare(pokemon[b.id].name));
+  return choices.map(({id,locations,combos})=>{
+    const mon=pokemon[id], selected=targets.includes(id);
+    const evolution=pokemon[game.evolvedSpecies({id})];
+    return `<article class="capture-option" data-affinity-type="${mon.type}" ${selected?'data-planned':''}>
+      <header><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon.number}.png" loading="lazy" alt=""><div>
+        <h3>${mon.name}</h3><small>${mon.type} · ${mon.hp} HP · Weak to ${mon.weakness}</small></div></header>
+      <p class="muted">${locations.map(({act,floor})=>'Act '+act+' from floor '+floor).join(' · ')}</p>
+      ${combos.length?'<p class="capture-synergy">'+combos.slice(0,2).join(' ')+'</p>':''}
+      <details><summary>Moves and evolution</summary><ul>${captureMoves(id).map(move=>
+        '<li><b>'+move.name+'</b> · '+move.cost+' Energy · '+move.type+' · '+move.text+'</li>').join('')}</ul>
+        ${evolution?'<p>Evolves into '+evolution.name+'.</p>':''}</details>
+      ${button(selected?'Remove from plan':'Plan capture','plan-toggle:'+id,selected?'':'primary',!selected&&targets.length>=2)}
+    </article>`;
+  }).join('')||'<p>No Pokémon match your filters.</p>';
+}
+function capturePlanner(){
+  const targets=capturePlans[starter]??[];
+  return `<section class="capture-planner"><div class="capture-planner-heading"><h1>Capture Planner</h1>
+    ${pageLink('Back to starter deck','builder','capture-back')}</div>
+    <div class="capture-plan-layout"><section class="capture-plan" aria-labelledby="capture-plan-heading">
+      <label>Starter<select id="capture-starter">${availableStarters.map(id=>
+        '<option value="'+id+'" '+(id===starter?'selected':'')+'>'+pokemon[id].name+'</option>').join('')}</select></label>
+      <h2 id="capture-plan-heading" tabindex="-1">Planned captures · ${targets.length}/2</h2>
+      <ol>${[0,1].map(slot=>targets[slot]?'<li><b>'+pokemon[targets[slot]].name+'</b>'+
+        button('Remove','plan-toggle:'+targets[slot])+'</li>':'<li class="muted">Open party slot</li>').join('')}</ol>
+      <p class="muted">Suggestions use your current draft and planned teammates. Run encounters are random.</p>
+    </section><section class="capture-browser"><div class="capture-browser-heading"><h2>Wild Pokémon</h2>
+      <div class="capture-filters"><label>Search<input id="capture-search" type="search" placeholder="Name, type, or move" value="${escapeDeckName(captureFilters.query)}"></label>
+      <label>Act<select id="capture-act"><option value="">All acts</option>${acts.map(({name},i)=>
+        '<option value="'+(i+1)+'" '+(Number(captureFilters.act)===i+1?'selected':'')+'>'+name+'</option>').join('')}</select></label></div></div>
+      <div class="capture-results" id="capture-results">${captureResults()}</div></section></div></section>`;
+}
 $.addEventListener('change',event=>{
+  if(event.target.id==='capture-starter'&&availableStarters.includes(event.target.value)){
+    selectStarter(event.target.value);
+    render();
+    $.querySelector('#capture-starter')?.focus({preventScroll:true});
+    return;
+  }
+  if(event.target.id==='capture-act'){
+    captureFilters.act=event.target.value;
+    $.querySelector('#capture-results').innerHTML=captureResults();
+    return;
+  }
   if(event.target.id==='named-deck-slot'){
     namedSlot=Number(event.target.value);namedInput=slotDeck()?.name||'';namedMessage='';render();$.querySelector('#named-deck-slot')?.focus();return;
   }
@@ -3546,6 +3685,11 @@ $.addEventListener('change',event=>{
 });
 
 $.addEventListener('input',event=>{
+  if(event.target.id==='capture-search'){
+    captureFilters.query=event.target.value;
+    $.querySelector('#capture-results').innerHTML=captureResults();
+    return;
+  }
   if(event.target.id==='named-deck-name'){namedInput=event.target.value;return;}
   if(event.target.dataset.draftView!=='query')return;
   draftView.query=event.target.value;

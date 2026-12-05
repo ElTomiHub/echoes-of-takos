@@ -1747,7 +1747,7 @@ test('Act 3 opens with a saved, skippable cinematic and uses its illustrated bat
   assert.match(html(),/data-act="3"><div class="act-landscape ruins-landscape"/);
   assert.match(html(),/Ruins Ward · Middle/);
   assert.match(html(),/\+4 Damage Reduction for Growlithe/);
-  assert.equal(html().match(/data-ruins-ward>/g).length,1);
+  assert.equal(html().match(/data-ruins-ward(?=\s|>)/g).length,1);
 });
 
 test('Ruins Ward follows the occupied lane and matches the forecast and resolved hits', () => {
@@ -1789,13 +1789,16 @@ test('Ruins Guardians offer evolutions and new species have the intended encount
   const {game}=loadGame();
   const late=new Set(['aggron','metagross']);
   const earlier=new Set(['baltoy','claydol','beldum','metang',...late]);
+  let foundWildMetagross=false;
   for(let seed=0;seed<100;seed++){
     const roll=seed/100;
     assert.ok(cavernFight(game,23,'elite',roll).combat.enemies.every(mon=>!earlier.has(mon.id)));
     assert.ok(cavernFight(game,27,'wild',roll).combat.enemies.every(mon=>!late.has(mon.id)));
     const guardian=cavernFight(game,33,'elite',roll);
     const lead=guardian.combat.enemies[0];
-    assert.ok(['aggron','metagross','claydol'].includes(lead.id));
+    assert.ok(['aggron','bronzong','claydol'].includes(lead.id));
+    assert.ok(guardian.combat.enemies.every(mon=>mon.id!=='metagross'));
+    foundWildMetagross||=cavernFight(game,33,'wild',roll).combat.enemies.some(mon=>mon.id==='metagross'&&!mon.alpha);
     assert.equal(guardian.combat.enemies.filter(mon=>mon.alpha).length,1);
     lead.hp=Math.floor(lead.maxHp/2);
     assert.equal(game.captureProblem(guardian,lead),'');
@@ -1803,13 +1806,147 @@ test('Ruins Guardians offer evolutions and new species have the intended encount
     lead.hp++;
     assert.match(game.captureProblem(guardian,lead),/50%/);
   }
-  assert.equal(cavernFight(game,39,'boss',.95).combat.enemies[0].id,'metagross');
+  assert.ok(foundWildMetagross);
   const run=cavernFight(game,29,'elite',0,'piplup');
   for(const enemy of run.combat.enemies)enemy.hp=1;
   run.combat.hand=['tackle','tackle'];
   assert.ok(game.play(run,0));
   assert.ok(game.play(run,0));
   assert.equal(run.phase,'evolution');
+});
+
+test('Floor 39 selects one legendary, awakens at half HP, and awards its Technique', () => {
+  const {game,html,setState}=loadGame('#/run');
+  for(const [roll,id,maxHp,signature,technique] of [
+    [0,'regirock',255,'faultLine','stoneSweep'],[.5,'regice',240,'glacialPulse','frostPierce'],
+    [.95,'registeel',260,'lockOnCannon','temperedStrike']
+  ]){
+    const run=cavernFight(game,39,'boss',roll,'piplup');
+    const [boss]=run.combat.enemies;
+    assert.equal(run.combat.enemies.length,1);
+    assert.equal(boss.id,id);
+    assert.equal(boss.maxHp,maxHp);
+    assert.match(game.captureProblem(run,boss),/Legendary Pokémon cannot be caught/);
+    boss.hp=Math.floor(maxHp/2)+1;
+    run.combat.hand=['tackle'];
+    assert.ok(game.play(run,0));
+    assert.ok(boss.phaseShifted);
+    assert.equal(game.intent(run,boss).move,signature);
+    setState(run);
+    assert.match(html(),/ruins-boss-status/);
+    game.endTurn(run);
+    assert.equal(boss.step,1);
+    assert.notEqual(game.intent(run,boss).move,signature);
+    boss.hp=1;
+    boss.reduction=0;
+    run.combat.hand=['tackle'];
+    assert.ok(game.play(run,0));
+    assert.equal(run.techniqueOffer,technique);
+    assert.ok(game.resolveMilestoneEvolution(run));
+    assert.ok(game.resolveTechnique(run,true));
+    assert.ok(run.deck.includes(technique));
+  }
+});
+
+test('Fault Sense survives lane swaps and Fault Line forecasts splash in adjacent lanes', () => {
+  const {game,html,setState}=loadGame('#/run');
+  const run=game.start('piplup');
+  run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
+  run.floor=38;
+  run.node='boss';
+  game.beginBattle(run,'boss',()=>0);
+  const [boss]=run.combat.enemies;
+  assert.equal(game.enemyTarget(run,boss).id,'piplup');
+  assert.ok(game.switchAdjacent(run,0,1));
+  assert.equal(game.enemyTarget(run,boss).id,'aron');
+  boss.phaseShifted=boss.signaturePending=true;
+  const forecast=game.forecastEnemyTurn(run);
+  assert.equal(forecast.links.length,3);
+  assert.ok(forecast.party[0].loss>forecast.party[1].loss);
+  setState(run);
+  assert.match(html(),/Fault Sense · Middle/);
+  assert.match(html(),/data-ally="0"[^>]*data-boss-mark="fault"/);
+  const before=run.party.map(mon=>mon.hp);
+  game.endTurn(run);
+  assert.deepEqual(Array.from(run.party,(mon,index)=>before[index]-mon.hp),Array.from(forecast.party,x=>x.loss));
+  assert.equal(boss.markedLane,0);
+});
+
+test('Frostmark increases forecast damage only for its holder and clears when they deal damage', () => {
+  const {game}=loadGame();
+  const run=game.start('piplup');
+  run.party.push(game.makeMon('aron'));
+  run.floor=38;
+  run.node='boss';
+  game.beginBattle(run,'boss',()=>.5);
+  const [boss]=run.combat.enemies;
+  const marked=game.enemyTarget(run,boss);
+  game.endTurn(run);
+  assert.equal(boss.frostmarkUid,marked.uid);
+  boss.phaseShifted=boss.signaturePending=true;
+  const comparison=JSON.parse(JSON.stringify(run));
+  delete comparison.combat.enemies[0].frostmarkUid;
+  const extra=game.forecastEnemyTurn(run).party.map(({loss},slot)=>loss-game.forecastEnemyTurn(comparison).party[slot].loss);
+  assert.ok(extra[run.party.indexOf(marked)]>0);
+  assert.ok(extra.every((value,slot)=>slot===run.party.indexOf(marked)||value===0));
+  run.combat.hand=['tackle','tackle'];
+  assert.ok(game.play(run,0,run.party.findIndex(ally=>ally!==marked)));
+  assert.equal(boss.frostmarkUid,marked.uid);
+  assert.ok(game.play(run,0,run.party.indexOf(marked)));
+  assert.equal(boss.frostmarkUid,undefined);
+});
+
+test('Tempered Shell drops only its own protection when Weak reaches two stacks', () => {
+  const {game}=loadGame();
+  const run=cavernFight(game,39,'boss',.95);
+  const [boss]=run.combat.enemies;
+  assert.equal(boss.reduction,3);
+  boss.reduction+=2;
+  run.combat.hand=['leer'];
+  assert.ok(game.play(run,0));
+  assert.equal(boss.weak,2);
+  assert.equal(boss.reduction,2);
+  assert.equal(boss.temperedArmor,undefined);
+  game.endTurn(run);
+  assert.equal(boss.weak,1);
+  assert.equal(boss.temperedArmor,3);
+  assert.equal(boss.reduction,5);
+});
+
+test('Stone Sweep targets a lane and splashes only its adjacent lanes', () => {
+  const {game,cards}=loadGame();
+  const run=cavernFight(game,33,'wild',.5,'trapinch');
+  const targets=run.combat.enemies;
+  assert.equal(targets.length,3);
+  run.combat.hand=['stoneSweep'];
+  assert.equal(game.cardTarget(cards.stoneSweep),'enemy');
+  const before=targets.map(mon=>mon.hp);
+  assert.ok(game.play(run,0,0,undefined,2));
+  assert.ok(targets[2].hp<before[2]);
+  assert.ok(targets[0].hp<before[0]);
+  assert.equal(targets[1].hp,before[1]);
+});
+
+test('Capture Planner uses wild habitats, shows draft synergies, and saves two targets per starter', () => {
+  const data=new Map();
+  const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+  const {game,html,click,location}=loadGame('#/run/new',{storage});
+  assert.match(html(),/Plan captures · 0\/2/);
+  click('starter-select:trapinch');
+  click('menu-page:planner');
+  assert.equal(location.hash,'#/run/plan');
+  assert.match(html(),/Psybeam sets up Trapinch’s Arena Trap/);
+  click('plan-toggle:baltoy');
+  click('plan-toggle:metagross');
+  click('plan-toggle:aggron');
+  assert.match(html(),/Planned captures · 2\/2/);
+  const saved=JSON.parse(data.get('pokemon-tacos-starter-draft'));
+  assert.deepEqual(saved.capturePlans.trapinch,['baltoy','metagross']);
+  assert.equal(saved.starter,'trapinch');
+  assert.match(loadGame('#/run/plan',{storage}).html(),/Planned captures · 2\/2/);
+  assert.equal(game.captureHabitats().metagross[0].floor,33);
+  assert.equal(game.captureHabitats().regice,undefined);
+  assert.equal(game.captureHabitats().empoleon,undefined);
 });
 
 test('Act 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
