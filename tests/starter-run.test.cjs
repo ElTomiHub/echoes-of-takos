@@ -298,7 +298,7 @@ test('Potion and Poké Ball retain their artwork and share the Item seal', () =>
   assert.match(card('pokeBall'), /class="card-art"><svg class="energy-symbol poke-ball-symbol"/);
   const effect=card('pokeBall').match(/<span class="card-effect" title="([^"]+)">([\s\S]*?)<\/span>/);
   assert.match(effect[1],/75% chance below 25% HP/);
-  assert.match(effect[1],/Deep Caverns Alpha encounters/);
+  assert.match(effect[1],/Deep Caverns Alpha and Ruins Guardian encounters/);
   assert.equal(effect[2],'Try to catch a weakened Pokémon.<br>Lose this copy for the run if it escapes. <strong>Exhaust</strong> on catch.');
 
   assert.match(card('potion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
@@ -1725,6 +1725,118 @@ test('Acts 1 and 2 use their illustrated battlefields and keep each combatant ac
   assert.match(html(), /assets\/deep-caverns\.jpg/);
   assert.equal((html().match(/data-action="swap:\d"/g) ?? []).length, 3);
   assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
+});
+
+test('Act 3 opens with a saved, skippable cinematic and uses its illustrated battlefield', () => {
+  const {game,html,setState,click}=loadGame('#/run');
+  let run=cavernFight(game,26,'boss',0);
+  game.advance(run);
+  setState(run);
+  assert.equal(run.floor,26);
+  assert.match(html(),/The waymark/);
+  click('cinematic-next');
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  setState(run);
+  assert.match(html(),/The ward stones/);
+  assert.match(html(),/assets\/ancient-ruins\.jpg/);
+  click('cinematic-skip');
+  assert.equal(run.cinematic,undefined);
+  assert.match(html(),/Ancient Ruins[\s\S]*Choose your route/);
+  game.beginBattle(run,'wild',()=>0);
+  setState(run);
+  assert.match(html(),/data-act="3"><div class="act-landscape ruins-landscape"/);
+  assert.match(html(),/Ruins Ward · Middle/);
+  assert.match(html(),/\+4 Damage Reduction for Growlithe/);
+  assert.equal(html().match(/data-ruins-ward>/g).length,1);
+});
+
+test('Ruins Ward follows the occupied lane and matches the forecast and resolved hits', () => {
+  const {game}=loadGame();
+  const run=game.start('growlithe');
+  run.party.push(game.makeMon('aron'),game.makeMon('ferroseed'));
+  run.floor=26;
+  run.node='wild';
+  game.beginBattle(run,'wild',()=>0);
+  const enemy=run.combat.enemies[0];
+  run.combat.enemies=[enemy];
+  enemy.pattern=[{kind:'attack',value:10}];
+  enemy.target=0;
+  const original=run.party[0];
+  assert.equal(game.ruinsWard(run).member,original);
+  assert.ok(game.switchAdjacent(run,0,1));
+  const protectedMon=run.party[0];
+  assert.equal(protectedMon.id,'aron');
+  assert.equal(game.ruinsWard(run).member,protectedMon);
+  assert.equal(enemy.target,1);
+  enemy.target=0;
+  const forecast=game.forecastEnemyTurn(run);
+  const unwarded=JSON.parse(JSON.stringify(run));
+  unwarded.floor=13;
+  assert.equal(game.forecastEnemyTurn(unwarded).party[0].loss-forecast.party[0].loss,4);
+  assert.equal(protectedMon.reduction,0);
+  const before=protectedMon.hp;
+  game.endTurn(run);
+  assert.equal(before-protectedMon.hp,forecast.party[0].loss);
+  assert.equal(protectedMon.reduction,0);
+  assert.equal(game.ruinsWard(run).member,original);
+  run.party[2].hp=0;
+  game.endTurn(run);
+  assert.equal(game.ruinsWard(run).lane,0);
+  assert.equal(game.ruinsWard(run).member,undefined);
+});
+
+test('Ruins Guardians offer evolutions and new species have the intended encounter windows', () => {
+  const {game}=loadGame();
+  const late=new Set(['aggron','metagross']);
+  const earlier=new Set(['baltoy','claydol','beldum','metang',...late]);
+  for(let seed=0;seed<100;seed++){
+    const roll=seed/100;
+    assert.ok(cavernFight(game,23,'elite',roll).combat.enemies.every(mon=>!earlier.has(mon.id)));
+    assert.ok(cavernFight(game,27,'wild',roll).combat.enemies.every(mon=>!late.has(mon.id)));
+    const guardian=cavernFight(game,33,'elite',roll);
+    const lead=guardian.combat.enemies[0];
+    assert.ok(['aggron','metagross','claydol'].includes(lead.id));
+    assert.equal(guardian.combat.enemies.filter(mon=>mon.alpha).length,1);
+    lead.hp=Math.floor(lead.maxHp/2);
+    assert.equal(game.captureProblem(guardian,lead),'');
+    assert.equal(game.captureChance(lead,guardian),.5);
+    lead.hp++;
+    assert.match(game.captureProblem(guardian,lead),/50%/);
+  }
+  assert.equal(cavernFight(game,39,'boss',.95).combat.enemies[0].id,'metagross');
+  const run=cavernFight(game,29,'elite',0,'piplup');
+  for(const enemy of run.combat.enemies)enemy.hp=1;
+  run.combat.hand=['tackle','tackle'];
+  assert.ok(game.play(run,0));
+  assert.ok(game.play(run,0));
+  assert.equal(run.phase,'evolution');
+});
+
+test('Act 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
+  const {game,cards}=loadGame();
+  for(const [starter,second,third] of [
+    ['piplup','prinplup','empoleon'],['trapinch','vibrava','flygon'],
+    ['aron','lairon','aggron'],['beldum','metang','metagross']
+  ]){
+    const run=game.start(starter==='beldum'?'growlithe':starter);
+    if(starter==='beldum')run.party=[game.makeMon(starter)];
+    run.phase='evolution';
+    const mon=run.party[0];
+    const passive=mon.ability;
+    const uid=mon.uid;
+    assert.ok(game.evolvePartyMember(run,uid));
+    assert.equal(mon.id,second);
+    assert.equal(game.evolvePartyMember(run,uid),false);
+    run.floor=26;
+    assert.ok(game.evolvePartyMember(run,uid));
+    assert.equal(mon.id,third);
+    assert.equal(mon.passiveId,starter);
+    assert.equal(mon.ability,passive);
+    assert.equal(mon.uid,uid);
+    assert.ok(run.deck.some(id=>cards[id].owner===third&&cards[id].ownerId===uid&&cards[id].kind==='Signature'));
+    assert.ok(run.deck.some(id=>cards[id].owner===second&&cards[id].ownerId===uid&&cards[id].kind!=='Signature'));
+    assert.ok(!run.deck.some(id=>cards[id].owner===second&&cards[id].kind==='Signature'));
+  }
 });
 
 test('Poké Mart stocks new relics and previous consumable cards remain valid in saves', () => {

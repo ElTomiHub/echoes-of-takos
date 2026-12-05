@@ -23,6 +23,7 @@ const staticFiles = new Map([
   ['/assets/varoom.png', ['assets/varoom.png', 'image/png']],
   ['/assets/revavroom.png', ['assets/revavroom.png', 'image/png']],
   ['/assets/deep-caverns.jpg', ['assets/deep-caverns.jpg', 'image/jpeg']],
+  ['/assets/ancient-ruins.jpg', ['assets/ancient-ruins.jpg', 'image/jpeg']],
   ['/assets/the-wilds-clearing.jpg', ['assets/the-wilds-clearing.jpg', 'image/jpeg']]
 ]);
 

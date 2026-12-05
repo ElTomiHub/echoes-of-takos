@@ -119,7 +119,7 @@ const floors=[['wild','wild'],['event','wild'],['rest','wild'],['wild','event'],
 const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
   {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['hooh','lugia','darkrai']},
-  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['ferrothorn','hariyama','klang']},
+  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['ferrothorn','hariyama','klang','metagross']},
   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
@@ -163,6 +163,12 @@ const expeditionCinematics={
       text:'Your partner calls into the quiet. A second note rises through the stone, right where Mira said the pause would end.'},
     {id:'descent',image:'deep-caverns.jpg',title:'Deep Caverns',
       text:'Mira’s chalk marks lead under the ridge. At a fork, the echoes come from two tunnels at once. You follow the one that answers your partner.'}
+  ]},
+  ruins:{label:'Act III · Ancient Ruins',finish:'Enter Ancient Ruins',shots:[
+    {id:'rubbing',image:'deep-caverns.jpg',title:'The waymark',
+      text:'Your Pokémon answer the echo together. The stone lights up, tracing three lanes just like the rubbing tucked into Mira’s notebook.'},
+    {id:'ward',image:'ancient-ruins.jpg',title:'The ward stones',
+      text:'Beyond the arch, a golden light steps from the middle lane to the lower lane, then the upper lane. Mira left a note: “Stand in the light when the guardians strike.”'}
   ]}
 };
 const researchCampNotes=[
@@ -783,12 +789,14 @@ const typeMatchups={
 };
 const speciesMatchups={
   poochyena:['Fight','Psychic'], ferroseed:['Fire','Grass'],
-  sandshrew:['Grass','Thunder'], zubat:['Thunder','Fight'], zorua:['Fight','Psychic'], trapinch:['Grass',null]
+  sandshrew:['Grass','Thunder'], zubat:['Thunder','Fight'], zorua:['Fight','Psychic'], trapinch:['Grass',null],
+  aggron:['Fire','Grass'], metang:['Fight','Psychic'], metagross:['Fight','Psychic'],
+  empoleon:['Thunder','Fire'], flygon:['Grass',null]
 };
 
 const playableStarterIds=['growlithe','joltik','piplup','zorua','trapinch','varoom'];
 const starterIds=[...playableStarterIds,...wildRoster.map(([id])=>id)];
-const pokeBallRules='Wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less, or at 50% HP or less in Deep Caverns Alpha encounters. A catch exhausts this copy for the battle. On failure, this copy is lost for the rest of the run.';
+const pokeBallRules='Wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less, or at 50% HP or less in Deep Caverns Alpha and Ruins Guardian encounters. A catch exhausts this copy for the battle. On failure, this copy is lost for the rest of the run.';
 cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Try to catch a weakened Pokémon. Lose this copy for the run if it escapes. Exhaust on catch.'};
 cards.superPotion={name:'Super Potion',type:'Incolor',kind:'Item',cost:1,heal:16,exhaust:true,shopOnly:true,text:'Restore 16 HP to an ally. Exhaust for this battle.'};
 cards.smokeBall={name:'Smoke Ball',type:'Incolor',kind:'Item',cost:1,dodge:2,exhaust:true,shopOnly:true,text:'Give an ally 2 Dodge. Each Dodge negates one incoming attack hit. Exhaust for this battle.'};
@@ -843,12 +851,20 @@ const cavernRoster=[
     ['Slash',1,{damage:8}],['Sweet Scent',1,{weak:1,aoe:true,allLanes:true}],['Fury Swipes',1,{damage:4,hits:3}]]
 ];
 const cavernBaseIds=new Set(cavernRoster.map(([id])=>id));
-for(const [id,name,number,type,hp,weakness,resistance,...moves] of cavernRoster){
+const ruinsRoster=[
+  ['baltoy','Baltoy',343,'Psychic',58,'Dark','Fight',
+    ['Psybeam',1,{damage:8,weak:1}],['Rapid Spin',1,{type:'Incolor',damage:6,draw:1}],['Relic Pulse',2,{damage:11,weak:2}]],
+  ['beldum','Beldum',374,'Steel',62,'Fight','Psychic',
+    ['Take Down',1,{damage:10,recoil:2}],['Magnetic Guard',1,{reduction:4,draw:1}],['Magnetic Crash',2,{damage:14,reduction:2}]]
+];
+const ruinsBaseIds=new Set(ruinsRoster.map(([id])=>id));
+for(const [id,name,number,type,hp,weakness,resistance,...moves] of [...cavernRoster,...ruinsRoster]){
   speciesMatchups[id]=[weakness,resistance];
   wildRoster.push([id,name,number,type,hp,...moves]);
 }
 
 for(const [id,name,number,type,hp,...moves] of wildRoster){
+ const regional=cavernBaseIds.has(id)||ruinsBaseIds.has(id);
  const deck=moves.map(([name,cost,m],i)=>{
   const cardId=id+'Move'+i;
   const text=[
@@ -858,11 +874,11 @@ for(const [id,name,number,type,hp,...moves] of wildRoster){
    m.temp&&('Gain '+m.temp+' Strength this turn'),m.teamStrength&&'All living allies gain 1 Strength this turn',
    m.draw&&'Draw 1 card',m.energy&&'Gain 1 Energy',m.recoil&&('Take '+m.recoil+' recoil damage'),m.selfWeak&&'Take 1 Weak'
   ].filter(Boolean).join('. ')+'.';
-  cards[cardId]={name,cost,type,owner:id,kind:i===2?'Signature':m.damage?'Attack':'Skill',...m,rosterMove:true,text:cavernBaseIds.has(id)?evolvedMoveText(m):text};
+  cards[cardId]={name,cost,type,owner:id,kind:i===2?'Signature':m.damage?'Attack':'Skill',...m,rosterMove:true,text:regional?evolvedMoveText(m):text};
   return cardId;
  });
  pokemon[id]={name,number,type,hp,deck,moves:deck.slice(0,2),signature:deck[2],ability:'',description:''};
- enemies[id]={name,number,type,hp,capturable:true,pattern:(cavernBaseIds.has(id)?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
+ enemies[id]={name,number,type,hp,capturable:true,pattern:(regional?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
 }
 
 pokemon.growlithe.starterTemplate=['pokeBall','flameWheel','ember','ember','growlitheTackle','growlitheTackle','growlitheLeer','growlitheBrace','fireFang','howl'];
@@ -1035,7 +1051,17 @@ const cavernEvolutions=[
   ['ursaring','Ursaring',217,'teddiursa',86,0,['Roar',1,{weak:2,temp:2}],['Thrash',2,{damage:19,selfWeak:1}]]
 ];
 const cavernEvolvedIds=new Set(cavernEvolutions.map(([id])=>id));
-evolvedRoster.push(...cavernEvolutions);
+const ruinsEvolutions=[
+  ['claydol','Claydol',344,'baltoy',86,0,['Cosmic Power',1,{reduction:4,draw:1}],['Ancient Power',2,{damage:14,temp:2}]],
+  ['metang','Metang',375,'beldum',80,1,['Bullet Punch',1,{damage:8,reduction:2}],['Meteor Mash',2,{damage:14,temp:2}]],
+  ['metagross','Metagross',376,'metang',100,1,['Gravity Field',1,{type:'Psychic',weak:1,aoe:true,allLanes:true}],['Meteor Crush',2,{damage:17,weakBonus:5,reduction:3}]],
+  ['aggron','Aggron',306,'lairon',102,1,['Rock Slide',1,{type:'Fight',damage:7,aoe:true,allLanes:true}],['Heavy Metal',2,{damage:18,reduction:4}]],
+  ['empoleon','Empoleon',395,'prinplup',106,1,['Steel Wing',1,{type:'Steel',damage:10,reduction:3}],['Hydro Cannon',2,{damage:17,weak:2,draw:1}]],
+  ['flygon','Flygon',330,'vibrava',100,1,['Tailwind',1,{type:'Incolor',draw:1,dodge:1,exhaust:true}],['Dragon Claw',2,{type:'Dragon',damage:16,weakBonus:6}]]
+];
+const ruinsEvolvedIds=new Set(ruinsEvolutions.map(([id])=>id));
+const stageTwoIds=new Set(['metagross','aggron','empoleon','flygon']);
+evolvedRoster.push(...cavernEvolutions,...ruinsEvolutions);
 
 function evolvedMoveText(move){
   const {damage,hits,aoe,allLanes,pierce,lowTargetBonus,lowActorBonus,weakBonus}=move;
@@ -1078,7 +1104,7 @@ for(const [id,name,number,evolvesFrom,hp,carryover,regular,signature] of evolved
   }
   pokemon[id]={name,number,type:base.type,hp,evolvesFrom,deck,moves:deck.slice(0,2),signature:deck[2]};
   if(!base.starterOnly)enemies[id]={name,number,type:base.type,hp,evolvesFrom,capturable:true,
-    pattern:(cavernEvolvedIds.has(id)?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
+    pattern:(cavernEvolvedIds.has(id)||ruinsEvolvedIds.has(id)?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
 }
 
 for(const [id,mon] of [...Object.entries(enemies),...Object.entries(pokemon)]){
@@ -1530,8 +1556,9 @@ function actIndex(s){
 function currentAct(s){return actList(s)[actIndex(s)];}
 function isFinalBattle(s){return s.floor+1===totalFloors(s)&&s.node==='boss';}
 function isCavernAlpha(s,type=s.node){return type==='elite'&&isExpedition(s)&&acts[1].elites.includes(s.floor+1);}
+function isRuinsGuardian(s,type=s.node){return type==='elite'&&isExpedition(s)&&acts[2].elites.includes(s.floor+1);}
 function isBossMilestone(s){return s.node==='boss'||!isExpedition(s)&&s.floor===5&&s.node==='trainer';}
-function isMilestone(s){return isBossMilestone(s)||isCavernAlpha(s);}
+function isMilestone(s){return isBossMilestone(s)||isCavernAlpha(s)||isRuinsGuardian(s);}
 function battleGold(s){
   return s.combat?.goldEarned??(isFinalBattle(s)?100:s.node==='boss'?75:['elite','doubleElite'].includes(s.node)?40:25);
 }
@@ -1554,26 +1581,34 @@ function beginBattle(s,type,rng=Math.random) {
   delete s.recruitCut;
   pruneUnavailableCards(s);
   const long=isExpedition(s), act=actIndex(s);
-  const cavernAlpha=isCavernAlpha(s,type);
+  const cavernAlpha=isCavernAlpha(s,type), guardian=isRuinsGuardian(s,type);
+  const ruins=long&&act===2, deepRuins=ruins&&s.floor+1>=acts[2].elites[1];
   const roll=rng();
-  let count=cavernAlpha?(roll<.5?2:3):enemyCount(s.floor,type,roll,long);
+  let count=cavernAlpha||guardian?(roll<.5?2:3):enemyCount(s.floor,type,roll,long);
   if(s.coop&&type==='wild'){
     count=s.coop.size===3&&s.floor>=2&&(count===3||s.floor%2===0)?3:2;
   }
-  const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
+  const wild=wildRoster.map(([id])=>id).filter(id=>!isStarterFamily(id)&&(ruins||!ruinsBaseIds.has(id)));
   const cavern=long&&act===1, lateCavern=cavern&&s.floor>=18;
   const elite=['elite','doubleElite'].includes(type);
   const raid=long&&type==='boss';
   const alphaCount=type==='doubleElite'?2:elite||type==='boss'||type==='trainer'?1:0;
-  const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id));
+  const evolved=s.floor<4?[]:evolvedRoster.map(([id])=>id).filter(id=>!isStarterFamily(id)&&
+    (act>=2||!ruinsEvolvedIds.has(id))&&(!stageTwoIds.has(id)||deepRuins||act>2));
   const bossPool=raid?currentAct(s).bosses.filter(id=>enemies[id]):[];
   const catchable=wild.concat(evolved).filter(id=>enemies[id].capturable);
   const lineup=bossPool.length?[bossPool[Math.floor(rng()*bossPool.length)]]:[];
   while(lineup.length<count){
-    let base=cavern?wild.filter(id=>cavernBaseIds.has(id)):act===0?wild.filter(id=>!cavernBaseIds.has(id)):[];
+    let base=cavern?wild.filter(id=>cavernBaseIds.has(id)):ruins?wild.filter(id=>ruinsBaseIds.has(id)):
+      act===0?wild.filter(id=>!cavernBaseIds.has(id)):[];
     let advanced=evolved.filter(id=>cavern?cavernEvolvedIds.has(id)===lateCavern:long&&act>0||!cavernEvolvedIds.has(id));
     if(lateCavern)base.push(...evolved.filter(id=>!cavernEvolvedIds.has(id)));
     if(cavernAlpha&&lineup.length===0){base=catchable;advanced=[];}
+    if(ruins&&lineup.length===0&&(!base.length||guardian||roll<.65)){
+      advanced=guardian?(deepRuins?['aggron','metagross','claydol']:['claydol','metang','bronzong']):
+        evolved.filter(id=>['claydol','metang','bronzong','lairon','ferrothorn','klang','aggron','metagross'].includes(id));
+      if(guardian)base=[];
+    }
     base=base.filter(id=>!lineup.includes(id));
     advanced=advanced.filter(id=>!lineup.includes(id));
     if(lineup.length<alphaCount&&!cavernAlpha){
@@ -1589,7 +1624,8 @@ function beginBattle(s,type,rng=Math.random) {
     const raidLead=raid&&index===0;
     const support=isSupportEnemy(type,index,count,alpha||template.legendary);
     const hpScale=cavernAlpha&&alpha?1:1+act*.12;
-    const alphaMultiplier=alpha?(cavernAlpha?(s.floor+1===acts[1].elites[0]?1.3:1.55):raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
+    const alphaMultiplier=alpha?(cavernAlpha?(s.floor+1===acts[1].elites[0]?1.3:1.55):guardian?1.22:
+      raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
     const packMultiplier=long&&elite&&!alpha ? .78 : 1;
     const bossScale=s.coop&&template.legendary?(s.coop.size===3?1.65:1.25):1;
     const hp=template.legendary?Math.ceil(template.hp*bossScale):Math.ceil(template.hp*hpScale*alphaMultiplier*packMultiplier);
@@ -1597,7 +1633,7 @@ function beginBattle(s,type,rng=Math.random) {
     if(alpha&&!raidLead)pattern.push({kind:'move',move:alphaCards[template.type]});
     const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,support,step:0,target:0,
       power:template.legendary||cavernAlpha&&alpha?0:act+(raid?1:0),
-      ...(cavernAlpha&&alpha?{captureHpDivisor:2}:{}),
+      ...((cavernAlpha||guardian)&&alpha?{captureHpDivisor:2}:{}),
       ...(alpha?{alpha:true,alphaMultiplier:hpScale*alphaMultiplier,label:(raidLead?'Raid ':'Alpha ')+template.name}: {})};
     if(raidLead)mon.raidSignature=template.legendary?template.signature:pokemon[id]?.signature??alphaCards[template.type];
     statuses(mon);
@@ -1800,6 +1836,12 @@ function lane(team,index){
   if(living(team[index])&&(!team.some((mon,slot)=>slot!==index&&living(mon))||index===2&&!living(team[0])))return 1;
   return [1,2,0][index];
 }
+function ruinsWard(s){
+  if(s?.phase!=='combat'||actIndex(s)!==2)return;
+  const wardLane=[1,2,0][(s.combat.turn-1)%3];
+  const member=s.party.find((mon,index)=>living(mon)&&lane(s.party,index)===wardLane);
+  return {lane:wardLane,member,amount:4};
+}
 function inReach(fromTeam,from,toTeam,to){
   return from>=0&&to>=0&&Math.abs(lane(fromTeam,from)-lane(toTeam,to))<=1;
 }
@@ -1883,6 +1925,8 @@ function typedDamage(target,damage,type,actor){
 }
 function previewAttack(target,actor,value,move,s){
   const preview={...target};
+  const ward=ruinsWard(s);
+  if(ward?.member===target)preview.reduction=(preview.reduction??0)+ward.amount;
   const attacker={...actor};
   const forecast={party:[preview],log:[],relics:s?.relics,combat:{battleItems:{...s?.combat?.battleItems}}};
   const bonus=hasRelic(forecast,'machoBrace')?1:0;
@@ -2488,6 +2532,8 @@ function endTurn(s,onAttack,onSwap,onEffects){
   const forecasting=Boolean(onEffects);
   c.roundEnding=true;
   const swap=enemySwapPlan(s);
+  const ward=ruinsWard(s);
+  if(ward?.member)ward.member.reduction=(ward.member.reduction??0)+ward.amount;
   for(const pile of c.trainerPiles?Object.values(c.trainerPiles):[c]){
     pile.discard.push(...pile.hand);
     pile.hand=[];
@@ -2858,8 +2904,11 @@ function ownsCard(mon,card){
 }
 function evolvedSpecies(mon){return evolutionBySpecies[mon.speciesId??mon.id];}
 function evolutionCandidates(s,type){
-  return s.party.filter(mon=>living(mon)&&(!type||mon.type===type)&&evolvedSpecies(mon)&&
-    !s.party.some(other=>other.id===evolvedSpecies(mon)));
+  return s.party.filter(mon=>{
+    const next=evolvedSpecies(mon);
+    return living(mon)&&(!type||mon.type===type)&&next&&
+      (!stageTwoIds.has(next)||actIndex(s)>=2)&&!s.party.some(other=>other.id===next);
+  });
 }
 function evolvePartyMember(s,memberUid){
   if(!['mart','evolution'].includes(s.phase))return false;
@@ -2976,6 +3025,7 @@ function advance(s){
   updateStarterRunStats(s);
   s.phase=s.floor>=totalFloors(s)?'victory':'map';
   if(isExpedition(s)&&s.node==='boss'&&s.floor===acts[0].last)s.cinematic={id:'caverns',beat:0};
+  if(isExpedition(s)&&s.node==='boss'&&s.floor===acts[1].last)s.cinematic={id:'ruins',beat:0};
   delete s.combat;
   delete s.martSold;
   delete s.martStones;
@@ -3055,6 +3105,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

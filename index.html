@@ -1049,12 +1049,30 @@ header nav small{border-color:#83add966;background:#0b203660}
   content:"";position:absolute;inset:0;
   background:linear-gradient(#111e32a0,transparent 25%,transparent 72%,#171d35a0);
 }
+.ruins-landscape img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.ruins-landscape::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#2519249c,transparent 26%,transparent 63%,#35251965);
+}
+.ruins-ward{
+  position:absolute;z-index:6;top:51px;right:13px;display:grid;gap:2px;
+  padding:5px 8px;border:1px solid #e5bd71;border-radius:7px;background:#252035ee;
+  color:#ffe4a3;font-size:11px;line-height:1.15;text-align:right;pointer-events:none
+}
+.ruins-ward small{color:#fff4d9;font-size:10px}
+.formation .combatant[data-ruins-ward] .unit-plate{
+  border-color:#f2cb79;box-shadow:0 0 0 1px #f2cb7970,0 0 13px #ffe2a376
+}
+@media(max-width:600px),(orientation:landscape) and (max-height:540px){
+  .ruins-ward{top:28px;right:7px;padding:3px 5px;font-size:9px}
+  .ruins-ward small{font-size:8px}
+}
 .battle-location{color:var(--stage-ink);font-size:12px;font-weight:800;text-shadow:0 1px 4px #0f1b27}
-:is([data-act="1"],[data-act="2"]) .formation .unit-sprite::before{
+:is([data-act="1"],[data-act="2"],[data-act="3"]) .formation .unit-sprite::before{
   background:radial-gradient(ellipse,#16281670,transparent 69%);border:0;box-shadow:none;
   bottom:-4%;height:23%
 }
-:is([data-act="1"],[data-act="2"]) .formation .combatant.focused .unit-sprite::after{
+:is([data-act="1"],[data-act="2"],[data-act="3"]) .formation .combatant.focused .unit-sprite::after{
   background:transparent;border:1px solid #f8dc95;box-shadow:0 0 3px #1e3519;
   inset:auto 13% 0;height:15%
 }
@@ -1641,6 +1659,7 @@ function routeLegend(){
 }
 let previewAct=null;
 function nodeLabel(type,floor){
+  if(game.isRuinsGuardian({...state,floor},type))return 'Ruins Guardian';
   if(type!=='boss')return nodeMeta[type].name;
   if(game.totalFloors(state)===12)return 'Summit Alpha';
   if([12,25].includes(floor))return 'Legendary Boss';
@@ -1763,6 +1782,7 @@ function intentLabel(enemy){
 function arenaLandscape(act){
   if(act===1)return '<div class="act-landscape wilds-landscape" aria-hidden="true"><img src="assets/the-wilds-clearing.jpg" alt="" draggable="false" decoding="async"></div>';
   if(act===2)return '<div class="act-landscape cavern-landscape" aria-hidden="true"><img src="assets/deep-caverns.jpg" alt="" draggable="false" decoding="async"></div>';
+  if(act===3)return '<div class="act-landscape ruins-landscape" aria-hidden="true"><img src="assets/ancient-ruins.jpg" alt="" draggable="false" decoding="async"></div>';
   return '<div class="act-landscape" aria-hidden="true"><span class="stage-light"></span><span class="stage-distance"></span>'+
     '<span class="stage-landmarks"></span><span class="stage-ridge"></span><span class="stage-turf"></span></div>';
 }
@@ -1774,7 +1794,8 @@ const pokemonHeightDm={
   96:10,97:16,100:5,101:12,123:15,133:3,143:21,144:17,145:16,146:20,
   147:18,170:5,171:12,194:4,195:14,216:6,217:18,218:7,219:8,228:6,
   229:14,249:52,250:38,261:5,262:10,296:10,297:23,302:5,303:6,304:4,
-  305:9,309:6,310:15,322:7,323:19,328:7,329:11,371:6,372:11,393:4,394:8,422:3,
+  305:9,306:21,309:6,310:15,322:7,323:19,328:7,329:11,330:20,343:5,344:15,371:6,372:11,
+  374:6,375:12,376:16,393:4,394:8,395:17,422:3,
   423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,570:7,571:16,590:2,591:6,
   595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14,965:10,966:18
 };
@@ -1899,7 +1920,7 @@ function actorsInReach(card,index){
   if(!card.aoe||card.allLanes)return actors;
   return actors.filter(actor=>game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,index));
 }
-function fighter(mon,index,enemy,team,alone,forecast){
+function fighter(mon,index,enemy,team,alone,forecast,warded){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
   const aiming=tapped&&canAimAtEnemy(tapped);
@@ -1922,7 +1943,7 @@ function fighter(mon,index,enemy,team,alone,forecast){
   const action=enemy?game.intent(state,mon):null;
   const [intentName,intentDetail]=action?intentLines(mon,action):[];
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
-  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} >
+  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} ${warded?'data-ruins-ward':''}>
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
     ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming action" aria-expanded="false">${mon.raidSignature?'<span>'+escapeDeckName(intentName)+'</span>':
       '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
@@ -1936,9 +1957,9 @@ function fighter(mon,index,enemy,team,alone,forecast){
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
 }
-function formation(team,enemy,forecast){
+function formation(team,enemy,forecast,warded){
   const living=team.map((mon,index)=>({mon,index})).filter(({mon})=>game.living(mon));
-  return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index])).join('');
+  return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index],mon===warded)).join('');
 }
 function enemyIntentLines(links){
   if(!links.length)return '';
@@ -2086,13 +2107,16 @@ function combat(){
   const fieldReady=tapped&&!pendingCast&&game.cardTarget(tapped)==='field';
   const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?(canAimAtEnemy(tapped)?'an opponent or Play':'Play'):'an ally'):battleMessage();
   const act=game.actIndex(state)+1;
-  const location=act===1?'The Wilds · Takos':act===2?'Deep Caverns':'';
+  const location=act===1?'The Wilds · Takos':act===2?'Deep Caverns':act===3?'Ancient Ruins':'';
+  const ward=game.ruinsWard(state);
+  const wardDetail=ward?.member?'+'+ward.amount+' Damage Reduction for '+ward.member.name:'Empty lane';
   return `<section class="battle"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
     <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':location?'<small class="battle-location">'+location+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
+    ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
     ${trainerItemBar()}
     ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
     ${enemyIntentLines(forecast.links)}
-    <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party)}</div>
+    <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party,ward?.member)}</div>
     <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true,forecast.enemies)}</div>
     <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ ${c.turnEnergy??3}</small></div><span>Energy</span></div>${button('End turn','end','primary',c.researchDiscard)}</div>
   </div><div class="command-dock ${tapped?'choosing-target':''}">
