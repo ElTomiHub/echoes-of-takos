@@ -1446,47 +1446,62 @@ header .brand .brand-mark{
 .event-party-review{max-width:680px;margin:18px auto;text-align:left}
 .event-party-review h2{font-size:1rem;margin:0 0 8px}
 .event-party-review>p{margin:8px 0 0}
-.capture-back{display:inline-block;padding:9px 13px;border:1px solid var(--edge);border-radius:9px;color:var(--gold);background:var(--panel);text-decoration:none}
 .lobby-layout:has(.capture-planner)>main{width:100%;padding:0 clamp(10px,2vw,30px) 20px}
 .capture-planner{width:100%;display:grid;gap:12px;min-height:calc(100svh - 99px);align-content:start}
 .capture-planner h1,.capture-planner h2,.capture-planner h3,.capture-planner p{margin:0}
 .planner-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0 5px}
 .planner-heading h1{flex:1;font-size:clamp(1.65rem,3.4vw,2.7rem)}
-.planner-heading label{min-width:145px}
-.planner-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.planner-group,.planner-catalog,.planner-detail{min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:12px}
-.planner-group{display:grid;align-content:start;padding:10px 12px;border-top:2px solid var(--edge)}
-.planner-group[data-active]{border-top-color:var(--gold);background:linear-gradient(115deg,#263e50,var(--panel) 70%)}
-.planner-group-title{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:8px;border:0;padding:0 0 7px;background:transparent;color:var(--text);font-weight:750}
-.planner-group-title span:last-child,.planner-view button[aria-pressed="true"]{color:var(--gold)}
-.planner-slots{display:flex;gap:6px;flex-wrap:wrap;min-height:34px;align-items:center}
-.planner-slot,.planner-slot-empty{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;min-height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--edge);color:var(--text);font-size:.78rem}
-.planner-slot-empty{color:var(--muted);border-style:dashed}
-.planner-slot .planner-icon{width:22px;height:22px}
-.planner-slot .planner-icon .item-sprite{width:20px;height:20px}
+.planner-heading label{min-width:138px}
+.planner-heading>.primary{align-self:end;min-height:36px;padding:6px 14px}
+.plan-creator,.planner-catalog,.planner-detail,.planner-tiles-region{min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:12px}
+.plan-creator{padding:10px 12px;display:grid;gap:8px}
+.plan-creator-controls,.plan-creator-actions,.plan-editor{display:flex;flex-wrap:wrap;align-items:end;gap:7px}
+.plan-creator-controls>label{flex:1 1 170px;max-width:280px}
+.plan-creator-actions{flex:1 1 auto}
+.plan-creator-actions button,.plan-editor button{min-height:36px;padding:6px 10px;font-size:.82rem}
+.plan-editor>label,.plan-editor>p{flex:1 1 190px}
+.capture-planner .plan-editor textarea{width:100%;min-height:72px;padding:8px 9px;resize:vertical;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.plan-notes{font-size:.83rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.planner-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow-x:auto;padding:4px 3px 5px}
+.planner-tab{display:grid;align-content:space-between;gap:7px;text-align:left;min-width:0;min-height:68px;padding:7px 10px;background:var(--panel);border:1px solid var(--edge);border-bottom:2px solid var(--edge)}
+.planner-tab>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+.planner-tab[aria-selected="true"]{border-color:var(--gold);background:linear-gradient(125deg,#2a4254,var(--panel) 78%)}
+.planner-tab small,.planner-view button[aria-pressed="true"],.planner-mark{color:var(--gold)}
+.planner-slot-track,.planner-targets{display:flex;align-items:center;gap:5px}
+.planner-slot-track :is(.planner-icon,.planner-open-slot){width:22px;height:22px;border-radius:6px}
+.planner-slot-track .planner-icon .item-sprite{width:20px;height:20px}
+.planner-open-slot{border:1px dashed var(--edge);background:var(--bg)}
+.planner-targets{flex-wrap:wrap}
+.planner-slot{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;min-height:32px;border-radius:6px;background:var(--panel);border:1px solid var(--edge);color:var(--text);font-size:.8rem}
+.planner-panel{display:grid;gap:10px;min-width:0}
+.planner-panel .starter-select-page{width:100%;max-width:none;padding-top:0}
 .planner-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
-.planner-view{display:flex;align-self:end;gap:3px;padding:2px;background:var(--bg);border:1px solid var(--edge);border-radius:8px}
+.planner-view{display:flex;gap:3px;padding:2px;background:var(--bg);border:1px solid var(--edge);border-radius:8px}
 .planner-view button{min-height:32px;padding:4px 10px;border:0;background:transparent;color:var(--muted);white-space:nowrap}
 .planner-view button[aria-pressed="true"]{background:var(--panel)}
 .capture-planner label{display:grid;gap:4px;font-size:.76rem;color:var(--muted)}
-.capture-planner input,.capture-planner select{width:100%;min-width:0;min-height:36px;padding:6px 9px;color:var(--text);background:var(--bg);border:1px solid var(--edge);border-radius:7px}
+.capture-planner :is(input,select){width:100%;min-width:0;min-height:36px;padding:6px 9px;color:var(--text);background:var(--bg);border:1px solid var(--edge);border-radius:7px}
 .planner-search{flex:1 1 185px}
 .planner-controls>label:not(.planner-search){flex:0 1 154px}
 .planner-browser{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:12px;align-items:start}
-.planner-catalog,.planner-detail{--planner-pane-height:max(22rem,calc(100svh - 19rem));min-height:var(--planner-pane-height)}
+.planner-catalog,.planner-detail{--planner-pane-height:max(21rem,calc(100svh - 23rem));min-height:var(--planner-pane-height)}
 .planner-catalog{display:flex;flex-direction:column;max-height:var(--planner-pane-height);overflow:hidden}
 .planner-catalog-heading{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:12px;border-bottom:1px solid var(--edge)}
 .planner-catalog-heading h2,.planner-detail h2{font-size:1.15rem}
 .planner-rows{overflow:auto;padding:7px;scrollbar-gutter:stable}
-.planner-row{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px;text-align:left;padding:6px 8px;margin:0 0 5px;border:1px solid transparent;border-left:2px solid var(--affinity-color,var(--edge));border-radius:7px;background:var(--bg);color:var(--text)}
-.planner-row[aria-pressed="true"]{border-color:var(--affinity-color,var(--gold));background:#223b50}
-.planner-row:hover{border-color:var(--affinity-color,var(--gold))}
-.planner-row small{display:block;color:var(--muted);margin-top:2px;font-size:.75rem}
-.planner-row-status{font-size:.75rem;color:var(--gold)}
+.planner-family{display:flex;align-items:center;gap:4px;margin:0 0 6px;padding:3px;border:1px solid var(--edge);border-radius:9px;background:var(--bg)}
+.planner-form{flex:1 1 0;min-width:0;width:0;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:5px;text-align:left;padding:4px 6px;border:1px solid transparent;border-left:2px solid var(--affinity-color,var(--edge));border-radius:7px;background:transparent;color:var(--text)}
+.planner-form[aria-pressed="true"]{border-color:var(--affinity-color,var(--gold));background:#223b50}
+.planner-form:hover{border-color:var(--affinity-color,var(--gold))}
+.planner-form small{display:block;color:var(--muted);margin-top:2px;font-size:.72rem;line-height:1.25}
+.planner-form b{font-size:.87rem;overflow-wrap:anywhere}
+.planner-form .planner-icon{width:34px;height:34px}
+.planner-evolution-arrow{color:var(--muted);font-size:1rem}
 .planner-icon{display:inline-grid;place-items:center;position:relative;width:40px;height:40px;isolation:isolate;border-radius:8px;background:#102334;flex:none}
 .planner-icon>img{grid-area:1/1;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .planner-icon .item-sprite{width:28px;height:28px}
 .planner-icon .item-sprite-fallback{grid-area:1/1;color:var(--gold);line-height:1;z-index:-1}
+.planner-icon>svg{width:60%;height:60%;fill:currentColor;color:var(--affinity-color,var(--gold))}
 .planner-detail{max-height:var(--planner-pane-height);overflow:auto;scrollbar-gutter:stable}
 .planner-detail-heading{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--edge);border-top:3px solid var(--affinity-color,var(--gold));background:linear-gradient(115deg,#263e50,var(--panel) 74%)}
 .planner-detail-heading .planner-icon{width:60px;height:60px}
@@ -1497,21 +1512,36 @@ header .brand .brand-mark{
 .planner-detail-body li small{display:block;color:var(--muted)}
 .planner-detail-body p,.planner-detail-body li{font-size:.85rem;line-height:1.45}
 .planner-detail-body>.primary{justify-self:start}
+.planner-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:8px;padding:9px}
+.planner-tile{min-width:0;display:grid;gap:6px;align-content:start;border-radius:9px;border:1px solid var(--edge);border-left:2px solid var(--affinity-color,var(--edge));padding:8px;background:var(--bg)}
+.planner-tile[data-planned]{border-color:var(--gold);background:#1c3043}
+.planner-tile-heading{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px;align-items:start}
+.planner-tile-heading .planner-icon{width:32px;height:32px}
+.planner-tile-heading h3{font-size:.98rem}
+.planner-tile-heading small{display:block;color:var(--muted);font-size:.72rem}
+.planner-tile>p{font-size:.8rem;line-height:1.42}
+.planner-star{width:33px;height:33px;padding:0;border-radius:8px;font-size:1.15rem;color:var(--gold);background:var(--panel)}
+.planner-star:disabled{opacity:.4}
+.draft-plan-mark{position:absolute;z-index:2;right:5px;bottom:7px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#192738;color:var(--gold);border:1px solid var(--gold);pointer-events:none}
 .planner-empty{padding:14px;color:var(--muted)}
 .capture-synergy{color:#a8dfea}
 @media(max-width:740px){
  .planner-heading{gap:8px}
- .planner-heading h1{flex:1 0 65%}
- .planner-overview{gap:5px}
- .planner-group{padding:7px}
- .planner-group-title{align-items:baseline;font-size:.78rem}
- .planner-slot,.planner-slot-empty{font-size:.7rem;padding:4px}
- .planner-slot .planner-icon{display:none}
+ .planner-heading h1{flex:1 0 100%}
+ .planner-tabs{grid-template-columns:repeat(5,minmax(128px,1fr))}
+ .planner-tab{font-size:.78rem;padding:7px}
+ .planner-slot-track{gap:4px}
+ .planner-slot-track :is(.planner-icon,.planner-open-slot){width:18px;height:18px}
+ .planner-slot-track .planner-icon .item-sprite{width:17px;height:17px}
  .planner-controls{padding:8px;gap:6px}
  .planner-controls>label:not(.planner-search){flex:1 1 105px}
  .planner-browser{grid-template-columns:minmax(0,1fr)}
  .planner-catalog{min-height:0;max-height:43svh}
  .planner-detail{max-height:none;min-height:0}
+ .planner-family:has(.planner-evolution-arrow) .planner-form{grid-template-columns:minmax(0,1fr) auto;min-height:68px}
+ .planner-family:has(.planner-evolution-arrow) .planner-form>span:nth-child(2){grid-column:1/-1;grid-row:2}
+ .planner-family .planner-form b{font-size:.75rem}
+ .planner-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr))}
 }
 @media(max-width:420px){
  #app:has(.capture-planner)>header{height:auto;min-height:58px;padding:6px 10px;gap:5px 8px;flex-wrap:wrap}
@@ -1535,7 +1565,7 @@ const RUN_HISTORY_KEY='takos-run-history-v1';
 let coopRecordState={status:'idle'};
 let state;try{state=JSON.parse(progressStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
 const pagePaths={home:'/',run:'/run',builder:'/run/new',planner:'/run/plan',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
-const pageTitles={run:'Run',builder:'New Game',planner:'Capture Planner',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
+const pageTitles={run:'Run',builder:'Run Planner',planner:'Run Planner',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
 let selectedPage=pageFromHash();
 function pageFromHash(){
   const path=globalThis.location?.hash.slice(1);
@@ -1544,9 +1574,17 @@ function pageFromHash(){
 function currentPage(){
   return selectedPage??(state.phase==='setup'?'home':'run');
 }
+function isPlanningPage(){
+  const page=currentPage();
+  return page==='builder'||page==='planner'||page==='run'&&state.phase==='setup';
+}
 function applyPage(page){
   if(selectedPage===page)return;
   selectedPage=page;
+  if(page==='builder'||page==='planner'){
+    plannerCategory=page==='planner'?'captures':'deck';
+    planEditor=null;
+  }
   if(page==='achievements'&&coopRecordState.status!=='loading')coopRecordState={status:'idle'};
   overlay=null;
   cancelTargeting();
@@ -1565,43 +1603,92 @@ function pageLink(label,page,cls='',action='menu-page:'+page){
 let draft=game.getDefaultStarterDeck(starter);
 const availableStarters=playableStarterIds;
 const DRAFT_KEY='pokemon-tacos-starter-draft';
-const starterDrafts={};
-const capturePlans={};
+const MAX_PLAN_TARGETS=5;
+const planBooks={};
 const plannerHabitats=game.captureHabitats();
-const plannerGear={};
-const plannerItems=Object.fromEntries([
-  ...Object.entries(cards).filter(([,card])=>card.kind==='Item').map(([id,card])=>[id,{
-    ...card,category:'Battle item',price:game.martStock.find(entry=>entry.id===id)?.price
-  }]),
-  ...game.evolutionStones.map(stone=>[stone.id,{...stone,category:'Evolution stone',
-    text:'Evolve an eligible '+stone.type+' Pokémon. Final evolutions in three-stage lines unlock from Act 3.'}])
-]);
+const planTargetKeys=['plannedCards','captures','held','trainer'];
+const possibleCardOwners=new Set([...availableStarters,...Object.keys(plannerHabitats)]);
+for(const id of possibleCardOwners){
+  const next=game.evolvedSpecies({id});
+  if(next)possibleCardOwners.add(next);
+}
+const currentTechniques=new Set(acts.flatMap(act=>act.bosses.map(id=>enemies[id]?.technique).filter(Boolean)));
+const plannerCatalogs={
+  captures:plannerHabitats,
+  plannedCards:Object.fromEntries(Object.entries(cards).filter(([id,card])=>!card.raidOnly&&!card.unplayable&&!card.legacyStarterCard&&(
+    card.kind==='Item'||card.alphaOnly||currentTechniques.has(id)||possibleCardOwners.has(card.owner)||
+    availableStarters.some(starterId=>game.starterCardAllowed(id,starterId))
+  )).map(([id,card])=>[id,{...card,category:card.kind==='Item'?'Battle item':card.kind,
+    price:game.martStock.find(entry=>entry.id===id)?.price}])),
+  held:Object.fromEntries(Object.entries(relics).filter(([,relic])=>relic.kind==='Held')),
+  trainer:Object.fromEntries([
+    ...Object.entries(relics).filter(([,relic])=>relic.kind==='Trainer'),
+    ...game.evolutionStones.map(stone=>[stone.id,{...stone,category:'Evolution stone',
+      text:'Evolve an eligible '+stone.type+' Pokémon. Final evolutions in three-stage lines unlock from Act 3.'}])
+  ])
+};
 function validatedDraft(deck,id){
   const valid=[];
   for(const cardId of deck) if(!game.starterCardProblem(cardId,id,valid,true))valid.push(cardId);
   return valid;
 }
+function cleanPlanTargets(values,key){
+  return Array.isArray(values)?[...new Set(values.filter(id=>typeof id==='string'&&Object.hasOwn(plannerCatalogs[key],id)))]:[];
+}
+function newPlan(name,deck){
+  return {name,notes:'',deck:[...deck],plannedCards:[],captures:[],held:[],trainer:[]};
+}
+function planBook(id=starter){
+  return planBooks[id]??={active:0,plans:[newPlan('Plan 1',game.getDefaultStarterDeck(id))]};
+}
+function activePlan(id=starter){
+  const book=planBook(id);
+  return book.plans[book.active];
+}
 try{
   const saved=JSON.parse(progressStorage.getItem(DRAFT_KEY));
   for(const id of availableStarters){
-    if(Array.isArray(saved?.decks?.[id]))starterDrafts[id]=validatedDraft(saved.decks[id],id);
-    if(Array.isArray(saved?.capturePlans?.[id]))capturePlans[id]=[...new Set(
-      saved.capturePlans[id].filter(target=>Object.hasOwn(plannerHabitats,target)))].slice(0,2);
-    plannerGear[id]={};
-    for(const [group,catalog] of [['relics',game.relics],['items',plannerItems]]){
-      const savedPlan=saved?.plannerGear?.[id]?.[group];
-      if(Array.isArray(savedPlan))plannerGear[id][group]=[...new Set(savedPlan.filter(key=>Object.hasOwn(catalog,key)))];
+    const book=saved?.plans?.[id];
+    const defaultDeck=game.getDefaultStarterDeck(id);
+    if(Array.isArray(book?.plans)&&book.plans.length){
+      const plans=book.plans.map((plan,i)=>{
+        const name=typeof plan?.name==='string'?plan.name.trim().slice(0,40):'';
+        const clean=newPlan(name||'Plan '+(i+1),Array.isArray(plan?.deck)?validatedDraft(plan.deck,id):defaultDeck);
+        clean.notes=typeof plan?.notes==='string'?plan.notes.slice(0,600):'';
+        for(const key of planTargetKeys)clean[key]=cleanPlanTargets(plan?.[key],key).slice(0,MAX_PLAN_TARGETS);
+        return clean;
+      });
+      const active=Number.isInteger(book.active)&&book.active>=0&&book.active<plans.length?book.active:0;
+      planBooks[id]={active,plans};
+      continue;
     }
+    const previous=saved?.decks?.[id]??(saved?.starter===id?saved.deck:undefined);
+    const gear=saved?.plannerGear?.[id];
+    const relicIds=Array.isArray(gear?.relics)?gear.relics:[];
+    const itemIds=Array.isArray(gear?.items)?gear.items:[];
+    const targets={
+      captures:cleanPlanTargets(saved?.capturePlans?.[id],'captures'),
+      plannedCards:cleanPlanTargets(itemIds,'plannedCards'),
+      held:cleanPlanTargets(relicIds,'held'),
+      trainer:cleanPlanTargets([...relicIds,...itemIds],'trainer')
+    };
+    const total=Math.max(...planTargetKeys.map(key=>targets[key].length));
+    if(!Array.isArray(previous)&&!total)continue;
+    const deck=Array.isArray(previous)?validatedDraft(previous,id):defaultDeck;
+    const plans=Array.from({length:Math.max(1,Math.ceil(total/MAX_PLAN_TARGETS))},(_,i)=>{
+      const plan=newPlan(i?'Imported targets '+(i+1):'Plan 1',deck);
+      for(const key of planTargetKeys)plan[key]=targets[key].slice(i*MAX_PLAN_TARGETS,(i+1)*MAX_PLAN_TARGETS);
+      return plan;
+    });
+    planBooks[id]={active:0,plans};
   }
-  if(availableStarters.includes(saved?.starter)){
-    starter=saved.starter;
-    const legacy=Array.isArray(saved.deck)?validatedDraft(saved.deck,starter):null;
-    draft=starterDrafts[starter]??legacy??game.getDefaultStarterDeck(starter);
-  }
+  if(availableStarters.includes(saved?.starter))starter=saved.starter;
+  draft=[...activePlan().deck];
 }catch{}
 function saveDraft(){
-  starterDrafts[starter]=[...draft];
-  try{progressStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks:starterDrafts,capturePlans,plannerGear}));}catch{}
+  activePlan().deck=[...draft];
+  const decks=Object.fromEntries(Object.keys(planBooks).map(id=>[id,activePlan(id).deck]));
+  try{progressStorage.setItem(DRAFT_KEY,JSON.stringify({starter,deck:draft,decks,plans:planBooks}));return true;}catch{return false;}
 }
 let tapCardIndex=null;let swapFrom=null;let resolvingTurn=false;let overlay=null;let notice='';
 const $=document.querySelector('#app');
@@ -2709,8 +2796,7 @@ function achievementsPage(){
 }
 function mainMenu(){
   const menuPage=currentPage();
-  if(menuPage==='builder'||menuPage==='run')return starterBuilder();
-  if(menuPage==='planner')return capturePlanner();
+  if(isPlanningPage())return runPlanner();
   if(menuPage==='dex')return '<section class="lobby-page lobby-dex">'+dexGallery()+'</section>';
   if(menuPage==='settings')return '<section class="lobby-page">' +
     '<h1>Settings</h1><div class="lobby-setting"><span>Sound effects</span>'+button(soundEnabled?'Sound on':'Sound off','sound','sound-toggle')+
@@ -2798,7 +2884,7 @@ $.addEventListener('click',e=>{
     e.preventDefault();
   }
   const a=el.dataset.action;const [action,arg]=a.split(':');
-  if(currentPage()==='planner'&&handlePlannerAction(action,arg))return;
+  if(isPlanningPage()&&handlePlannerAction(action,arg))return;
   if(action==='records-retry'&&currentPage()==='achievements'){
     coopRecordState={status:'idle'};
     render();
@@ -2841,7 +2927,7 @@ $.addEventListener('click',e=>{
   }
   if(rewardChoice&&['take-relic','reward','reroll-offers','milestone-evolve'].includes(action))return;
   if(action==='node'&&(activeCinematic()||activeEvolution()||rewardChoice))return;
-  if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&(currentPage()==='builder'||currentPage()==='run'&&state.phase==='setup')&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell'].includes(arg)){
@@ -3624,9 +3710,10 @@ function loadNamedDeck(){
 }
 function selectStarter(id){
   if(id===starter)return;
-  starterDrafts[starter]=[...draft];
+  activePlan().deck=[...draft];
   starter=id;
-  draft=[...(starterDrafts[id]??game.getDefaultStarterDeck(id))];
+  draft=[...activePlan().deck];
+  planEditor=null;
   draftView.type='';
   draftView.kind='';
   namedSlot=0;
@@ -3682,8 +3769,7 @@ function draftControls(available,matching){
     '<label class="draft-search"><span class="sr-only">Search cards</span><input type="search" data-draft-view="query" placeholder="Search cards" value="'+escapeDeckName(draftView.query)+'"></label>'+
     '<div class="draft-filter-buttons">'+toggle('filters','Filters'+(filterCount?' ('+filterCount+')':''))+toggle('saved-decks','Saved decks')+'</div>'+
     '<small class="draft-match-count" aria-live="polite">'+matching.length+' cards found</small>'+
-    '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear','draft-clear','',!draft.length)+
-    button('Begin Ascent','launch','primary',!draft.length)+'</div></div>'+
+    '<div class="builder-actions">'+button('Default Deck','draft-default')+button('Clear deck','draft-clear','',!draft.length)+'</div></div>'+
     filters+namedDeckControls()+'</section>';
 }
 function starterBuilder(){
@@ -3692,7 +3778,10 @@ function starterBuilder(){
     const definition=cards[id];
     const count=draft.filter(value=>value===id).length;
     const problem=game.starterCardProblem(id,starter,draft);
+    const planned=activePlan().plannedCards.includes(id);
     return `<article class="draft-tile ${count?'in-draft':''}">${card(id,null,true)}
+      ${planned?'<span class="draft-plan-mark" title="Planned target" aria-label="Planned target">★</span>':
+        count?'<span class="draft-plan-mark" title="In starter deck" aria-label="In starter deck">✓</span>':''}
       <div class="draft-overlay">
         <button type="button" data-action="draft-remove:${id}" aria-label="Remove ${definition.name}" aria-disabled="${count===0}">−</button>
         <output aria-label="${count} of ${definition.maxCopies} copies">${count}</output>
@@ -3703,175 +3792,222 @@ function starterBuilder(){
   };
   const available=[...new Set([...mon.deck,'pokeBall',...Object.keys(cards)])].filter(id=>draft.includes(id)||game.starterCardAllowed(id,starter));
   const matching=filterDraftCards(available);
-  return '<section class="starter-builder gallery-builder starter-select-page"><div class="starter-page-title">'+
-    '<h1>Build your starter deck</h1>'+pageLink('Plan captures · '+(capturePlans[starter]?.length??0)+'/2','planner','capture-back')+'</div>'+
+  return '<section class="starter-builder gallery-builder starter-select-page" aria-label="Build your starter deck">'+
     '<div class="starter-selection">'+starterProfile(mon)+starterRoster()+'</div>'+draftControls(available,matching)+
     (draft.some(id=>!game.starterCardAllowed(id,starter))?
       '<p class="draft-legacy-note">This saved draft contains retired shared moves. Choose Default Deck to load this starter’s current deck.</p>':'')+
     '<div class="draft-gallery" aria-label="Starter cards">'+(matching.map(tile).join('')||'<p>No matching cards.</p>')+'</div></section>';
 }
-const plannerCategories={captures:'Pokémon',relics:'Relics',items:'Items'};
-const plannerViews=Object.fromEntries(Object.keys(plannerCategories).map(key=>[key,{
+const plannerCategories={deck:'Deck Builder',plannedCards:'Planned Cards',captures:'Captures',held:'Held Items',trainer:'Trainer Items'};
+const plannerViews=Object.fromEntries(planTargetKeys.map(key=>[key,{
   query:'',scope:'all',sort:key==='captures'?'synergy':'name',type:'',stage:'',act:'',category:'',rarity:'',selected:null
 }]));
-let plannerCategory='captures';
+let plannerCategory=currentPage()==='planner'?'captures':'deck';
+let planEditor=null;
+let planSaveProblem=false;
 const captureComboRules=[
   {setup:move=>move.weak||move.teamWeak, payoff:move=>move.weakBonus||move.bonus||move.drawIfWeak, effect:'Weak'},
   {setup:move=>move.burn||move.teamBurn, payoff:move=>move.bonus||move.burnWeak||move.burnReward, effect:'Burn'}
 ];
+const evolutionStages=['Base','Stage 1','Stage 2'];
 function captureMoves(id){
   const mon=pokemon[id];
   return [...mon.moves,mon.signature].map(id=>cards[id]);
 }
-function captureCombos(id,targets){
+function captureCombos(id,plan){
   const candidate=captureMoves(id);
-  const team=[...new Set(draft)].map(id=>cards[id]).concat(targets.filter(other=>other!==id).flatMap(captureMoves));
-  const combos=[];
+  const team=[...new Set([...draft,...plan.plannedCards])].map(id=>cards[id])
+    .concat(plan.captures.filter(other=>other!==id).flatMap(captureMoves));
+  const combos=new Set();
   for(const {setup,payoff,effect} of captureComboRules){
     for(const [sources,receivers] of [[candidate,team],[team,candidate]]){
-      const source=sources.find(setup), finisher=receivers.find(payoff);
-      if(source&&finisher)combos.push(source.name+' applies '+effect+' for '+finisher.name+'.');
+      const source=sources.find(setup),finisher=receivers.find(payoff);
+      if(source&&finisher)combos.add(source.name+' applies '+effect+' for '+finisher.name+'.');
     }
   }
   const primer=candidate.find(move=>move.weak||move.teamWeak);
-  if(starter==='trapinch'&&primer)combos.push(primer.name+' sets up Trapinch’s Arena Trap.');
+  if(starter==='trapinch'&&primer)combos.add(primer.name+' sets up Trapinch’s Arena Trap.');
   const aid=candidate.find(move=>move.healAll||(move.energy||move.draw>1));
-  if(aid)combos.push(aid.name+(aid.healAll?' heals the whole party.':aid.energy?' makes extra Energy available.':' draws extra cards.'));
-  return combos;
+  if(aid)combos.add(aid.name+(aid.healAll?' heals the whole party.':aid.energy?' makes extra Energy available.':' draws extra cards.'));
+  return [...combos];
 }
-const evolutionStages=['Base','Stage 1','Stage 2'];
-function captureStage(id){
-  let stage=0;
-  for(let from=pokemon[id].evolvesFrom;from;from=pokemon[from]?.evolvesFrom)stage++;
-  return evolutionStages[stage]??'Stage '+stage;
+function captureLine(id){
+  let root=id,stage=0;
+  while(pokemon[root]?.evolvesFrom){root=pokemon[root].evolvesFrom;stage++;}
+  return {root,stage};
 }
-function plannerPlan(category){
-  if(category==='captures')return capturePlans[starter]??=[];
-  return (plannerGear[starter]??={})[category]??=[];
+const captureFamilyNames=new Map();
+for(const id of Object.keys(plannerHabitats)){
+  const {root}=captureLine(id);
+  const names=captureFamilyNames.get(root)??[];
+  names.push(pokemon[id].name);
+  captureFamilyNames.set(root,names);
 }
 function plannerEntry(category,id){
-  if(category==='captures')return Object.hasOwn(plannerHabitats,id)?pokemon[id]:undefined;
-  const catalog=category==='relics'?game.relics:plannerItems;
-  return Object.hasOwn(catalog,id)?catalog[id]:undefined;
+  const catalog=plannerCatalogs[category];
+  if(!catalog||!Object.hasOwn(catalog,id))return undefined;
+  return category==='captures'?pokemon[id]:catalog[id];
 }
 function plannerIcon(category,id,entry){
-  const sprite=category==='captures'?`<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${entry.number}.png" loading="lazy" alt="">`:itemSprite(id);
-  return '<span class="planner-icon" aria-hidden="true">'+sprite+'</span>';
+  const sprite=category==='captures'?`<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${entry.number}.png" loading="lazy" alt="">`:
+    category==='plannedCards'&&entry.kind!=='Item'?energySymbol(entry.type):itemSprite(id);
+  return `<span class="planner-icon" data-affinity-type="${entry.type??''}" aria-hidden="true">${sprite}</span>`;
 }
-function plannerEntries(){
-  const view=plannerViews[plannerCategory];
-  const plan=plannerPlan(plannerCategory);
+function plannerEntries(category){
+  const view=plannerViews[category],plan=activePlan();
   const query=view.query.trim().toLocaleLowerCase();
-  const ids=plannerCategory==='captures'?Object.keys(plannerHabitats):
-    Object.keys(plannerCategory==='relics'?game.relics:plannerItems);
-  const rows=ids.flatMap(id=>{
-    if(view.scope==='planned'&&!plan.includes(id))return [];
-    const entry=plannerEntry(plannerCategory,id);
+  const rows=Object.keys(plannerCatalogs[category]).flatMap(id=>{
+    const planned=plan[category].includes(id);
+    if(view.scope==='planned'&&!planned)return [];
+    const entry=plannerEntry(category,id);
     if(view.type&&entry.type!==view.type||view.rarity&&entry.rarity!==view.rarity)return [];
     if(view.category&&(entry.category??entry.kind)!==view.category)return [];
-    const locations=plannerHabitats[id];
-    const stage=locations?captureStage(id):'';
+    const locations=category==='captures'?plannerHabitats[id]:undefined;
+    const line=locations?captureLine(id):null;
+    const stage=line?(evolutionStages[line.stage]??'Stage '+line.stage):'';
     if(view.stage&&stage!==view.stage||view.act&&!locations?.some(({act})=>act===Number(view.act)))return [];
-    const terms=[entry.name,entry.type,entry.category,entry.kind,entry.rarity,entry.text,stage];
-    if(locations)terms.push(...captureMoves(id).map(move=>move.name),...locations.map(({act})=>acts[act-1].name));
+    const terms=[entry.name,entry.type,entry.category,entry.kind,entry.rarity,entry.text,stage,pokemon[entry.owner]?.name];
+    if(locations)terms.push(...captureFamilyNames.get(line.root),...captureMoves(id).map(move=>move.name),...locations.map(({act})=>acts[act-1].name));
     if(!terms.some(term=>term?.toLocaleLowerCase().includes(query)))return [];
-    return [{id,entry,stage,locations,combos:locations?captureCombos(id,plan):[],
-      price:entry.price??game.relicPrices[entry.rarity],planned:plan.includes(id)}];
+    const floor=locations?.find(location=>!view.act||location.act===Number(view.act))?.floor;
+    return [{id,entry,stage,line,locations,floor,combos:locations?captureCombos(id,plan):[],
+      price:entry.price??game.relicPrices[entry.rarity],planned}];
   });
-  const comparisons={
-    synergy:(a,b)=>b.combos.length-a.combos.length||a.locations[0].floor-b.locations[0].floor,
-    floor:(a,b)=>a.locations[0].floor-b.locations[0].floor,
+  const order={
+    synergy:(a,b)=>b.combos.length-a.combos.length||a.floor-b.floor,
+    floor:(a,b)=>a.floor-b.floor,
     hp:(a,b)=>b.entry.hp-a.entry.hp,
-    stage:(a,b)=>a.stage.localeCompare(b.stage),
+    stage:(a,b)=>a.line.stage-b.line.stage,
     price:(a,b)=>(a.price??Infinity)-(b.price??Infinity),
+    energy:(a,b)=>a.entry.cost-b.entry.cost,
     dex:(a,b)=>a.entry.number-b.entry.number
   };
-  return rows.sort((a,b)=>comparisons[view.sort]?.(a,b)||a.entry.name.localeCompare(b.entry.name));
+  return rows.sort((a,b)=>order[view.sort]?.(a,b)||a.entry.name.localeCompare(b.entry.name));
 }
 function plannerMeta(row){
   const {entry,stage,locations,price}=row;
-  if(locations)return [entry.type,stage,entry.hp+' HP','Floor '+locations[0].floor];
-  const kind=entry.category??(entry.kind==='Held'?'Held relic':'Trainer relic');
-  return [kind,entry.rarity,entry.category==='Evolution stone'?entry.type:null,
+  if(locations)return [entry.type,stage,entry.hp+' HP','Floor '+row.floor];
+  const kind=entry.category??({Held:'Held item',Trainer:'Trainer item'}[entry.kind]??entry.kind);
+  return [kind,entry.rarity,entry.type,pokemon[entry.owner]?.name,
     entry.cost!==undefined?entry.cost+' Energy':null,price!==undefined?price+' gold':null].filter(Boolean);
 }
-function plannerDetail(row){
-  if(!row)return '<aside class="planner-detail" aria-label="Details"><p class="planner-empty">Select a matching entry to see its details.</p></aside>';
+function plannerMark(){
+  return '<span class="planner-mark" title="In plan" aria-label="In plan">★</span>';
+}
+function captureDetail(row){
+  if(!row)return '<aside class="planner-detail" aria-label="Details"><p class="planner-empty">No matching Pokémon to preview.</p></aside>';
   const {id,entry,locations,combos,planned}=row;
-  const captures=plannerCategory==='captures';
-  const filled=captures&&!planned&&plannerPlan(plannerCategory).length>=2;
-  const evolution=locations?pokemon[game.evolvedSpecies({id})]:null;
-  const previous=locations?pokemon[entry.evolvesFrom]:null;
-  const action=captures?'plan-toggle:'+id:'plan-toggle-'+plannerCategory+':'+id;
+  const filled=!planned&&activePlan().captures.length>=MAX_PLAN_TARGETS;
+  const evolution=pokemon[game.evolvedSpecies({id})],previous=pokemon[entry.evolvesFrom];
   return `<aside class="planner-detail" aria-labelledby="planner-detail-name">
-    <div class="planner-detail-heading" data-affinity-type="${entry.type??''}">${plannerIcon(plannerCategory,id,entry)}<div>
-      <h2 id="planner-detail-name" tabindex="-1">${entry.name}</h2><p>${plannerMeta(row).join(' · ')}</p></div></div>
+    <div class="planner-detail-heading" data-affinity-type="${entry.type}">${plannerIcon('captures',id,entry)}<div>
+      <h2 id="planner-detail-name" tabindex="-1">${entry.name}${planned?' '+plannerMark():''}</h2><p>${plannerMeta(row).join(' · ')}</p></div></div>
     <div class="planner-detail-body">
-      ${locations?`<p>Weak to ${entry.weakness}${entry.resistance?' · Resists '+entry.resistance:''}</p>
+      <p>Weak to ${entry.weakness}${entry.resistance?' · Resists '+entry.resistance:''}</p>
       <div><h3>Where to catch</h3><ul>${locations.map(({act,floor})=>`<li>${acts[act-1].name} · From floor ${floor}</li>`).join('')}</ul></div>
       ${previous||evolution?'<p>'+[previous?'Evolves from '+previous.name:null,evolution?'Evolves into '+evolution.name:null].filter(Boolean).join(' · ')+'</p>':''}
       ${combos.length?'<div><h3>Deck synergies</h3><ul class="capture-synergy">'+combos.map(combo=>'<li>'+combo+'</li>').join('')+'</ul></div>':''}
-      <div><h3>Moves</h3><ul>${captureMoves(id).map(move=>`<li><b>${move.name}</b> · ${move.cost} Energy · ${move.type}<small>${move.text}</small></li>`).join('')}</ul></div>`:
-      `<p>${entry.text}</p>${row.price!==undefined?'<p class="muted">Poké Mart · '+row.price+' gold</p>':
-        entry.rarity==='Boss'?'<p class="muted">Found in boss relic rewards.</p>':''}`}
-      ${filled?'<p class="muted">Remove a planned capture to open a party slot.</p>':''}
-      ${button(planned?'Remove from plan':captures?'Plan capture':'Add to plan',action,planned?'':'primary',filled)}
+      <div><h3>Moves</h3><ul>${captureMoves(id).map(move=>`<li><b>${move.name}</b> · ${move.cost} Energy · ${move.type}<small>${move.text}</small></li>`).join('')}</ul></div>
+      ${filled?'<p class="muted">Remove one target to make room for another.</p>':''}
+      ${button(planned?'Remove from plan':'Plan capture','plan-toggle:'+id,planned?'':'primary',filled)}
     </div></aside>`;
 }
-function plannerBrowser(){
-  const view=plannerViews[plannerCategory];
-  const rows=plannerEntries();
-  const selected=rows.find(row=>row.id===view.selected)??rows[0];
-  const title=plannerCategory==='captures'?'Wild Pokémon':plannerCategories[plannerCategory];
+function captureBrowser(rows){
+  const selected=rows.find(row=>row.id===plannerViews.captures.selected)??rows[0];
+  const families=new Map();
+  for(const row of rows){
+    if(!families.has(row.line.root))families.set(row.line.root,[]);
+    families.get(row.line.root).push(row);
+  }
+  const lines=[...families].map(([id,forms])=>`<div class="planner-family" data-family="${id}" aria-label="${pokemon[id].name} evolution line">${
+    forms.sort((a,b)=>a.line.stage-b.line.stage).map((row,index)=>(index?'<span class="planner-evolution-arrow" aria-hidden="true">›</span>':'')+
+      `<button type="button" class="planner-form" data-action="planner-entry:${row.id}" data-affinity-type="${row.entry.type}" aria-pressed="${row===selected}">
+        ${plannerIcon('captures',row.id,row.entry)}<span><b>${row.entry.name}</b><small>${row.stage} · Floor ${row.floor}</small></span>
+        ${row.planned?plannerMark():''}</button>`).join('')}</div>`).join('');
   return `<section class="planner-catalog" aria-labelledby="planner-list-title"><div class="planner-catalog-heading">
-    <h2 id="planner-list-title" tabindex="-1">${title}</h2><small class="muted" role="status">${rows.length} ${rows.length===1?'match':'matches'}</small></div>
-    <div class="planner-rows">${rows.map(row=>`<button type="button" class="planner-row" data-action="planner-entry:${row.id}"
-      data-affinity-type="${row.entry.type??''}" aria-pressed="${row===selected}">
-      ${plannerIcon(plannerCategory,row.id,row.entry)}<span><b>${row.entry.name}</b><small>${plannerMeta(row).join(' · ')}</small></span>
-      ${row.planned?'<span class="planner-row-status">Planned</span>':''}</button>`).join('')||
-      '<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>${plannerDetail(selected)}`;
+    <h2 id="planner-list-title" tabindex="-1">Wild Pokémon</h2><small class="muted" role="status">${rows.length} ${rows.length===1?'match':'matches'}</small></div>
+    <div class="planner-rows">${lines||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>${captureDetail(selected)}`;
 }
-function plannerGroup(key,label){
-  const plan=plannerPlan(key);
-  const capture=key==='captures';
-  const preview=plan.slice(0,capture?2:3).map(id=>{
-    const entry=plannerEntry(key,id);
-    return button(plannerIcon(key,id,entry)+escapeDeckName(entry.name),'planner-slot:'+key+'/'+id,'planner-slot');
-  });
-  if(capture)while(preview.length<2)preview.push('<span class="planner-slot-empty">Open party slot</span>');
-  if(preview.length===0)preview.push('<span class="planner-slot-empty">None planned</span>');
-  if(plan.length>preview.length)preview.push(button('+'+(plan.length-preview.length),'planner-more:'+key,'planner-slot'));
-  return `<section class="planner-group" ${plannerCategory===key?'data-active':''}>
-    <button type="button" class="planner-group-title" data-action="planner-category:${key}" aria-pressed="${plannerCategory===key}">
-      <span>${capture?'Planned captures':label}</span> <span>${plan.length}${capture?'/2':''}</span></button>
-    <div class="planner-slots">${preview.join('')}</div></section>`;
+function plannerTiles(category,rows){
+  const filled=activePlan()[category].length>=MAX_PLAN_TARGETS;
+  return `<section class="planner-tiles-region" aria-labelledby="planner-list-title"><div class="planner-catalog-heading">
+    <h2 id="planner-list-title" tabindex="-1">${plannerCategories[category]}</h2>
+    <small class="muted" role="status">${filled?'Plan full · ':''}${rows.length} ${rows.length===1?'match':'matches'}</small></div>
+    <div class="planner-tiles">${rows.map(row=>`<article class="planner-tile" data-affinity-type="${row.entry.type??''}" ${row.planned?'data-planned':''}>
+      <div class="planner-tile-heading">${plannerIcon(category,row.id,row.entry)}<div><h3>${row.entry.name}</h3><small>${plannerMeta(row).join(' · ')}</small></div>
+      <button type="button" class="planner-star" data-action="plan-toggle-${category}:${row.id}" aria-pressed="${row.planned}"
+        aria-label="${row.planned?'Remove ':'Plan '}${escapeDeckName(row.entry.name)}" title="${row.planned?'Remove from plan':filled?'Plan full':'Add to plan'}"
+        ${filled&&!row.planned?'disabled':''}>${row.planned?'★':'☆'}</button></div>
+      <p>${row.entry.text}</p></article>`).join('')||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>`;
 }
-function capturePlanner(){
+function plannerBrowser(){
+  const rows=plannerEntries(plannerCategory);
+  return plannerCategory==='captures'?captureBrowser(rows):plannerTiles(plannerCategory,rows);
+}
+function plannerFilters(){
   const view=plannerViews[plannerCategory];
-  const select=(key,label,options)=>`<label>${label}<select data-planner-filter="${key}">${options.map(([value,name])=>
+  const captures=plannerCategory==='captures',moves=plannerCategory==='plannedCards',trainer=plannerCategory==='trainer';
+  const options=items=>items.map(item=>[item,item]);
+  const select=(key,label,items)=>`<label>${label}<select data-planner-filter="${key}">${items.map(([value,name])=>
     `<option value="${value}" ${view[key]===value?'selected':''}>${name}</option>`).join('')}</select></label>`;
-  const captures=plannerCategory==='captures', relics=plannerCategory==='relics';
-  const allTypes=[['','All types'],...types.map(type=>[type,type])];
+  const type=select('type','Type',[['','All types'],...options(types)]);
+  const rarity=select('rarity','Rarity',[['','All rarities'],...options(['Common','Uncommon','Rare','Boss'])]);
   const sort=captures?[['synergy','Deck synergy'],['floor','Earliest floor'],['name','Name A–Z'],['dex','Pokédex number'],['hp','Highest HP'],['stage','Evolution stage']]:
-    [['name','Name A–Z'],['price','Lowest gold price']];
-  return `<section class="capture-planner"><div class="planner-heading"><h1>Capture Planner</h1>
-    <label>Starter<select id="capture-starter">${availableStarters.map(id=>
-      `<option value="${id}" ${id===starter?'selected':''}>${pokemon[id].name}</option>`).join('')}</select></label>
-    ${pageLink('Back to starter deck','builder','capture-back')}</div>
-    <div class="planner-overview" aria-label="Your plan">${Object.entries(plannerCategories).map(([key,label])=>plannerGroup(key,label)).join('')}</div>
-    <p class="muted">Use your plan to track targets for the run. Encounters and shop stock vary.</p>
-    <div class="planner-controls" aria-label="Catalog filters">
-      <div class="planner-view" aria-label="Show entries">${[['all','All'],['planned','In plan']].map(([value,label])=>
-        `<button type="button" data-action="planner-scope:${value}" aria-pressed="${view.scope===value}">${label}</button>`).join('')}</div>
-      <label class="planner-search">Search<input id="capture-search" type="search" placeholder="${captures?'Name, type, or move':'Name or effect'}" value="${escapeDeckName(view.query)}"></label>
-      ${captures?select('type','Type',allTypes)+select('stage','Stage',[['','All stages'],...evolutionStages.map(stage=>[stage,stage])])+
-        select('act','Zone',[['','All zones'],...acts.map(({name},i)=>[String(i+1),name])]):
-        relics?select('category','Kind',[['','All relics'],['Held','Held'],['Trainer','Trainer']])+select('rarity','Rarity',[['','All rarities'],...['Common','Uncommon','Rare','Boss'].map(key=>[key,key])]):
-          select('category','Kind',[['','All items'],['Battle item','Battle items'],['Evolution stone','Evolution stones']])+select('type','Type',allTypes)}
-      ${select('sort','Sort by',sort)}
-    </div>
-    <div class="planner-browser" id="capture-results">${plannerBrowser()}</div>
-  </section>`;
+    [['name','Name A–Z'],...(moves?[['energy','Lowest Energy']]:[]),['price','Lowest gold price']];
+  return `<div class="planner-controls" aria-label="Catalog filters">
+    <div class="planner-view" aria-label="Show entries">${[['all','All'],['planned','In plan']].map(([value,label])=>
+      `<button type="button" data-action="planner-scope:${value}" aria-pressed="${view.scope===value}">${label}</button>`).join('')}</div>
+    <label class="planner-search">Search<input id="capture-search" type="search" placeholder="${captures?'Name, type, or move':'Name or effect'}" value="${escapeDeckName(view.query)}"></label>
+    ${captures?type+select('stage','Stage',[['','All stages'],...options(evolutionStages)])+select('act','Zone',[['','All zones'],...acts.map(({name},i)=>[String(i+1),name])]):
+      moves?type+select('category','Kind',[['','All cards'],...options([...new Set(Object.values(plannerCatalogs.plannedCards).map(card=>card.category))].sort())]):
+        (trainer?select('category','Kind',[['','All items'],['Trainer','Trainer items'],['Evolution stone','Evolution stones']]):'')+rarity}
+    ${select('sort','Sort by',sort)}</div>`;
+}
+function plannerTab(key,label){
+  const active=key===plannerCategory,plan=activePlan();
+  const count=key==='deck'?`${draft.length}/${game.MAX_STARTER_CARDS}`:`${plan[key].length}/${MAX_PLAN_TARGETS}`;
+  const summary=key==='deck'?`<small>${game.getStarterDeckPoints(draft)} / ${game.MAX_STARTER_POINTS} pts</small>`:
+    `<span class="planner-slot-track" aria-hidden="true">${Array.from({length:MAX_PLAN_TARGETS},(_,i)=>{
+      const id=plan[key][i],entry=plannerEntry(key,id);
+      return entry?plannerIcon(key,id,entry):'<span class="planner-open-slot"></span>';
+    }).join('')}</span>`;
+  return `<button type="button" id="plan-tab-${key}" class="planner-tab" role="tab" aria-selected="${active}" aria-controls="planner-panel"
+    tabindex="${active?0:-1}" data-action="planner-category:${key}" data-planner-tab="${key}"><span><b>${label}</b> <small>${count}</small></span>${summary}</button>`;
+}
+function planTargetBar(category){
+  const ids=activePlan()[category];
+  return ids.length?'<div class="planner-targets" aria-label="Planned targets">'+ids.map(id=>
+    button(plannerMark()+escapeDeckName(plannerEntry(category,id).name),'planner-slot:'+id,'planner-slot')).join('')+'</div>':'';
+}
+function planCreator(){
+  const {plans,active}=planBook(),plan=plans[active];
+  const editing=planEditor?.mode;
+  const editors={
+    rename:()=>`<label>Plan name<input id="plan-editor-input" type="text" maxlength="40" value="${escapeDeckName(planEditor.value)}"></label>`,
+    notes:()=>`<label>Plan notes<textarea id="plan-editor-input" maxlength="600">${escapeDeckName(planEditor.value)}</textarea></label>`,
+    clear:()=>'<p>Clear the capture, card, and item targets for this plan?</p>'
+  };
+  return `<section class="plan-creator" aria-label="Plan creator"><div class="plan-creator-controls">
+    <label>Active plan<select id="plan-active">${plans.map((entry,i)=>`<option value="${i}" ${i===active?'selected':''}>${escapeDeckName(entry.name)}</option>`).join('')}</select></label>
+    <div class="plan-creator-actions">
+      ${button('+ New plan','plan-creator:new')}${button('Duplicate','plan-creator:duplicate')}
+      ${button('Rename','plan-creator:rename')}${button(plan.notes?'Edit notes':'Add notes','plan-creator:notes')}
+      ${button('Clear targets','plan-creator:clear','',!planTargetKeys.some(key=>plan[key].length))}
+    </div></div>
+    ${editing?'<div class="plan-editor">'+editors[editing]()+button(editing==='clear'?'Clear targets':'Save','plan-creator:save','primary')+
+      button('Cancel','plan-creator:cancel','text-button')+'</div>':plan.notes?'<p class="plan-notes">'+escapeDeckName(plan.notes)+'</p>':''}
+    ${planSaveProblem?'<p class="muted" role="status">This browser could not save the plan.</p>':''}</section>`;
+}
+function runPlanner(){
+  const deck=plannerCategory==='deck';
+  return `<section class="capture-planner"><div class="planner-heading"><h1>Run Planner</h1>
+    <label>Starter<select id="capture-starter">${availableStarters.map(id=>`<option value="${id}" ${id===starter?'selected':''}>${pokemon[id].name}</option>`).join('')}</select></label>
+    ${button('Begin Ascent','launch','primary',!draft.length)}</div>${planCreator()}
+    <div class="planner-tabs" role="tablist" aria-label="Plan sections">${Object.entries(plannerCategories).map(([key,label])=>plannerTab(key,label)).join('')}</div>
+    <div id="planner-panel" class="planner-panel" role="tabpanel" aria-labelledby="plan-tab-${plannerCategory}">
+      ${deck?starterBuilder():planTargetBar(plannerCategory)+plannerFilters()+
+        `<div id="capture-results" class="${plannerCategory==='captures'?'planner-browser':'planner-full-width'}">${plannerBrowser()}</div>`}
+    </div></section>`;
 }
 function refreshPlannerBrowser(preserveScroll=false){
   const region=$.querySelector('#capture-results');
@@ -3881,47 +4017,103 @@ function refreshPlannerBrowser(preserveScroll=false){
   const rows=region.querySelector('.planner-rows');
   if(rows)rows.scrollTop=previous;
 }
+function selectPlan(index){
+  const book=planBook();
+  if(!Number.isInteger(index)||!book.plans[index])return;
+  activePlan().deck=[...draft];
+  book.active=index;
+  draft=[...activePlan().deck];
+  planEditor=null;
+  planSaveProblem=!saveDraft();
+}
+function openPlannerTab(key){
+  if(!Object.hasOwn(plannerCategories,key))return false;
+  plannerCategory=key;
+  render();
+  const tab=$.querySelector('#plan-tab-'+key);
+  tab?.focus({preventScroll:true});
+  tab?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+  return true;
+}
+function handlePlanCreator(command){
+  const book=planBook(),plan=activePlan();
+  if(command==='new'||command==='duplicate'){
+    const duplicate=command==='duplicate';
+    const entry=newPlan(duplicate?plan.name.slice(0,35)+' copy':'Plan '+(book.plans.length+1),
+      duplicate?draft:game.getDefaultStarterDeck(starter));
+    if(duplicate){
+      entry.notes=plan.notes;
+      for(const key of planTargetKeys)entry[key]=[...plan[key]];
+    }
+    book.plans.push(entry);
+    selectPlan(book.plans.length-1);
+  }else if(['rename','notes','clear'].includes(command)){
+    planEditor={mode:command,value:command==='rename'?plan.name:command==='notes'?plan.notes:''};
+  }else if(command==='save'&&planEditor){
+    const value=planEditor.value.trim();
+    if(planEditor.mode==='rename'){
+      if(!value){$.querySelector('#plan-editor-input')?.focus();return;}
+      plan.name=value.slice(0,40);
+    }
+    if(planEditor.mode==='notes')plan.notes=value.slice(0,600);
+    if(planEditor.mode==='clear')for(const key of planTargetKeys)plan[key]=[];
+    planEditor=null;
+    planSaveProblem=!saveDraft();
+  }else if(command==='cancel')planEditor=null;
+  render();
+  const control=$.querySelector('#plan-editor-input')??(planEditor?$.querySelector('[data-action="plan-creator:save"]'):$.querySelector('#plan-active'));
+  control?.focus({preventScroll:true});
+}
 function handlePlannerAction(action,arg){
-  if(action==='planner-entry'&&plannerEntry(plannerCategory,arg)){
-    plannerViews[plannerCategory].selected=arg;
+  if(action==='plan-creator'){handlePlanCreator(arg);return true;}
+  if(action==='planner-category')return openPlannerTab(arg);
+  const view=plannerViews[plannerCategory];
+  if(!view)return false;
+  if(action==='planner-entry'&&plannerCategory==='captures'&&plannerEntry('captures',arg)){
+    view.selected=arg;
     refreshPlannerBrowser(true);
     if(globalThis.matchMedia?.('(max-width: 740px)')?.matches)$.querySelector('#planner-detail-name')?.focus();
     else $.querySelector('[data-action="planner-entry:'+arg+'"]')?.focus({preventScroll:true});
     return true;
   }
-  if(action==='planner-category'||action==='planner-slot'||action==='planner-more'){
-    const [key,id]=arg.split('/');
-    if(!Object.hasOwn(plannerCategories,key))return false;
-    plannerCategory=key;
-    if(action!=='planner-category')plannerViews[key]={...plannerViews[key],query:'',scope:'planned',type:'',stage:'',act:'',category:'',rarity:'',selected:id??null};
+  if(action==='planner-slot'&&plannerEntry(plannerCategory,arg)){
+    Object.assign(view,{query:'',scope:'planned',type:'',stage:'',act:'',category:'',rarity:'',selected:arg});
     render();
-    if(action==='planner-slot')$.querySelector('#planner-detail-name')?.focus();
-    else $.querySelector('[data-action="planner-category:'+key+'"]')?.focus({preventScroll:true});
+    const control=plannerCategory==='captures'?$.querySelector('#planner-detail-name'):
+      $.querySelector('[data-action="plan-toggle-'+plannerCategory+':'+arg+'"]');
+    control?.focus();
     return true;
   }
   if(action==='planner-scope'&&['all','planned'].includes(arg)){
-    plannerViews[plannerCategory].scope=arg;
+    view.scope=arg;
     render();
     $.querySelector('[data-action="planner-scope:'+arg+'"]')?.focus({preventScroll:true});
     return true;
   }
-  const key={ 'plan-toggle':'captures','plan-toggle-relics':'relics','plan-toggle-items':'items' }[action];
-  if(!key||!plannerEntry(key,arg))return false;
-  const list=plannerPlan(key);
-  const i=list.indexOf(arg);
-  if(i<0&&key==='captures'&&list.length>=2)return true;
+  const toggle=plannerCategory==='captures'?'plan-toggle':'plan-toggle-'+plannerCategory;
+  if(action!==toggle||!plannerEntry(plannerCategory,arg))return false;
+  const list=activePlan()[plannerCategory],i=list.indexOf(arg);
+  if(i<0&&list.length>=MAX_PLAN_TARGETS)return true;
   if(i<0)list.push(arg);
   else list.splice(i,1);
-  plannerViews[key].selected=arg;
+  view.selected=arg;
   const scroll=$.querySelector('.planner-rows')?.scrollTop??0;
-  saveDraft();
+  planSaveProblem=!saveDraft();
   render();
   const rows=$.querySelector('.planner-rows');
   if(rows)rows.scrollTop=scroll;
-  ($.querySelector('[data-action="'+action+':'+arg+'"]:not(:disabled)')??$.querySelector('#planner-list-title'))
-    ?.focus({preventScroll:true});
+  ($.querySelector('[data-action="'+action+':'+arg+'"]:not(:disabled)')??$.querySelector('#planner-list-title'))?.focus({preventScroll:true});
   return true;
 }
+$.addEventListener('keydown',event=>{
+  const key=event.target.dataset?.plannerTab;
+  if(!key||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  const tabs=Object.keys(plannerCategories), current=tabs.indexOf(key);
+  const offset=event.key==='ArrowLeft'?-1:1;
+  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+offset+tabs.length)%tabs.length;
+  event.preventDefault();
+  openPlannerTab(tabs[next]);
+});
 $.addEventListener('change',event=>{
   if(event.target.id==='capture-starter'&&availableStarters.includes(event.target.value)){
     selectStarter(event.target.value);
@@ -3929,8 +4121,14 @@ $.addEventListener('change',event=>{
     $.querySelector('#capture-starter')?.focus({preventScroll:true});
     return;
   }
+  if(event.target.id==='plan-active'){
+    selectPlan(Number(event.target.value));
+    render();
+    $.querySelector('#plan-active')?.focus({preventScroll:true});
+    return;
+  }
   const filter=event.target.dataset?.plannerFilter;
-  if(filter&&currentPage()==='planner'){
+  if(filter&&isPlanningPage()&&plannerViews[plannerCategory]){
     plannerViews[plannerCategory][filter]=event.target.value;
     refreshPlannerBrowser();
     return;
@@ -3939,15 +4137,17 @@ $.addEventListener('change',event=>{
     namedSlot=Number(event.target.value);namedInput=slotDeck()?.name||'';namedMessage='';render();$.querySelector('#named-deck-slot')?.focus();return;
   }
   if(event.target.dataset.draftView&&event.target.dataset.draftView!=='query'){
-    const key=event.target.dataset.draftView;draftView[key]=event.target.value;render();$.querySelector('[data-draft-view='+key+']')?.focus({preventScroll:true});return;
+    const key=event.target.dataset.draftView;draftView[key]=event.target.value;render();$.querySelector('[data-draft-view='+key+']')?.focus({preventScroll:true});
   }
-
 });
-
 $.addEventListener('input',event=>{
   if(event.target.id==='capture-search'){
     plannerViews[plannerCategory].query=event.target.value;
     refreshPlannerBrowser();
+    return;
+  }
+  if(event.target.id==='plan-editor-input'&&planEditor){
+    planEditor.value=event.target.value;
     return;
   }
   if(event.target.id==='named-deck-name'){namedInput=event.target.value;return;}

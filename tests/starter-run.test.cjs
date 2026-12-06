@@ -2220,32 +2220,32 @@ test('Stone Sweep targets a lane and splashes only its adjacent lanes', () => {
   assert.equal(targets[1].hp,before[1]);
 });
 
-test('Capture Planner uses wild habitats, shows draft synergies, and saves two targets per starter', () => {
+test('Run Planner groups wild evolution families and saves five capture targets per plan', () => {
+  const key='pokemon-tacos-starter-draft';
   const data=new Map();
-  const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+  const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
   const {game,html,click,location}=loadGame('#/run/new',{storage});
-  assert.match(html(),/Plan captures · 0\/2/);
+  assert.match(html(),/Run Planner/);
+  assert.match(html(),/id="plan-tab-deck"[^>]*aria-selected="true"/);
   click('starter-select:trapinch');
-  click('menu-page:planner');
-  assert.equal(location.hash,'#/run/plan');
+  click('planner-category:captures');
+  assert.equal(location.hash,'#/run/new');
+  assert.match(html(),/data-family="poochyena"[^>]*>(?:(?!<\/div>)[\s\S])*planner-entry:poochyena(?:(?!<\/div>)[\s\S])*planner-entry:mightyena/);
   click('planner-entry:baltoy');
-  // The fake document has no results element, so refresh the view by changing scope.
   click('planner-scope:all');
   assert.match(html(),/Psybeam sets up Trapinch’s Arena Trap/);
-  click('plan-toggle:baltoy');
-  click('plan-toggle:metagross');
-  click('plan-toggle:aggron');
-  assert.match(html(),/Planned captures<\/span> <span>2\/2/);
-  const saved=JSON.parse(data.get('pokemon-tacos-starter-draft'));
-  assert.deepEqual(saved.capturePlans.trapinch,['baltoy','metagross']);
-  assert.equal(saved.starter,'trapinch');
-  assert.match(loadGame('#/run/plan',{storage}).html(),/Planned captures<\/span> <span>2\/2/);
+  const targets=['baltoy','metagross','aggron','poochyena','mightyena'];
+  for(const id of [...targets,'psyduck'])click('plan-toggle:'+id);
+  assert.match(html(),/<b>Captures<\/b> <small>5\/5/);
+  assert.deepEqual(JSON.parse(data.get(key)).plans.trapinch.plans[0].captures,targets);
+  assert.match(html(),/title="In plan"[^>]*>★/);
+  assert.match(loadGame('#/run/plan',{storage}).html(),/<b>Captures<\/b> <small>5\/5/);
   assert.equal(game.captureHabitats().metagross[0].floor,33);
   assert.equal(game.captureHabitats().regice,undefined);
   assert.equal(game.captureHabitats().empoleon,undefined);
 });
 
-test('Planner filters and sorts each catalog and stores gear alongside previous captures', () => {
+test('Run Planner filters, sorts, and limits each catalog independently', () => {
   const key='pokemon-tacos-starter-draft';
   const data=new Map([[key,JSON.stringify({starter:'trapinch',capturePlans:{trapinch:['baltoy']}})]]);
   const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
@@ -2260,31 +2260,74 @@ test('Planner filters and sorts each catalog and stores gear alongside previous 
   assert.match(html(),/planner-entry:aggron/);
   assert.ok(html().indexOf('planner-entry:aggron')<html().indexOf('planner-entry:metagross'));
   assert.doesNotMatch(html(),/planner-entry:baltoy|planner-entry:registeel/);
-  click('planner-category:relics');
-  change('category','Held');
-  change('rarity','Boss');
+  click('planner-category:plannedCards');
+  change('category','Battle item');
   click('planner-scope:all');
-  assert.match(html(),/planner-entry:lifeOrb/);
-  assert.doesNotMatch(html(),/planner-entry:leftovers/);
-  click('plan-toggle-relics:lifeOrb');
-  click('planner-category:items');
-  change('category','Evolution stone');
-  change('type','Grass');
-  click('planner-scope:all');
-  assert.match(html(),/planner-entry:leafStone/);
-  assert.doesNotMatch(html(),/planner-entry:potion|planner-entry:waterStone/);
-  click('plan-toggle-items:leafStone');
-  click('planner-slot:items/leafStone');
-  assert.match(html(),/planner-detail-name" tabindex="-1">Leaf Stone/);
-  assert.match(html(),/Poké Mart · 145 gold/);
-  const saved=JSON.parse(data.get(key));
-  assert.deepEqual(saved.capturePlans.trapinch,['baltoy']);
-  assert.deepEqual(saved.plannerGear.trapinch,{relics:['lifeOrb'],items:['leafStone']});
-  const reload=loadGame('#/run/plan',{storage});
-  reload.click('planner-slot:relics/lifeOrb');
-  assert.match(reload.html(),/planner-detail-name" tabindex="-1">Life Orb/);
-  reload.click('plan-toggle-relics:lifeOrb');
-  assert.deepEqual(JSON.parse(data.get(key)).plannerGear.trapinch.relics,[]);
+  assert.match(html(),/class="planner-tiles"/);
+  assert.match(html(),/plan-toggle-plannedCards:potion/);
+  assert.doesNotMatch(html(),/planner-detail|plan-toggle-plannedCards:leafStone/);
+  const sets={
+    plannedCards:['potion','pokeBall','xAttack','superPotion','smokeBall','ether'],
+    held:['lifeOrb','leftovers','blackBelt','charcoal','magnet','razorClaw'],
+    trainer:['lifeOrb','leafStone','bicycle','luckyEgg','pokeFlute','dowsingMachine','vsSeeker']
+  };
+  for(const [category,ids] of Object.entries(sets)){
+    click('planner-category:'+category);
+    for(const id of ids)click('plan-toggle-'+category+':'+id);
+    assert.match(html(),/Plan full/);
+    assert.doesNotMatch(html(),/class="planner-detail"/);
+  }
+  const saved=JSON.parse(data.get(key)).plans.trapinch.plans[0];
+  assert.deepEqual(saved.captures,['baltoy']);
+  assert.deepEqual(saved.plannedCards,sets.plannedCards.slice(0,5));
+  assert.deepEqual(saved.held,sets.held.slice(0,5));
+  assert.deepEqual(saved.trainer,sets.trainer.slice(1,6));
+  click('planner-slot:leafStone');
+  assert.match(html(),/Leaf Stone[\s\S]*145 gold/);
+  click('plan-toggle-trainer:leafStone');
+  assert.equal(JSON.parse(data.get(key)).plans.trapinch.plans[0].trainer.includes('leafStone'),false);
+});
+
+test('named run plans preserve legacy targets and launch the selected deck', () => {
+  const key='pokemon-tacos-starter-draft';
+  const held=['lifeOrb','leftovers','blackBelt','charcoal','magnet','razorClaw'];
+  const data=new Map([[key,JSON.stringify({starter:'growlithe',deck:['ember','pokeBall'],
+    capturePlans:{growlithe:['poochyena']},plannerGear:{growlithe:{relics:[...held,'bicycle'],items:['potion','leafStone']}}})]]);
+  const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
+  const {game,html,click,dispatch,location}=loadGame('#/run/new',{storage});
+  const saved=()=>JSON.parse(data.get(key)).plans.growlithe;
+  const select=index=>dispatch('change',{target:{id:'plan-active',value:String(index)}});
+  const write=value=>dispatch('input',{target:{id:'plan-editor-input',value}});
+  assert.match(html(),/Imported targets 2/);
+  click('plan-creator:rename');
+  write('Burn <setup>');
+  click('plan-creator:save');
+  click('plan-creator:notes');
+  write('Use Ember first.');
+  click('plan-creator:save');
+  assert.match(html(),/Burn &lt;setup>/);
+  assert.match(html(),/Use Ember first/);
+  assert.deepEqual(saved().plans[0].plannedCards,['potion']);
+  assert.deepEqual(saved().plans[0].trainer,['bicycle','leafStone']);
+  assert.deepEqual(saved().plans[1].held,['razorClaw']);
+  click('plan-creator:duplicate');
+  click('draft-remove:ember');
+  click('plan-creator:clear');
+  click('plan-creator:save');
+  assert.equal(saved().plans.length,3);
+  assert.deepEqual(saved().plans[2].deck,['pokeBall']);
+  assert.deepEqual(saved().plans[2].held,[]);
+  assert.deepEqual(saved().plans[0].held,held.slice(0,5));
+  assert.deepEqual(saved().plans[0].deck,['ember','pokeBall']);
+  click('plan-creator:new');
+  assert.equal(saved().plans.length,4);
+  assert.equal(saved().plans[3].deck.length,10);
+  select(2);
+  click('planner-category:trainer');
+  click('launch');
+  assert.equal(location.hash,'#/run');
+  assert.deepEqual(JSON.parse(data.get(game.SAVE_KEY)).deck,['pokeBall']);
+  assert.match(loadGame('#/run/new',{storage}).html(),/option value="2" selected>Burn &lt;setup> copy/);
 });
 
 test('Act 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
