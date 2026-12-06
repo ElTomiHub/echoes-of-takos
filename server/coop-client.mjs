@@ -144,8 +144,9 @@ function unit(mon,index,team,hint,targetable,to){
   const alive=game.living(mon);
   const tag=targetable?'button':'div';
   const attrs=targetable?`type="button" data-action="${to}" data-value="${to==='enemy'?index:mon.uid}"`:'';
-  const echo=alive&&(mon.passiveId??mon.id)==='phantump'?
-    '<small>Haunting Echo · '+(room.combat?.hauntingEchoTurn===room.turn?'spent':'ready')+'</small>':'';
+  const passiveTurn={phantump:'hauntingEchoTurn',ralts:'synchronizeTurn'}[mon.passiveId??mon.id];
+  const passive=alive&&passiveTurn?
+    '<small>'+escape(mon.ability)+' · '+(room.combat?.[passiveTurn]===room.turn?'spent':'ready')+'</small>':'';
   const image=sprite(mon);
   const fallback=image.endsWith('.gif')?'data-fallback="'+image.replace(/\.gif$/,'.png')+
     '" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}"':'';
@@ -153,7 +154,7 @@ function unit(mon,index,team,hint,targetable,to){
     <img src="${image}" width="64" height="64" alt="" ${fallback}>
     <span class="unit-info"><strong class="unit-name">${escape(mon.label??mon.name)}</strong>
     <small>${escape(hint)}</small><progress class="health" max="${mon.maxHp}" value="${mon.hp}" aria-label="${escape(mon.name)} HP"></progress>
-    <small>${mon.hp}/${mon.maxHp} HP · ${escape(mon.type)}</small>${statusText(mon)?'<small>'+escape(statusText(mon))+'</small>':''}${echo}</span>
+    <small>${mon.hp}/${mon.maxHp} HP · ${escape(mon.type)}</small>${statusText(mon)?'<small>'+escape(statusText(mon))+'</small>':''}${passive}</span>
   </${tag}>`;
 }
 

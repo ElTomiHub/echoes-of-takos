@@ -1325,7 +1325,7 @@ test('Cavern Alphas draw across the catchable roster, with exact bonuses and an 
 });
 
 test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
-  const {game}=loadGame(), run=cavernFight(game,26,'boss',0,'piplup');
+  const {game}=loadGame(), run=cavernFight(game,39,'boss',0,'piplup');
   const [boss]=run.combat.enemies;
   assert.equal(boss.id,'hooh');
   assert.equal(boss.maxHp,250);
@@ -1350,7 +1350,7 @@ test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
 });
 
 test('Lugia halves its first hit every round and offers its Technique and boss relic at victory', () => {
-  const {game,html,setState,click}=loadGame(), run=cavernFight(game,26,'boss',.5);
+  const {game,html,setState,click}=loadGame(), run=cavernFight(game,39,'boss',.5);
   const [boss]=run.combat.enemies;
   assert.equal(boss.id,'lugia');
   assert.equal(boss.hp,265);
@@ -1367,6 +1367,8 @@ test('Lugia halves its first hit every round and offers its Technique and boss r
   boss.hp=1;
   run.combat.hand=['tackle'];
   assert.ok(game.play(run,0));
+  assert.equal(run.phase,'evolution');
+  assert.ok(game.resolveMilestoneEvolution(run));
   assert.equal(run.party[0].hp,54);
   assert.ok(!run.deck.includes('silverGale'));
   assert.equal(run.relicOffer.ids.length,3);
@@ -1377,13 +1379,15 @@ test('Lugia halves its first hit every round and offers its Technique and boss r
   click('skip-technique');
   assert.ok(!run.deck.includes('silverGale'));
   click('take-relic:'+run.relicOffer.ids[0]);
+  assert.equal(run.phase,'reward');
+  game.chooseReward(run);
   assert.equal(run.phase,'map');
-  assert.equal(run.floor,26);
-  assert.equal(game.currentAct(run).name,'Ancient Ruins');
+  assert.equal(run.floor,39);
+  assert.equal(game.currentAct(run).name,'Distortion / Summit');
 });
 
 test('Darkrai damages Weakened allies, bypasses Dodge with Feint Attack and drains next-turn Energy', () => {
-  const {game}=loadGame(), run=cavernFight(game,26,'boss',.95);
+  const {game}=loadGame(), run=cavernFight(game,39,'boss',.95);
   const [boss]=run.combat.enemies, ally=run.party[0];
   assert.equal(boss.id,'darkrai');
   assert.equal(boss.hp,240);
@@ -1815,13 +1819,13 @@ test('Ruins Guardians offer evolutions and new species have the intended encount
   assert.equal(run.phase,'evolution');
 });
 
-test('Floor 39 selects one legendary, awakens at half HP, and awards its Technique', () => {
+test('Floor 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
   const {game,html,setState}=loadGame('#/run');
   for(const [roll,id,maxHp,signature,technique] of [
     [0,'regirock',255,'faultLine','stoneSweep'],[.5,'regice',240,'glacialPulse','frostPierce'],
     [.95,'registeel',260,'lockOnCannon','temperedStrike']
   ]){
-    const run=cavernFight(game,39,'boss',roll,'piplup');
+    const run=cavernFight(game,26,'boss',roll,'piplup');
     const [boss]=run.combat.enemies;
     assert.equal(run.combat.enemies.length,1);
     assert.equal(boss.id,id);
@@ -1842,7 +1846,7 @@ test('Floor 39 selects one legendary, awakens at half HP, and awards its Techniq
     run.combat.hand=['tackle'];
     assert.ok(game.play(run,0));
     assert.equal(run.techniqueOffer,technique);
-    assert.ok(game.resolveMilestoneEvolution(run));
+    assert.equal(run.phase,'relic');
     assert.ok(game.resolveTechnique(run,true));
     assert.ok(run.deck.includes(technique));
   }
@@ -1852,7 +1856,7 @@ test('Fault Sense survives lane swaps and Fault Line forecasts splash in adjacen
   const {game,html,setState}=loadGame('#/run');
   const run=game.start('piplup');
   run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
-  run.floor=38;
+  run.floor=25;
   run.node='boss';
   game.beginBattle(run,'boss',()=>0);
   const [boss]=run.combat.enemies;
@@ -1876,7 +1880,7 @@ test('Frostmark increases forecast damage only for its holder and clears when th
   const {game}=loadGame();
   const run=game.start('piplup');
   run.party.push(game.makeMon('aron'));
-  run.floor=38;
+  run.floor=25;
   run.node='boss';
   game.beginBattle(run,'boss',()=>.5);
   const [boss]=run.combat.enemies;
@@ -1898,7 +1902,7 @@ test('Frostmark increases forecast damage only for its holder and clears when th
 
 test('Tempered Shell drops only its own protection when Weak reaches two stacks', () => {
   const {game}=loadGame();
-  const run=cavernFight(game,39,'boss',.95);
+  const run=cavernFight(game,26,'boss',.95);
   const [boss]=run.combat.enemies;
   assert.equal(boss.reduction,3);
   boss.reduction+=2;
@@ -2715,6 +2719,90 @@ test('Shelgon’s raid shell opens on two teammates’ hits or a solo multi-hit 
     game.endTurn(run);
     assert.equal(game.bossShellClosed(run,target),true);
   }
+});
+
+test('every playable starter can reach its standard final evolution', () => {
+  const {game,pokemon,enemies,html,click}=loadGame('#/run/new');
+  const lines={
+    growlithe:['arcanine'],joltik:['galvantula'],piplup:['prinplup','empoleon'],zorua:['zoroark'],
+    trapinch:['vibrava','flygon'],varoom:['revavroom'],phantump:['trevenant'],ralts:['kirlia','gardevoir']
+  };
+  for(const [starter,evolutions] of Object.entries(lines)){
+    const run=game.start(starter);
+    const [mon]=run.party;
+    const ability=mon.ability;
+    run.phase='evolution';
+    for(const [index,id] of evolutions.entries()){
+      assert.equal(game.evolvedSpecies(mon),id);
+      if(index===1){
+        assert.equal(game.evolvePartyMember(run,mon.uid),false);
+        run.floor=26;
+      }
+      assert.equal(game.evolvePartyMember(run,mon.uid),true);
+      assert.equal(mon.id,id);
+      assert.equal(mon.maxHp,pokemon[id].hp);
+      assert.equal(mon.ability,ability);
+      assert.ok(run.deck.includes(pokemon[id].signature+'~'+mon.uid));
+    }
+    assert.equal(game.evolvedSpecies(mon),undefined);
+  }
+  for(const id of ['ralts','kirlia','gardevoir']){
+    assert.equal(enemies[id],undefined);
+    assert.equal(game.captureHabitats()[id],undefined);
+  }
+  const deck=game.getDefaultStarterDeck('ralts');
+  assert.equal(deck.length,10);
+  assert.equal(game.getStarterDeckPoints(deck),12);
+  click('starter-select:ralts');
+  assert.match(html(),/Synchronize/);
+  assert.match(html(),/Life Dew/);
+});
+
+test('Life Dew heals its caster and the ally with the lowest HP percentage', () => {
+  const {game,run,actor,play}=itemFixture([],undefined,'ralts');
+  actor.hp=25;
+  assert.ok(play('raltsLifeDew'));
+  assert.equal(actor.hp,29);
+  const piplup={...game.makeMon('piplup'),hp:20};
+  const arcanine={...game.makeMon('arcanine'),hp:25};
+  run.party.push(piplup,arcanine);
+  assert.ok(play('raltsLifeDew'));
+  assert.equal(actor.hp,33);
+  assert.equal(arcanine.hp,29);
+  assert.equal(piplup.hp,20);
+  arcanine.hp=0;
+  arcanine.ko=true;
+  assert.ok(play('raltsLifeDew'));
+  assert.equal(arcanine.hp,0);
+  assert.equal(piplup.hp,24);
+});
+
+test('Synchronize reflects one status per round, keeps reflected Weak, and honors resistance', () => {
+  const {game,run,actor,target,setState,html}=itemFixture([],undefined,'ralts');
+  const other={...target,name:'Second opponent',pattern:[{kind:'burn',value:2}]};
+  run.combat.enemies.push(other);
+  target.pattern=[{kind:'weak',value:2}];
+  setState(run);
+  assert.match(html(),/Synchronize · ready/);
+  assert.equal(game.forecastEnemyTurn(run).enemies[0].statuses.weak,1);
+  game.endTurn(run);
+  assert.equal(target.weak,1);
+  assert.equal(actor.weak,2);
+  assert.equal(actor.burn,2);
+  assert.equal(other.hp,200);
+  assert.equal(run.combat.synchronizeTurn,1);
+  target.pattern=[{kind:'burn',value:2}];
+  other.pattern=[{kind:'reduction',value:1}];
+  game.endTurn(run);
+  assert.equal(target.hp,199);
+  assert.equal(run.combat.synchronizeTurn,2);
+  assert.match(run.log.join(' '),/Synchronize reflects 1 Burn/);
+  const guarded=itemFixture([],'covertCloak','ralts');
+  guarded.target.pattern=[{kind:'weak',value:2}];
+  guarded.game.endTurn(guarded.run);
+  assert.equal(guarded.actor.weak,0);
+  assert.equal(guarded.target.weak,0);
+  assert.equal(guarded.run.combat.synchronizeTurn,undefined);
 });
 
 test('Phantump is a Grass starter with a legal deck and a starter-only evolution line', () => {

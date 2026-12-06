@@ -1826,7 +1826,7 @@ const pokemonHeightDm={
   44:8,54:8,55:17,58:7,59:19,63:9,64:13,66:8,67:15,77:10,
   96:10,97:16,100:5,101:12,123:15,133:3,143:21,144:17,145:16,146:20,
   147:18,170:5,171:12,194:4,195:14,216:6,217:18,218:7,219:8,228:6,
-  229:14,249:52,250:38,261:5,262:10,296:10,297:23,302:5,303:6,304:4,
+  229:14,249:52,250:38,261:5,262:10,280:4,281:8,282:16,296:10,297:23,302:5,303:6,304:4,
   305:9,306:21,309:6,310:15,322:7,323:19,328:7,329:11,330:20,343:5,344:15,371:6,372:11,
   374:6,375:12,376:16,377:17,378:18,379:19,393:4,394:8,395:17,422:3,
   423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,570:7,571:16,590:2,591:6,
@@ -1956,10 +1956,10 @@ function actorsInReach(card,index){
   return actors.filter(actor=>game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,index));
 }
 function fighterPassive(mon,index){
-  const {turn,attackedBy,redlineTurn,defiantPrideTurn,hauntingEchoTurn}=state.combat;
+  const {turn,attackedBy,redlineTurn,defiantPrideTurn,hauntingEchoTurn,synchronizeTurn}=state.combat;
   const passive=mon.passiveId??mon.id;
   const used={joltik:attackedBy?.includes(index),varoom:redlineTurn===turn,piplup:defiantPrideTurn===turn,
-    phantump:hauntingEchoTurn===turn};
+    phantump:hauntingEchoTurn===turn,ralts:synchronizeTurn===turn};
   if(Object.hasOwn(used,passive))return '<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+
     mon.ability+' · '+(used[passive]?'spent':'ready')+'</span>';
   if(mon.ability==='Arena Trap')return '<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Arena Trap</span>';
@@ -2141,7 +2141,7 @@ function recoilDescription(card,actor,outcome){
   if(!recoil)return '0 recoil'+(blockItem?' · blocked by '+blockItem:'')+(redline?' · no Redline refund':'');
   return (recoil+' HP recoil')+(refund?' · Redline +1 Energy':redline?' · Redline already used this turn':'');
 }
-function ruinsBossStatus(boss){
+function regiBossStatus(boss){
   if(boss?.id==='regirock'){
     const member=game.enemyTarget(state,boss);
     return {label:'Fault Sense · '+(['Upper','Middle','Lower'][boss.markedLane]??'Empty lane'),
@@ -2170,7 +2170,7 @@ function combat(){
   const location=act===1?'The Wilds · Takos':act===2?'Deep Caverns':act===3?'Ancient Ruins':'';
   const ward=game.ruinsWard(state);
   const wardDetail=ward?.member?'+'+ward.amount+' Damage Reduction for '+ward.member.name:'Empty lane';
-  const bossStatus=ruinsBossStatus(bird);
+  const bossStatus=regiBossStatus(bird);
   return `<section class="battle"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
     <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':location?'<small class="battle-location">'+location+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
     ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}

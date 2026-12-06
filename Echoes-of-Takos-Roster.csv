@@ -110,16 +110,16 @@ Howl (1 Energy, Incolor) · Gain 2 Strength this turn.","","",""
 "Houndoom","houndoom","229","Fire","68","Water","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Houndour","","","","","Howl (1 Energy, Incolor) · Gain 2 Strength this turn.
 Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","Inferno Crunch (2 Energy, Fire) · Deal 15 damage. Apply 2 Weak if the target has Burn.","Howl (1 Energy, Incolor) · Gain 2 Strength this turn.
 Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","","",""
-"Lugia","lugia","249","Psychic","265","Dark","Fight","Legendary raid boss","","","","Multiscale","Takes 50% less damage from the first attack hit each turn.","","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
+"Lugia","lugia","249","Psychic","265","Dark","Fight","Legendary raid boss","Ancient Ruins · Floor 39","","","Multiscale","Takes 50% less damage from the first attack hit each turn.","","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
 Whirlpool (Water) · Deal 8 damage to all allies.
 Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","Aeroblast (Incolor) · Deal 18 damage to one ally. Apply 2 Weak to all allies.","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
 Whirlpool (Water) · Deal 8 damage to all allies.
-Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","26","Abyssal Tempest at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Aeroblast.","Silver Gale (1 Energy, Psychic) · Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies."
-"Ho-Oh","hooh","250","Fire","250","Water","Grass","Legendary raid boss","","","","Regenerator Flame","Restores 6 HP at the end of each turn unless it took Water damage that turn.","","Gust Burst (Fire) · Deal 14 damage to one ally.
+Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","39","Abyssal Tempest at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Aeroblast.","Silver Gale (1 Energy, Psychic) · Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies."
+"Ho-Oh","hooh","250","Fire","250","Water","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Regenerator Flame","Restores 6 HP at the end of each turn unless it took Water damage that turn.","","Gust Burst (Fire) · Deal 14 damage to one ally.
 Sunny Flare (Fire) · Gain 2 Strength. Apply 1 Burn to all allies.
 Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.","Sacred Fire (Fire) · Deal 10 damage and apply 3 Burn to all allies.","Gust Burst (Fire) · Deal 14 damage to one ally.
 Sunny Flare (Fire) · Gain 2 Strength. Apply 1 Burn to all allies.
-Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.","26","Sacred Ash at 50% HP or less · Clear Weak and Burn, restore 25 HP, gain 2 Strength, and unlock Sacred Fire.","Rainbow Feather (1 Energy, Fire) · Heal all living allies for 6 HP and apply 2 Burn to all enemies."
+Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.","39","Sacred Ash at 50% HP or less · Clear Weak and Burn, restore 25 HP, gain 2 Strength, and unlock Sacred Fire.","Rainbow Feather (1 Energy, Fire) · Heal all living allies for 6 HP and apply 2 Burn to all enemies."
 "Poochyena","poochyena","261","Dark","40","Fight","Psychic","Catchable wild / Alpha","The Wilds","","Mightyena","","","","Snarl (1 Energy, Dark) · Deal 7 damage. Apply 1 Weak.
 Assurance (1 Energy, Dark) · Deal 8 damage (12 if the target has Burn or Weak).","Crunch (2 Energy, Dark) · Deal 13 damage. Apply 1 Weak.","Snarl (1 Energy, Dark) · Deal 7 damage. Apply 1 Weak.
 Assurance (1 Energy, Dark) · Deal 8 damage (12 if the target has Burn or Weak).","","",""
@@ -223,11 +223,11 @@ Vacuum Wave (1 Energy, Fight) · Deal 9 damage. Draw 1 card.","","",""
 Swords Dance (1 Energy, Fight) · Gain 3 Strength this turn.","Aura Sphere (2 Energy, Fight) · Deal 16 damage ignoring Damage Reduction.","Force Palm (1 Energy, Fight) · Deal 6 damage twice.
 Swords Dance (1 Energy, Fight) · Gain 3 Strength this turn.
 Aura Sphere (2 Energy, Fight) · Deal 16 damage ignoring Damage Reduction.","","",""
-"Darkrai","darkrai","491","Dark","240","Fight","Psychic","Legendary raid boss","","","","Bad Dreams","At the end of your turn, deals 4 direct damage to each living ally with Weak.","","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
+"Darkrai","darkrai","491","Dark","240","Fight","Psychic","Legendary raid boss","Ancient Ruins · Floor 39","","","Bad Dreams","At the end of your turn, deals 4 direct damage to each living ally with Weak.","","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
 Nightmare Mist (Dark) · Apply 2 Weak to all allies.
 Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","Dark Void (Dark) · Deal 9 damage to all allies. They start their next turn with 1 less Energy.","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
 Nightmare Mist (Dark) · Apply 2 Weak to all allies.
-Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","26","Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.","Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn."
+Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","39","Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.","Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn."
 "Zorua","zorua","570","Dark","48","Fight","Psychic","Starter","","","Zoroark","Illusion","Start each battle with 1 Dodge.","","Scratch (1 Energy, Incolor) · Deal 6 damage.
 Pursuit (1 Energy, Dark) · Deal 8 damage.
 Feint Attack (1 Energy, Dark) · Deal 6 damage. Ignore Dodge.
@@ -304,21 +304,21 @@ Heavy Metal (2 Energy, Steel) · Deal 18 damage. Gain 4 Damage Reduction until y
 Steel Wing (1 Energy, Steel) · Deal 10 damage. Gain 3 Damage Reduction until your next turn.","Hydro Cannon (2 Energy, Water) · Deal 17 damage. Apply 2 Weak. Draw 1 card.","","","",""
 "Flygon","flygon","330","Fight","100","Grass","","Starter evolution","Act 3 onward · evolve Vibrava after a Guardian or boss, or with a Sun Stone","Vibrava","","Arena Trap","Your attacks deal 2 extra damage per hit against enemies that already have Weak.","Trapinch","Dragon Pulse (1 Energy, Dragon) · Deal 10 damage ignoring Damage Reduction.
 Tailwind (1 Energy, Incolor) · Gain 1 Dodge. Exhaust. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 16 damage, or 22 if the target has Weak.","","","",""
-"Regirock","regirock","377","Fight","255","Water","Thunder","Legendary raid boss","Ancient Ruins · Floor 39","","","Fault Sense","Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.","","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
+"Regirock","regirock","377","Fight","255","Water","Thunder","Legendary raid boss","Deep Caverns · Floor 26","","","Fault Sense","Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.","","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
 Stone Edge (Fight) · Deal 15 damage to the marked lane.
 Brace (Incolor) · Gain 4 Damage Reduction.","Fault Line (Fight) · Deal 17 damage to the marked lane and 4 to allies in adjacent lanes.","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
 Stone Edge (Fight) · Deal 15 damage to the marked lane.
-Brace (Incolor) · Gain 4 Damage Reduction.","39","Fractured Seal at 50% HP or less · Clear Weak and Burn, then unlock Fault Line.","Stone Sweep (1 Energy, Fight) · Deal 7 damage to one enemy and 4 to enemies in adjacent lanes."
-"Regice","regice","378","Water","240","Steel","Water","Legendary raid boss","Ancient Ruins · Floor 39","","","Frostmark","The last ally to lose HP to a single-target attack takes 4 extra base damage from Regice. That ally clears the mark by damaging Regice.","","Ice Beam (Water) · Deal 13 damage to one ally.
+Brace (Incolor) · Gain 4 Damage Reduction.","26","Fractured Seal at 50% HP or less · Clear Weak and Burn, then unlock Fault Line.","Stone Sweep (1 Energy, Fight) · Deal 7 damage to one enemy and 4 to enemies in adjacent lanes."
+"Regice","regice","378","Water","240","Steel","Water","Legendary raid boss","Deep Caverns · Floor 26","","","Frostmark","The last ally to lose HP to a single-target attack takes 4 extra base damage from Regice. That ally clears the mark by damaging Regice.","","Ice Beam (Water) · Deal 13 damage to one ally.
 Icy Wind (Water) · Deal 6 damage to all allies.
 Amnesia (Water) · Gain 4 Damage Reduction.","Glacial Pulse (Water) · Deal 8 damage to each ally. The Frostmarked ally takes 4 extra base damage.","Ice Beam (Water) · Deal 13 damage to one ally.
 Icy Wind (Water) · Deal 6 damage to all allies.
-Amnesia (Water) · Gain 4 Damage Reduction.","39","Shattered Archive at 50% HP or less · Clear Weak and Burn, then unlock Glacial Pulse.","Frost Pierce (1 Energy, Water) · Deal 9 damage ignoring Damage Reduction."
-"Registeel","registeel","379","Steel","260","Fire","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Tempered Shell","Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.","","Metal Claw (Steel) · Deal 11 damage to one ally. Gain 2 Damage Reduction.
+Amnesia (Water) · Gain 4 Damage Reduction.","26","Shattered Archive at 50% HP or less · Clear Weak and Burn, then unlock Glacial Pulse.","Frost Pierce (1 Energy, Water) · Deal 9 damage ignoring Damage Reduction."
+"Registeel","registeel","379","Steel","260","Fire","Grass","Legendary raid boss","Deep Caverns · Floor 26","","","Tempered Shell","Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.","","Metal Claw (Steel) · Deal 11 damage to one ally. Gain 2 Damage Reduction.
 Flash Cannon (Steel) · Deal 14 damage to one ally.
 Iron Defense (Steel) · Gain 4 Damage Reduction.","Lock-On Cannon (Steel) · Deal 17 damage and apply 1 Weak to one ally.","Metal Claw (Steel) · Deal 11 damage to one ally. Gain 2 Damage Reduction.
 Flash Cannon (Steel) · Deal 14 damage to one ally.
-Iron Defense (Steel) · Gain 4 Damage Reduction.","39","Sentinel Overdrive at 50% HP or less · Clear Weak and Burn, then unlock Lock-On Cannon.","Tempered Strike (1 Energy, Steel) · Deal 9 damage. Gain 3 Damage Reduction."
+Iron Defense (Steel) · Gain 4 Damage Reduction.","26","Sentinel Overdrive at 50% HP or less · Clear Weak and Burn, then unlock Lock-On Cannon.","Tempered Strike (1 Energy, Steel) · Deal 9 damage. Gain 3 Damage Reduction."
 "Phantump","phantump","708","Grass","54","Fire","Fight","Starter","Starter selection","","Trevenant","Haunting Echo","Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.","","Branch Poke (1 Energy, Grass) · Deal 6 damage.
 Astonish (1 Energy, Dark) · Deal 5 damage. Apply 1 Weak.
 Forest’s Curse (1 Energy, Grass) · Apply 1 Weak to the target.
@@ -329,3 +329,15 @@ Hollow Guard (1 Energy, Incolor) · Gain 4 Damage Reduction until your next turn
 Wood Hammer (2 Energy, Grass) · Deal 14 damage. Take 2 recoil damage.","Shadow Claw (1 Energy, Dark) · Deal 9 damage.","","","",""
 "Trevenant","trevenant","709","Grass","80","Fire","Fight","Starter evolution","Evolve Phantump during a run via an evolution milestone or Leaf Stone","Phantump","","Haunting Echo","Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.","Phantump","Horn Leech (1 Energy, Grass) · Deal 8 damage. Heal the caster for 3 HP.
 Shadow Claw (1 Energy, Dark) · Deal 11 damage.","Phantom Grove (1 Energy, Grass) · Apply 1 Weak to each enemy in reach.","","","",""
+"Ralts","ralts","280","Psychic","48","Dark","Fight","Starter","Starter selection","","Kirlia","Synchronize","Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.","","Confusion (1 Energy, Psychic) · Deal 7 damage.
+Disarming Voice (1 Energy, Psychic) · Deal 5 damage. Apply 1 Weak.
+Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn.
+Light Screen (1 Energy, Psychic) · Gain 4 Damage Reduction until your next turn.
+Stored Power (2 Energy, Psychic) · Deal 13 damage. Draw 1 card.
+Charm (1 Energy, Psychic) · Apply 2 Weak to the target.
+Shadow Sneak (1 Energy, Dark) · Deal 7 damage.
+Psyshock (1 Energy, Psychic) · Deal 8 damage ignoring Damage Reduction.","Life Dew (1 Energy, Psychic) · Heal the caster and the other living ally with the lowest HP percentage for 4 HP each.","","","",""
+"Kirlia","kirlia","281","Psychic","68","Dark","Fight","Starter evolution","Evolve Ralts during a run via an evolution milestone or Shiny Stone","Ralts","Gardevoir","Synchronize","Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.","Ralts","Light Screen (1 Energy, Psychic) · Gain 4 Damage Reduction until your next turn.
+Dazzling Gleam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.","Healing Wish (1 Energy, Psychic) · Heal the caster and the other living ally with the lowest HP percentage for 5 HP each.","","","",""
+"Gardevoir","gardevoir","282","Psychic","88","Dark","Fight","Starter evolution","Act 3 onward · evolve Kirlia via an evolution milestone or Shiny Stone","Kirlia","","Synchronize","Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.","Kirlia","Dazzling Gleam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.
+Moonblast (1 Energy, Psychic) · Deal 10 damage. Apply 1 Weak.","Lunar Blessing (1 Energy, Psychic) · Heal the caster and the other living ally with the lowest HP percentage for 6 HP each.","","","",""

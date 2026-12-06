@@ -91,6 +91,24 @@ test('two and three trainers get individual decks, turns and rewards with no cap
   }
 });
 
+test('Ralts can start a co-op and Life Dew heals both living trainers',()=>{
+  const {room,s,command}=startBattle(2,['ralts','piplup']);
+  const [ralts,piplup]=s.party;
+  ralts.hp=25;
+  piplup.hp=22;
+  const pile=s.combat.trainerPiles[ralts.uid];
+  pile.hand=['raltsLifeDew'];
+  command(0,'play',{index:0,card:'raltsLifeDew'});
+  assert.equal(pile.energy,1);
+  assert.equal(ralts.hp,29);
+  assert.equal(piplup.hp,26);
+  for(const foe of s.combat.enemies)foe.pattern=[{kind:'weak',value:2}];
+  command(0,'ready',{ready:true});
+  command(1,'ready',{ready:true});
+  assert.equal(coopView(room,users[0]).combat.synchronizeTurn,1);
+  assert.equal(s.combat.enemies.filter(foe=>foe.weak===1).length,1);
+});
+
 test('Phantump can start co-op and Haunting Echo returns its attack to its own hand',()=>{
   const {room,s,command}=startBattle(2,['phantump','piplup']);
   const [phantump,piplup]=s.party;

@@ -284,7 +284,8 @@ export function coopView(room,account){
     log:s?.log.slice(0,14),relics:s?.relics,floorRecovery:s?.floorRecovery,
     routes:s?.phase==='map'?game.reachableNodes(s).map(index=>({index,...s.route[s.floor][index]})):[],
     cards:room.offers?.[uid],relicOffer:room.relicOffer,shop:room.shop,swap:room.swap,
-    combat:c&&{redlineTurn:c.redlineTurn,defiantPrideTurn:c.defiantPrideTurn,hauntingEchoTurn:c.hauntingEchoTurn,attackedBy:c.attackedBy,
+    combat:c&&{redlineTurn:c.redlineTurn,defiantPrideTurn:c.defiantPrideTurn,hauntingEchoTurn:c.hauntingEchoTurn,
+      synchronizeTurn:c.synchronizeTurn,attackedBy:c.attackedBy,
       turnItems:c.turnItems,choiceLocks:c.choiceLocks,enemySwapped:c.enemySwapped}
   };
 }

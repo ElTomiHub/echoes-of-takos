@@ -118,8 +118,8 @@ for(const [id,mon] of Object.entries(pokemon)){
 const floors=[['wild','wild'],['event','wild'],['rest','wild'],['wild','event'],['rest','wild'],['trainer'],['event','wild'],['rest','wild'],['wild','event'],['rest','wild'],['rest'],['boss']];
 const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
-  {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['hooh','lugia','darkrai']},
-  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['regirock','regice','registeel']},
+  {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['regirock','regice','registeel']},
+  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['hooh','lugia','darkrai']},
   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
@@ -794,7 +794,7 @@ const speciesMatchups={
   empoleon:['Thunder','Fire'], flygon:['Grass',null], phantump:['Fire','Fight']
 };
 
-const playableStarterIds=['growlithe','joltik','piplup','zorua','trapinch','varoom','phantump'];
+const playableStarterIds=['growlithe','joltik','piplup','zorua','trapinch','varoom','phantump','ralts'];
 const starterIds=[...playableStarterIds,...wildRoster.map(([id])=>id)];
 const pokeBallRules='Wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less, or at 50% HP or less in Deep Caverns Alpha and Ruins Guardian encounters. A catch exhausts this copy for the battle. On failure, this copy is lost for the rest of the run.';
 cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Try to catch a weakened Pokémon. Lose this copy for the run if it escapes. Exhaust on catch.'};
@@ -1037,7 +1037,36 @@ Object.assign(cards,{
     text:'Deal 9 damage.'}
 });
 
+const raltsMoves=['raltsConfusion','raltsDisarmingVoice','raltsCalmMind','raltsLightScreen',
+  'raltsStoredPower','raltsCharm','raltsShadowSneak','raltsPsyshock'];
+pokemon.ralts={
+  name:'Ralts',number:280,type:'Psychic',hp:48,ability:'Synchronize',abilityType:'Psychic',starterOnly:true,
+  description:'Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.',
+  moves:raltsMoves,signature:'raltsLifeDew',deck:[...raltsMoves,'raltsLifeDew'],
+  starterTemplate:['pokeBall','raltsLifeDew','raltsConfusion','raltsConfusion','raltsDisarmingVoice',
+    'raltsDisarmingVoice','raltsCalmMind','raltsLightScreen','raltsShadowSneak','raltsPsyshock']
+};
+const raltsCard={type:'Psychic',owner:'ralts',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
+Object.assign(cards,{
+  raltsConfusion:{...raltsCard,name:'Confusion',kind:'Attack',damage:7,text:'Deal 7 damage.'},
+  raltsDisarmingVoice:{...raltsCard,name:'Disarming Voice',kind:'Attack',damage:5,weak:1,
+    text:'Deal 5 damage. Apply 1 Weak.'},
+  raltsCalmMind:{...raltsCard,name:'Calm Mind',kind:'Skill',temp:2,text:'Gain 2 Strength this turn.'},
+  raltsLightScreen:{...raltsCard,name:'Light Screen',kind:'Skill',reduction:4,
+    text:'Gain 4 Damage Reduction until your next turn.'},
+  raltsStoredPower:{...raltsCard,name:'Stored Power',kind:'Attack',cost:2,damage:13,draw:1,draftPts:2,maxCopies:1,
+    text:'Deal 13 damage. Draw 1 card.'},
+  raltsCharm:{...raltsCard,name:'Charm',kind:'Skill',weak:2,text:'Apply 2 Weak to the target.'},
+  raltsShadowSneak:{...raltsCard,name:'Shadow Sneak',type:'Dark',kind:'Attack',damage:7,text:'Deal 7 damage.'},
+  raltsPsyshock:{...raltsCard,name:'Psyshock',kind:'Attack',damage:8,pierce:true,draftPts:2,maxCopies:1,
+    text:'Deal 8 damage ignoring Damage Reduction.'},
+  raltsLifeDew:{...raltsCard,name:'Life Dew',kind:'Signature',heal:4,healLowestAlly:true,draftPts:2,maxCopies:1,
+    text:'Heal the caster and the other living ally with the lowest HP percentage for 4 HP each.'}
+});
+
 const evolvedRoster=[
+  ['kirlia','Kirlia',281,'ralts',68,'raltsLightScreen',
+    ['Dazzling Gleam',1,{damage:8,weak:1}],['Healing Wish',1,{heal:5,healLowestAlly:true}]],
   ['trevenant','Trevenant',709,'phantump',80,'phantumpHornLeech',
     ['Shadow Claw',1,{type:'Dark',damage:11}],['Phantom Grove',1,{weak:1,aoe:true}]],
   ['revavroom','Revavroom',966,'varoom',82,'varoomNitroCharge',
@@ -1086,10 +1115,11 @@ const ruinsEvolutions=[
   ['metagross','Metagross',376,'metang',100,1,['Gravity Field',1,{type:'Psychic',weak:1,aoe:true,allLanes:true}],['Meteor Crush',2,{damage:17,weakBonus:5,reduction:3}]],
   ['aggron','Aggron',306,'lairon',102,1,['Rock Slide',1,{type:'Fight',damage:7,aoe:true,allLanes:true}],['Heavy Metal',2,{damage:18,reduction:4}]],
   ['empoleon','Empoleon',395,'prinplup',106,1,['Steel Wing',1,{type:'Steel',damage:10,reduction:3}],['Hydro Cannon',2,{damage:17,weak:2,draw:1}]],
-  ['flygon','Flygon',330,'vibrava',100,1,['Tailwind',1,{type:'Incolor',draw:1,dodge:1,exhaust:true}],['Dragon Claw',2,{type:'Dragon',damage:16,weakBonus:6}]]
+  ['flygon','Flygon',330,'vibrava',100,1,['Tailwind',1,{type:'Incolor',draw:1,dodge:1,exhaust:true}],['Dragon Claw',2,{type:'Dragon',damage:16,weakBonus:6}]],
+  ['gardevoir','Gardevoir',282,'kirlia',88,1,['Moonblast',1,{damage:10,weak:1}],['Lunar Blessing',1,{heal:6,healLowestAlly:true}]]
 ];
 const ruinsEvolvedIds=new Set(ruinsEvolutions.map(([id])=>id));
-const stageTwoIds=new Set(['metagross','aggron','empoleon','flygon']);
+const stageTwoIds=new Set(['metagross','aggron','empoleon','flygon','gardevoir']);
 evolvedRoster.push(...cavernEvolutions,...ruinsEvolutions);
 
 function evolvedMoveText(move){
@@ -1104,7 +1134,8 @@ function evolvedMoveText(move){
     move.weak&&'Apply '+move.weak+' Weak'+(hits>1?' per connecting strike':aoe?(allLanes?' to each survivor':' to each enemy in reach'):''),
     move.teamWeak&&'Apply '+move.teamWeak+' Weak to all enemies',
     move.burnWeak&&'Apply '+move.burnWeak+' Weak if the target has Burn',
-    move.heal&&'Heal the caster for '+move.heal+' HP',
+    move.heal&&'Heal the caster'+(move.healLowestAlly?' and the other living ally with the lowest HP percentage':'')+
+      ' for '+move.heal+(move.healLowestAlly?' HP each':' HP'),
     move.reduction&&'Gain '+move.reduction+' Damage Reduction until your next turn',
     move.temp&&'Gain '+move.temp+' Strength this turn',
     move.teamStrength&&'All living allies gain '+move.teamStrength+' Strength this turn',
@@ -1131,7 +1162,8 @@ for(const [id,name,number,evolvesFrom,hp,carryover,regular,signature] of evolved
     cards[deck[index+1]]={name,cost,type:base.type,kind:index===1?'Signature':effects.damage?'Attack':'Skill',
       ...effects,...owner,text:evolvedMoveText(effects)};
   }
-  pokemon[id]={name,number,type:base.type,hp,evolvesFrom,deck,moves:deck.slice(0,2),signature:deck[2]};
+  pokemon[id]={name,number,type:base.type,hp,evolvesFrom,deck,moves:deck.slice(0,2),signature:deck[2],
+    ...(base.starterOnly?{starterOnly:true}:{})};
   if(!base.starterOnly)enemies[id]={name,number,type:base.type,hp,evolvesFrom,capturable:true,
     pattern:(cavernEvolvedIds.has(id)||ruinsEvolvedIds.has(id)?deck:deck.slice(0,2)).map(move=>({kind:'move',move}))};
 }
@@ -2128,7 +2160,7 @@ function awakenLegendary(s,enemy){
   enemy.strength+=shift.strength??0;
   enemy.dodge+=shift.dodge??0;
   enemy.reduction+=shift.reduction??0;
-  if(shift.teamWeak)for(const ally of s.party.filter(living))applyWeak(s,ally,shift.teamWeak,true);
+  if(shift.teamWeak)for(const ally of s.party.filter(living))applyWeak(s,ally,shift.teamWeak,true,enemy);
   log(s,'Mythic Awakening · '+enemy.awakening+'! '+enemy.name+' unlocks '+cards[enemy.raidSignature].name+'.');
 }
 function check(s,forecast=false){
@@ -2345,7 +2377,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
   const actor=actorSlot===undefined?actors[0]:actors.find(mon=>mon===s.party[actorSlot]);
   if(!actor) return false;
   if(s.coop&&(card.capture||actor.uid!==c.activeTrainer))return false;
-  const ally=allySlot===undefined?actor:s.party[allySlot];
+  const ally=allySlot===undefined||card.healLowestAlly?actor:s.party[allySlot];
   if(!living(ally)) return false;
   const enemy=c.enemies[enemySlot??c.target];
   if(!living(enemy)) return false;
@@ -2446,7 +2478,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
       const bodyKey='flameBody:'+(actor.uid??actor.id);
       if(damage>0&&!area&&target.id==='moltres'&&!(c.turnItems??={})[bodyKey]){
         c.turnItems[bodyKey]=true;
-        applyBurn(s,actor,1,undefined,true);
+        applyBurn(s,actor,1,target,true);
       }
       log(s,actor.name+' uses '+card.name+' for '+damage+' damage to '+(target.label||target.name)+'.');
     }
@@ -2506,9 +2538,19 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
   if(card.recoil)onRecoil?.({recoil,refund});
   if(!boots)applyBurn(s,actor,card.burnSelf||0);
   applyWeak(s,actor,card.selfWeak);
-  const previousHp=ally.hp;
-  if(living(ally))heal(ally,card.heal||0);
-  if(ally.hp>previousHp) log(s,ally.name+' restores '+(ally.hp-previousHp)+' HP.');
+  if(card.heal){
+    const recipients=[ally];
+    if(card.healLowestAlly){
+      const teammate=s.party.filter(mon=>mon!==actor&&living(mon))
+        .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+      if(teammate)recipients.push(teammate);
+    }
+    for(const mon of recipients.filter(living)){
+      const previousHp=mon.hp;
+      heal(mon,card.heal);
+      if(mon.hp>previousHp)log(s,mon.name+' restores '+(mon.hp-previousHp)+' HP.');
+    }
+  }
   if(card.healAll){
     for(const member of s.party.filter(living)){
       const before=member.hp;
@@ -2584,7 +2626,8 @@ function resolveStrike(s,target,value,move,source,pierce){
 }
 function applyMoveDebuffs(s,target,card,source){
   if(!living(target))return;
-  if(card.clearStrength&&(source||!blockWithPokeDoll(s,target))){
+  const enemyEffect=!source||s.combat.enemies?.includes(source);
+  if(card.clearStrength&&(!enemyEffect||!blockWithPokeDoll(s,target))){
     target.strength=target.tempStrength=target.nextAttackStrength=0;
     delete target.stokeStrength;
     delete target.stokedTurn;
@@ -2592,8 +2635,8 @@ function applyMoveDebuffs(s,target,card,source){
     log(s,(target.label||target.name)+' loses all Strength buffs.');
   }
   const weak=(card.weak||0)+(target.burn?card.burnWeak||0:0);
-  if(card.burn)applyBurn(s,target,card.burn,source,!source);
-  if(weak)applyWeak(s,target,weak,!source,source);
+  if(card.burn)applyBurn(s,target,card.burn,source,enemyEffect);
+  if(weak)applyWeak(s,target,weak,enemyEffect,source);
 }
 function resistEnemyStatus(s,target,status){
   const item=held(target,'covertCloak')?'covertCloak':status==='Weak'&&held(target,'clearAmulet')?'clearAmulet':null;
@@ -2604,15 +2647,30 @@ function resistEnemyStatus(s,target,status){
   }
   return blockWithPokeDoll(s,target);
 }
+function synchronizeStatus(s,target,enemy,status){
+  const c=s.combat;
+  if((target.passiveId??target.id)!=='ralts'||c.synchronizeTurn===c.turn||
+    !living(enemy)||!s.party.includes(target)||!c.enemies?.includes(enemy))return;
+  c.synchronizeTurn=c.turn;
+  if(status==='Weak'){
+    enemy.synchronizedWeakTurn=c.turn;
+    applyWeak(s,enemy,1,false,target);
+  }else{
+    applyBurn(s,enemy,1);
+    enemy.burnSource=target.uid??target.id;
+  }
+  log(s,'Synchronize reflects 1 '+status+' to '+enemy.name+'.');
+}
 function applyBurn(s,target,amount,source,enemyEffect=false){
   if(!(amount>0)||!living(target)||(enemyEffect&&resistEnemyStatus(s,target,'Burn')))return;
-  if(held(source,'charcoal')){
+  if(!enemyEffect&&held(source,'charcoal')){
     amount++;
     activateRelic(s,'charcoal');
   }
   target.burn=(target.burn??0)+amount;
-  if(source)target.burnSource=source.uid;
+  if(source&&!enemyEffect)target.burnSource=source.uid;
   log(s,(target.label||target.name)+' gains '+amount+' Burn.');
+  if(enemyEffect)synchronizeStatus(s,target,source,'Burn');
 }
 function applyWeak(s,target,amount,enemyEffect=false,source){
   if(!(amount>0)||!living(target)||(enemyEffect&&resistEnemyStatus(s,target,'Weak')))return;
@@ -2623,6 +2681,7 @@ function applyWeak(s,target,amount,enemyEffect=false,source){
     delete target.temperedArmor;
     log(s,'Weak breaks Registeel’s Tempered Shell.');
   }
+  if(enemyEffect)synchronizeStatus(s,target,source,'Weak');
   const c=s.combat;
   const piplup=mon=>living(mon)&&(mon.passiveId??mon.id)==='piplup';
   const outgoing=s.party.includes(source)&&piplup(source)&&c.enemies?.includes(target);
@@ -2714,7 +2773,7 @@ function endTurn(s,onAttack,onSwap,onEffects){
         for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
           const value=typedDamage(target,attackDamage(enemy,base),move?.type??enemy.type,enemy);
           const bonus=hasRelic(s,'machoBrace')?1:0;
-          const strike=resolveStrike(s,target,value+bonus,move,undefined,move?.pierce);
+          const strike=resolveStrike(s,target,value+bonus,move,enemy,move?.pierce);
           damage+=strike.damage;
           if(strike.connected&&!area&&held(target,'poisonBarb')){
             applyWeak(s,enemy,1);
@@ -2745,14 +2804,14 @@ function endTurn(s,onAttack,onSwap,onEffects){
     if(move?.rosterMove){
       if(!move.damage&&(move.weak||move.clearStrength)){
         const targets=move.aoe&&move.allLanes?s.party.filter(living):[ally];
-        for(const target of targets)applyMoveDebuffs(s,target,move);
+        for(const target of targets)applyMoveDebuffs(s,target,move,enemy);
       }
       if(move.exhaust)(enemy.exhaustedMoves??=[]).push(action.move);
       if(move.heal)heal(enemy,move.heal);
       if(move.healAll)for(const member of c.enemies.filter(living))heal(member,move.healAll);
       enemy.dodge+=move.dodge??0;
       enemy.strength+=move.strength??0;
-      if(move.teamBurn)for(const member of s.party.filter(living))applyMoveDebuffs(s,member,{burn:move.teamBurn});
+      if(move.teamBurn)for(const member of s.party.filter(living))applyMoveDebuffs(s,member,{burn:move.teamBurn},enemy);
       if(move.energyDrain&&!blockWithPokeDoll(s))c.nextEnergyDrain=(c.nextEnergyDrain??0)+move.energyDrain;
       if(move.reduction)enemy.reduction+=move.reduction;
       if(move.temp){
@@ -2763,7 +2822,7 @@ function endTurn(s,onAttack,onSwap,onEffects){
         }else grantTemporaryStrength(enemy,move.temp);
       }
       if(move.nextAttackStrength)enemy.nextAttackStrength=(enemy.nextAttackStrength??0)+move.nextAttackStrength;
-      if(move.teamWeak)for(const member of s.party.filter(living))applyWeak(s,member,move.teamWeak,true);
+      if(move.teamWeak)for(const member of s.party.filter(living))applyWeak(s,member,move.teamWeak,true,enemy);
       if(move.loseReduction)enemy.reduction=Math.max(0,enemy.reduction-move.loseReduction);
       if(move.recoil)enemy.hp=Math.max(0,enemy.hp-move.recoil);
       if(move.selfWeak)applyWeak(s,enemy,move.selfWeak);
@@ -2772,8 +2831,8 @@ function endTurn(s,onAttack,onSwap,onEffects){
     if(action.kind==='reduction') enemy.reduction+=action.value;
     if(action.kind==='dodge') enemy.dodge+=action.value;
     if(action.kind==='buff') enemy.strength+=action.value;
-    if(action.kind==='weak'&&ally)applyWeak(s,ally,action.value,true);
-    if(action.kind==='burn'&&ally)applyBurn(s,ally,action.value,undefined,true);
+    if(action.kind==='weak'&&ally)applyWeak(s,ally,action.value,true,enemy);
+    if(action.kind==='burn'&&ally)applyBurn(s,ally,action.value,enemy,true);
     if(action.kind==='heal') heal(enemy,action.value);
     if(!['attack','weak'].includes(action.kind)){
       const label={heal:'heals',reduction:'gains Damage Reduction',dodge:'gains Dodge',buff:'gains Strength',weak:ally&&'applies Weak to '+ally.name,burn:ally&&'applies Burn to '+ally.name}[action.kind];
@@ -2785,7 +2844,7 @@ function endTurn(s,onAttack,onSwap,onEffects){
     check(s,forecasting);
     if(s.phase!=='combat')return;
     tickBurn(s,enemy);
-    if(enemy.weak>0&&(hadWeak||!weakenedByBarb))enemy.weak--;
+    if(enemy.weak>0&&(hadWeak||!weakenedByBarb&&enemy.synchronizedWeakTurn!==c.turn))enemy.weak--;
     check(s,forecasting);
     if(enemy.id==='hooh'&&living(enemy)&&!enemy.tookWaterDamage&&enemy.hp<enemy.maxHp){
       const before=enemy.hp;
