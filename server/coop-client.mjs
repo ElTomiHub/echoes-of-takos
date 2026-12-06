@@ -134,19 +134,26 @@ function statusText(mon){
 }
 
 function sprite(mon){
-  const local={varoom:'varoom.png',revavroom:'revavroom.png'};
-  return local[mon.id]?'assets/'+local[mon.id]:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+Number(mon.number)+'.png';
+  const local={varoom:'varoom.png',revavroom:'revavroom.png',phantump:'phantump.gif',trevenant:'trevenant.gif'};
+  const root='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+  if(local[mon.id])return 'assets/'+local[mon.id];
+  return root+Number(mon.number)+'.png';
 }
 
 function unit(mon,index,team,hint,targetable,to){
   const alive=game.living(mon);
   const tag=targetable?'button':'div';
   const attrs=targetable?`type="button" data-action="${to}" data-value="${to==='enemy'?index:mon.uid}"`:'';
+  const echo=alive&&(mon.passiveId??mon.id)==='phantump'?
+    '<small>Haunting Echo · '+(room.combat?.hauntingEchoTurn===room.turn?'spent':'ready')+'</small>':'';
+  const image=sprite(mon);
+  const fallback=image.endsWith('.gif')?'data-fallback="'+image.replace(/\.gif$/,'.png')+
+    '" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}"':'';
   return `<${tag} ${attrs} data-lane="${game.lane(team,index)}" class="unit ${mon.uid===room.uid?'is-you':''} ${alive?'':'down'} ${targetable?'targetable':''}">
-    <img src="${sprite(mon)}" width="64" height="64" alt="">
+    <img src="${image}" width="64" height="64" alt="" ${fallback}>
     <span class="unit-info"><strong class="unit-name">${escape(mon.label??mon.name)}</strong>
     <small>${escape(hint)}</small><progress class="health" max="${mon.maxHp}" value="${mon.hp}" aria-label="${escape(mon.name)} HP"></progress>
-    <small>${mon.hp}/${mon.maxHp} HP · ${escape(mon.type)}</small>${statusText(mon)?'<small>'+escape(statusText(mon))+'</small>':''}</span>
+    <small>${mon.hp}/${mon.maxHp} HP · ${escape(mon.type)}</small>${statusText(mon)?'<small>'+escape(statusText(mon))+'</small>':''}${echo}</span>
   </${tag}>`;
 }
 

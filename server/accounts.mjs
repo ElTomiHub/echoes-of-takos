@@ -24,6 +24,12 @@ const staticFiles = new Map([
   ['/assets/professor-mira.jpg', ['assets/professor-mira.jpg', 'image/jpeg']],
   ['/assets/varoom.png', ['assets/varoom.png', 'image/png']],
   ['/assets/revavroom.png', ['assets/revavroom.png', 'image/png']],
+  ['/assets/varoom-logo.webp', ['assets/varoom-logo.webp', 'image/webp']],
+  ['/assets/phantump-logo.webp', ['assets/phantump-logo.webp', 'image/webp']],
+  ['/assets/phantump.gif', ['assets/phantump.gif', 'image/gif']],
+  ['/assets/phantump.png', ['assets/phantump.png', 'image/png']],
+  ['/assets/trevenant.gif', ['assets/trevenant.gif', 'image/gif']],
+  ['/assets/trevenant.png', ['assets/trevenant.png', 'image/png']],
   ['/assets/deep-caverns.jpg', ['assets/deep-caverns.jpg', 'image/jpeg']],
   ['/assets/ancient-ruins.jpg', ['assets/ancient-ruins.jpg', 'image/jpeg']],
   ['/assets/the-wilds-clearing.jpg', ['assets/the-wilds-clearing.jpg', 'image/jpeg']]

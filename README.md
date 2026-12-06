@@ -49,3 +49,5 @@ Deploy `takos-account` with `server/supabase-account.mjs`, `server/account-valid
 Run the game, account, and co-op tests with `node --test tests/*.test.*`.
 
 The Varoom and Revavroom animations use [archived PokéRogue sprite frames](https://github.com/pagefaultgames/pokerogue-assets/tree/9b3a0969c743baec2d4663b40d068a26e0a066fd/images/pokemon/exp) by the PokéRogue sprite contributors, repacked as animated PNGs. See the [source asset licensing terms](https://github.com/pagefaultgames/pokerogue-assets/blob/9b3a0969c743baec2d4663b40d068a26e0a066fd/README.md#licensing).
+
+The Phantump and Trevenant animations use the [Gen 5-style sprites from Pokémon Showdown](https://play.pokemonshowdown.com/sprites/gen5ani/).

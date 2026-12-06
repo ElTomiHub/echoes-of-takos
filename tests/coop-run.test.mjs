@@ -11,10 +11,9 @@ import { cards, game } from '../server/game-core.mjs';
 const users=['Mira','Sora','Kai'].map((username,i)=>({id:'account-'+i,username}));
 const rng=()=>.35;
 
-function roomWithTrainers(size){
+function roomWithTrainers(size,starters=['piplup','trapinch','varoom']){
   const room=createCoopRoom(users[0],size);
   const command=(seat,action,options={})=>applyCoopCommand(room,users[seat],{action,...options},rng);
-  const starters=['piplup','trapinch','varoom'];
   for(let i=0;i<size;i++){
     if(i)command(i,'join');
     command(i,'starter',{starter:starters[i]});
@@ -23,8 +22,8 @@ function roomWithTrainers(size){
   return {room,command,s:room.run};
 }
 
-function startBattle(size){
-  const fixture=roomWithTrainers(size);
+function startBattle(size,starters){
+  const fixture=roomWithTrainers(size,starters);
   const {s,command}=fixture;
   const path=s.route[0].findIndex(node=>node.type==='wild');
   for(let i=0;i<size;i++)command(i,'vote',{node:path});
@@ -90,6 +89,21 @@ test('two and three trainers get individual decks, turns and rewards with no cap
     assert.equal(s.phase,'map');
     assert.equal(s.floor,1);
   }
+});
+
+test('Phantump can start co-op and Haunting Echo returns its attack to its own hand',()=>{
+  const {room,s,command}=startBattle(2,['phantump','piplup']);
+  const [phantump,piplup]=s.party;
+  const pile=s.combat.trainerPiles[phantump.uid];
+  const other=s.combat.trainerPiles[piplup.uid];
+  pile.hand=['phantumpShadowClaw','phantumpForestsCurse'];
+  s.combat.enemies[0].hp=100;
+  command(0,'play',{index:0,card:'phantumpShadowClaw',enemy:0});
+  command(0,'play',{index:0,card:'phantumpForestsCurse',enemy:0});
+  assert.deepEqual(pile.hand,['phantumpShadowClaw']);
+  assert.equal(pile.energy,0);
+  assert.ok(!other.hand.includes('phantumpShadowClaw'));
+  assert.equal(coopView(room,users[0]).combat.hauntingEchoTurn,s.combat.turn);
 });
 
 test('lane swaps need consent and charge the trainer who requested the swap',()=>{

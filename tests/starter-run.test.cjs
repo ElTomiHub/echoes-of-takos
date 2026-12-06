@@ -2717,6 +2717,97 @@ test('Shelgon’s raid shell opens on two teammates’ hits or a solo multi-hit 
   }
 });
 
+test('Phantump is a Grass starter with a legal deck and a starter-only evolution line', () => {
+  const {game,pokemon,enemies,cards,html,click}=loadGame('#/run/new');
+  const deck=game.getDefaultStarterDeck('phantump');
+  assert.equal(deck.length,10);
+  assert.equal(game.getStarterDeckPoints(deck),12);
+  assert.ok(['pokeBall','phantumpShadowClaw','phantumpForestsCurse','phantumpHornLeech'].every(id=>deck.includes(id)));
+  assert.equal(cards.phantumpShadowClaw.cost,1);
+  assert.equal(cards.phantumpShadowClaw.type,'Dark');
+  assert.equal(cards.phantumpShadowClaw.damage,9);
+  assert.equal(game.start('phantump').party[0].maxHp,54);
+  assert.equal(pokemon.phantump.type,'Grass');
+  assert.equal(game.evolvedSpecies({id:'phantump'}),'trevenant');
+  assert.equal(game.start('trevenant'),undefined);
+  for(const id of ['phantump','trevenant']){
+    assert.equal(enemies[id],undefined);
+    assert.equal(game.captureHabitats()[id],undefined);
+  }
+  click('starter-select:phantump');
+  assert.match(html(),/Haunting Echo/);
+  assert.match(html(),/assets\/phantump\.gif/);
+  assert.match(html(),/assets\/trevenant\.gif/);
+  assert.match(html(),/assets\/phantump-logo\.webp/);
+  assert.match(html(),/assets\/varoom-logo\.webp/);
+});
+
+test('Haunting Echo recovers one owned attack per turn and supports the three-card opening combo', () => {
+  const {game,run,target,setState,html}=itemFixture([],undefined,'phantump');
+  const c=run.combat;
+  c.hand=['phantumpShadowClaw','phantumpForestsCurse'];
+  c.discard=[];
+  setState(run);
+  assert.match(html(),/Haunting Echo · ready/);
+  assert.ok(game.play(run,0));
+  assert.ok(game.play(run,0));
+  setState(run);
+  assert.match(html(),/Haunting Echo · spent/);
+  assert.equal(target.weak,1);
+  assert.deepEqual(Array.from(c.hand),['phantumpShadowClaw']);
+  assert.deepEqual(Array.from(c.discard),['phantumpForestsCurse']);
+  assert.ok(game.play(run,0));
+  assert.equal(target.hp,182);
+  assert.equal(c.energy,0);
+  const resumed=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  resumed.combat.energy=1;
+  resumed.combat.hand=['phantumpGrowth'];
+  assert.ok(game.play(resumed,0));
+  assert.equal(resumed.combat.hand.length,0);
+  game.endTurn(resumed);
+  resumed.combat.discard=['phantumpHornLeech','phantumpForestsCurse','tackle'];
+  resumed.combat.hand=['phantumpHollowGuard'];
+  assert.ok(game.play(resumed,0));
+  assert.deepEqual(Array.from(resumed.combat.hand),['phantumpHornLeech']);
+  assert.ok(resumed.combat.discard.includes('tackle'));
+});
+
+test('Trevenant retains Haunting Echo and Phantom Grove Weakens only enemies in reach', () => {
+  const {game,cards,setState,html,click}=loadGame('#/run');
+  const run=game.start('phantump');
+  run.phase='mart';
+  run.gold=145;
+  run.martStones=['leafStone'];
+  setState(run);
+  click('stone-buy:leafStone');
+  assert.match(html(),/Phantump is evolving/);
+  click('evolution-skip');
+  assert.match(html(),/Phantump evolved into Trevenant!/);
+  click('evolution-continue');
+  const [evolved]=run.party;
+  assert.equal(evolved.maxHp,80);
+  assert.equal(evolved.ability,'Haunting Echo');
+  assert.ok(run.deck.includes('phantumpHornLeech~phantump'));
+  assert.ok(!run.deck.includes('phantumpShadowClaw'));
+  const echoAttack=run.deck.find(id=>cards[id].name==='Shadow Claw');
+  const signature=run.deck.find(id=>cards[id].name==='Phantom Grove');
+  assert.equal(cards[echoAttack].owner,'trevenant');
+  assert.equal(cards[echoAttack].ownerId,evolved.uid);
+  run.party.push(game.makeMon('piplup'));
+  run.floor=30;
+  run.node='wild';
+  game.beginBattle(run,'wild',()=>.5);
+  assert.ok(game.switchAdjacent(run,0,1));
+  assert.equal(run.combat.enemies.length,3);
+  run.combat.hand=[signature];
+  run.combat.discard=[echoAttack];
+  assert.ok(game.play(run,0,1));
+  assert.deepEqual(Array.from(run.combat.enemies,x=>x.weak),[1,1,0]);
+  assert.deepEqual(Array.from(run.combat.hand),[echoAttack]);
+  setState(run);
+  assert.match(html(),/Haunting Echo · spent/);
+});
+
 test('Iron Stone reveals Revavroom and keeps its deck and Redline intact', () => {
   const {game,cards,setState,html,click}=loadGame('#/run');
   const run=game.start('varoom');

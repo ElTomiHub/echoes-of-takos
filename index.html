@@ -1830,7 +1830,7 @@ const pokemonHeightDm={
   305:9,306:21,309:6,310:15,322:7,323:19,328:7,329:11,330:20,343:5,344:15,371:6,372:11,
   374:6,375:12,376:16,377:17,378:18,379:19,393:4,394:8,395:17,422:3,
   423:9,436:5,437:13,443:7,444:14,447:7,448:12,491:15,570:7,571:16,590:2,591:6,
-  595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14,965:10,966:18
+  595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14,708:4,709:15,965:10,966:18
 };
 function battleSpriteSize(number){
   const height=pokemonHeightDm[number];
@@ -1840,11 +1840,13 @@ function battleSpriteSize(number){
 }
 function battleSprite(mon){
   const root='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
-  const customSprite={965:'assets/varoom.png',966:'assets/revavroom.png'}[mon.number];
+  const customSprite={708:'assets/phantump.gif',709:'assets/trevenant.gif',
+    965:'assets/varoom.png',966:'assets/revavroom.png'}[mon.number];
   const animated=mon.number<=649||Boolean(customSprite);
   const artwork=root+'other/official-artwork/'+mon.number+'.png';
   const sprite=customSprite??(animated?root+'versions/generation-v/black-white/animated/'+mon.number+'.gif':artwork);
-  return `<span class="sprite-bob"><img class="${animated?'battle-pixel':'battle-artwork'}" src="${sprite}" alt="" ${animated?'data-fallback="'+artwork+'"':''} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;this.className='battle-artwork'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" aria-hidden="true" hidden>◉</span></span>`;
+  const fallback=customSprite?.endsWith('.gif')?customSprite.replace(/\.gif$/,'.png'):artwork;
+  return `<span class="sprite-bob"><img class="${animated?'battle-pixel':'battle-artwork'}" src="${sprite}" alt="" ${animated?'data-fallback="'+fallback+'"':''} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;if(!this.src.includes('/assets/'))this.className='battle-artwork'}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" aria-hidden="true" hidden>◉</span></span>`;
 }
 const statusDetails={
  burn:{label:'Burn',icon:'<path d="M8 1c1 5 5 4 5 9a5 5 0 0 1-10 0c0-2 1-4 3-6 0 2 1 3 2 3 1-2 1-4 0-6z"/>',text:n=>'Takes '+n+' direct damage at the end of its turn, then Burn drops by 1. Ignores Dodge and Damage Reduction.'},
@@ -1953,6 +1955,16 @@ function actorsInReach(card,index){
   if(!card.aoe||card.allLanes)return actors;
   return actors.filter(actor=>game.inReach(state.party,state.party.indexOf(actor),state.combat.enemies,index));
 }
+function fighterPassive(mon,index){
+  const {turn,attackedBy,redlineTurn,defiantPrideTurn,hauntingEchoTurn}=state.combat;
+  const passive=mon.passiveId??mon.id;
+  const used={joltik:attackedBy?.includes(index),varoom:redlineTurn===turn,piplup:defiantPrideTurn===turn,
+    phantump:hauntingEchoTurn===turn};
+  if(Object.hasOwn(used,passive))return '<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+
+    mon.ability+' · '+(used[passive]?'spent':'ready')+'</span>';
+  if(mon.ability==='Arena Trap')return '<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Arena Trap</span>';
+  return '';
+}
 function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
@@ -1983,7 +1995,7 @@ function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark){
       '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
-    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b>${enemyForecastLabel(forecast)}</span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span><span class="unit-status">${unitStatuses(mon,forecast,enemy)}</span>${(mon.passiveId??mon.id)==='joltik'?'<span class="unit-matchup" title="'+mon.description+'">Compound Eyes · '+(state.combat.attackedBy.includes(index)?'spent':'ready')+'</span>':(mon.passiveId??mon.id)==='varoom'?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Redline · '+(state.combat.redlineTurn===state.combat.turn?'spent':'ready')+'</span>':mon.ability==='Arena Trap'?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Arena Trap</span>':(mon.passiveId??mon.id)==='piplup'?'<span class="unit-matchup" title="'+mon.description+'">Defiant Pride · '+(state.combat.defiantPrideTurn===state.combat.turn?'spent':'ready')+'</span>':''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
+    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b>${enemyForecastLabel(forecast)}</span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span><span class="unit-status">${unitStatuses(mon,forecast,enemy)}</span>${!enemy?fighterPassive(mon,index):''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${enemy&&mon.id==='shelgon'&&mon.raidSignature?'<span class="unit-matchup" title="'+raidShellHint+'">'+
         (game.bossShellClosed(state,mon)?'Shell closed · 3 less damage per hit':'Shell open')+'</span>':''}
@@ -3083,6 +3095,10 @@ function previewCard(element,drop,aim=false){
   }
   if(card.damage&&(actor.passiveId??actor.id)==='joltik'&&!state.combat.attackedBy.includes(actorSlot))changes.push('Compound Eyes · +2 damage per hit, ignores Damage Reduction');
   if(card.damage&&actor.ability==='Arena Trap'&&enemy.weak>0)changes.push('Arena Trap · +2 damage per hit before type modifiers');
+  if(simulation.combat.hauntingEchoTurn!==state.combat.hauntingEchoTurn){
+    const returned=cards[state.combat.discard[game.hauntingEchoIndex(state,actor)]];
+    if(returned)changes.push('Haunting Echo returns '+returned.name+' to your hand');
+  }
   if(recoilOutcome)changes.push(recoilDescription(card,actor,recoilOutcome));
   const stab=Boolean(card.damage&&matchesMoveType(actor,card.type));
   if(stab)changes.push('STAB ×1.25 (same type)');
@@ -3522,10 +3538,10 @@ function selectStarter(id){
   saveDraft();
 }
 function starterPortrait(id,mon){
-  const inShuffle=id!=='varoom';
   const fallback='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+mon.number+'.png';
-  const image=inShuffle?'https://img.pokemondb.net/sprites/shuffle/icons/'+id+'.png':fallback;
-  return `<img src="${image}" alt="" ${inShuffle?'data-fallback="'+fallback+'"':''} onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" hidden>◉</span>`;
+  const logo={phantump:'assets/phantump-logo.webp',varoom:'assets/varoom-logo.webp'}[id];
+  const image=logo??'https://img.pokemondb.net/sprites/shuffle/icons/'+id+'.png';
+  return `<img src="${image}" alt="" data-fallback="${fallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="art-fallback" hidden>◉</span>`;
 }
 function starterRoster(){
   return '<section class="starter-roster" aria-labelledby="starter-roster-title"><h2 id="starter-roster-title">Starter roster</h2><div class="starter-roster-grid">'+

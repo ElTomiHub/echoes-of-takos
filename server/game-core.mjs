@@ -791,10 +791,10 @@ const speciesMatchups={
   poochyena:['Fight','Psychic'], ferroseed:['Fire','Grass'],
   sandshrew:['Grass','Thunder'], zubat:['Thunder','Fight'], zorua:['Fight','Psychic'], trapinch:['Grass',null],
   aggron:['Fire','Grass'], metang:['Fight','Psychic'], metagross:['Fight','Psychic'],
-  empoleon:['Thunder','Fire'], flygon:['Grass',null]
+  empoleon:['Thunder','Fire'], flygon:['Grass',null], phantump:['Fire','Fight']
 };
 
-const playableStarterIds=['growlithe','joltik','piplup','zorua','trapinch','varoom'];
+const playableStarterIds=['growlithe','joltik','piplup','zorua','trapinch','varoom','phantump'];
 const starterIds=[...playableStarterIds,...wildRoster.map(([id])=>id)];
 const pokeBallRules='Wild Pokémon have a 50% catch chance at 50% HP or less and a 75% chance below 25% HP. Alphas have a 50% catch chance at 25% HP or less, or at 50% HP or less in Deep Caverns Alpha and Ruins Guardian encounters. A catch exhausts this copy for the battle. On failure, this copy is lost for the rest of the run.';
 cards.pokeBall={name:'Poké Ball',type:'Incolor',kind:'Item',cost:1,capture:true,exhaust:true,text:'Try to catch a weakened Pokémon. Lose this copy for the run if it escapes. Exhaust on catch.'};
@@ -1010,7 +1010,36 @@ Object.assign(cards,{
     text:'Deal 14 damage. Take 3 recoil damage.'}
 });
 
+const phantumpMoves=['phantumpBranchPoke','phantumpAstonish','phantumpForestsCurse','phantumpHornLeech',
+  'phantumpGrowth','phantumpWillOWisp','phantumpHollowGuard','phantumpWoodHammer'];
+pokemon.phantump={
+  name:'Phantump',number:708,type:'Grass',hp:54,ability:'Haunting Echo',abilityType:'Grass',starterOnly:true,
+  description:'Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.',
+  moves:phantumpMoves,signature:'phantumpShadowClaw',deck:[...phantumpMoves,'phantumpShadowClaw'],
+  starterTemplate:['pokeBall','phantumpShadowClaw','phantumpBranchPoke','phantumpBranchPoke','phantumpForestsCurse',
+    'phantumpForestsCurse','phantumpHornLeech','phantumpAstonish','phantumpGrowth','phantumpHollowGuard']
+};
+const phantumpCard={type:'Grass',owner:'phantump',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
+Object.assign(cards,{
+  phantumpBranchPoke:{...phantumpCard,name:'Branch Poke',kind:'Attack',damage:6,text:'Deal 6 damage.'},
+  phantumpAstonish:{...phantumpCard,name:'Astonish',type:'Dark',kind:'Attack',damage:5,weak:1,
+    text:'Deal 5 damage. Apply 1 Weak.'},
+  phantumpForestsCurse:{...phantumpCard,name:'Forest’s Curse',kind:'Skill',weak:1,text:'Apply 1 Weak to the target.'},
+  phantumpHornLeech:{...phantumpCard,name:'Horn Leech',kind:'Attack',damage:8,heal:3,draftPts:2,maxCopies:1,
+    text:'Deal 8 damage. Heal the caster for 3 HP.'},
+  phantumpGrowth:{...phantumpCard,name:'Growth',kind:'Skill',temp:2,text:'Gain 2 Strength this turn.'},
+  phantumpWillOWisp:{...phantumpCard,name:'Will-O-Wisp',type:'Fire',kind:'Skill',burn:2,text:'Apply 2 Burn to the target.'},
+  phantumpHollowGuard:{...phantumpCard,name:'Hollow Guard',type:'Incolor',kind:'Skill',reduction:4,
+    text:'Gain 4 Damage Reduction until your next turn.'},
+  phantumpWoodHammer:{...phantumpCard,name:'Wood Hammer',kind:'Attack',cost:2,damage:14,recoil:2,draftPts:2,maxCopies:1,
+    text:'Deal 14 damage. Take 2 recoil damage.'},
+  phantumpShadowClaw:{...phantumpCard,name:'Shadow Claw',type:'Dark',kind:'Signature',damage:9,draftPts:2,maxCopies:1,
+    text:'Deal 9 damage.'}
+});
+
 const evolvedRoster=[
+  ['trevenant','Trevenant',709,'phantump',80,'phantumpHornLeech',
+    ['Shadow Claw',1,{type:'Dark',damage:11}],['Phantom Grove',1,{weak:1,aoe:true}]],
   ['revavroom','Revavroom',966,'varoom',82,'varoomNitroCharge',
     ['Torque Slam',1,{damage:9,reduction:2}],['Spin Out',2,{damage:16,weak:2,recoil:3}]],
   ['vibrava','Vibrava',329,'trapinch',80,'trapinchSandTomb',
@@ -1072,7 +1101,7 @@ function evolvedMoveText(move){
       (aoe?' to all enemies':'')+(pierce?' ignoring Damage Reduction':'')+
       (bonus?', or '+(damage+bonus)+condition:'')),
     move.burn&&'Apply '+move.burn+' Burn'+(hits>1?' per connecting strike':aoe?' to each survivor':''),
-    move.weak&&'Apply '+move.weak+' Weak'+(hits>1?' per connecting strike':aoe?' to each survivor':''),
+    move.weak&&'Apply '+move.weak+' Weak'+(hits>1?' per connecting strike':aoe?(allLanes?' to each survivor':' to each enemy in reach'):''),
     move.teamWeak&&'Apply '+move.teamWeak+' Weak to all enemies',
     move.burnWeak&&'Apply '+move.burnWeak+' Weak if the target has Burn',
     move.heal&&'Heal the caster for '+move.heal+' HP',
@@ -1926,6 +1955,14 @@ function moveCategory(card){
   if(!['Attack','Skill','Signature','Alpha','Technique'].includes(card.kind))return null;
   return card.damage?'Attack':'Skill';
 }
+function hauntingEchoIndex(s,actor){
+  const c=s.combat;
+  if(!c||!living(actor)||(actor.passiveId??actor.id)!=='phantump'||c.hauntingEchoTurn===c.turn)return -1;
+  return c.discard.findLastIndex(id=>{
+    const card=cards[id];
+    return card&&ownsCard(actor,card)&&moveCategory(card)==='Attack';
+  });
+}
 function cardActors(s,card,enemySlot,ignoreChoice=false){
   if(card.unplayable)return [];
   const category=moveCategory(card);
@@ -2483,6 +2520,13 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     if(card[key]) log(s,(target.label||target.name)+' gains '+card[key]+' '+label+'.');
   }
   c.energy+=(card.energy||0)+(burnReward?1:0);
+  const echoIndex=category==='Skill'?hauntingEchoIndex(s,actor):-1;
+  if(echoIndex>=0){
+    const [recovered]=c.discard.splice(echoIndex,1);
+    c.hand.push(recovered);
+    c.hauntingEchoTurn=c.turn;
+    log(s,'Haunting Echo returns '+cards[recovered].name+' to '+actor.name+'’s hand.');
+  }
   const drawCount=(card.draw||0)+(burnReward?1:0)+weakDraw;
   if(drawCount)draw(s,drawCount);
   if(burnReward)log(s,'Sacred Ember: draw 1 card and gain 1 Energy.');
@@ -3188,6 +3232,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };
