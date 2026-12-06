@@ -2227,6 +2227,7 @@ test('Run Planner groups wild evolution families and saves five capture targets 
   const {game,html,click,location}=loadGame('#/run/new',{storage});
   assert.match(html(),/Run Planner/);
   assert.match(html(),/id="plan-tab-deck"[^>]*aria-selected="true"/);
+  assert.match(html(),/class="plan-start"[\s\S]*?sprites\/pokemon\/58\.png[\s\S]*?id="capture-starter"[\s\S]*?Begin Ascent/);
   click('starter-select:trapinch');
   click('planner-category:captures');
   assert.equal(location.hash,'#/run/new');
@@ -2243,6 +2244,31 @@ test('Run Planner groups wild evolution families and saves five capture targets 
   assert.equal(game.captureHabitats().metagross[0].floor,33);
   assert.equal(game.captureHabitats().regice,undefined);
   assert.equal(game.captureHabitats().empoleon,undefined);
+});
+
+test('capture details show the plan action, matchups, wild windows, and move cards', () => {
+  const {html,click}=loadGame('#/run/plan');
+  const detail=id=>{
+    click('planner-entry:'+id);
+    click('planner-scope:all');
+    return html().slice(html().indexOf('<aside class="planner-detail"')).split('</aside>')[0];
+  };
+  const golduck=detail('golduck');
+  assert.match(golduck,/planner-detail-heading[\s\S]*?plan-toggle:golduck[\s\S]*?planner-detail-body/);
+  assert.match(golduck,/data-relation="type" data-affinity-type="Water"/);
+  assert.match(golduck,/data-relation="weakness" data-affinity-type="Thunder"/);
+  assert.match(golduck,/data-relation="resistance" data-affinity-type=""[\s\S]*?None/);
+  assert.equal((golduck.match(/class="capture-window"/g)??[]).length,1);
+  assert.match(golduck,/From floor 5<\/b><small>Act 1 · The Wilds onward/);
+  assert.match(golduck,/data-move-kind="Signature"[\s\S]*?<h4>Hydro Pump<\/h4>/);
+  const baltoy=detail('baltoy');
+  assert.match(baltoy,/From floor 27<\/b><small>Act 3 · Ancient Ruins only/);
+  assert.match(baltoy,/data-relation="resistance" data-affinity-type="Fight"/);
+  const psyduck=detail('psyduck');
+  assert.match(psyduck,/From floor 1<\/b><small>Act 1 · The Wilds only/);
+  assert.match(psyduck,/data-move-kind="Skill"[\s\S]*?<h4>Disable<\/h4>/);
+  click('plan-toggle:psyduck');
+  assert.match(detail('psyduck'),/aria-label="Remove from plan"[\s\S]*?★ In plan/);
 });
 
 test('Run Planner filters, sorts, and limits each catalog independently', () => {
@@ -2266,6 +2292,10 @@ test('Run Planner filters, sorts, and limits each catalog independently', () => 
   assert.match(html(),/class="planner-tiles"/);
   assert.match(html(),/plan-toggle-plannedCards:potion/);
   assert.doesNotMatch(html(),/planner-detail|plan-toggle-plannedCards:leafStone/);
+  click('plan-toggle-plannedCards:potion');
+  assert.equal(html().match(/class="planner-star" data-action="plan-toggle-plannedCards:([^"]+)"/)[1],'potion');
+  assert.doesNotMatch(html(),/planner-targets|planner-open-slot/);
+  click('plan-toggle-plannedCards:potion');
   const sets={
     plannedCards:['potion','pokeBall','xAttack','superPotion','smokeBall','ether'],
     held:['lifeOrb','leftovers','blackBelt','charcoal','magnet','razorClaw'],
@@ -2282,7 +2312,7 @@ test('Run Planner filters, sorts, and limits each catalog independently', () => 
   assert.deepEqual(saved.plannedCards,sets.plannedCards.slice(0,5));
   assert.deepEqual(saved.held,sets.held.slice(0,5));
   assert.deepEqual(saved.trainer,sets.trainer.slice(1,6));
-  click('planner-slot:leafStone');
+  click('planner-scope:planned');
   assert.match(html(),/Leaf Stone[\s\S]*145 gold/);
   click('plan-toggle-trainer:leafStone');
   assert.equal(JSON.parse(data.get(key)).plans.trapinch.plans[0].trainer.includes('leafStone'),false);
