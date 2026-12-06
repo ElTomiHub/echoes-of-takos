@@ -374,6 +374,9 @@
 @media(max-width:700px){
   #app:has(.route-screen-layout){height:max(100svh,615px)}
   .route-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding:6px 0}
+  #app:has(.route-chart){height:auto;min-height:100svh}
+  .route-screen:has(.route-chart){grid-template-rows:auto auto}
+  .route-chart .ascent-map{height:clamp(240px,46svh,560px)}
   .route-overview{gap:6px}
   .route-intro h1{margin:2px 0 3px;letter-spacing:-.7px}
   .route-intro p{font-size:12px}
@@ -438,15 +441,16 @@
 .relic-card small,.relic-owner{color:var(--muted);font-size:11px}.relic-icon{color:var(--gold);font-size:23px;line-height:1}.relic-actions{display:flex;flex-wrap:wrap;gap:5px}.relic-card button{padding:7px 9px;font-size:12px}
 .relic-card .relic-cta{margin-top:auto;padding-top:4px}.relic-cta button{width:100%;min-height:36px}
 .mart-screen .relic-cta button{min-height:44px}
-.route-boss-preview{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:8px 0;border:1px solid var(--edge);border-left:3px solid var(--gold);border-radius:8px;background:var(--panel)}
-.route-boss-preview img{width:44px;height:44px;object-fit:contain}
+.route-boss-preview{display:flex;align-items:center;gap:10px;padding:6px 10px;margin:0 0 6px;border:1px solid var(--edge);border-left:3px solid var(--gold);border-radius:8px;background:var(--panel)}
+.route-boss-preview img{display:block;width:34px;height:34px;object-fit:contain}
+.route-boss-preview .art-fallback{font-size:24px}
 .route-boss-preview b,.route-boss-preview small{display:block}
 .route-boss-preview small{color:var(--muted);font-size:.78rem;margin-top:3px}
 .ascent-pack-size{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;min-width:15px;height:15px;border:1px solid currentColor;border-radius:5px;background:var(--bg);font-size:10px;line-height:1}
 @media(max-width:600px){header nav .relic-nav small{display:none}.relic-card{padding:9px}header nav .relic-nav{padding-inline:4px}}
 .ascent-node.elite,.legend-elite{color:#ffab8d}
 .act-route{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.act-route>.ascent-map:only-child{grid-row:1/-1}
+.act-route>.ascent-map{grid-row:2}
 .act-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
 .act-tabs button{min-height:34px;padding:4px;font-size:10px}
 .act-tabs button span{display:block;color:var(--muted);line-height:1.1}
@@ -1497,6 +1501,7 @@ header .brand .brand-mark{
 .planner-detail-heading p{font-size:.8rem;color:var(--muted);margin-top:4px}
 .capture-plan-action{min-height:38px;padding:7px 11px;font-size:.8rem;white-space:nowrap}
 .capture-plan-action[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+.field-guide-effects{padding-inline-start:1.25rem;color:#b2bfd0;font-size:15px;line-height:1.65}
 .planner-detail-body{display:grid;gap:11px;padding:13px}
 .planner-detail-body ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .planner-detail-body h3{font-size:.9rem;margin-bottom:4px}
@@ -1528,6 +1533,9 @@ header .brand .brand-mark{
 .planner-tile>p{font-size:.8rem;line-height:1.42}
 .planner-star{width:33px;height:33px;padding:0;border-radius:8px;font-size:1.15rem;color:var(--gold);background:var(--panel)}
 .planner-star:disabled{opacity:.4}
+.planner-tile-heading[data-item]{grid-template-columns:32px minmax(0,1fr)}
+.planner-star[data-item-badge]{grid-column:2;justify-self:start;width:auto;height:auto;min-height:32px;padding:4px 8px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.planner-star[data-item-badge][aria-pressed="true"]{border-color:var(--gold);background:#3b3224}
 .draft-plan-mark{position:absolute;z-index:2;right:5px;bottom:7px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#192738;color:var(--gold);border:1px solid var(--gold);pointer-events:none}
 .planner-empty{padding:14px;color:var(--muted)}
 .capture-synergy{color:#a8dfea}
@@ -1640,10 +1648,16 @@ function validatedDraft(deck,id){
   return valid;
 }
 const retiredCaptureTargets={klink:'starly',klang:'staravia',drowzee:'whismur',hypno:'loudred'};
+function plannedCaptureTarget(id,targets){
+  for(let form=id;form;form=pokemon[form]?.evolvesFrom){
+    if(targets.includes(form))return form;
+  }
+}
 function cleanPlanTargets(values,key){
   if(!Array.isArray(values))return [];
   const ids=key==='captures'?values.map(id=>Object.hasOwn(retiredCaptureTargets,id)?retiredCaptureTargets[id]:id):values;
-  return [...new Set(ids.filter(id=>typeof id==='string'&&Object.hasOwn(plannerCatalogs[key],id)))];
+  const targets=[...new Set(ids.filter(id=>typeof id==='string'&&Object.hasOwn(plannerCatalogs[key],id)))];
+  return key==='captures'?targets.filter(id=>!plannedCaptureTarget(pokemon[id].evolvesFrom,targets)):targets;
 }
 function newPlan(name,deck){
   return {name,notes:'',deck:[...deck],plannedCards:[],captures:[],held:[],trainer:[]};
@@ -1910,7 +1924,8 @@ function routeMap(){
     '<button data-action="act-preview:'+index+'" aria-pressed="'+(selected===index)+'"'+
       (index===current?' aria-current="step"':'')+'><b>Act '+(index+1)+'</b> <span>'+chapter.name+'</span></button>').join('')+'</div>':'';
   const bossPreview=boss?'<div class="route-boss-preview"><span aria-hidden="true">'+art(boss.number)+'</span><div><b>Floor '+act.last+' boss · '+boss.name+'</b><small>Weak to '+boss.weakness+(boss.resistance?' · Resists '+boss.resistance:'')+'</small></div></div>':'';
-  return '<div class="act-route">'+tabs+bossPreview+'<div class="ascent-map" style="--floor-step:'+step+'%" aria-label="'+act.name+' route">'+
+  const heading=tabs||bossPreview?'<div class="act-route-heading">'+tabs+bossPreview+'</div>':'';
+  return '<div class="act-route">'+heading+'<div class="ascent-map" style="--floor-step:'+step+'%" aria-label="'+act.name+' route">'+
     rows.join('')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
     Object.values(edges).flat().join('')+'</svg>'+levels.join('')+'</div></div>'+routeLegend();
 }
@@ -2677,7 +2692,40 @@ function result(){
     <div class="recap-actions">${button('New Game','builder','primary')}</div>
   </section>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=`<h2>A trainer’s field guide</h2><p>Choose a route node and win battles. After completing a floor, surviving teammates recover 10% of their max HP, rounded up. Boss victories can restore more. New expeditions have four acts and finish at the Floor 50 Apex Boss. Act bosses fight solo, play one card per turn, and unlock their signature at half HP.</p><h3>Every turn</h3><p>Normally gain 3 Energy and draw 5 cards. Play cards by clicking them. Unplayed cards enter Discard when you end your turn. The discard pile reshuffles when Draw runs out. Exhausted cards stay out for this battle.</p><h3>Relics</h3><p>Trainer Items affect your party for the entire run. Open the Bag to assign Held Items between battles. Each Pokémon can hold one.</p><h3>Poké Balls</h3><p>${escapeDeckName(pokeBallRules)}</p><h3>Party & cards</h3><p>Every living Pokémon is on the field and shares one hand and Energy pool. Each Pokémon brings its own basic moves and a player-only signature to the shared deck. A named move stays with its owner. Shared items and Supporters can be used by the team. Pick an ally to receive healing or buffs when prompted. Top and bottom Pokémon attack their own lane and the middle. Middle can reach all lanes. Area attacks hit reachable opponents unless the card reaches all lanes. Click two adjacent allies to swap for 1 Energy. Drag cards onto enemies or allies, or drop shared and team cards onto the clearing. Clicking a card also works. Wild Alpha fights contain stronger Pokémon. Catch one at the required HP threshold and keep it to gain the Alpha card for its type. Only a matching Alpha can play that card. Each enemy acts once per round and retargets if its planned ally is KO’d. KO is permanent. Rewards offer shared cards and moves belonging to living allies.</p><h3>Move types and damage</h3><p>Each Pokémon has one type, one weakness, and up to one resistance. Pokémon can use their own moves of any type. Attacks that match the user’s type deal 25% more damage per hit (STAB). A move that matches the target’s weakness deals 50% more, and a resisted move deals 25% less. Type multipliers combine before rounding down and applying Damage Reduction. Burn and recoil use their normal damage.</p><h3>Know your effects</h3><p><b>Dodge:</b> each token negates one incoming attack hit, then is consumed. Tokens stack and last until consumed or battle ends. <b>Damage Reduction:</b> subtracts a flat amount from every attack hit after Weak, to a minimum of zero. It stacks, is not consumed on hit, and expires at the affected side’s next turn. <b>Healing:</b> directly restores HP up to maximum; cannot revive a KO. <b>Burn:</b> deals direct HP damage at the end of the affected side’s turn, ignoring Dodge and Damage Reduction, then reduces by 1.  <b>Weak:</b> attacks deal 25% less damage, rounded down. Decreases after acting. <b>Strength:</b> adds damage to every attack for this battle.</p><p>Growlithe restores 2 HP on its first attack each turn. Squirtle starts each turn with 2 Damage Reduction. Each ally tracks its own first attack. Your run saves automatically in this browser.</p>`;else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="Game information" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function howToPlay(){
+  const cavernAlphas=acts[1].elites.join(' and ');
+  const ruinsGuardians=acts[2].elites.join(', ');
+  const stonePrice=game.evolutionStones[0].price;
+  return `<h2>How to play</h2>
+    <h3>Plan your expedition</h3>
+    <p>Pick a starter and build a deck of up to ${game.MAX_STARTER_CARDS} cards within ${game.MAX_STARTER_POINTS} draft points. In Run Planner → Captures, check where each Pokémon appears and what moves it brings. A capture target also marks its later evolutions with a star and includes them in the In plan filter. They share the original target’s slot. Planned items carry a ★ In plan badge in their catalog.</p>
+    <h3>Choose a route</h3>
+    <p>Solo expeditions span ${acts.length} acts and end at Floor ${acts.at(-1).last}. Choose a connected node on the route map. Keep an eye on enemy intents and the upcoming boss’s weakness. Legendary bosses fight solo and unlock their signature at half HP. After each completed floor, surviving allies recover 10% of their max HP, rounded up. Boss victories can restore more.</p>
+    <h3>Battle and move</h3>
+    <p>In solo, up to three allies share one hand and normally start each turn with 3 Energy and 5 cards. Select a card, then a highlighted target when needed. Drag-and-drop also works. Each Pokémon plays its own moves, including moves of a different type. Shared items and Supporters can be used by the team.</p>
+    <p>Side lanes reach their opposite lane and the middle. The middle reaches all lanes. Area moves follow the same reach rules unless the card says it reaches all lanes. With no card selected, choose two adjacent allies to swap for 1 Energy. Pivot moves can move their user into the middle. Unplayed cards go to Discard when you end your turn. When Draw runs out, the discard pile shuffles back into Draw. Exhausted cards stay out for the rest of the battle.</p>
+    <h3>Catch and recruit</h3>
+    <p>${escapeDeckName(pokeBallRules)} Legendary Pokémon cannot be caught.</p>
+    <p>Recruits join after you win, at half HP, and add their move kit to your deck. With a full party, replace a teammate or release the recruit. A retained Alpha also gives you its type’s Alpha card, which requires a matching Alpha to play. KO is permanent in solo, and cards tied to a lost teammate leave the deck after battle.</p>
+    <h3>Evolve your party</h3>
+    <p>When an eligible ally survives a milestone, you can evolve one teammate. Milestones include the Deep Caverns Alphas on floors ${cavernAlphas}, the Ruins Guardians on floors ${ruinsGuardians}, and most act bosses. You can also buy an Evolution Stone for ${stonePrice} Gold at the Poké Mart. Match the stone to the Pokémon’s current type. Final forms in three-stage lines unlock in Act 3.</p>
+    <p>Evolution raises max HP, keeps the other moves you already have, adds one new move, and replaces the old Signature. Starters keep their passive. Gloom can become Vileplume or Bellossom, and Kirlia can become Gardevoir or Gallade. Gallade becomes Fight type, adds Psycho Cut, and replaces Healing Wish with Sacred Blade.</p>
+    <h3>Use the Poké Mart and Bag</h3>
+    <p>Buy cards and items or remove one non-Signature card per visit for ${game.martCardRemovalPrice} Gold. Assign Held Items in the Bag between battles, one per Pokémon. Trainer Items affect the whole party.</p>
+    <h3>Read damage and status effects</h3>
+    <p>Matching the attacker’s type adds 25% damage per hit. Hitting a weakness adds 50%. Resistance cuts damage by 25%. These multipliers combine before rounding and Damage Reduction.</p>
+    <ul class="field-guide-effects">
+      <li><b>Dodge</b> cancels one incoming hit per token.</li>
+      <li><b>Damage Reduction</b> subtracts a flat amount from each hit until your next turn.</li>
+      <li><b>Burn</b> deals direct HP damage equal to its stacks at the end of the affected side’s turn, then loses one stack.</li>
+      <li><b>Weak</b> lowers attack damage by 25% and loses a stack after the affected side acts.</li>
+      <li><b>Strength</b> adds damage to each hit for the duration shown on the card.</li>
+    </ul>
+    <h3>Play co-op</h3>
+    <p>In a co-op expedition, two or three trainers play through Act 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
+    <p>Your solo run saves automatically in this browser.</p>`;
+}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='help'?'How to play':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -3782,10 +3830,10 @@ function captureMoves(id){
   const mon=pokemon[id];
   return [...mon.moves,mon.signature].map(id=>cards[id]);
 }
-function captureCombos(id,plan){
+function captureCombos(id,line,plan,plannedForms){
   const candidate=captureMoves(id);
   const team=[...new Set([...draft,...plan.plannedCards])].map(id=>cards[id])
-    .concat(plan.captures.filter(other=>other!==id).flatMap(captureMoves));
+    .concat(plannedForms.filter(other=>captureLine(other).root!==line.root).flatMap(captureMoves));
   const combos=new Set();
   for(const {setup,payoff,effect} of captureComboRules){
     for(const [sources,receivers] of [[candidate,team],[team,candidate]]){
@@ -3824,8 +3872,12 @@ function plannerIcon(category,id,entry){
 function plannerEntries(category){
   const view=plannerViews[category],plan=activePlan();
   const query=view.query.trim().toLocaleLowerCase();
+  const captureTargets=category==='captures'?new Map(Object.keys(plannerHabitats)
+    .map(id=>[id,plannedCaptureTarget(id,plan.captures)]).filter(([,target])=>target)):null;
+  const plannedForms=captureTargets?[...captureTargets.keys()]:[];
   const rows=Object.keys(plannerCatalogs[category]).flatMap(id=>{
-    const planned=plan[category].includes(id);
+    const captureTarget=captureTargets?.get(id);
+    const planned=captureTargets?Boolean(captureTarget):plan[category].includes(id);
     if(view.scope==='planned'&&!planned)return [];
     const entry=plannerEntry(category,id);
     if(view.type&&entry.type!==view.type||view.rarity&&entry.rarity!==view.rarity)return [];
@@ -3838,8 +3890,8 @@ function plannerEntries(category){
     if(locations)terms.push(...captureFamilyNames.get(line.root),...captureMoves(id).map(move=>move.name),...locations.map(({act})=>acts[act-1].name));
     if(!terms.some(term=>term?.toLocaleLowerCase().includes(query)))return [];
     const floor=locations?.find(location=>!view.act||location.act===Number(view.act))?.floor;
-    return [{id,entry,stage,line,locations,floor,combos:locations?captureCombos(id,plan):[],
-      price:entry.price??game.relicPrices[entry.rarity],planned}];
+    return [{id,entry,stage,line,locations,floor,combos:locations?captureCombos(id,line,plan,plannedForms):[],
+      price:entry.price??game.relicPrices[entry.rarity],planned,captureTarget}];
   });
   const order={
     synergy:(a,b)=>b.combos.length-a.combos.length||a.floor-b.floor,
@@ -3860,8 +3912,9 @@ function plannerMeta(row){
   return [kind,entry.rarity,entry.type,pokemon[entry.owner]?.name,
     entry.cost!==undefined?entry.cost+' Energy':null,price!==undefined?price+' gold':null].filter(Boolean);
 }
-function plannerMark(){
-  return '<span class="planner-mark" title="In plan" aria-label="In plan">★</span>';
+function plannerMark(label='In plan'){
+  const text=escapeDeckName(label);
+  return '<span class="planner-mark" title="'+text+'" aria-label="'+text+'">★</span>';
 }
 function captureAffinity(label,type){
   return `<div class="capture-affinity" data-relation="${label.toLowerCase()}" data-affinity-type="${type??''}">
@@ -3884,17 +3937,19 @@ function captureMoveCard(move){
 }
 function captureDetail(row){
   if(!row)return '<aside class="planner-detail" aria-label="Details"><p class="planner-empty">No matching Pokémon to preview.</p></aside>';
-  const {id,entry,locations,combos,planned}=row;
-  const filled=!planned&&activePlan().captures.length>=MAX_PLAN_TARGETS;
+  const {id,entry,locations,combos,planned,captureTarget}=row;
+  const includedThrough=captureTarget&&captureTarget!==id?pokemon[captureTarget].name:'';
+  const filled=!planned&&cleanPlanTargets([...activePlan().captures,id],'captures').length>MAX_PLAN_TARGETS;
   const evolutions=game.evolutionTargets({id}).map(target=>pokemon[target].name),previous=pokemon[entry.evolvesFrom];
   return `<aside class="planner-detail" aria-labelledby="planner-detail-name">
     <div class="planner-detail-heading" data-affinity-type="${entry.type}">${plannerIcon('captures',id,entry)}
       <div><h2 id="planner-detail-name" tabindex="-1">${entry.name}</h2><p>${row.stage} · ${entry.hp} HP</p></div>
       <button type="button" class="capture-plan-action${planned?'':' primary'}" data-action="plan-toggle:${id}" aria-pressed="${planned}"
-        aria-label="${planned?'Remove from plan':'Plan capture'}" ${filled?'disabled title="All five capture slots are filled"':''}>${planned?'★ In plan':'Plan capture'}</button>
+        aria-label="${planned?(includedThrough?'Remove '+escapeDeckName(includedThrough)+' from plan':'Remove from plan'):'Plan capture'}" ${filled?'disabled title="All five capture slots are filled"':''}>${planned?'★ In plan':'Plan capture'}</button>
     </div>
     <div class="planner-detail-body">
       ${filled?'<p class="muted">Remove one target to make room for another.</p>':''}
+      ${includedThrough?'<p class="muted">Included through '+escapeDeckName(includedThrough)+'.</p>':''}
       <div class="capture-affinities" aria-label="Type matchups">
         ${captureAffinity('Type',entry.type)}${captureAffinity('Weakness',entry.weakness)}${captureAffinity('Resistance',entry.resistance)}
       </div>
@@ -3916,7 +3971,7 @@ function captureBrowser(rows){
       '<span class="planner-evolution-arrow" aria-hidden="true">'+(ordered[index-1].line.stage===row.line.stage?'/':'›')+'</span>':'')+
       `<button type="button" class="planner-form" data-action="planner-entry:${row.id}" data-affinity-type="${row.entry.type}" aria-pressed="${row===selected}">
         ${plannerIcon('captures',row.id,row.entry)}<span><b>${row.entry.name}</b><small>${row.stage} · Floor ${row.floor}</small></span>
-        ${row.planned?plannerMark():''}</button>`).join('')}</div>`).join('');
+        ${row.planned?plannerMark(row.captureTarget===row.id?'In plan':'In plan via '+pokemon[row.captureTarget].name):''}</button>`).join('')}</div>`).join('');
   return `<section class="planner-catalog" aria-labelledby="planner-list-title"><div class="planner-catalog-heading">
     <h2 id="planner-list-title" tabindex="-1">Wild Pokémon</h2><small class="muted" role="status">${rows.length} ${rows.length===1?'match':'matches'}</small></div>
     <div class="planner-rows">${lines||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>${captureDetail(selected)}`;
@@ -3926,12 +3981,16 @@ function plannerTiles(category,rows){
   return `<section class="planner-tiles-region" aria-labelledby="planner-list-title"><div class="planner-catalog-heading">
     <h2 id="planner-list-title" tabindex="-1">${plannerCategories[category]}</h2>
     <small class="muted" role="status">${filled?'Plan full · ':''}${rows.length} ${rows.length===1?'match':'matches'}</small></div>
-    <div class="planner-tiles">${rows.map(row=>`<article class="planner-tile" data-affinity-type="${row.entry.type??''}" ${row.planned?'data-planned':''}>
-      <div class="planner-tile-heading">${plannerIcon(category,row.id,row.entry)}<div><h3>${row.entry.name}</h3><small>${plannerMeta(row).join(' · ')}</small></div>
-      <button type="button" class="planner-star" data-action="plan-toggle-${category}:${row.id}" aria-pressed="${row.planned}"
-        aria-label="${row.planned?'Remove ':'Plan '}${escapeDeckName(row.entry.name)}" title="${row.planned?'Remove from plan':filled?'Plan full':'Add to plan'}"
-        ${filled&&!row.planned?'disabled':''}>${row.planned?'★':'☆'}</button></div>
-      <p>${row.entry.text}</p></article>`).join('')||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>`;
+    <div class="planner-tiles">${rows.map(row=>{
+      const item=category==='held'||category==='trainer'||row.entry.kind==='Item';
+      const label=item?(row.planned?'★ In plan':'☆ Plan item'):(row.planned?'★':'☆');
+      return `<article class="planner-tile" data-affinity-type="${row.entry.type??''}" ${row.planned?'data-planned':''}>
+        <div class="planner-tile-heading" ${item?'data-item':''}>${plannerIcon(category,row.id,row.entry)}<div><h3>${row.entry.name}</h3><small>${plannerMeta(row).join(' · ')}</small></div>
+        <button type="button" class="planner-star" data-action="plan-toggle-${category}:${row.id}" aria-pressed="${row.planned}"
+          aria-label="${row.planned?'Remove ':'Plan '}${escapeDeckName(row.entry.name)}" title="${row.planned?'Remove from plan':filled?'Plan full':'Add to plan'}"
+          ${item?'data-item-badge':''} ${filled&&!row.planned?'disabled':''}>${label}</button></div>
+        <p>${row.entry.text}</p></article>`;
+    }).join('')||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>`;
 }
 function plannerBrowser(){
   const rows=plannerEntries(plannerCategory);
@@ -4090,10 +4149,15 @@ function handlePlannerAction(action,arg){
   }
   const toggle=plannerCategory==='captures'?'plan-toggle':'plan-toggle-'+plannerCategory;
   if(action!==toggle||!plannerEntry(plannerCategory,arg))return false;
-  const list=activePlan()[plannerCategory],i=list.indexOf(arg);
-  if(i<0&&list.length>=MAX_PLAN_TARGETS)return true;
-  if(i<0)list.push(arg);
-  else list.splice(i,1);
+  const plan=activePlan(),list=plan[plannerCategory];
+  const target=plannerCategory==='captures'?plannedCaptureTarget(arg,list):arg;
+  const index=list.indexOf(target);
+  if(index>=0)list.splice(index,1);
+  else{
+    const next=cleanPlanTargets([...list,arg],plannerCategory);
+    if(next.length>MAX_PLAN_TARGETS)return true;
+    plan[plannerCategory]=next;
+  }
   view.selected=arg;
   const scroll=$.querySelector('.planner-rows')?.scrollTop??0;
   planSaveProblem=!saveDraft();

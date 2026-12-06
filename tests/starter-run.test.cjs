@@ -2371,7 +2371,7 @@ test('Run Planner groups wild evolution families and saves five capture targets 
   click('planner-entry:baltoy');
   click('planner-scope:all');
   assert.match(html(),/Psybeam sets up Trapinch’s Arena Trap/);
-  const targets=['baltoy','metagross','aggron','poochyena','mightyena'];
+  const targets=['baltoy','metagross','aggron','poochyena','ferroseed'];
   for(const id of [...targets,'psyduck'])click('plan-toggle:'+id);
   assert.match(html(),/<b>Captures<\/b> <small>5\/5/);
   assert.deepEqual(JSON.parse(data.get(key)).plans.trapinch.plans[0].captures,targets);
@@ -2380,6 +2380,58 @@ test('Run Planner groups wild evolution families and saves five capture targets 
   assert.equal(game.captureHabitats().metagross[0].floor,33);
   assert.equal(game.captureHabitats().regice,undefined);
   assert.equal(game.captureHabitats().empoleon,undefined);
+});
+
+test('capture plans mark every later evolution, share slots, and retain the selection after reload', () => {
+  const key='pokemon-tacos-starter-draft';
+  const data=new Map([[key,JSON.stringify({capturePlans:{growlithe:['vileplume','bellossom','aron','mareep','starly']}})]]);
+  const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
+  const {html,click}=loadGame('#/run/plan',{storage});
+  click('planner-entry:gloom');
+  click('planner-scope:all');
+  assert.match(html(),/data-action="plan-toggle:gloom"[^>]*aria-pressed="false"[^>]*>Plan capture/);
+  click('plan-toggle:gloom');
+  const saved=()=>JSON.parse(data.get(key)).plans.growlithe.plans[0].captures;
+  assert.deepEqual(saved(),['aron','mareep','starly','gloom']);
+  assert.match(html(),/<b>Captures<\/b> <small>4\/5/);
+  click('planner-scope:planned');
+  for(const id of ['vileplume','bellossom']){
+    const control=html().match(new RegExp('data-action="planner-entry:'+id+'"[^>]*>[\\s\\S]*?</button>'))?.[0];
+    assert.match(control,/title="In plan via Gloom"[^>]*>★/);
+  }
+  assert.doesNotMatch(html(),/planner-entry:oddish/);
+  click('planner-entry:bellossom');
+  click('planner-scope:planned');
+  assert.match(html(),/aria-label="Remove Gloom from plan"/);
+  assert.match(html(),/Included through Gloom\./);
+  const restored=loadGame('#/run/plan',{storage});
+  restored.click('planner-scope:planned');
+  assert.match(restored.html(),/title="In plan via Gloom"/);
+  click('plan-toggle:bellossom');
+  assert.deepEqual(saved(),['aron','mareep','starly']);
+  assert.doesNotMatch(html(),/planner-entry:vileplume|planner-entry:bellossom/);
+});
+
+test('the planner considers moves from later evolutions of targeted teammates for synergy', () => {
+  const {html,click}=loadGame('#/run/plan');
+  click('draft-clear');
+  click('plan-toggle:mareep');
+  click('planner-entry:alakazam');
+  click('planner-scope:all');
+  assert.match(html(),/Discharge Pulse applies Weak for Psystrike/);
+});
+
+test('How to play describes capture planning, both evolution branches, and the updated deck rules', () => {
+  const {html,click}=loadGame('#/run/plan');
+  click('help');
+  assert.match(html(),/role="dialog"[^>]+aria-label="How to play"/);
+  assert.match(html(),/capture target also marks its later evolutions with a star/);
+  assert.match(html(),/Final forms in three-stage lines unlock in Act 3/);
+  assert.match(html(),/Gloom can become Vileplume or Bellossom, and Kirlia can become Gardevoir or Gallade/);
+  assert.match(html(),/adds one new move, and replaces the old Signature/);
+  assert.match(html(),/remove one non-Signature card per visit for 50 Gold/);
+  click('close');
+  assert.doesNotMatch(html(),/role="dialog"[^>]+aria-label="How to play"/);
 });
 
 test('capture details show the plan action, matchups, wild windows, and move cards', () => {
@@ -2467,6 +2519,18 @@ test('Run Planner filters, sorts, and limits each catalog independently', () => 
   assert.match(html(),/Leaf Stone[\s\S]*145 gold/);
   click('plan-toggle-trainer:leafStone');
   assert.equal(JSON.parse(data.get(key)).plans.trapinch.plans[0].trainer.includes('leafStone'),false);
+});
+
+test('every item catalog marks planned items with a visible in-plan badge', () => {
+  const {html,click}=loadGame('#/run/plan');
+  for(const [category,id] of [['held','lifeOrb'],['trainer','bicycle'],['trainer','leafStone'],['plannedCards','potion']]){
+    click('planner-category:'+category);
+    const action='plan-toggle-'+category+':'+id;
+    const itemButton=()=>html().match(new RegExp('data-action="'+action+'"[^>]+>[^<]+'))?.[0];
+    assert.match(itemButton(),/aria-pressed="false"[^>]*data-item-badge[^>]*>☆ Plan item/);
+    click(action);
+    assert.match(itemButton(),/aria-pressed="true"[^>]*data-item-badge[^>]*>★ In plan/);
+  }
 });
 
 test('named run plans preserve legacy targets and launch the selected deck', () => {
