@@ -1780,7 +1780,8 @@ function beginBattle(s,type,rng=Math.random) {
   while(lineup.length<count){
     let {base,advanced}=wildPools(s.floor,act,wild,evolved);
     if(cavernAlpha&&lineup.length===0){base=catchable;advanced=[];}
-    if(ruins&&lineup.length===0&&(!base.length||guardian||roll<.65)){
+    // Let most regular Ruins encounters draw their lead from the full local encounter pool.
+    if(ruins&&lineup.length===0&&(guardian||roll<.35)){
       advanced=guardian?(deepRuins?['aggron','bronzong','claydol']:['claydol','metang','bronzong']):
         evolved.filter(id=>['claydol','metang','bronzong','lairon','ferrothorn','klang','aggron','metagross'].includes(id));
       if(guardian)base=[];

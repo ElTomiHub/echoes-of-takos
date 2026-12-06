@@ -1459,9 +1459,11 @@ header .brand .brand-mark{
 .planner-slot-track{display:flex;align-items:center;gap:4px;min-height:20px}
 .planner-slot-track .planner-icon{width:20px;height:20px;border-radius:6px}
 .planner-slot-track .planner-icon .item-sprite{width:18px;height:18px}
+.planner-sticky{position:sticky;inset-block-start:0;z-index:9;display:grid;gap:12px;padding-block:6px;background:var(--bg);max-block-size:55svh;overflow:auto}
 .planner-panel{display:grid;gap:10px;min-width:0}
 .planner-panel .starter-select-page{width:100%;max-width:none;padding-top:0}
-.planner-controls,.planner-panel .draft-workspace:not(:has(.named-decks:not([hidden]))){position:sticky;inset-block-start:0;z-index:8}
+.planner-panel .draft-workspace:not(:has(.named-decks:not([hidden]))){position:sticky;inset-block-start:var(--planner-sticky-height,0px);z-index:8}
+.planner-detail h2{scroll-margin-block-start:calc(var(--planner-sticky-height,0px) + 8px)}
 .planner-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
 .planner-view{display:flex;gap:3px;padding:2px;background:var(--bg);border:1px solid var(--edge);border-radius:8px}
 .planner-view button{min-height:32px;padding:4px 10px;border:0;background:transparent;color:var(--muted);white-space:nowrap}
@@ -1546,6 +1548,15 @@ header .brand .brand-mark{
  .planner-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr))}
 }
 @media(max-width:420px){
+ .plan-creator-controls{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .plan-start{display:contents}
+ .plan-starter{grid-column:2;grid-row:1}
+ .plan-start>.primary{grid-column:2;grid-row:2}
+ .plan-creator-actions{grid-column:1;grid-row:2;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+ .plan-creator-actions button{flex:none;white-space:nowrap}
+ .planner-search{flex-basis:120px}
+ .planner-controls>label:not(.planner-search){flex-basis:calc(25% - 6px);min-width:0}
+ .planner-controls select{padding-inline:5px;font-size:.8rem}
  #app:has(.capture-planner)>header{height:auto;min-height:58px;padding:6px 10px;gap:5px 8px;flex-wrap:wrap}
  #app:has(.capture-planner)>header .brand{flex-basis:100%}
  #app:has(.capture-planner)>header :is(nav,.header-meta){flex-wrap:wrap}
@@ -2807,6 +2818,7 @@ function render(){
   const items=!inMenu&&!inBattle&&!interlude?trainerItemBar(true):'';
   $.innerHTML=header()+'<div class="layout '+layout+'"><main>'+items+view+'</main>'+
     (inBattle?chronicle():'')+'</div>'+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
+  syncPlannerHeader();
   if(evolution&&!evolution.revealed)playEvolutionAnimation();
   playRelicPulses();
   const hand=$.querySelector('.hand');
@@ -3964,12 +3976,27 @@ function planCreator(){
       button('Cancel','plan-creator:cancel','text-button')+'</div>':plan.notes?'<p class="plan-notes">'+escapeDeckName(plan.notes)+'</p>':''}
     ${planSaveProblem?'<p class="muted" role="status">This browser could not save the plan.</p>':''}</section>`;
 }
+function updatePlannerHeaderHeight(header){
+  header.parentElement.style.setProperty('--planner-sticky-height',header.offsetHeight+'px');
+}
+const plannerHeaderObserver=globalThis.ResizeObserver?
+  new ResizeObserver(([entry])=>updatePlannerHeaderHeight(entry.target)):null;
+function syncPlannerHeader(){
+  plannerHeaderObserver?.disconnect();
+  const header=$.querySelector('.planner-sticky');
+  if(!header)return;
+  updatePlannerHeaderHeight(header);
+  plannerHeaderObserver?.observe(header);
+}
 function runPlanner(){
   const deck=plannerCategory==='deck';
-  return `<section class="capture-planner"><div class="planner-heading"><h1>Run Planner</h1></div>${planCreator()}
-    <div class="planner-tabs" role="tablist" aria-label="Plan sections">${Object.entries(plannerCategories).map(([key,label])=>plannerTab(key,label)).join('')}</div>
+  return `<section class="capture-planner"><div class="planner-heading"><h1>Run Planner</h1></div>
+    <div class="planner-sticky">${planCreator()}
+      <div class="planner-tabs" role="tablist" aria-label="Plan sections">${Object.entries(plannerCategories).map(([key,label])=>plannerTab(key,label)).join('')}</div>
+      ${deck?'':plannerFilters()}
+    </div>
     <div id="planner-panel" class="planner-panel" role="tabpanel" aria-labelledby="plan-tab-${plannerCategory}">
-      ${deck?starterBuilder():plannerFilters()+
+      ${deck?starterBuilder():
         `<div id="capture-results" class="${plannerCategory==='captures'?'planner-browser':'planner-full-width'}">${plannerBrowser()}</div>`}
     </div></section>`;
 }

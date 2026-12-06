@@ -2118,6 +2118,18 @@ test('Ruins Guardians offer evolutions and new species have the intended encount
   assert.equal(run.phase,'evolution');
 });
 
+test('regular Ruins encounters favor the wider wild pool', () => {
+  const {game}=loadGame();
+  for(const [roll,id] of [[.34,'lairon'],[.35,'ferrothorn'],[.60,'ferrothorn']]){
+    const run=game.start('growlithe');
+    run.floor=26;
+    run.node='wild';
+    const rolls=[roll,.4];
+    game.beginBattle(run,'wild',()=>rolls.shift()??.45);
+    assert.equal(run.combat.enemies[0].id,id);
+  }
+});
+
 test('Floor 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
   const {game,html,setState}=loadGame('#/run');
   for(const [roll,id,maxHp,signature,technique,weakness,resistance] of [
@@ -2286,6 +2298,21 @@ test('capture details show the plan action, matchups, wild windows, and move car
   assert.match(psyduck,/data-move-kind="Skill"[\s\S]*?<h4>Disable<\/h4>/);
   click('plan-toggle:psyduck');
   assert.match(detail('psyduck'),/aria-label="Remove from plan"[\s\S]*?★ In plan/);
+});
+
+test('the planner pins the plan controls, tabs, and active catalog filters together', () => {
+  const {html,click}=loadGame('#/run/plan');
+  for(const category of ['captures','plannedCards','held','trainer']){
+    click('planner-category:'+category);
+    const header=html().split('<div class="planner-sticky">')[1]?.split('<div id="planner-panel"')[0];
+    assert.match(header,/class="plan-creator"/);
+    assert.match(header,/class="plan-start"/);
+    assert.match(header,/class="planner-tabs"/);
+    assert.match(header,/class="planner-controls"/);
+  }
+  click('planner-category:deck');
+  assert.match(html(),/class="planner-sticky"[\s\S]*?id="plan-tab-deck"[^>]*aria-selected="true"/);
+  assert.match(html(),/id="planner-panel"[\s\S]*?class="draft-workspace"/);
 });
 
 test('Run Planner filters, sorts, and limits each catalog independently', () => {
