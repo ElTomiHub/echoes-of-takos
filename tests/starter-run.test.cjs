@@ -332,6 +332,30 @@ test('clicking a reward card adds it once and returns directly to the map', () =
   assert.equal(run.deck.filter(id=>id==='ember').length,before+1);
 });
 
+test('reward counts include a teammate’s bound copies of the same inherited move', () => {
+  const {game,html,setState,click}=loadGame();
+  const run=game.start('ralts');
+  const [member]=run.party;
+  run.phase='evolution';
+  assert.ok(game.evolvePartyMember(run,member.uid));
+  run.floor=26;
+  assert.ok(game.evolvePartyMember(run,member.uid));
+  delete run.evolutionReveal;
+  const other=game.makeMon('kirlia');
+  run.party.push(other);
+  run.deck.push('gardevoirCarryover','kirliaMove~'+other.uid,'tackle','tackle');
+  run.phase='reward';
+  run.reward=['gardevoirCarryover','gardevoirMove','tackle'];
+  setState(run);
+  const offers=html().split('<div class="reward-offer">').slice(1);
+  assert.match(offers[0],/reward:gardevoirCarryover[\s\S]*2 in deck/);
+  assert.match(offers[1],/reward:gardevoirMove[\s\S]*1 in deck/);
+  assert.match(offers[2],/reward:tackle[\s\S]*2 in deck/);
+  click('reward:gardevoirCarryover');
+  assert.equal(game.deckCardCopies(run,'gardevoirCarryover'),3);
+  assert.equal(game.deckCardCopies(run,'kirliaMove~'+other.uid),1);
+});
+
 test('starters offer 13 cards with the same draft price spread and a full default deck', () => {
   const { game, cards } = loadGame();
   for (const id of ['growlithe','joltik','piplup','trapinch','varoom']) {
@@ -1814,6 +1838,146 @@ test('defeating the summit guardian resolves the search on the victory recap', (
   assert.equal(run.phase, 'victory');
   setState(run);
   assert.match(html(), /Professor Mira found[\s\S]*your Pokémon answer Mira’s signal/);
+});
+
+test('floor 50 rolls one uncapturable Sinnoh Legendary and preserves saved summit raids', () => {
+  const {game,enemies}=loadGame();
+  for(const [roll,id] of [[0,'dialga'],[.5,'palkia'],[.95,'giratina']]){
+    const run=cavernFight(game,50,'boss',roll);
+    const [boss]=run.combat.enemies;
+    assert.equal(run.combat.enemies.length,1);
+    assert.equal(boss.id,id);
+    assert.equal(game.captureProblem(run,boss),'Legendary Pokémon cannot be caught');
+    const [ally]=run.party;
+    ally.hp=ally.maxHp=150;
+    boss.hp=Math.floor(boss.maxHp/2)+1;
+    run.combat.hand=['tackle'];
+    assert.ok(game.play(run,0));
+    assert.equal(boss.phaseShifted,true);
+    game.endTurn(run);
+    assert.equal(boss.step,1);
+    if(id==='giratina')game.endTurn(run);
+    boss.hp=1;
+    run.combat.hand=['tackle'];
+    assert.ok(game.play(run,0));
+    if(run.phase==='evolution')assert.ok(game.resolveMilestoneEvolution(run));
+    assert.equal(run.phase,'victory');
+    assert.equal(run.dex.wins,1);
+    assert.equal(run.techniqueOffer,undefined);
+  }
+  const saved=cavernFight(game,50,'boss',0);
+  const state=saved.combat.enemies[0];
+  saved.combat.enemies=[{...state,...enemies.shelgon,id:'shelgon',legendary:false,raidSignature:'shelgonSignature'}];
+  const resumed=game.upgradeSave(JSON.parse(JSON.stringify(saved)));
+  assert.equal(resumed.combat.enemies[0].id,'shelgon');
+  assert.equal(game.bossShellClosed(resumed,resumed.combat.enemies[0]),true);
+});
+
+test('Roar of Time holds one exact discarded copy for a round without changing the deck', () => {
+  const {game,html,setState}=loadGame('#/run');
+  let run=cavernFight(game,50,'boss',0);
+  const [boss]=run.combat.enemies;
+  boss.hp=146;
+  run.combat.hand=['tackle','ember'];
+  run.combat.discard=['tackle','leer'];
+  run.combat.draw=Array(15).fill('ember');
+  const savedDeck=Array.from(run.deck);
+  assert.ok(game.play(run,0));
+  assert.equal(game.intent(run,boss).move,'dialgaRoarOfTime');
+  setState(run);
+  assert.match(html(),/Tackle will be held for one round/);
+  game.forecastEnemyTurn(run);
+  assert.deepEqual(Array.from(run.combat.discard),['tackle','leer','tackle']);
+  game.endTurn(run);
+  assert.deepEqual(Array.from(run.combat.discard),['tackle','leer','ember']);
+  assert.equal(run.combat.timeLockedCard.id,'tackle');
+  assert.equal(run.combat.timeLockedCard.returnTurn,3);
+  run=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  game.endTurn(run);
+  assert.equal(run.combat.timeLockedCard,undefined);
+  assert.equal(run.combat.discard.filter(id=>id==='tackle').length,2);
+  assert.deepEqual(Array.from(run.deck),savedDeck);
+
+  const exhaustRun=cavernFight(game,50,'boss',0);
+  const dialga=exhaustRun.combat.enemies[0];
+  dialga.hp=146;
+  exhaustRun.combat.hand=['tackle','sidestep'];
+  assert.ok(game.play(exhaustRun,0));
+  assert.ok(game.play(exhaustRun,0));
+  game.endTurn(exhaustRun);
+  assert.equal(exhaustRun.combat.timeLockedCard,undefined);
+  assert.ok(exhaustRun.combat.exhaust.includes('sidestep'));
+  assert.ok(exhaustRun.combat.discard.includes('tackle'));
+});
+
+test('Spacial Rend forecasts the current occupants, honors the safe lane, and rotates it', () => {
+  const {game,html,setState}=loadGame('#/run');
+  const run=game.start('piplup');
+  run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
+  run.floor=49;
+  run.node='boss';
+  game.beginBattle(run,'boss',()=>.5);
+  const [boss]=run.combat.enemies;
+  boss.hp=141;
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
+  assert.deepEqual(Array.from(game.intent(run,boss).hitLanes),[1,2]);
+  const protectedAlly=run.party[0];
+  assert.ok(game.switchAdjacent(run,0,2));
+  const forecast=game.forecastEnemyTurn(run);
+  assert.equal(forecast.links.length,2);
+  assert.equal(forecast.party[2].loss,0);
+  setState(run);
+  assert.match(html(),/Upper lane safe/);
+  assert.match(html(),/data-ally="2"[^>]*data-boss-mark="safe"/);
+  const before=run.party.map(mon=>mon.hp);
+  game.endTurn(run);
+  assert.deepEqual(Array.from(run.party,(mon,i)=>before[i]-mon.hp),Array.from(forecast.party,row=>row.loss));
+  assert.equal(protectedAlly.hp,before[2]);
+  assert.equal(boss.rendCount,1);
+
+  const solo=cavernFight(game,50,'boss',.5);
+  const [palkia]=solo.combat.enemies;
+  palkia.phaseShifted=palkia.signaturePending=true;
+  palkia.rendCount=2;
+  assert.deepEqual(Array.from(game.intent(solo,palkia).hitLanes),[0,2]);
+  assert.equal(game.forecastEnemyTurn(solo).links.length,0);
+  const hp=solo.party[0].hp;
+  game.endTurn(solo);
+  assert.equal(solo.party[0].hp,hp);
+  assert.equal(palkia.rendCount,3);
+  assert.equal(palkia.signaturePending,false);
+});
+
+test('Giratina spends one action entering its rift, then returns with a dodgeable Shadow Force', () => {
+  const {game,html,setState}=loadGame('#/run');
+  const run=cavernFight(game,50,'boss',.95);
+  const [boss]=run.combat.enemies;
+  boss.hp=143;
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(game.intent(run,boss).move,'giratinaEnterRift');
+  assert.equal(game.forecastEnemyTurn(run).links.length,0);
+  game.endTurn(run);
+  assert.equal(boss.step,1);
+  assert.equal(game.intent(run,boss).move,'giratinaShadowForce');
+  setState(run);
+  assert.match(html(),/In the Rift/);
+  assert.match(html(),/data-shadow-rift/);
+  const hp=boss.hp;
+  run.combat.hand=['ember','sidestep'];
+  assert.ok(game.play(run,0));
+  assert.equal(boss.hp,hp);
+  assert.equal(boss.burn,2);
+  assert.ok(game.play(run,0));
+  assert.equal(game.forecastEnemyTurn(run).party[0].loss,0);
+  game.endTurn(run);
+  assert.equal(boss.step,2);
+  assert.equal(boss.hp,hp-2);
+  assert.equal(game.inShadowRift(run,boss),false);
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(boss.hp,hp-8);
 });
 
 test('combat sprite sizes track Pokédex height across the roster', () => {

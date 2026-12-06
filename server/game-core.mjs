@@ -120,7 +120,7 @@ const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
   {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['regirock','regice','registeel']},
    {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['cobalion','terrakion','virizion']},
-  {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
+   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['dialga','palkia','giratina']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
 const storyPremise='Professor Mira vanished while studying how Pokémon work together in the Takos region. Follow her field notes and bring her home.';
@@ -1152,12 +1152,15 @@ function evolvedMoveText(move){
     allLanes&&'Reaches all lanes'
   ].filter(Boolean).join('. ')+'.';
 }
+const inheritedMoveIds={};
 for(const [id,name,number,evolvesFrom,hp,carryover,regular,signature] of evolvedRoster){
   const base=pokemon[evolvesFrom];
-  const inherited=cards[typeof carryover==='number'?base.moves[carryover]:carryover];
+  const inheritedId=typeof carryover==='number'?base.moves[carryover]:carryover;
+  const inherited=cards[inheritedId];
   const owner={owner:id,ownerId:id,rosterMove:true};
   const deck=[id+'Carryover',id+'Move',id+'Signature'];
   cards[deck[0]]={...inherited,...owner};
+  inheritedMoveIds[deck[0]]=inheritedMoveIds[inheritedId]??inheritedId;
   for(const [index,[name,cost,effects]] of [regular,signature].entries()){
     cards[deck[index+1]]={name,cost,type:base.type,kind:index===1?'Signature':effects.damage?'Attack':'Skill',
       ...effects,...owner,text:evolvedMoveText(effects)};
@@ -1271,7 +1274,16 @@ const legendaryBosses={
      awakening:'Unbroken Resolve',shift:{},moves:['terrakionWindup','terrakionStoneEdge','terrakionWindup','terrakionStomp'],signature:'terrakionFaultbreaker',technique:'stonebreaker',signatureInterval:4},
    virizion:{name:'Virizion',title:'The Skirmisher',number:640,type:'Grass',hp:245,weakness:'Fire',resistance:'Fight',
      ability:'Verdant Step',description:'Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.',
-     awakening:'Verdant Resolve',shift:{},moves:['virizionMagicalLeaf','virizionDoubleKick','virizionFocus'],signature:'virizionLeafBlade',technique:'viridianStep',signatureInterval:2}
+     awakening:'Verdant Resolve',shift:{},moves:['virizionMagicalLeaf','virizionDoubleKick','virizionFocus'],signature:'virizionLeafBlade',technique:'viridianStep',signatureInterval:2},
+   dialga:{name:'Dialga',title:'Keeper of Time',number:483,type:'Steel',hp:290,weakness:'Fire',resistance:'Grass',
+     ability:'Time Lock',description:'Roar of Time holds aside the last card played if it went to the discard pile. That copy returns to the discard pile after one round.',
+     awakening:'Fractured Time',shift:{},moves:['cobalionIronHead','dialgaDragonBreath','dialgaTimeGuard'],signature:'dialgaRoarOfTime',signatureInterval:3},
+   palkia:{name:'Palkia',title:'Keeper of Space',number:484,type:'Water',hp:280,weakness:'Thunder',resistance:'Fire',
+     ability:'Folded Space',description:'Spacial Rend strikes two marked lanes. The safe lane rotates each time the move resolves.',
+     awakening:'Fractured Space',shift:{},moves:['palkiaAquaTail','palkiaDragonPulse','palkiaAquaRing'],signature:'palkiaSpacialRend',signatureInterval:3},
+   giratina:{name:'Giratina',title:'Keeper of the Distortion',number:487,type:'Dark',hp:285,weakness:'Fight',resistance:'Psychic',
+     ability:'Rift Walker',description:'Giratina enters a rift for one round before using Shadow Force. Direct attacks deal no HP damage while it is in the rift. Effects such as Weak and Burn still apply.',
+     awakening:'The Rift Opens',shift:{},moves:['giratinaShadowClaw','giratinaDragonClaw','giratinaOminousWind'],signature:'giratinaShadowForce',signatureInterval:3}
 };
 const raidMoves={
   heatWave:{name:'Heat Wave',type:'Fire',damage:6,aoe:true,burn:1,text:'Deal 6 damage and apply 1 Burn to all allies.'},
@@ -1321,7 +1333,19 @@ const raidMoves={
    virizionMagicalLeaf:{name:'Magical Leaf',type:'Grass',damage:10,text:'Deal 10 damage to one ally.'},
    virizionDoubleKick:{name:'Double Kick',type:'Fight',damage:5,hits:2,text:'Deal 5 damage twice to one ally.'},
    virizionFocus:{name:'Focus Energy',type:'Incolor',nextAttackStrength:3,text:'Gain 3 Strength for the next attack.'},
-   virizionLeafBlade:{name:'Leaf Blade',type:'Grass',damage:12,dodgeBonus:5,text:'Deal 12 damage to one ally, or 17 if Virizion has Dodge.'}
+   virizionLeafBlade:{name:'Leaf Blade',type:'Grass',damage:12,dodgeBonus:5,text:'Deal 12 damage to one ally, or 17 if Virizion has Dodge.'},
+   dialgaDragonBreath:{name:'Dragon Breath',type:'Dragon',damage:12,weak:1,text:'Deal 12 damage and apply 1 Weak to one ally.'},
+   dialgaTimeGuard:{name:'Time Guard',type:'Steel',reduction:4,text:'Gain 4 Damage Reduction.'},
+   dialgaRoarOfTime:{name:'Roar of Time',type:'Dragon',damage:16,timeLock:true,text:'Deal 16 damage to one ally. Hold aside the last card played for one round if it went to the discard pile.'},
+   palkiaAquaTail:{name:'Aqua Tail',type:'Water',damage:13,text:'Deal 13 damage to one ally.'},
+   palkiaDragonPulse:{name:'Dragon Pulse',type:'Dragon',damage:14,text:'Deal 14 damage to one ally.'},
+   palkiaAquaRing:{name:'Aqua Ring',type:'Water',heal:5,text:'Restore 5 HP.'},
+   palkiaSpacialRend:{name:'Spacial Rend',type:'Dragon',damage:14,splitLanes:true,text:'Deal 14 damage to allies in the two marked lanes. The safe lane changes after each use.'},
+   giratinaShadowClaw:{name:'Shadow Claw',type:'Dark',damage:12,text:'Deal 12 damage to one ally.'},
+   giratinaDragonClaw:{name:'Dragon Claw',type:'Dragon',damage:14,text:'Deal 14 damage to one ally.'},
+   giratinaOminousWind:{name:'Ominous Wind',type:'Dark',teamWeak:1,text:'Apply 1 Weak to all allies.'},
+   giratinaEnterRift:{name:'Enter the Rift',type:'Dark',enterRift:true,text:'Enter the rift for one round. Block direct attack damage and return with Shadow Force next turn.'},
+   giratinaShadowForce:{name:'Shadow Force',type:'Dark',damage:16,text:'Return from the rift and deal 16 damage to one ally.'}
 };
 for(const [id,bird] of Object.entries(legendaryBosses)){
   enemies[id]={...bird,legendary:true,capturable:false,pattern:bird.moves.map(move=>({kind:'move',move}))};
@@ -1812,9 +1836,32 @@ function gainDefense(s,mon,key,amount){
   mon[key]=(mon[key]??0)+amount+extra;
   if(extra)log(s,'Light Clay grants '+mon.name+' an extra '+(key==='dodge'?'Dodge.':'Damage Reduction.'));
 }
+function cardDiscard(s,uid){
+  const c=s.combat;
+  return c.trainerPiles?.[uid]?.discard??c.discard;
+}
+function timeLockCandidate(s){
+  const last=s.combat.lastPlayedCard;
+  return last&&cardDiscard(s,last.uid)[last.index]===last.id?last:null;
+}
+function sealLastCard(s){
+  const last=timeLockCandidate(s);
+  const c=s.combat;
+  if(!last||c.timeLockedCard)return;
+  const [id]=cardDiscard(s,last.uid).splice(last.index,1);
+  c.timeLockedCard={id,uid:last.uid,returnTurn:c.turn+2};
+  log(s,'Time Lock holds '+cards[id].name+' aside for the next round.');
+}
 function turnStart(s){
   const c=s.combat;
   log(s,'Turn '+c.turn);
+  delete c.lastPlayedCard;
+  if(c.timeLockedCard&&c.turn>=c.timeLockedCard.returnTurn){
+    const {id,uid}=c.timeLockedCard;
+    cardDiscard(s,uid).push(id);
+    delete c.timeLockedCard;
+    log(s,cards[id].name+' returns to the discard pile.');
+  }
   const energyItems=s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic));
   const trainers=['townMap','bicycle','machoBrace'].filter(id=>hasRelic(s,id)&&(id==='machoBrace'||c.turn===1));
   c.turnEnergy=Math.max(0,3+energyItems.length+trainers.length-(c.nextEnergyDrain??0))+(c.whistleEnergy??0);
@@ -1944,12 +1991,21 @@ function spreadWildAttacks(s,allies){
   }
 }
 function plannedEnemyAction(s,enemy){
+  if(inShadowRift(s,enemy))return {kind:'move',move:enemy.raidSignature,raidSignature:true};
   const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
   const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
   const signatureReady=shifted&&s.combat.turn-(enemy.signatureTurn??-Infinity)>=(enemy.signatureInterval??1);
   const signature=signatureReady&&(enemy.id==='terrakion'?enemy.step%2===1:freshShift||enemy.step%2===0);
   const pattern=enemy.pattern.filter(action=>!enemy.exhaustedMoves?.includes(action.move));
+  if(signature&&enemy.id==='giratina')return {kind:'move',move:'giratinaEnterRift'};
   return signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:pattern[enemy.step%pattern.length];
+}
+function inShadowRift(s,enemy){
+  return enemy.id==='giratina'&&enemy.riftReturnTurn!==undefined&&enemy.riftReturnTurn===s?.combat?.turn;
+}
+function splitAttackLanes(enemy){
+  const safe=[0,2,1][(enemy.rendCount??0)%3];
+  return [0,1,2].filter(slot=>slot!==safe);
 }
 function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
   const pair=includeSwap?enemySwapPlan(s):null;
@@ -1958,13 +2014,14 @@ function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
   const action=plannedEnemyAction(s,enemy);
   if(action.kind!=='move')return action.kind==='attack'?{...action,value:action.value+(enemy.power||0)}:action;
   const move=cards[action.move];
-  const ally=enemyTarget(s,enemy,action);
+  const hitLanes=move.splitLanes?splitAttackLanes(enemy):undefined;
+  const ally=enemyTarget(s,enemy,{...action,hitLanes});
   const baseDamage=moveDamage(move,enemy,ally);
   const value=move.damage
     ?(enemy.support?supportAttackDamage(baseDamage):baseDamage)+(enemy.alpha?2:0)+(enemy.power||0)
     :baseDamage;
   const splashDamage=move.splashUnlessWeak&&enemy.weak>0?0:move.splashDamage;
-  return {...action,kind:move.damage?'attack':'move',value,...(splashDamage?{splashDamage}:{})};
+  return {...action,kind:move.damage?'attack':'move',value,...(splashDamage?{splashDamage}:{}),...(hitLanes?{hitLanes}:{})};
 }
 function enemySwapPlan(s){
   const c=s.combat;
@@ -1981,6 +2038,10 @@ function enemySwapPlan(s){
 }
 function enemyTarget(s,enemy,action){
   if(enemy.id==='regirock')return s.party.find((mon,i)=>living(mon)&&lane(s.party,i)===enemy.markedLane);
+  if(enemy.id==='palkia'&&cards[(action??plannedEnemyAction(s,enemy)).move]?.splitLanes){
+    const hitLanes=action?.hitLanes??splitAttackLanes(enemy);
+    return s.party.find((mon,i)=>living(mon)&&hitLanes.includes(lane(s.party,i)));
+  }
   const options=s.party.filter((mon,i)=>living(mon)&&inReach(s.combat.enemies,s.combat.enemies.indexOf(enemy),s.party,i));
   const preferred=options.includes(s.party[enemy.target])?s.party[enemy.target]:options[0];
   if(enemy.id!=='cobalion'||!cards[(action??plannedEnemyAction(s,enemy)).move]?.targetsTopAttacker)return preferred;
@@ -2294,6 +2355,21 @@ function rewardSynergy(s,id){
   return partners.reduce((score,other)=>score+tags(cards[other]).filter(([setup,payoff],i)=>
     candidate[i][0]&&payoff||candidate[i][1]&&setup).length,0);
 }
+function originalMoveId(key){
+  const [id]=key.split('~');
+  return inheritedMoveIds[id]??id;
+}
+function deckCardCopies(s,id){
+  const offered=cards[id];
+  if(!offered)return 0;
+  const moveId=originalMoveId(id);
+  const owners=offered.owner?s.party.filter(mon=>living(mon)&&ownsCard(mon,offered)):[];
+  return s.deck.filter(key=>{
+    if(originalMoveId(key)!==moveId)return false;
+    const existing=cards[key];
+    return existing&&(!offered.owner||owners.some(mon=>ownsCard(mon,existing)));
+  }).length;
+}
 function cardRewards(s,rng,excluded=[]){
   const pool=shuffle(rewardPool(s),rng);
   const alternatives=pool.filter(id=>!excluded.includes(id));
@@ -2303,7 +2379,7 @@ function cardRewards(s,rng,excluded=[]){
   const rareMoves=(elite||radar)?ordered.filter(id=>cards[id].owner&&cards[id].draftPts===2):[];
   const rank=ids=>ids.map(id=>({id,score:rewardSynergy(s,id)})).sort((a,b)=>b.score-a.score);
   const picks=[];
-  for(const id of [...rank(rareMoves.filter(id=>!s.deck.includes(id))).map(({id})=>id),...rareMoves]){
+  for(const id of [...rank(rareMoves.filter(id=>deckCardCopies(s,id)===0)).map(({id})=>id),...rareMoves]){
     if(!picks.includes(id))picks.push(id);
     if(picks.length===(radar?2:1))break;
   }
@@ -2625,6 +2701,9 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     }
   }
   (card.exhaust?c.exhaust:c.discard).push(id);
+  if(c.enemies.some(target=>target.id==='dialga'&&living(target))){
+    c.lastPlayedCard=card.exhaust?null:{id,index:c.discard.length-1,uid:c.activeTrainer};
+  }
   check(s);
   return true;
 }
@@ -2654,7 +2733,8 @@ function previewRecoil(s,actor,card){
 function resolveStrike(s,target,value,move,source,pierce){
   const {hp:before,maxHp,weak,burn,dodge,balloonPopped,sashActive}=target;
   const dollUsed=s.combat.battleItems?.pokeDollRelic;
-  const damage=resolveHit(target,value,pierce,s,move?.ignoreDodge);
+  const phased=inShadowRift(s,target);
+  const damage=phased?0:resolveHit(target,value,pierce,s,move?.ignoreDodge);
   const dodged=target.dodge<dodge;
   const prevented=(!balloonPopped&&target.balloonPopped)||(!dollUsed&&s.combat.battleItems?.pokeDollRelic);
   // Single strikes keep their existing status rules. Multi-hit moves apply
@@ -2662,8 +2742,8 @@ function resolveStrike(s,target,value,move,source,pierce){
   if(move&&!prevented&&((move.hits??1)===1||!dodged))applyMoveDebuffs(s,target,move,source);
   const statuses={dodge:target.dodge,reduction:target.reduction,weak:target.weak,burn:target.burn,
     strength:target.strength,tempStrength:target.tempStrength};
-  return {before,after:target.hp,maxHp,damage,dodged,prevented:Boolean(prevented),
-    connected:value>0&&!sashActive&&!dodged&&!prevented,statuses,weak:(target.weak??0)-(weak??0),burn:(target.burn??0)-(burn??0)};
+  return {before,after:target.hp,maxHp,damage,dodged,prevented:Boolean(prevented||phased),
+    connected:value>0&&!sashActive&&!dodged&&!prevented&&!phased,statuses,weak:(target.weak??0)-(weak??0),burn:(target.burn??0)-(burn??0)};
 }
 function applyMoveDebuffs(s,target,card,source){
   if(!living(target))return;
@@ -2795,15 +2875,19 @@ function endTurn(s,onAttack,onSwap,onEffects){
       mon,before:Object.fromEntries(forecastStats.map(stat=>[stat,mon[stat]??0]))
     }));
     const action=intent(s,enemy,false), ally=enemyTarget(s,enemy,action);
+    const move=cards[action.move];
     if(action.phaseShift&&ally){enemy.phaseShifted=true;log(s,enemy.name+' is enraged and unlocks its signature!');}
-    if(action.raidSignature&&(ally||enemy.id==='regirock')){
+    if(action.raidSignature&&(ally||action.hitLanes||enemy.id==='regirock')){
       enemy.signatureTurn=c.turn;
       enemy.signaturePending=false;
     }
-    const move=cards[action.move];
+    if(move?.timeLock&&ally)sealLastCard(s);
+    if(move?.enterRift)enemy.riftReturnTurn=c.turn+1;
+    if(action.hitLanes)enemy.rendCount=(enemy.rendCount??0)+1;
     if(action.kind==='attack'&&ally){
-      const area=move?.aoe||action.splashDamage;
-      const targets=action.splashDamage?splashTargets(s.party,ally):
+      const area=move?.aoe||action.splashDamage||action.hitLanes;
+      const targets=action.hitLanes?s.party.filter((mon,i)=>living(mon)&&action.hitLanes.includes(lane(s.party,i))):
+        action.splashDamage?splashTargets(s.party,ally):
         move?.aoe&&(enemy.legendary||move.allLanes)?s.party.filter(living):[ally];
       const strength=enemy.nextAttackStrength??0;
       enemy.nextAttackStrength=0;
@@ -2835,6 +2919,8 @@ function endTurn(s,onAttack,onSwap,onEffects){
         log(s,(enemy.label||enemy.name)+(action.move?' uses '+move.name+' for ':' deals ')+damage+' damage to '+target.name+'.');
       }
     }
+    if(move?.splitLanes&&!ally)log(s,'Spacial Rend misses. Every living ally is in the safe lane.');
+    if(action.move==='giratinaShadowForce')delete enemy.riftReturnTurn;
     if(!living(enemy)){
       onEffects?.(enemy,tracked);
       check(s,forecasting);
@@ -2879,7 +2965,7 @@ function endTurn(s,onAttack,onSwap,onEffects){
       const label={heal:'heals',reduction:'gains Damage Reduction',dodge:'gains Dodge',buff:'gains Strength',weak:ally&&'applies Weak to '+ally.name,burn:ally&&'applies Burn to '+ally.name}[action.kind];
       if(label) log(s,(enemy.label||enemy.name)+' '+label+' ('+action.value+').');
     }
-    if(!ally&&['attack','weak','burn'].includes(action.kind))log(s,enemy.name+' has no target in reach.');
+    if(!ally&&!action.hitLanes&&['attack','weak','burn'].includes(action.kind))log(s,enemy.name+' has no target in reach.');
     enemy.step++;
     onEffects?.(enemy,tracked);
     check(s,forecasting);
@@ -3332,6 +3418,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

@@ -49,7 +49,7 @@ Hypnosis (1 Energy, Psychic) · Apply 2 Weak.","Dream Eater (2 Energy, Psychic) 
 Hypnosis (1 Energy, Psychic) · Apply 2 Weak.","","",""
 "Hypno","hypno","97","Psychic","74","Dark","Fight","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Drowzee","","","","","Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
 Nightmare (1 Energy, Psychic) · Deal 8 damage, or 13 if the target has Weak.","Mind Shatter (2 Energy, Psychic) · Deal 15 damage. Heal the caster for 8 HP.","Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
-Nightmare (1 Energy, Psychic) · Deal 8 damage, or 13 if the target has Weak.","50","",""
+Nightmare (1 Energy, Psychic) · Deal 8 damage, or 13 if the target has Weak.","","",""
 "Voltorb","voltorb","100","Thunder","36","Fight","","Catchable wild / Alpha","The Wilds","","Electrode","","","","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
 Charge (0 Energy, Thunder) · Gain 2 Strength this turn.","Discharge (2 Energy, Thunder) · Deal 10 damage to all enemies.","Spark (1 Energy, Thunder) · Deal 7 damage. Draw 1 card.
 Charge (0 Energy, Thunder) · Gain 2 Strength this turn.","","",""
@@ -184,7 +184,7 @@ Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","Dra
 Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.","","",""
 "Shelgon","shelgon","372","Dragon","78","Dragon","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Bagon","","","","","Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
 Protect Shell (1 Energy, Dragon) · Gain 4 Damage Reduction until your next turn.","Draco Impact (2 Energy, Dragon) · Deal 16 damage. Gain 2 Damage Reduction until your next turn.","Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
-Protect Shell (1 Energy, Dragon) · Gain 4 Damage Reduction until your next turn.","50","",""
+Protect Shell (1 Energy, Dragon) · Gain 4 Damage Reduction until your next turn.","","",""
 "Piplup","piplup","393","Water","60","Thunder","","Starter","","","Prinplup","Defiant Pride","The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.","","Peck (1 Energy, Incolor) · Deal 6 damage.
 Water Gun (1 Energy, Water) · Deal 7 damage.
 Guard (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn.
@@ -214,7 +214,7 @@ Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.","Dragon Rush (
 Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.","","",""
 "Gabite","gabite","444","Dragon","80","Dragon","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Gible","","","","","Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
 Dual Chop (1 Energy, Dragon) · Deal 6 damage twice.","Outrage (2 Energy, Dragon) · Deal 19 damage. Apply 1 Weak to the caster.","Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
-Dual Chop (1 Energy, Dragon) · Deal 6 damage twice.","50","",""
+Dual Chop (1 Energy, Dragon) · Deal 6 damage twice.","","",""
 "Riolu","riolu","447","Fight","48","Psychic","Dark","Catchable wild / Alpha","Deep Caverns","","Lucario","","","","Force Palm (1 Energy, Fight) · Deal 6 damage twice.
 Quick Guard (1 Energy, Fight) · Gain 1 Dodge. Exhaust.","Vacuum Wave (1 Energy, Fight) · Deal 9 damage. Draw 1 card.","Force Palm (1 Energy, Fight) · Deal 6 damage twice.
 Quick Guard (1 Energy, Fight) · Gain 1 Dodge. Exhaust.
@@ -356,3 +356,20 @@ Double Kick (Fight) · Deal 5 damage twice to one ally.
 Focus Energy (Incolor) · Gain 3 Strength for the next attack.","Leaf Blade (Grass) · Deal 12 damage to one ally, or 17 if Virizion has Dodge.","Magical Leaf (Grass) · Deal 10 damage to one ally.
 Double Kick (Fight) · Deal 5 damage twice to one ally.
 Focus Energy (Incolor) · Gain 3 Strength for the next attack.","39","Verdant Resolve at 50% HP or less · Clear Weak and Burn and unlock Leaf Blade.","Viridian Step (1 Energy, Grass) · Gain 1 Dodge. Draw 1 card."
+"Dialga","dialga","483","Steel","290","Fire","Grass","Legendary raid boss","Distortion / Summit · Floor 50","","","Time Lock","Roar of Time holds aside the last card played if it went to the discard pile. That copy returns to the discard pile after one round.","","Iron Head (Steel) · Deal 12 damage to one ally.
+Dragon Breath (Dragon) · Deal 12 damage and apply 1 Weak to one ally.
+Time Guard (Steel) · Gain 4 Damage Reduction.","Roar of Time (Dragon) · Deal 16 damage to one ally. Hold aside the last card played for one round if it went to the discard pile.","Iron Head (Steel) · Deal 12 damage to one ally.
+Dragon Breath (Dragon) · Deal 12 damage and apply 1 Weak to one ally.
+Time Guard (Steel) · Gain 4 Damage Reduction.","50","Fractured Time at 50% HP or less · Clear Weak and Burn and unlock Roar of Time.",""
+"Palkia","palkia","484","Water","280","Thunder","Fire","Legendary raid boss","Distortion / Summit · Floor 50","","","Folded Space","Spacial Rend strikes two marked lanes. The safe lane rotates each time the move resolves.","","Aqua Tail (Water) · Deal 13 damage to one ally.
+Dragon Pulse (Dragon) · Deal 14 damage to one ally.
+Aqua Ring (Water) · Restore 5 HP.","Spacial Rend (Dragon) · Deal 14 damage to allies in the two marked lanes. The safe lane changes after each use.","Aqua Tail (Water) · Deal 13 damage to one ally.
+Dragon Pulse (Dragon) · Deal 14 damage to one ally.
+Aqua Ring (Water) · Restore 5 HP.","50","Fractured Space at 50% HP or less · Clear Weak and Burn and unlock Spacial Rend.",""
+"Giratina","giratina","487","Dark","285","Fight","Psychic","Legendary raid boss","Distortion / Summit · Floor 50","","","Rift Walker","Giratina enters a rift for one round before using Shadow Force. Direct attacks deal no HP damage while it is in the rift. Effects such as Weak and Burn still apply.","","Shadow Claw (Dark) · Deal 12 damage to one ally.
+Dragon Claw (Dragon) · Deal 14 damage to one ally.
+Ominous Wind (Dark) · Apply 1 Weak to all allies.
+Enter the Rift (Dark) · Enter the rift for one round. Block direct attack damage and return with Shadow Force next turn.","Shadow Force (Dark) · Return from the rift and deal 16 damage to one ally.","Shadow Claw (Dark) · Deal 12 damage to one ally.
+Dragon Claw (Dragon) · Deal 14 damage to one ally.
+Ominous Wind (Dark) · Apply 1 Weak to all allies.
+Enter the Rift (Dark) · Enter the rift for one round. Block direct attack damage and return with Shadow Force next turn.","50","The Rift Opens at 50% HP or less · Clear Weak and Burn and unlock Shadow Force.",""
