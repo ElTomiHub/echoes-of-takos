@@ -296,8 +296,6 @@ Existing saved expeditions.
 
 Evolves into **Hypno**.
 
-Existing saved expeditions.
-
 - Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
 - Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
 - **Signature** · Dream Eater (2 Energy, Psychic) · Deal 13 damage. Heal 6 HP.
@@ -895,8 +893,6 @@ Existing saved expeditions.
 
 Evolves into **Klang**.
 
-Existing saved expeditions.
-
 - Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
 - Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
 - **Signature** · Gear Up (2 Energy, Steel) · Deal 10 damage. All living allies gain 1 Strength this turn.
@@ -907,8 +903,6 @@ Existing saved expeditions.
 Existing saved expeditions.
 
 Evolves into **Klinklang**.
-
-Existing saved expeditions.
 
 - Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
 - Mirror Shot (1 Energy, Steel) · Deal 9 damage. Apply 1 Weak.
