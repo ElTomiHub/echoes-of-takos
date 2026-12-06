@@ -1240,7 +1240,7 @@ cards.rocketCurse={name:'Rocket Trouble',type:'Incolor',kind:'Curse',cost:0,unpl
 
 const legendaryBosses={
   moltres:{name:'Moltres',title:'The Blazing Sovereign',number:146,type:'Fire',hp:185,weakness:'Water',resistance:'Grass',
-    ability:'Flame Body',description:'When a single-target attack deals damage to Moltres, apply 1 Burn to its attacker. Once per attacker per turn.',
+    ability:'Flame Body',description:'When a single-target attack deals damage to Moltres, apply 1 Burn to its attacker. Triggers once per turn across the party.',
     awakening:'Rebirth Pyre',shift:{heal:15,strength:2},moves:['heatWave','incinerate','stokeFlames'],signature:'skyBurn',technique:'sacredEmber'},
   zapdos:{name:'Zapdos',title:'The Stormbringer',number:145,type:'Thunder',hp:175,weakness:'Thunder',resistance:'Steel',
     ability:'Static Pressure',description:'Every third card played each turn deals 2 recoil damage to the Pokémon using that card.',
@@ -1646,7 +1646,12 @@ function upgradeSave(save) {
     mon.passiveId??=mon.id;
   }
   const opponents=s.combat?.enemies??[];
+  if(isExpedition(s))planRouteBosses(s.route,Math.random,s.floor,s.node==='boss'?opponents[0]?.id:undefined);
   for(const [index,enemy] of opponents.entries()){
+    if(enemy.id==='moltres'){
+      enemy.description=enemies.moltres.description;
+      if(Object.keys(s.combat.turnItems??{}).some(key=>key.startsWith('flameBody:')))s.combat.turnItems.flameBody=true;
+    }
     enemy.support??=isSupportEnemy(s.node,index,opponents.length,enemy.alpha||enemy.legendary);
     if(!Array.isArray(enemy.resistances))continue;
     enemy.resistance=enemies[enemy.id]?.resistance??enemy.resistance??enemy.resistances[0]??null;
@@ -1688,6 +1693,17 @@ function actIndex(s){
   return index<0?list.length-1:index;
 }
 function currentAct(s){return actList(s)[actIndex(s)];}
+function plannedBoss(s,act=currentAct(s)){
+  const id=s.route?.[act.last-1]?.find(node=>node.type==='boss')?.bossId;
+  return act.bosses?.includes(id)?id:undefined;
+}
+function cavernWildCount(s,floor,index){
+  const cavern=acts[1], offset=floor+1-cavern.first;
+  if(!isExpedition(s)||offset<0||floor+1>=cavern.last)return;
+  if(offset<3)return 2;
+  if(offset<5&&(index===undefined||index===s.route[floor].findIndex(node=>node.type==='wild')))return 2;
+  return 3;
+}
 function isFinalBattle(s){return s.floor+1===totalFloors(s)&&s.node==='boss';}
 function isCavernAlpha(s,type=s.node){return type==='elite'&&isExpedition(s)&&acts[1].elites.includes(s.floor+1);}
 function isRuinsGuardian(s,type=s.node){return type==='elite'&&isExpedition(s)&&acts[2].elites.includes(s.floor+1);}
@@ -1748,7 +1764,8 @@ function beginBattle(s,type,rng=Math.random) {
   const cavernAlpha=isCavernAlpha(s,type), guardian=isRuinsGuardian(s,type);
   const ruins=long&&act===2, deepRuins=ruins&&s.floor+1>=acts[2].elites[1];
   const roll=rng();
-  let count=cavernAlpha||guardian?(roll<.5?2:3):enemyCount(s.floor,type,roll,long);
+  const wildCount=type==='wild'?cavernWildCount(s,s.floor,s.lane):undefined;
+  let count=wildCount??(cavernAlpha||guardian?(roll<.5?2:3):enemyCount(s.floor,type,roll,long));
   if(s.coop&&type==='wild'){
     count=s.coop.size===3&&s.floor>=2&&(count===3||s.floor%2===0)?3:2;
   }
@@ -1759,7 +1776,7 @@ function beginBattle(s,type,rng=Math.random) {
   const alphaCount=type==='doubleElite'?2:elite||type==='boss'||type==='trainer'?1:0;
   const bossPool=raid?currentAct(s).bosses.filter(id=>enemies[id]):[];
   const catchable=wild.concat(evolved).filter(id=>enemies[id].capturable);
-  const lineup=bossPool.length?[bossPool[Math.floor(rng()*bossPool.length)]]:[];
+  const lineup=bossPool.length?[plannedBoss(s)??bossPool[Math.floor(rng()*bossPool.length)]]:[];
   while(lineup.length<count){
     let {base,advanced}=wildPools(s.floor,act,wild,evolved);
     if(cavernAlpha&&lineup.length===0){base=catchable;advanced=[];}
@@ -2313,7 +2330,8 @@ function check(s,forecast=false){
     return;
   }
   if(needsCaptureChoice){fillCaptureSlots(s);s.phase='capture';return;}
-  if(isMilestone(s)){collectCaptures(s);finishAlphaEncounter(s);}
+  collectCaptures(s);
+  if(isMilestone(s))finishAlphaEncounter(s);
   else rollRewards(s);
 }
 function alphaEncounter(s){
@@ -2344,15 +2362,14 @@ function applyLuckyEgg(s){
   activateRelic(s,'luckyEgg');
   log(s,'Lucky Egg grants 2 Max HP to each surviving teammate.');
 }
-function rewardSynergy(s,id){
+function rewardSynergy(id,partners){
   const tags=card=>[
     [card.weak||card.teamWeak||card.burnWeak,card.weakBonus||card.drawIfWeak||card.bonus||card.damage&&['trapinch','vibrava'].includes(card.owner)],
     [card.burn,card.burnReward||card.burnWeak||card.bonus],
     [card.teamStrength,(card.hits??1)>1]
   ];
   const candidate=tags(cards[id]);
-  const partners=[...new Set(s.deck)].filter(other=>other!==id&&cards[other]);
-  return partners.reduce((score,other)=>score+tags(cards[other]).filter(([setup,payoff],i)=>
+  return partners.filter(other=>other!==id).reduce((score,other)=>score+tags(cards[other]).filter(([setup,payoff],i)=>
     candidate[i][0]&&payoff||candidate[i][1]&&setup).length,0);
 }
 function originalMoveId(key){
@@ -2377,7 +2394,10 @@ function cardRewards(s,rng,excluded=[]){
   const elite=['elite','doubleElite'].includes(s.node);
   const radar=radarReward(s);
   const rareMoves=(elite||radar)?ordered.filter(id=>cards[id].owner&&cards[id].draftPts===2):[];
-  const rank=ids=>ids.map(id=>({id,score:rewardSynergy(s,id)})).sort((a,b)=>b.score-a.score);
+  const deck=[...new Set(s.deck)].filter(id=>cards[id]);
+  const recruitMoves=[...new Set(s.combat?.recruitRewardCards??[])].filter(id=>deck.includes(id));
+  const rank=ids=>ids.map(id=>({id,score:rewardSynergy(id,deck),recruitScore:rewardSynergy(id,recruitMoves)}))
+    .sort((a,b)=>b.recruitScore-a.recruitScore||b.score-a.score);
   const picks=[];
   for(const id of [...rank(rareMoves.filter(id=>deckCardCopies(s,id)===0)).map(({id})=>id),...rareMoves]){
     if(!picks.includes(id))picks.push(id);
@@ -2592,9 +2612,8 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
       }
       totalDamage+=damage;
       if(!living(target))knockouts++;
-      const bodyKey='flameBody:'+(actor.uid??actor.id);
-      if(damage>0&&!area&&target.id==='moltres'&&!(c.turnItems??={})[bodyKey]){
-        c.turnItems[bodyKey]=true;
+      if(damage>0&&!area&&target.id==='moltres'&&!(c.turnItems??={}).flameBody){
+        c.turnItems.flameBody=true;
         applyBurn(s,actor,1,target,true);
       }
       log(s,actor.name+' uses '+card.name+' for '+damage+' damage to '+(target.label||target.name)+'.');
@@ -3038,6 +3057,14 @@ function forecastEnemyTurn(s){
   return result;
 }
 
+function planRouteBosses(route,rng,from=0,activeBoss){
+  for(const act of acts){
+    const floor=act.last-1;
+    const node=route[floor]?.find(node=>node.type==='boss');
+    if(floor<from||!node||act.bosses.includes(node.bossId))continue;
+    node.bossId=floor===from&&act.bosses.includes(activeBoss)?activeBoss:act.bosses[Math.floor(rng()*act.bosses.length)];
+  }
+}
 function generateRoute(rng=Math.random){
   const route=acts.flatMap((act,chapter)=>Array.from({length:act.last-act.first+1},(_,index)=>{
     const floor=act.first+index;
@@ -3064,6 +3091,7 @@ function generateRoute(rng=Math.random){
       if(moreTo&&(!moreFrom||rng()<.5))j++;else i++;
     }
   }
+  planRouteBosses(route,rng);
   return route;
 }
 function expeditionRoute(s){
@@ -3177,7 +3205,9 @@ function fillCaptureSlots(s){
 function addCapture(s,caught){
   caught.hp=Math.ceil(caught.maxHp/2);
   s.party.push(caught);
-  s.deck.push(...pokemon[caught.id].deck);
+  const kit=pokemon[caught.id].deck;
+  s.deck.push(...kit);
+  (s.combat.recruitRewardCards??=[]).push(...kit);
   if(caught.alpha)s.deck.push(alphaCards[caught.type]);
 }
 const evolutionBySpecies=Object.fromEntries(evolvedRoster.map(([id,,,base])=>[base,id]));
@@ -3317,6 +3347,7 @@ function advance(s){
   if(isExpedition(s)&&s.node==='boss'&&s.floor===acts[1].last)s.cinematic={id:'ruins',beat:0};
   delete s.combat;
   delete s.martSold;
+  delete s.martCardRemoved;
   delete s.martStones;
   delete s.martRelics;
   delete s.relicEvent;
@@ -3337,6 +3368,21 @@ function buyMartCard(s,id){
   (s.martSold??=[]).push(id);
   s.deck.push(id);
   log(s,'Bought '+cards[id].name+' for '+item.price+' gold.');
+  return true;
+}
+const martCardRemovalPrice=50;
+function removableDeckCard(s,index){
+  const card=cards[s.deck[index]];
+  return s.deck.length>1&&Number.isInteger(index)&&card&&card.kind!=='Signature'?card:null;
+}
+function removeMartCard(s,index){
+  if(s.phase!=='mart'||s.coop||s.martCardRemoved||s.gold<martCardRemovalPrice)return false;
+  const card=removableDeckCard(s,index);
+  if(!card)return false;
+  s.deck.splice(index,1);
+  s.gold-=martCardRemovalPrice;
+  s.martCardRemoved=true;
+  log(s,'Removed '+card.name+' from the deck for '+martCardRemovalPrice+' gold.');
   return true;
 }
 function canReroll(s){
@@ -3387,13 +3433,13 @@ function event(s,option){
   else if(option==='research')s.deck.push('research');
   else if(option.startsWith('remove-')){
     const index=Number(option.slice(7));
-    if(s.deck.length<=1||!Number.isInteger(index)||!cards[s.deck[index]]||cards[s.deck[index]].kind==='Signature')return;
+    if(!removableDeckCard(s,index))return;
     s.deck.splice(index,1);
   }else if(option!=='leave')return;
   delete s.eventId;
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

@@ -282,6 +282,7 @@ export function coopView(room,account){
     floor:s?.floor,gold:s?.gold,party:s?.party,foes:c?.enemies,turn:c?.turn,node:s?.node,
     hand:s?.phase==='combat'?c.trainerPiles[uid].hand:[],deck:s?.coop.decks[uid]??member.deck,
     log:s?.log.slice(0,14),relics:s?.relics,floorRecovery:s?.floorRecovery,
+    bossId:s?.phase==='map'?game.plannedBoss(s):undefined,
     routes:s?.phase==='map'?game.reachableNodes(s).map(index=>({index,...s.route[s.floor][index]})):[],
     cards:room.offers?.[uid],relicOffer:room.relicOffer,shop:room.shop,swap:room.swap,
     combat:c&&{redlineTurn:c.redlineTurn,defiantPrideTurn:c.defiantPrideTurn,hauntingEchoTurn:c.hauntingEchoTurn,

@@ -1,4 +1,4 @@
-import { cards, game, nodeMeta, playableStarterIds, pokemon, relics, relicPrices } from './game-core.mjs';
+import { cards, enemies, game, nodeMeta, playableStarterIds, pokemon, relics, relicPrices } from './game-core.mjs';
 
 const account=globalThis.takosAccount;
 const app=document.querySelector('#expedition');
@@ -98,9 +98,11 @@ function recoveryNote(floor){
     ?'<p class="subtle">Recovered HP · '+recovery.party.map(({name,hp})=>escape(name)+' +'+hp+' HP').join(' · ')+'</p>':'';
 }
 function route(){
+  const boss=enemies[room.bossId];
   return `<section class="stage hero"><h1>Choose your route</h1><p>Everyone votes. On a tie, the host’s vote breaks it.</p>
+    ${boss?'<p><b>Floor 13 boss · '+escape(boss.name)+'</b> · Weak to '+escape(boss.weakness)+'</p>':''}
     ${recoveryNote(room.floor-1)}
-    <div class="route-options">${room.routes.map(({type,index})=>button((nodeMeta[type]?.name??type)+' · Path '+(index+1),'vote',index,
+    <div class="route-options">${room.routes.map(({type,index})=>button((type==='boss'&&boss?boss.name:nodeMeta[type]?.name??type)+' · Path '+(index+1),'vote',index,
       '','aria-pressed="'+(me().vote===index)+'"')).join('')}</div></section>`;
 }
 

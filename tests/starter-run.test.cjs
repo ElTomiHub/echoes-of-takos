@@ -920,9 +920,15 @@ test('new expeditions have four connected acts and two Double Alpha encounters i
   }
 });
 
+function selectTestBoss(game,run,roll){
+  const pool=game.currentAct(run).bosses;
+  run.route[run.floor].find(node=>node.type==='boss').bossId=pool[Math.floor(roll*pool.length)];
+}
+
 function birdFight(game,roll){
   const run=game.start();
   run.floor=12;
+  selectTestBoss(game,run,roll);
   game.chooseNode(run,0,()=>roll);
   return {run,bird:run.combat.enemies[0],ally:run.party[0]};
 }
@@ -1014,6 +1020,7 @@ test('Moltres plays one card per turn, including its all-lane attack and awakene
   const run=game.start();
   run.party.push(game.makeMon('joltik'),game.makeMon('piplup'));
   run.floor=12;
+  selectTestBoss(game,run,0);
   game.chooseNode(run,0,()=>0);
   const bird=run.combat.enemies[0], attacks=[];
   const forecast=game.forecastEnemyTurn(run);
@@ -1204,7 +1211,7 @@ test('route markers and legend share encounter kinds, with clear current and pre
   }
   assert.match(map,/class="ascent-row current"/);
   assert.match(map,/class="ascent-node wild open"[^>]*data-map-kind="wild"/);
-  assert.match(map,/data-map-kind="legendary"[^>]*aria-label="Floor 13: Legendary Boss"/);
+  assert.match(map,/data-map-kind="legendary"[^>]*aria-label="Floor 13: (?:Moltres|Zapdos|Articuno)"/);
   assert.match(map,/class="potential"/);
   click('act-preview:3');
   assert.match(html(),/aria-label="Distortion \/ Summit route"/);
@@ -1282,6 +1289,7 @@ function cavernFight(game,floor,type,roll,starter='growlithe'){
   const run=game.start(starter);
   run.floor=floor-1;
   run.node=type;
+  if(type==='boss')selectTestBoss(game,run,roll);
   game.beginBattle(run,type,()=>roll);
   return run;
 }
@@ -1514,6 +1522,7 @@ test('Terrakion telegraphs Faultbreaker and Weak stops its forecast splash', () 
   run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
   run.floor=38;
   run.node='boss';
+  selectTestBoss(game,run,.5);
   game.beginBattle(run,'boss',()=>.5);
   const [boss]=run.combat.enemies;
   boss.phaseShifted=boss.signaturePending=true;
@@ -1593,7 +1602,7 @@ test('old routes migrate future cavern nodes without changing links or visited b
   assert.equal(JSON.stringify(run.route.map(row=>row.map(node=>node.next))),links);
   setState(run);
   click('act-preview:1');
-  assert.match(html(),/data-map-kind="legendary"[^>]*aria-label="Floor 26: Legendary Boss"/);
+  assert.match(html(),/data-map-kind="legendary"[^>]*aria-label="Floor 26: (?:Regirock|Regice|Registeel)"/);
 });
 
 test('battle HUD uses threshold colors, a symbol for Alphas, and separate intent lines', () => {
@@ -1916,6 +1925,7 @@ test('Spacial Rend forecasts the current occupants, honors the safe lane, and ro
   run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
   run.floor=49;
   run.node='boss';
+  selectTestBoss(game,run,.5);
   game.beginBattle(run,'boss',()=>.5);
   const [boss]=run.combat.enemies;
   boss.hp=141;
@@ -2147,6 +2157,7 @@ test('Fault Sense survives lane swaps and Fault Line forecasts splash in adjacen
   run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
   run.floor=25;
   run.node='boss';
+  selectTestBoss(game,run,0);
   game.beginBattle(run,'boss',()=>0);
   const [boss]=run.combat.enemies;
   assert.equal(game.enemyTarget(run,boss).id,'piplup');
@@ -2171,6 +2182,7 @@ test('Frostmark increases forecast damage only for its holder and clears when th
   run.party.push(game.makeMon('aron'));
   run.floor=25;
   run.node='boss';
+  selectTestBoss(game,run,.5);
   game.beginBattle(run,'boss',()=>.5);
   const [boss]=run.combat.enemies;
   const marked=game.enemyTarget(run,boss);
@@ -2783,7 +2795,8 @@ test('wild and elite victories both round up floor recovery', () => {
     if(node==='wild'){
       assert.ok(game.play(run,0,0,undefined,0,()=>0));
       assert.equal(run.phase,'reward');
-      assert.equal(run.combat.captures.length,1);
+      assert.equal(run.combat.captures.length,0);
+      assert.equal(run.party.length,2);
     }else{
       run.combat.attackedBy=[0];
       assert.ok(game.play(run,1,0));
@@ -3034,7 +3047,7 @@ test('ordinary card rewards include a payoff or setup for the current deck', () 
   assert.equal(new Set(run.reward).size,3);
 });
 
-test('normal captures add the full recruit kit and return directly to the route', () => {
+test('normal captures add the full recruit kit before rolling synergy rewards', () => {
   const {game,pokemon,run,target,play,html,setState}=itemFixture();
   const existing=['growlitheTackle','growlitheTackle','flameWheel','pokeBall'];
   run.deck=[...existing];
@@ -3042,6 +3055,9 @@ test('normal captures add the full recruit kit and return directly to the route'
   target.hp=1;
   assert.ok(play('growlitheTackle'));
   assert.equal(run.phase,'reward');
+  assert.equal(run.party.at(-1).id,'klink');
+  assert.deepEqual(Array.from(run.deck),[...existing,...pokemon.klink.deck]);
+  assert.ok(run.reward.includes('klinkMove0')||run.reward.includes('klinkMove2'));
   game.chooseReward(run);
   assert.equal(run.phase,'map');
   assert.ok(run.party.some(mon=>mon.id==='klink'));
@@ -3050,6 +3066,65 @@ test('normal captures add the full recruit kit and return directly to the route'
   setState(run);
   assert.match(html(),/Choose your route/);
   assert.doesNotMatch(html(),/Make room for your recruit/);
+});
+
+test('Caverns opens with pairs, then marks an easier route beside larger wild packs', () => {
+  const {game,html,setState}=loadGame('#/run');
+  for(const [floor,indices,sizes] of [[14,[0,1],[2,2]],[16,[0,1],[2,2]],[17,[0,1],[2,3]],[18,[0,1],[2,3]],[19,[0,1],[3,3]]]){
+    indices.forEach((index,slot)=>{
+      const run=game.start();
+      run.floor=floor-1;
+      run.route[run.floor].forEach(node=>{node.type='wild';});
+      setState(run);
+      assert.match(html(),new RegExp('Floor '+floor+': Wild encounter · '+sizes[slot]+' opponents'));
+      game.chooseNode(run,index,()=>.8);
+      assert.equal(run.combat.enemies.length,sizes[slot]);
+    });
+  }
+});
+
+test('the act map previews the scheduled boss and older battles keep their opponent on resume', () => {
+  const {game,enemies,html,setState,click}=loadGame('#/run');
+  const run=game.start();
+  const itinerary=Array.from(game.actList(run),act=>game.plannedBoss(run,act));
+  assert.ok(itinerary.every((id,index)=>game.actList(run)[index].bosses.includes(id)));
+  setState(run);
+  assert.ok(html().includes('Floor 13 boss · '+enemies[itinerary[0]].name));
+  assert.ok(html().includes('Weak to '+enemies[itinerary[0]].weakness));
+  click('act-preview:3');
+  assert.ok(html().includes('Floor 50 boss · '+enemies[itinerary[3]].name));
+  const restored=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.deepEqual(Array.from(game.actList(restored),act=>game.plannedBoss(restored,act)),itinerary);
+  restored.floor=12;
+  game.chooseNode(restored,0,()=>.97);
+  assert.equal(restored.combat.enemies[0].id,itinerary[0]);
+  delete restored.route[12][0].bossId;
+  delete restored.route[25][0].bossId;
+  game.upgradeSave(restored);
+  assert.equal(game.plannedBoss(restored),itinerary[0]);
+  assert.equal(restored.combat.enemies[0].id,itinerary[0]);
+  assert.ok(game.plannedBoss(restored,game.actList(restored)[1]));
+});
+
+test('the Poké Mart sells one card removal per visit and saves the purchase', () => {
+  const {game,html,click,setState}=loadGame('#/run');
+  const run=game.start();
+  Object.assign(run,{phase:'mart',floor:4,gold:80,deck:['flameWheel','growlitheTackle','growlitheTackle']});
+  setState(run);
+  assert.equal(game.removeMartCard(run,0),false);
+  click('mart-section:remove');
+  assert.match(html(),/Remove one card for 50 gold/);
+  assert.doesNotMatch(html(),/data-action="mart-remove:0"/);
+  click('mart-remove:1');
+  assert.equal(run.gold,30);
+  assert.deepEqual(Array.from(run.deck),['flameWheel','growlitheTackle']);
+  assert.match(html(),/Card removed. This service is available once per visit/);
+  const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  saved.gold=80;
+  assert.equal(game.removeMartCard(saved,1),false);
+  click('mart-leave');
+  assert.equal(run.martCardRemoved,undefined);
+  assert.equal(run.phase,'map');
 });
 
 test('saved runs waiting on the former recruit cut continue without changing their deck', () => {
@@ -3070,7 +3145,7 @@ test('saved runs waiting on the former recruit cut continue without changing the
   assert.equal(resumed.recruitCut,undefined);
 });
 
-test('Moltres retaliates once per attacker per turn with Flame Body', () => {
+test('Moltres retaliates against only the first attacker to land a hit each turn', () => {
   const {game,run,actor,target,play,move}=itemFixture();
   const ally=game.makeMon('klink');
   run.party.push(ally);
@@ -3080,7 +3155,7 @@ test('Moltres retaliates once per attacker per turn with Flame Body', () => {
   assert.ok(play(attack,0));
   assert.ok(play(attack,1));
   assert.equal(actor.burn,1);
-  assert.equal(ally.burn,1);
+  assert.equal(ally.burn??0,0);
   game.endTurn(run);
   const existing=actor.burn;
   assert.ok(play(attack,0));

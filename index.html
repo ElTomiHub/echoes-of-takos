@@ -438,6 +438,11 @@
 .relic-card small,.relic-owner{color:var(--muted);font-size:11px}.relic-icon{color:var(--gold);font-size:23px;line-height:1}.relic-actions{display:flex;flex-wrap:wrap;gap:5px}.relic-card button{padding:7px 9px;font-size:12px}
 .relic-card .relic-cta{margin-top:auto;padding-top:4px}.relic-cta button{width:100%;min-height:36px}
 .mart-screen .relic-cta button{min-height:44px}
+.route-boss-preview{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:8px 0;border:1px solid var(--edge);border-left:3px solid var(--gold);border-radius:8px;background:var(--panel)}
+.route-boss-preview img{width:44px;height:44px;object-fit:contain}
+.route-boss-preview b,.route-boss-preview small{display:block}
+.route-boss-preview small{color:var(--muted);font-size:.78rem;margin-top:3px}
+.ascent-pack-size{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;min-width:15px;height:15px;border:1px solid currentColor;border-radius:5px;background:var(--bg);font-size:10px;line-height:1}
 @media(max-width:600px){header nav .relic-nav small{display:none}.relic-card{padding:9px}header nav .relic-nav{padding-inline:4px}}
 .ascent-node.elite,.legend-elite{color:#ffab8d}
 .act-route{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
@@ -1845,6 +1850,7 @@ function routeMap(){
   const acts=game.actList(state), current=game.actIndex(state);
   const selected=acts[previewAct]?previewAct:current;
   const act=acts[selected], first=act.first-1, last=act.last-1;
+  const boss=enemies[game.plannedBoss(state,act)];
   const reachable=state.phase==='map'&&selected===current?game.reachableNodes(state):[];
   const step=90/(last-first);
   const x=lane=>17+lane*36;
@@ -1866,11 +1872,14 @@ function routeMap(){
       const reached=trail[floor]===index;
       const ready=isCurrent&&reachable.includes(index);
       const muted=floor<state.floor&&!reached||projected[floor]&&!projected[floor].has(index);
-      const label='Floor '+(floor+1)+': '+nodeLabel(node.type,floor);
+      const packSize=node.type==='wild'?game.cavernWildCount(state,floor,index):undefined;
+      const encounterLabel=node.type==='boss'&&boss?boss.name:nodeLabel(node.type,floor);
+      const label='Floor '+(floor+1)+': '+encounterLabel+(packSize?' · '+packSize+' opponents':'');
       const kind=routeKind(node.type,floor,route.length);
       levels.push('<button class="ascent-node '+node.type+(reached?' traveled':'')+(ready?' open':'')+(muted?' off-route':'')+
         '" style="--x:'+x(node.lane)+'%;--y:'+y(floor)+'%" data-map-kind="'+kind+'" data-action="node:'+index+
-        '" aria-label="'+label+'" title="'+label+'" '+(ready?'':'disabled')+'>'+routeSymbol(kind)+'</button>');
+        '" aria-label="'+label+'" title="'+label+'" '+(ready?'':'disabled')+'>'+routeSymbol(kind)+
+        (packSize?'<span class="ascent-pack-size" aria-hidden="true">'+packSize+'</span>':'')+'</button>');
       if(floor===last)return;
       for(const next of game.routeLinks(route,floor,index)){
         const target=route[floor+1][next];
@@ -1887,7 +1896,8 @@ function routeMap(){
   const tabs=acts.length>1?'<div class="act-tabs" aria-label="Expedition acts">'+acts.map((chapter,index)=>
     '<button data-action="act-preview:'+index+'" aria-pressed="'+(selected===index)+'"'+
       (index===current?' aria-current="step"':'')+'><b>Act '+(index+1)+'</b> <span>'+chapter.name+'</span></button>').join('')+'</div>':'';
-  return '<div class="act-route">'+tabs+'<div class="ascent-map" style="--floor-step:'+step+'%" aria-label="'+act.name+' route">'+
+  const bossPreview=boss?'<div class="route-boss-preview"><span aria-hidden="true">'+art(boss.number)+'</span><div><b>Floor '+act.last+' boss · '+boss.name+'</b><small>Weak to '+boss.weakness+(boss.resistance?' · Resists '+boss.resistance:'')+'</small></div></div>':'';
+  return '<div class="act-route">'+tabs+bossPreview+'<div class="ascent-map" style="--floor-step:'+step+'%" aria-label="'+act.name+' route">'+
     rows.join('')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
     Object.values(edges).flat().join('')+'</svg>'+levels.join('')+'</div></div>'+routeLegend();
 }
@@ -2557,8 +2567,24 @@ function martSales(){
     ${martSaleMessage?'<p role="status">'+escapeDeckName(martSaleMessage)+'</p>':''}
     ${stock?'<div class="relic-grid">'+stock+'</div>':'<p class="muted">You have no relics to sell.</p>'}`;
 }
+function martRemoval(){
+  const price=game.martCardRemovalPrice;
+  const choices=new Map();
+  state.deck.forEach((id,index)=>{
+    const move=game.removableDeckCard(state,index);
+    if(move&&!choices.has(id))choices.set(id,index);
+  });
+  const used=state.martCardRemoved;
+  const status=used?'Card removed. This service is available once per visit.':
+    choices.size?'Remove one card for '+price+' gold.':'There are no eligible cards to remove.';
+  const stock=used?'':Array.from(choices,([id,index])=>`<article class="mart-item">${card(id,null,true,undefined,false)}
+    ${button('Remove '+cards[id].name,'mart-remove:'+index,'',state.gold<price)}</article>`).join('');
+  return `<h2 id="mart-remove-heading" tabindex="-1">Remove a card</h2><p role="status">${status}</p>
+    ${stock?'<div class="mart-stock">'+stock+'</div>':''}`;
+}
 function mart(){
   const buying=martSection==='buy';
+  const selling=martSection==='sell';
   return `<section class="choice-screen mart-screen">
     <div class="eyebrow">FLOOR ${state.floor+1}</div>
     <h1>Poké Mart</h1>
@@ -2566,10 +2592,11 @@ function mart(){
     <p class="mart-wallet" aria-live="polite">◈ ${state.gold} gold</p>
     <div class="option-buttons" role="group" aria-label="Shop sections">
       <button type="button" data-action="mart-section:buy" aria-pressed="${buying}" class="${buying?'primary':''}">Buy</button>
-      <button type="button" data-action="mart-section:sell" aria-pressed="${!buying}" class="${buying?'':'primary'}">Sell</button>
+      <button type="button" data-action="mart-section:sell" aria-pressed="${selling}" class="${selling?'primary':''}">Sell</button>
+      <button type="button" data-action="mart-section:remove" aria-pressed="${martSection==='remove'}" class="${martSection==='remove'?'primary':''}">Remove card</button>
       ${button('Leave Poké Mart','mart-leave')}
     </div>
-    ${buying?martPurchases()+rerollButton('Refresh shop'):martSales()}
+    ${buying?martPurchases()+rerollButton('Refresh shop'):selling?martSales():martRemoval()}
   </section>`;
 }
 function eventPartyReview(canRest=false){
@@ -2840,7 +2867,7 @@ $.addEventListener('click',e=>{
   if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
-else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell'].includes(arg)){
+else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell','remove'].includes(arg)){
   martSection=arg;
   render();
   $.querySelector('[data-action="mart-section:'+arg+'"]')?.focus({preventScroll:true});
@@ -2850,6 +2877,11 @@ else if(action==='relic-sell'&&martSection==='sell'&&game.sellRelic(state,arg)){
   martSaleMessage='Sold '+game.relics[arg].name+' for '+game.relicSellPrice(arg)+' gold.';
   render();
   ($.querySelector('[data-action^="relic-sell:"]')??$.querySelector('#mart-sell-heading'))?.focus();
+  return;
+}
+else if(action==='mart-remove'&&martSection==='remove'&&game.removeMartCard(state,Number(arg))){
+  render();
+  $.querySelector('#mart-remove-heading')?.focus();
   return;
 }
 else if(action==='reroll-offers')game.rerollOffers(state);
