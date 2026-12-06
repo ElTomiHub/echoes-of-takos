@@ -119,7 +119,7 @@ const floors=[['wild','wild'],['event','wild'],['rest','wild'],['wild','event'],
 const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
   {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['regirock','regice','registeel']},
-  {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['hooh','lugia','darkrai']},
+   {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['cobalion','terrakion','virizion']},
   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['gabite','shelgon','hypno']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
@@ -138,7 +138,7 @@ const expeditionStory=[
   {
     lead:'Find the carved waymark in the ruins.',
     clueTitle:'A voice through the stone',
-    clue:'The waymark lights up, and your radio crackles. “I’m alive,” says Mira. “I crossed while the gate was open. Bring your Pokémon. I need them to answer my signal.”'
+     clue:'The guardian of the ruins lowers its blade. The waymark lights up and your radio crackles. “I’m alive,” says Mira. “I crossed while the gate was open. Bring your Pokémon. I need them to answer my signal.”'
   },
   {
     lead:'Cross the distortion and follow Mira’s radio signal.',
@@ -1262,7 +1262,16 @@ const legendaryBosses={
     awakening:'Shattered Archive',shift:{},moves:['regiIceBeam','regiIcyWind','regiAmnesia'],signature:'glacialPulse',technique:'frostPierce',signatureInterval:2},
   registeel:{name:'Registeel',title:'The Iron Sentinel',number:379,type:'Steel',hp:260,weakness:'Fire',resistance:'Grass',
     ability:'Tempered Shell',description:'Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.',
-    awakening:'Sentinel Overdrive',shift:{},moves:['regiMetalClaw','regiFlashCannon','regiIronDefense'],signature:'lockOnCannon',technique:'temperedStrike',signatureInterval:2}
+     awakening:'Sentinel Overdrive',shift:{},moves:['regiMetalClaw','regiFlashCannon','regiIronDefense'],signature:'lockOnCannon',technique:'temperedStrike',signatureInterval:2},
+   cobalion:{name:'Cobalion',title:'The Duelist',number:638,type:'Steel',hp:260,weakness:'Fire',resistance:'Grass',
+     ability:'Duelist’s Challenge',description:'Counter Cut and Sacred Sword target the ally who dealt it the most card damage this turn. If no ally dealt damage, it keeps its original target.',
+     awakening:'Iron Resolve',shift:{},moves:['cobalionIronHead','cobalionCounterCut','cobalionGuard'],signature:'cobalionSacredSword',technique:'oathguard',signatureInterval:2},
+   terrakion:{name:'Terrakion',title:'The Heavy Hitter',number:639,type:'Fight',hp:265,weakness:'Water',resistance:'Thunder',
+     ability:'Wind-Up',description:'Spends every other turn winding up for a heavy blow. When Terrakion has Weak, its Faultbreaker hits only the primary target.',
+     awakening:'Unbroken Resolve',shift:{},moves:['terrakionWindup','terrakionStoneEdge','terrakionWindup','terrakionStomp'],signature:'terrakionFaultbreaker',technique:'stonebreaker',signatureInterval:4},
+   virizion:{name:'Virizion',title:'The Skirmisher',number:640,type:'Grass',hp:245,weakness:'Fire',resistance:'Fight',
+     ability:'Verdant Step',description:'Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.',
+     awakening:'Verdant Resolve',shift:{},moves:['virizionMagicalLeaf','virizionDoubleKick','virizionFocus'],signature:'virizionLeafBlade',technique:'viridianStep',signatureInterval:2}
 };
 const raidMoves={
   heatWave:{name:'Heat Wave',type:'Fire',damage:6,aoe:true,burn:1,text:'Deal 6 damage and apply 1 Burn to all allies.'},
@@ -1300,7 +1309,19 @@ const raidMoves={
   regiMetalClaw:{name:'Metal Claw',type:'Steel',damage:11,reduction:2,text:'Deal 11 damage to one ally. Gain 2 Damage Reduction.'},
   regiFlashCannon:{name:'Flash Cannon',type:'Steel',damage:14,text:'Deal 14 damage to one ally.'},
   regiIronDefense:{name:'Iron Defense',type:'Steel',reduction:4,text:'Gain 4 Damage Reduction.'},
-  lockOnCannon:{name:'Lock-On Cannon',type:'Steel',damage:17,weak:1,text:'Deal 17 damage and apply 1 Weak to one ally.'}
+   lockOnCannon:{name:'Lock-On Cannon',type:'Steel',damage:17,weak:1,text:'Deal 17 damage and apply 1 Weak to one ally.'},
+   cobalionIronHead:{name:'Iron Head',type:'Steel',damage:12,text:'Deal 12 damage to one ally.'},
+   cobalionCounterCut:{name:'Counter Cut',type:'Steel',damage:13,targetsTopAttacker:true,text:'Deal 13 damage to the ally who dealt Cobalion the most card damage this turn.'},
+   cobalionGuard:{name:'Quick Guard',type:'Fight',reduction:4,text:'Gain 4 Damage Reduction.'},
+   cobalionSacredSword:{name:'Sacred Sword',type:'Fight',damage:16,pierce:true,targetsTopAttacker:true,text:'Deal 16 damage to the ally who dealt Cobalion the most card damage this turn. Ignore Damage Reduction.'},
+   terrakionWindup:{name:'Wind-Up',type:'Fight',text:'Prepare a heavy strike for next turn.'},
+   terrakionStoneEdge:{name:'Stone Edge',type:'Fight',damage:15,text:'Deal 15 damage to one ally.'},
+   terrakionStomp:{name:'Stomp',type:'Incolor',damage:14,weak:1,text:'Deal 14 damage and apply 1 Weak to one ally.'},
+   terrakionFaultbreaker:{name:'Faultbreaker',type:'Fight',damage:16,splashDamage:5,splashUnlessWeak:true,text:'Deal 16 damage to one ally. If Terrakion has no Weak, deal 5 damage to allies in adjacent lanes.'},
+   virizionMagicalLeaf:{name:'Magical Leaf',type:'Grass',damage:10,text:'Deal 10 damage to one ally.'},
+   virizionDoubleKick:{name:'Double Kick',type:'Fight',damage:5,hits:2,text:'Deal 5 damage twice to one ally.'},
+   virizionFocus:{name:'Focus Energy',type:'Incolor',nextAttackStrength:3,text:'Gain 3 Strength for the next attack.'},
+   virizionLeafBlade:{name:'Leaf Blade',type:'Grass',damage:12,dodgeBonus:5,text:'Deal 12 damage to one ally, or 17 if Virizion has Dodge.'}
 };
 for(const [id,bird] of Object.entries(legendaryBosses)){
   enemies[id]={...bird,legendary:true,capturable:false,pattern:bird.moves.map(move=>({kind:'move',move}))};
@@ -1315,7 +1336,10 @@ Object.assign(cards,{
   nightfallStrike:{name:'Nightfall Strike',type:'Dark',kind:'Technique',cost:1,legendaryTechnique:true,damage:11,bonus:7,text:'Deal 11 damage, or 18 if the target has Weak or Burn.'},
   stoneSweep:{name:'Stone Sweep',type:'Fight',kind:'Technique',cost:1,legendaryTechnique:true,damage:7,splashDamage:4,text:'Deal 7 damage to one enemy and 4 to enemies in adjacent lanes.'},
   frostPierce:{name:'Frost Pierce',type:'Water',kind:'Technique',cost:1,legendaryTechnique:true,damage:9,pierce:true,text:'Deal 9 damage ignoring Damage Reduction.'},
-  temperedStrike:{name:'Tempered Strike',type:'Steel',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,damage:9,reduction:3,text:'Deal 9 damage. Gain 3 Damage Reduction.'}
+   temperedStrike:{name:'Tempered Strike',type:'Steel',kind:'Technique',cost:1,legendaryTechnique:true,rosterMove:true,damage:9,reduction:3,text:'Deal 9 damage. Gain 3 Damage Reduction.'},
+   oathguard:{name:'Oathguard',type:'Steel',kind:'Technique',cost:1,legendaryTechnique:true,damage:9,pierce:true,weak:1,text:'Deal 9 damage ignoring Damage Reduction. Apply 1 Weak.'},
+   stonebreaker:{name:'Stonebreaker',type:'Fight',kind:'Technique',cost:2,legendaryTechnique:true,damage:14,splashDamage:5,text:'Deal 14 damage to a target and 5 to enemies in adjacent lanes.'},
+   viridianStep:{name:'Viridian Step',type:'Grass',kind:'Technique',cost:1,legendaryTechnique:true,dodge:1,draw:1,text:'Gain 1 Dodge. Draw 1 card.'}
 });
 
 // A move keeps its element across owners, evolutions, and enemy variants.
@@ -1813,6 +1837,11 @@ function turnStart(s){
     }
     if(enemy.id==='hooh')enemy.tookWaterDamage=false;
     if(enemy.id==='lugia')enemy.multiscaleSpent=false;
+    if(enemy.id==='cobalion')enemy.counterDamage={};
+    if(enemy.id==='virizion'&&living(enemy)&&c.turn%2===0&&enemy.dodge===0){
+      enemy.dodge=1;
+      log(s,'Verdant Step grants Virizion 1 Dodge.');
+    }
     if(enemy.id==='articuno')enemy.reduction+=c.turn===1?3:c.turn%2===0?2:0;
     if(enemy.id==='registeel'&&enemy.weak<2){
       enemy.temperedArmor=3;
@@ -1914,25 +1943,28 @@ function spreadWildAttacks(s,allies){
     assigned[mon.target]=(assigned[mon.target]??0)+1;
   }
 }
+function plannedEnemyAction(s,enemy){
+  const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
+  const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
+  const signatureReady=shifted&&s.combat.turn-(enemy.signatureTurn??-Infinity)>=(enemy.signatureInterval??1);
+  const signature=signatureReady&&(enemy.id==='terrakion'?enemy.step%2===1:freshShift||enemy.step%2===0);
+  const pattern=enemy.pattern.filter(action=>!enemy.exhaustedMoves?.includes(action.move));
+  return signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:pattern[enemy.step%pattern.length];
+}
 function intent(s,enemy=s.combat.enemies[s.combat.target],includeSwap=true) {
   const pair=includeSwap?enemySwapPlan(s):null;
   const index=s.combat.enemies.indexOf(enemy);
   if(pair?.includes(index))return {kind:'swap',partner:pair.find(slot=>slot!==index)};
-  const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
-  const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
-  const signatureReady=shifted&&s.combat.turn-(enemy.signatureTurn??-Infinity)>=(enemy.signatureInterval??1);
-  const signature=signatureReady&&(freshShift||enemy.step%2===0);
-  const pattern=enemy.pattern.filter(action=>!enemy.exhaustedMoves?.includes(action.move));
-  const action=signature?{kind:'move',move:enemy.raidSignature,raidSignature:true,phaseShift:!enemy.legendary&&!enemy.phaseShifted}:pattern[enemy.step%pattern.length];
+  const action=plannedEnemyAction(s,enemy);
   if(action.kind!=='move')return action.kind==='attack'?{...action,value:action.value+(enemy.power||0)}:action;
   const move=cards[action.move];
-  const ally=enemyTarget(s,enemy);
+  const ally=enemyTarget(s,enemy,action);
   const baseDamage=moveDamage(move,enemy,ally);
   const value=move.damage
     ?(enemy.support?supportAttackDamage(baseDamage):baseDamage)+(enemy.alpha?2:0)+(enemy.power||0)
     :baseDamage;
-  return {...action,kind:move.damage?'attack':'move',value,move:action.move};
-
+  const splashDamage=move.splashUnlessWeak&&enemy.weak>0?0:move.splashDamage;
+  return {...action,kind:move.damage?'attack':'move',value,...(splashDamage?{splashDamage}:{})};
 }
 function enemySwapPlan(s){
   const c=s.combat;
@@ -1947,10 +1979,13 @@ function enemySwapPlan(s){
     candidates.find(({mon})=>lead.hp*2<=lead.maxHp&&mon.hp/mon.maxHp>lead.hp/lead.maxHp);
   return partner?[middle,partner.i]:null;
 }
-function enemyTarget(s,enemy){
+function enemyTarget(s,enemy,action){
   if(enemy.id==='regirock')return s.party.find((mon,i)=>living(mon)&&lane(s.party,i)===enemy.markedLane);
   const options=s.party.filter((mon,i)=>living(mon)&&inReach(s.combat.enemies,s.combat.enemies.indexOf(enemy),s.party,i));
-  return options.includes(s.party[enemy.target])?s.party[enemy.target]:options[0];
+  const preferred=options.includes(s.party[enemy.target])?s.party[enemy.target]:options[0];
+  if(enemy.id!=='cobalion'||!cards[(action??plannedEnemyAction(s,enemy)).move]?.targetsTopAttacker)return preferred;
+  const damage=mon=>enemy.counterDamage?.[mon.uid??mon.id]??0;
+  return options.reduce((lead,mon)=>damage(mon)>damage(lead)?mon:lead,preferred);
 }
 function lane(team,index){
   if(living(team[index])&&(!team.some((mon,slot)=>slot!==index&&living(mon))||index===2&&!living(team[0])))return 1;
@@ -2036,7 +2071,8 @@ function moveDamage(move,actor,target){
     +(move.bonus&&(target?.burn||target?.weak)?move.bonus:0)
     +(move.weakBonus&&target?.weak?move.weakBonus:0)
     +(move.lowTargetBonus&&target&&target.hp*2<=target.maxHp?move.lowTargetBonus:0)
-    +(move.lowActorBonus&&actor.hp*2<=actor.maxHp?move.lowActorBonus:0);
+    +(move.lowActorBonus&&actor.hp*2<=actor.maxHp?move.lowActorBonus:0)
+    +(actor.dodge>0?(move.dodgeBonus??0):0);
 }
 function attackDamage(actor,n){
   const weakened=actor.weak>0&&!held(actor,'heavyDutyBoots');
@@ -2469,6 +2505,11 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
         onStrike?.({...strike,strike:hit,target:c.enemies.indexOf(target)});
       }
       if(damage>0&&card.type==='Water'&&target.id==='hooh')target.tookWaterDamage=true;
+      if(damage>0&&target.id==='cobalion'){
+        const damageByAlly=target.counterDamage??={};
+        const uid=actor.uid??actor.id;
+        damageByAlly[uid]=(damageByAlly[uid]??0)+damage;
+      }
       if(damage>0&&target.id==='regice'&&target.frostmarkUid===(actor.uid??actor.id)){
         delete target.frostmarkUid;
         log(s,actor.name+' sheds the Frostmark.');
@@ -2753,7 +2794,7 @@ function endTurn(s,onAttack,onSwap,onEffects){
     const tracked=onEffects&&[...s.party,...c.enemies].filter(living).map(mon=>({
       mon,before:Object.fromEntries(forecastStats.map(stat=>[stat,mon[stat]??0]))
     }));
-    const action=intent(s,enemy,false), ally=enemyTarget(s,enemy);
+    const action=intent(s,enemy,false), ally=enemyTarget(s,enemy,action);
     if(action.phaseShift&&ally){enemy.phaseShifted=true;log(s,enemy.name+' is enraged and unlocks its signature!');}
     if(action.raidSignature&&(ally||enemy.id==='regirock')){
       enemy.signatureTurn=c.turn;
@@ -2761,13 +2802,13 @@ function endTurn(s,onAttack,onSwap,onEffects){
     }
     const move=cards[action.move];
     if(action.kind==='attack'&&ally){
-      const area=move?.aoe||move?.splashDamage;
-      const targets=move?.splashDamage?splashTargets(s.party,ally):
+      const area=move?.aoe||action.splashDamage;
+      const targets=action.splashDamage?splashTargets(s.party,ally):
         move?.aoe&&(enemy.legendary||move.allLanes)?s.party.filter(living):[ally];
       const strength=enemy.nextAttackStrength??0;
       enemy.nextAttackStrength=0;
       for(const target of targets){
-        const before=target.hp, valueForLane=move?.splashDamage&&target!==ally?move.splashDamage:action.value;
+        const before=target.hp, valueForLane=action.splashDamage&&target!==ally?action.splashDamage:action.value;
         const base=enemyAttackBase(enemy,target,valueForLane)+strength;
         let damage=0;
         for(let hit=0;hit<(move?.hits||1)&&living(target);hit++){
@@ -3291,6 +3332,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,bossShellClosed,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

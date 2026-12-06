@@ -110,16 +110,16 @@ Howl (1 Energy, Incolor) · Gain 2 Strength this turn.","","",""
 "Houndoom","houndoom","229","Fire","68","Water","","Catchable wild / Alpha","The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit","Houndour","","","","","Howl (1 Energy, Incolor) · Gain 2 Strength this turn.
 Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","Inferno Crunch (2 Energy, Fire) · Deal 15 damage. Apply 2 Weak if the target has Burn.","Howl (1 Energy, Incolor) · Gain 2 Strength this turn.
 Fire Fang (1 Energy, Fire) · Deal 9 damage. Apply 2 Burn.","","",""
-"Lugia","lugia","249","Psychic","265","Dark","Fight","Legendary raid boss","Ancient Ruins · Floor 39","","","Multiscale","Takes 50% less damage from the first attack hit each turn.","","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
+"Lugia","lugia","249","Psychic","265","Dark","Fight","Legendary raid boss","Former Ancient Ruins raid · Saved encounters only","","","Multiscale","Takes 50% less damage from the first attack hit each turn.","","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
 Whirlpool (Water) · Deal 8 damage to all allies.
 Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","Aeroblast (Incolor) · Deal 18 damage to one ally. Apply 2 Weak to all allies.","Extrasensory Wave (Psychic) · Deal 13 damage and apply 1 Weak to one ally.
 Whirlpool (Water) · Deal 8 damage to all allies.
-Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","39","Abyssal Tempest at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Aeroblast.","Silver Gale (1 Energy, Psychic) · Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies."
-"Ho-Oh","hooh","250","Fire","250","Water","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Regenerator Flame","Restores 6 HP at the end of each turn unless it took Water damage that turn.","","Gust Burst (Fire) · Deal 14 damage to one ally.
+Calm Waters (Psychic) · Gain 3 Damage Reduction and 1 Strength.","","Abyssal Tempest at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Aeroblast.","Silver Gale (1 Energy, Psychic) · Gain 4 Damage Reduction until next turn, draw 2 cards and apply 1 Weak to all enemies."
+"Ho-Oh","hooh","250","Fire","250","Water","Grass","Legendary raid boss","Former Ancient Ruins raid · Saved encounters only","","","Regenerator Flame","Restores 6 HP at the end of each turn unless it took Water damage that turn.","","Gust Burst (Fire) · Deal 14 damage to one ally.
 Sunny Flare (Fire) · Gain 2 Strength. Apply 1 Burn to all allies.
 Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.","Sacred Fire (Fire) · Deal 10 damage and apply 3 Burn to all allies.","Gust Burst (Fire) · Deal 14 damage to one ally.
 Sunny Flare (Fire) · Gain 2 Strength. Apply 1 Burn to all allies.
-Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.","39","Sacred Ash at 50% HP or less · Clear Weak and Burn, restore 25 HP, gain 2 Strength, and unlock Sacred Fire.","Rainbow Feather (1 Energy, Fire) · Heal all living allies for 6 HP and apply 2 Burn to all enemies."
+Recover Wing (Fire) · Gain 4 Damage Reduction until next turn.","","Sacred Ash at 50% HP or less · Clear Weak and Burn, restore 25 HP, gain 2 Strength, and unlock Sacred Fire.","Rainbow Feather (1 Energy, Fire) · Heal all living allies for 6 HP and apply 2 Burn to all enemies."
 "Poochyena","poochyena","261","Dark","40","Fight","Psychic","Catchable wild / Alpha","The Wilds","","Mightyena","","","","Snarl (1 Energy, Dark) · Deal 7 damage. Apply 1 Weak.
 Assurance (1 Energy, Dark) · Deal 8 damage (12 if the target has Burn or Weak).","Crunch (2 Energy, Dark) · Deal 13 damage. Apply 1 Weak.","Snarl (1 Energy, Dark) · Deal 7 damage. Apply 1 Weak.
 Assurance (1 Energy, Dark) · Deal 8 damage (12 if the target has Burn or Weak).","","",""
@@ -223,11 +223,11 @@ Vacuum Wave (1 Energy, Fight) · Deal 9 damage. Draw 1 card.","","",""
 Swords Dance (1 Energy, Fight) · Gain 3 Strength this turn.","Aura Sphere (2 Energy, Fight) · Deal 16 damage ignoring Damage Reduction.","Force Palm (1 Energy, Fight) · Deal 6 damage twice.
 Swords Dance (1 Energy, Fight) · Gain 3 Strength this turn.
 Aura Sphere (2 Energy, Fight) · Deal 16 damage ignoring Damage Reduction.","","",""
-"Darkrai","darkrai","491","Dark","240","Fight","Psychic","Legendary raid boss","Ancient Ruins · Floor 39","","","Bad Dreams","At the end of your turn, deals 4 direct damage to each living ally with Weak.","","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
+"Darkrai","darkrai","491","Dark","240","Fight","Psychic","Legendary raid boss","Former Ancient Ruins raid · Saved encounters only","","","Bad Dreams","At the end of your turn, deals 4 direct damage to each living ally with Weak.","","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
 Nightmare Mist (Dark) · Apply 2 Weak to all allies.
 Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","Dark Void (Dark) · Deal 9 damage to all allies. They start their next turn with 1 less Energy.","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
 Nightmare Mist (Dark) · Apply 2 Weak to all allies.
-Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","39","Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.","Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn."
+Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","","Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.","Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn."
 "Zorua","zorua","570","Dark","48","Fight","Psychic","Starter","","","Zoroark","Illusion","Start each battle with 1 Dodge.","","Scratch (1 Energy, Incolor) · Deal 6 damage.
 Pursuit (1 Energy, Dark) · Deal 8 damage.
 Feint Attack (1 Energy, Dark) · Deal 6 damage. Ignore Dodge.
@@ -341,3 +341,18 @@ Psyshock (1 Energy, Psychic) · Deal 8 damage ignoring Damage Reduction.","Life 
 Dazzling Gleam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.","Healing Wish (1 Energy, Psychic) · Heal the caster and the other living ally with the lowest HP percentage for 5 HP each.","","","",""
 "Gardevoir","gardevoir","282","Psychic","88","Dark","Fight","Starter evolution","Act 3 onward · evolve Kirlia via an evolution milestone or Shiny Stone","Kirlia","","Synchronize","Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.","Kirlia","Dazzling Gleam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.
 Moonblast (1 Energy, Psychic) · Deal 10 damage. Apply 1 Weak.","Lunar Blessing (1 Energy, Psychic) · Heal the caster and the other living ally with the lowest HP percentage for 6 HP each.","","","",""
+"Cobalion","cobalion","638","Steel","260","Fire","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Duelist’s Challenge","Counter Cut and Sacred Sword target the ally who dealt it the most card damage this turn. If no ally dealt damage, it keeps its original target.","","Iron Head (Steel) · Deal 12 damage to one ally.
+Counter Cut (Steel) · Deal 13 damage to the ally who dealt Cobalion the most card damage this turn.
+Quick Guard (Fight) · Gain 4 Damage Reduction.","Sacred Sword (Fight) · Deal 16 damage to the ally who dealt Cobalion the most card damage this turn. Ignore Damage Reduction.","Iron Head (Steel) · Deal 12 damage to one ally.
+Counter Cut (Steel) · Deal 13 damage to the ally who dealt Cobalion the most card damage this turn.
+Quick Guard (Fight) · Gain 4 Damage Reduction.","39","Iron Resolve at 50% HP or less · Clear Weak and Burn and unlock Sacred Sword.","Oathguard (1 Energy, Steel) · Deal 9 damage ignoring Damage Reduction. Apply 1 Weak."
+"Terrakion","terrakion","639","Fight","265","Water","Thunder","Legendary raid boss","Ancient Ruins · Floor 39","","","Wind-Up","Spends every other turn winding up for a heavy blow. When Terrakion has Weak, its Faultbreaker hits only the primary target.","","Wind-Up (Fight) · Prepare a heavy strike for next turn.
+Stone Edge (Fight) · Deal 15 damage to one ally.
+Stomp (Incolor) · Deal 14 damage and apply 1 Weak to one ally.","Faultbreaker (Fight) · Deal 16 damage to one ally. If Terrakion has no Weak, deal 5 damage to allies in adjacent lanes.","Wind-Up (Fight) · Prepare a heavy strike for next turn.
+Stone Edge (Fight) · Deal 15 damage to one ally.
+Stomp (Incolor) · Deal 14 damage and apply 1 Weak to one ally.","39","Unbroken Resolve at 50% HP or less · Clear Weak and Burn and unlock Faultbreaker.","Stonebreaker (2 Energy, Fight) · Deal 14 damage to a target and 5 to enemies in adjacent lanes."
+"Virizion","virizion","640","Grass","245","Fire","Fight","Legendary raid boss","Ancient Ruins · Floor 39","","","Verdant Step","Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.","","Magical Leaf (Grass) · Deal 10 damage to one ally.
+Double Kick (Fight) · Deal 5 damage twice to one ally.
+Focus Energy (Incolor) · Gain 3 Strength for the next attack.","Leaf Blade (Grass) · Deal 12 damage to one ally, or 17 if Virizion has Dodge.","Magical Leaf (Grass) · Deal 10 damage to one ally.
+Double Kick (Fight) · Deal 5 damage twice to one ally.
+Focus Energy (Incolor) · Gain 3 Strength for the next attack.","39","Verdant Resolve at 50% HP or less · Clear Weak and Burn and unlock Leaf Blade.","Viridian Step (1 Energy, Grass) · Gain 1 Dodge. Draw 1 card."

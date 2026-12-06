@@ -1324,8 +1324,15 @@ test('Cavern Alphas draw across the catchable roster, with exact bonuses and an 
   for(const id of ['numel','camerupt','wooper','ursaring'])assert.ok(leads.has(id),id);
 });
 
-test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
-  const {game}=loadGame(), run=cavernFight(game,39,'boss',0,'piplup');
+function resumeFormerRuinsRaid(game,enemies,id,starter){
+  const run=cavernFight(game,39,'boss',0,starter);
+  const {hp,signature}=enemies[id];
+  run.combat.enemies=[{...run.combat.enemies[0],...enemies[id],id,maxHp:hp,raidSignature:signature}];
+  return game.upgradeSave(JSON.parse(JSON.stringify(run)));
+}
+
+test('A saved Ho-Oh raid heals unless hit by Water and enters Sacred Ash once', () => {
+  const {game,enemies}=loadGame(), run=resumeFormerRuinsRaid(game,enemies,'hooh','piplup');
   const [boss]=run.combat.enemies;
   assert.equal(boss.id,'hooh');
   assert.equal(boss.maxHp,250);
@@ -1349,8 +1356,8 @@ test('Ho-Oh heals unless hit by Water and enters Sacred Ash once', () => {
   assert.equal(game.intent(run,boss,false).move,'raidSacredFire');
 });
 
-test('Lugia halves its first hit every round and offers its Technique and boss relic at victory', () => {
-  const {game,html,setState,click}=loadGame(), run=cavernFight(game,39,'boss',.5);
+test('A saved Lugia raid halves its first hit every round and still offers its rewards', () => {
+  const {game,enemies,html,setState,click}=loadGame(), run=resumeFormerRuinsRaid(game,enemies,'lugia');
   const [boss]=run.combat.enemies;
   assert.equal(boss.id,'lugia');
   assert.equal(boss.hp,265);
@@ -1386,8 +1393,8 @@ test('Lugia halves its first hit every round and offers its Technique and boss r
   assert.equal(game.currentAct(run).name,'Distortion / Summit');
 });
 
-test('Darkrai damages Weakened allies, bypasses Dodge with Feint Attack and drains next-turn Energy', () => {
-  const {game}=loadGame(), run=cavernFight(game,39,'boss',.95);
+test('A saved Darkrai raid retains its Weak, Feint Attack, and Energy drain mechanics', () => {
+  const {game,enemies}=loadGame(), run=resumeFormerRuinsRaid(game,enemies,'darkrai');
   const [boss]=run.combat.enemies, ally=run.party[0];
   assert.equal(boss.id,'darkrai');
   assert.equal(boss.hp,240);
@@ -1408,6 +1415,124 @@ test('Darkrai damages Weakened allies, bypasses Dodge with Feint Attack and drai
   assert.equal(run.combat.energy,2);
   game.endTurn(run);
   assert.equal(run.combat.energy,3);
+});
+
+test('Floor 39 rolls one Unova Legendary and offers its Technique before Act 4', () => {
+  const {game,html,setState}=loadGame('#/run');
+  for(const [roll,id,signature,technique] of [
+    [0,'cobalion','cobalionSacredSword','oathguard'],
+    [.5,'terrakion','terrakionFaultbreaker','stonebreaker'],
+    [.95,'virizion','virizionLeafBlade','viridianStep']
+  ]){
+    const run=cavernFight(game,39,'boss',roll,'phantump');
+    const [boss]=run.combat.enemies;
+    assert.equal(run.combat.enemies.length,1);
+    assert.equal(boss.id,id);
+    assert.equal(game.captureProblem(run,boss),'Legendary Pokémon cannot be caught');
+    boss.hp=Math.floor(boss.maxHp/2)+1;
+    run.combat.hand=['tackle'];
+    assert.ok(game.play(run,0));
+    assert.equal(boss.phaseShifted,true);
+    if(id==='terrakion'){
+      assert.equal(game.intent(run,boss).move,'terrakionWindup');
+      game.endTurn(run);
+    }
+    assert.equal(game.intent(run,boss).move,signature);
+    setState(run);
+    assert.match(html(),/ruins-boss-status/);
+    if(id!=='terrakion')game.endTurn(run);
+    else assert.equal(boss.step,1);
+    boss.hp=1;
+    boss.reduction=boss.dodge=0;
+    run.combat.hand=['tackle'];
+    assert.ok(game.play(run,0));
+    if(run.phase==='evolution')assert.ok(game.resolveMilestoneEvolution(run));
+    assert.equal(run.techniqueOffer,technique);
+    assert.ok(game.resolveTechnique(run,true));
+    assert.ok(run.deck.includes(technique));
+    assert.ok(game.chooseRelic(run,run.relicOffer.ids[0]));
+    game.chooseReward(run);
+    assert.equal(game.currentAct(run).name,'Distortion / Summit');
+  }
+});
+
+test('Cobalion’s counter follows the highest damage dealer and Sacred Sword respects Dodge', () => {
+  const {game,html,setState}=loadGame('#/run');
+  const run=cavernFight(game,39,'boss',0);
+  const [boss]=run.combat.enemies;
+  const lead=run.party[0], teammate=game.makeMon('aron');
+  run.party.push(teammate);
+  boss.step=1;
+  assert.equal(game.enemyTarget(run,boss),lead);
+  run.combat.hand=['tackle','ember'];
+  assert.ok(game.play(run,0,1));
+  assert.equal(game.enemyTarget(run,boss),teammate);
+  assert.ok(game.play(run,0,0));
+  assert.equal(game.enemyTarget(run,boss),lead);
+  assert.ok(game.switchAdjacent(run,0,1));
+  assert.equal(game.enemyTarget(run,boss),lead);
+  boss.phaseShifted=boss.signaturePending=true;
+  lead.reduction=100;
+  assert.ok(game.forecastEnemyTurn(run).party[1].loss>0);
+  setState(run);
+  assert.match(html(),/data-ally="1"[^>]*data-boss-mark="counter"/);
+  lead.dodge=1;
+  assert.equal(game.forecastEnemyTurn(run).party[1].loss,0);
+  game.endTurn(run);
+  assert.equal(lead.dodge,0);
+  assert.equal(boss.step,2);
+  assert.equal(Object.keys(boss.counterDamage).length,0);
+});
+
+test('Terrakion telegraphs Faultbreaker and Weak stops its forecast splash', () => {
+  const {game,html,setState}=loadGame('#/run');
+  const run=game.start('growlithe');
+  run.party.push(game.makeMon('aron'),game.makeMon('baltoy'));
+  run.floor=38;
+  run.node='boss';
+  game.beginBattle(run,'boss',()=>.5);
+  const [boss]=run.combat.enemies;
+  boss.phaseShifted=boss.signaturePending=true;
+  assert.equal(game.intent(run,boss).move,'terrakionWindup');
+  assert.equal(game.forecastEnemyTurn(run).links.length,0);
+  game.endTurn(run);
+  boss.target=0;
+  assert.equal(game.intent(run,boss).move,'terrakionFaultbreaker');
+  assert.equal(game.forecastEnemyTurn(run).links.length,3);
+  run.combat.hand=['leer'];
+  assert.ok(game.play(run,0));
+  const forecast=game.forecastEnemyTurn(run);
+  assert.equal(forecast.links.length,1);
+  setState(run);
+  assert.match(html(),/Weak stops the splash/);
+  const before=run.party.map(ally=>ally.hp);
+  game.endTurn(run);
+  assert.deepEqual(Array.from(run.party,(ally,i)=>before[i]-ally.hp),Array.from(forecast.party,ally=>ally.loss));
+  assert.equal(game.intent(run,boss).move,'terrakionWindup');
+});
+
+test('Virizion grants Dodge on even turns and Leaf Blade loses its bonus when Dodge is spent', () => {
+  const {game}=loadGame(), run=cavernFight(game,39,'boss',.95);
+  const [boss]=run.combat.enemies;
+  const [ally]=run.party;
+  ally.hp=ally.maxHp=100;
+  assert.equal(boss.dodge,0);
+  game.endTurn(run);
+  assert.equal(boss.dodge,1);
+  boss.phaseShifted=boss.signaturePending=true;
+  assert.equal(game.intent(run,boss).value,17);
+  const enhanced=game.forecastEnemyTurn(run).party[0].loss;
+  const before=boss.hp;
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
+  assert.equal(boss.hp,before);
+  assert.equal(boss.dodge,0);
+  assert.equal(game.intent(run,boss).value,12);
+  assert.ok(game.forecastEnemyTurn(run).party[0].loss<enhanced);
+  game.endTurn(run);
+  assert.equal(boss.dodge,0);
+  game.endTurn(run);
+  assert.equal(boss.dodge,1);
 });
 
 test('Cavern status-only AoE and Haze execute through the normal card flow', () => {
@@ -1631,8 +1756,8 @@ test('draft filters and saved decks open on demand and keep card filtering activ
 test('the prologue and release label appear in the lobby and top-left logo', () => {
   const { html } = loadGame();
   const page = html();
-  assert.match(page, /<a class="brand"[^>]*>.*<span class="release-label" id="game-release">Beta · v0.5<\/span><\/a>/);
-  assert.equal(page.split('Beta · v0.5').length, 2);
+  assert.match(page, /<a class="brand"[^>]*>.*<span class="release-label" id="game-release">Beta · v0.6<\/span><\/a>/);
+  assert.equal(page.split('Beta · v0.6').length, 2);
   assert.match(page, /<h1>Echoes <em>of Takos<\/em><\/h1>/);
   assert.match(page, /class="lobby-office-art" src="assets\/mira-office\.jpg"/);
   assert.match(page, /class="brand-mark" src="assets\/takos-emblem\.svg"/);
@@ -1939,18 +2064,63 @@ test('Capture Planner uses wild habitats, shows draft synergies, and saves two t
   click('starter-select:trapinch');
   click('menu-page:planner');
   assert.equal(location.hash,'#/run/plan');
+  click('planner-entry:baltoy');
+  // The fake document has no results element, so refresh the view by changing scope.
+  click('planner-scope:all');
   assert.match(html(),/Psybeam sets up Trapinch’s Arena Trap/);
   click('plan-toggle:baltoy');
   click('plan-toggle:metagross');
   click('plan-toggle:aggron');
-  assert.match(html(),/Planned captures · 2\/2/);
+  assert.match(html(),/Planned captures<\/span> <span>2\/2/);
   const saved=JSON.parse(data.get('pokemon-tacos-starter-draft'));
   assert.deepEqual(saved.capturePlans.trapinch,['baltoy','metagross']);
   assert.equal(saved.starter,'trapinch');
-  assert.match(loadGame('#/run/plan',{storage}).html(),/Planned captures · 2\/2/);
+  assert.match(loadGame('#/run/plan',{storage}).html(),/Planned captures<\/span> <span>2\/2/);
   assert.equal(game.captureHabitats().metagross[0].floor,33);
   assert.equal(game.captureHabitats().regice,undefined);
   assert.equal(game.captureHabitats().empoleon,undefined);
+});
+
+test('Planner filters and sorts each catalog and stores gear alongside previous captures', () => {
+  const key='pokemon-tacos-starter-draft';
+  const data=new Map([[key,JSON.stringify({starter:'trapinch',capturePlans:{trapinch:['baltoy']}})]]);
+  const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
+  const {html,click,dispatch}=loadGame('#/run/plan',{storage});
+  const change=(name,value)=>dispatch('change',{target:{dataset:{plannerFilter:name},value}});
+  change('type','Steel');
+  change('stage','Stage 2');
+  change('act','3');
+  change('sort','dex');
+  click('planner-scope:all');
+  assert.match(html(),/planner-entry:metagross/);
+  assert.match(html(),/planner-entry:aggron/);
+  assert.ok(html().indexOf('planner-entry:aggron')<html().indexOf('planner-entry:metagross'));
+  assert.doesNotMatch(html(),/planner-entry:baltoy|planner-entry:registeel/);
+  click('planner-category:relics');
+  change('category','Held');
+  change('rarity','Boss');
+  click('planner-scope:all');
+  assert.match(html(),/planner-entry:lifeOrb/);
+  assert.doesNotMatch(html(),/planner-entry:leftovers/);
+  click('plan-toggle-relics:lifeOrb');
+  click('planner-category:items');
+  change('category','Evolution stone');
+  change('type','Grass');
+  click('planner-scope:all');
+  assert.match(html(),/planner-entry:leafStone/);
+  assert.doesNotMatch(html(),/planner-entry:potion|planner-entry:waterStone/);
+  click('plan-toggle-items:leafStone');
+  click('planner-slot:items/leafStone');
+  assert.match(html(),/planner-detail-name" tabindex="-1">Leaf Stone/);
+  assert.match(html(),/Poké Mart · 145 gold/);
+  const saved=JSON.parse(data.get(key));
+  assert.deepEqual(saved.capturePlans.trapinch,['baltoy']);
+  assert.deepEqual(saved.plannerGear.trapinch,{relics:['lifeOrb'],items:['leafStone']});
+  const reload=loadGame('#/run/plan',{storage});
+  reload.click('planner-slot:relics/lifeOrb');
+  assert.match(reload.html(),/planner-detail-name" tabindex="-1">Life Orb/);
+  reload.click('plan-toggle-relics:lifeOrb');
+  assert.deepEqual(JSON.parse(data.get(key)).plannerGear.trapinch.relics,[]);
 });
 
 test('Act 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
