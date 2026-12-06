@@ -1,95 +1,143 @@
 # Echoes of Takos roster
 
-73 Pokémon from the current game, including 6 Legendary raid bosses. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Each Pokémon may have one resistance. Weakness takes priority if both match. A matching move and user type adds 25% attack damage per hit (STAB). The type multipliers combine before Damage Reduction.
+83 catchable forms and 8 selectable starters. HP values are base maximums. Weakness adds 50% to matching attack damage and resistance cuts it by 25%. Each Pokémon may have one resistance. Weakness takes priority if both match. A matching move and user type adds 25% attack damage per hit. These multipliers apply before Damage Reduction.
 
 [Download the roster as CSV](Echoes-of-Takos-Roster.csv)
 
-## Starters and catchable Pokémon
+## Starters, wild Pokémon, and legacy forms
 
 | Pokémon | Dex | Type | Base HP | Weakness | Resistance | Availability | Evolves from | Passive | Signature |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Growlithe | 58 | Fire | 68 | Water | — | Starter | — | Warm heart | Flame Wheel |
-| Joltik | 595 | Thunder | 48 | Fight | — | Starter | — | Compound Eyes (Grass) | Electro Web |
-| Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
-| Zorua | 570 | Dark | 48 | Fight | Psychic | Starter | — | Illusion | Illusory Strike |
-| Trapinch | 328 | Fight | 56 | Grass | — | Starter | — | Arena Trap | Pitfall Slam |
-| Varoom | 965 | Steel | 60 | Fire | Grass | Starter | — | Redline | Full Throttle |
-| Slugma | 218 | Fire | 42 | Water | — | Catchable wild / Alpha | — | — | Magma Storm |
-| Houndour | 228 | Fire | 48 | Water | — | Catchable wild / Alpha | — | — | Dark Flame |
-| Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
-| Shellos | 422 | Water | 54 | Thunder | — | Catchable wild / Alpha | — | — | Tidal Surge |
-| Oddish | 43 | Grass | 38 | Fire | — | Catchable wild / Alpha | — | — | Mega Drain |
-| Ferroseed | 597 | Grass | 50 | Fire | Grass | Catchable wild / Alpha | — | — | Gyro Ball |
-| Voltorb | 100 | Thunder | 36 | Fight | — | Catchable wild / Alpha | — | — | Discharge |
-| Electrike | 309 | Thunder | 44 | Fight | — | Catchable wild / Alpha | — | — | Volt Tackle |
-| Abra | 63 | Psychic | 34 | Dark | Fight | Catchable wild / Alpha | — | — | Psyshock |
-| Drowzee | 96 | Psychic | 52 | Dark | Fight | Catchable wild / Alpha | — | — | Dream Eater |
-| Machop | 66 | Fight | 50 | Psychic | — | Catchable wild / Alpha | — | — | Cross Chop |
-| Makuhita | 296 | Fight | 62 | Psychic | — | Catchable wild / Alpha | — | — | Close Combat |
-| Aron | 304 | Steel | 48 | Fire | Grass | Catchable wild / Alpha | — | — | Iron Tail |
-| Klink | 599 | Steel | 44 | Fire | Grass | Catchable wild / Alpha | — | — | Gear Up |
-| Poochyena | 261 | Dark | 40 | Fight | Psychic | Catchable wild / Alpha | — | — | Crunch |
-| Sableye | 302 | Dark | 46 | Grass | — | Catchable wild / Alpha | — | — | Foul Play |
-| Bagon | 371 | Dragon | 55 | Dragon | — | Catchable wild / Alpha | — | — | Dragon Claw |
-| Gible | 443 | Dragon | 58 | Dragon | — | Catchable wild / Alpha | — | — | Dragon Rush |
 | Rattata | 19 | Incolor | 35 | Fight | — | Catchable wild / Alpha | — | — | Super Fang |
-| Snorlax | 143 | Incolor | 95 | Fight | — | Catchable wild / Alpha | — | — | Giga Impact |
-| Numel | 322 | Fire | 56 | Water | Grass | Catchable wild / Alpha | — | — | Lava Surge |
-| Wooper | 194 | Water | 52 | Grass | Fire | Catchable wild / Alpha | — | — | Mud Bomb |
-| Foongus | 590 | Grass | 50 | Fire | Water | Catchable wild / Alpha | — | — | Spore Cloud |
-| Chinchou | 170 | Thunder | 54 | Grass | Water | Catchable wild / Alpha | — | — | Signal Flash |
-| Bronzor | 436 | Psychic | 52 | Dark | Steel | Catchable wild / Alpha | — | — | Extrasensory |
-| Riolu | 447 | Fight | 48 | Psychic | Dark | Catchable wild / Alpha | — | — | Vacuum Wave |
-| Mawile | 303 | Steel | 66 | Fire | Dragon | Catchable wild / Alpha | — | — | Play Rough |
-| Zubat | 41 | Dark | 44 | Thunder | Grass | Catchable wild / Alpha | — | — | Leech Life |
-| Deino | 633 | Dragon | 56 | Dragon | Fire | Catchable wild / Alpha | — | — | Crunch |
-| Teddiursa | 216 | Incolor | 52 | Fight | — | Catchable wild / Alpha | — | — | Fury Swipes |
-| Arcanine | 59 | Fire | 92 | Water | — | Starter evolution | Growlithe | Warm heart (retained from Growlithe) | Flare Blitz |
-| Galvantula | 596 | Thunder | 68 | Fight | — | Starter evolution | Joltik | Compound Eyes (Grass, retained from Joltik) | Sticky Web |
-| Zoroark | 571 | Dark | 70 | Fight | Psychic | Starter evolution | Zorua | Illusion (retained from Zorua) | Night Daze |
-| Vibrava | 329 | Fight | 80 | Grass | — | Starter evolution | Trapinch | Arena Trap (retained from Trapinch) | Earth Power |
-| Revavroom | 966 | Steel | 82 | Fire | Grass | Starter evolution | Varoom | Redline (retained from Varoom) | Spin Out |
-| Prinplup | 394 | Water | 82 | Thunder | — | Starter evolution | Piplup | Defiant Pride (retained from Piplup) | Brine |
-| Magcargo | 219 | Fire | 62 | Water | — | Catchable wild / Alpha | Slugma | — | Eruption |
-| Houndoom | 229 | Fire | 68 | Water | — | Catchable wild / Alpha | Houndour | — | Inferno Crunch |
-| Golduck | 55 | Water | 68 | Thunder | — | Catchable wild / Alpha | Psyduck | — | Hydro Pump |
-| Gastrodon | 423 | Water | 78 | Thunder | — | Catchable wild / Alpha | Shellos | — | Maelstrom |
-| Gloom | 44 | Grass | 56 | Fire | — | Catchable wild / Alpha | Oddish | — | Petal Dance |
-| Ferrothorn | 598 | Grass | 74 | Fire | Grass | Catchable wild / Alpha · Floor 39 raid | Ferroseed | — | Power Whip |
-| Electrode | 101 | Thunder | 54 | Fight | — | Catchable wild / Alpha | Voltorb | — | Overload |
-| Manectric | 310 | Thunder | 64 | Fight | — | Catchable wild / Alpha | Electrike | — | Thunderbolt |
-| Kadabra | 64 | Psychic | 52 | Dark | Fight | Catchable wild / Alpha | Abra | — | Psychic |
-| Hypno | 97 | Psychic | 74 | Dark | Fight | Catchable wild / Alpha · Floor 50 raid | Drowzee | — | Mind Shatter |
-| Machoke | 67 | Fight | 72 | Psychic | — | Catchable wild / Alpha | Machop | — | Dynamic Punch |
-| Hariyama | 297 | Fight | 88 | Psychic | — | Catchable wild / Alpha · Floor 39 raid | Makuhita | — | Belly Drum Slam |
-| Lairon | 305 | Steel | 70 | Fire | Grass | Catchable wild / Alpha | Aron | — | Heavy Slam |
-| Klang | 600 | Steel | 64 | Fire | Grass | Catchable wild / Alpha · Floor 39 raid | Klink | — | Magnet Rise |
-| Mightyena | 262 | Dark | 60 | Fight | Psychic | Catchable wild / Alpha | Poochyena | — | Throat Chop |
-| Shelgon | 372 | Dragon | 78 | Dragon | — | Catchable wild / Alpha · Floor 50 raid | Bagon | — | Draco Impact |
-| Gabite | 444 | Dragon | 80 | Dragon | — | Catchable wild / Alpha · Floor 50 raid | Gible | — | Outrage |
 | Raticate | 20 | Incolor | 54 | Fight | — | Catchable wild / Alpha | Rattata | — | Endeavor |
-| Camerupt | 323 | Fire | 84 | Water | Grass | Catchable wild / Alpha | Numel | — | Volcanic Eruption |
-| Quagsire | 195 | Water | 80 | Grass | Fire | Catchable wild / Alpha | Wooper | — | Earthquake |
-| Amoonguss | 591 | Grass | 78 | Fire | Water | Catchable wild / Alpha | Foongus | — | Rage Powder |
-| Lanturn | 171 | Thunder | 82 | Grass | Water | Catchable wild / Alpha | Chinchou | — | Hydro Volt |
-| Bronzong | 437 | Psychic | 80 | Dark | Steel | Catchable wild / Alpha | Bronzor | — | Future Sight |
-| Lucario | 448 | Fight | 76 | Psychic | Dark | Catchable wild / Alpha | Riolu | — | Aura Sphere |
+| Zubat | 41 | Dark | 44 | Thunder | Grass | Catchable wild / Alpha | — | — | Leech Life |
 | Golbat | 42 | Dark | 68 | Thunder | Grass | Catchable wild / Alpha | Zubat | — | Cross Poison |
-| Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
+| Oddish | 43 | Grass | 38 | Fire | — | Catchable wild / Alpha | — | — | Mega Drain |
+| Gloom | 44 | Grass | 56 | Fire | — | Catchable wild / Alpha | Oddish | — | Petal Dance |
+| Vileplume | 45 | Grass | 84 | Fire | — | Catchable wild / Alpha | Gloom | — | Petal Blizzard |
+| Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
+| Golduck | 55 | Water | 68 | Thunder | — | Catchable wild / Alpha | Psyduck | — | Hydro Pump |
+| Growlithe | 58 | Fire | 68 | Water | — | Starter | — | Warm heart | Flame Wheel |
+| Arcanine | 59 | Fire | 92 | Water | — | Starter evolution | Growlithe | Warm heart | Flare Blitz |
+| Abra | 63 | Psychic | 34 | Dark | Fight | Catchable wild / Alpha | — | — | Psyshock |
+| Kadabra | 64 | Psychic | 52 | Dark | Fight | Catchable wild / Alpha | Abra | — | Psychic |
+| Alakazam | 65 | Psychic | 76 | Dark | Fight | Catchable wild / Alpha | Kadabra | — | Psystrike |
+| Machop | 66 | Fight | 50 | Psychic | — | Catchable wild / Alpha | — | — | Cross Chop |
+| Machoke | 67 | Fight | 72 | Psychic | — | Catchable wild / Alpha | Machop | — | Dynamic Punch |
+| Machamp | 68 | Fight | 98 | Psychic | — | Catchable wild / Alpha | Machoke | — | Four-Arm Barrage |
+| Ponyta | 77 | Fire | 52 | Water | — | Catchable wild / Alpha | — | — | Blazing Pivot |
+| Rapidash | 78 | Fire | 82 | Water | — | Catchable wild / Alpha | Ponyta | — | Fire Spin |
+| Drowzee | 96 | Psychic | 52 | Dark | Fight | Legacy saved run | — | — | Dream Eater |
+| Hypno | 97 | Psychic | 74 | Dark | Fight | Legacy saved run | Drowzee | — | Mind Shatter |
+| Voltorb | 100 | Thunder | 36 | Fight | — | Catchable wild / Alpha | — | — | Discharge |
+| Electrode | 101 | Thunder | 54 | Fight | — | Catchable wild / Alpha | Voltorb | — | Overload |
+| Snorlax | 143 | Incolor | 95 | Fight | — | Catchable wild / Alpha | — | — | Giga Impact |
+| Crobat | 169 | Dark | 86 | Grass | — | Catchable wild / Alpha | Golbat | — | Cross Venom |
+| Chinchou | 170 | Thunder | 54 | Grass | Water | Catchable wild / Alpha | — | — | Signal Flash |
+| Lanturn | 171 | Thunder | 82 | Grass | Water | Catchable wild / Alpha | Chinchou | — | Hydro Volt |
+| Mareep | 179 | Thunder | 46 | Fight | — | Catchable wild / Alpha | — | — | Static Screen |
+| Flaaffy | 180 | Thunder | 70 | Fight | — | Catchable wild / Alpha | Mareep | — | Wool Barrier |
+| Ampharos | 181 | Thunder | 96 | Fight | — | Catchable wild / Alpha | Flaaffy | — | Beacon Guard |
+| Bellossom | 182 | Grass | 80 | Fire | — | Catchable wild / Alpha | Gloom | — | Sunny Bloom |
+| Wooper | 194 | Water | 52 | Grass | Fire | Catchable wild / Alpha | — | — | Mud Bomb |
+| Quagsire | 195 | Water | 80 | Grass | Fire | Catchable wild / Alpha | Wooper | — | Earthquake |
+| Teddiursa | 216 | Incolor | 52 | Fight | — | Catchable wild / Alpha | — | — | Fury Swipes |
 | Ursaring | 217 | Incolor | 86 | Fight | — | Catchable wild / Alpha | Teddiursa | — | Thrash |
+| Slugma | 218 | Fire | 42 | Water | — | Catchable wild / Alpha | — | — | Magma Storm |
+| Magcargo | 219 | Fire | 62 | Water | — | Catchable wild / Alpha | Slugma | — | Eruption |
+| Houndour | 228 | Fire | 48 | Water | — | Catchable wild / Alpha | — | — | Dark Flame |
+| Houndoom | 229 | Fire | 68 | Water | — | Catchable wild / Alpha | Houndour | — | Inferno Crunch |
+| Poochyena | 261 | Dark | 40 | Fight | Psychic | Catchable wild / Alpha | — | — | Crunch |
+| Mightyena | 262 | Dark | 60 | Fight | Psychic | Catchable wild / Alpha | Poochyena | — | Throat Chop |
+| Ralts | 280 | Psychic | 48 | Dark | Fight | Starter | — | Synchronize | Life Dew |
+| Kirlia | 281 | Psychic | 68 | Dark | Fight | Starter evolution | Ralts | Synchronize | Healing Wish |
+| Gardevoir | 282 | Psychic | 88 | Dark | Fight | Starter evolution | Kirlia | Synchronize | Lunar Blessing |
+| Shroomish | 285 | Grass | 50 | Fire | Water | Catchable wild / Alpha | — | — | Seed Bomb |
+| Breloom | 286 | Grass | 80 | Fire | Water | Catchable wild / Alpha | Shroomish | — | Spore Strike |
+| Whismur | 293 | Incolor | 52 | Fight | — | Catchable wild / Alpha | — | — | Sound Check |
+| Loudred | 294 | Incolor | 76 | Fight | — | Catchable wild / Alpha | Whismur | — | Uproar |
+| Exploud | 295 | Incolor | 94 | Fight | — | Catchable wild / Alpha | Loudred | — | Boomburst |
+| Makuhita | 296 | Fight | 62 | Psychic | — | Catchable wild / Alpha | — | — | Close Combat |
+| Hariyama | 297 | Fight | 88 | Psychic | — | Catchable wild / Alpha | Makuhita | — | Belly Drum Slam |
+| Sableye | 302 | Dark | 46 | Grass | — | Catchable wild / Alpha | — | — | Foul Play |
+| Mawile | 303 | Steel | 66 | Fire | Dragon | Catchable wild / Alpha | — | — | Play Rough |
+| Aron | 304 | Steel | 48 | Fire | Grass | Catchable wild / Alpha | — | — | Iron Tail |
+| Lairon | 305 | Steel | 70 | Fire | Grass | Catchable wild / Alpha | Aron | — | Heavy Slam |
+| Aggron | 306 | Steel | 102 | Fire | Grass | Catchable wild / Alpha | Lairon | — | Heavy Metal |
+| Electrike | 309 | Thunder | 44 | Fight | — | Catchable wild / Alpha | — | — | Volt Tackle |
+| Manectric | 310 | Thunder | 64 | Fight | — | Catchable wild / Alpha | Electrike | — | Thunderbolt |
+| Numel | 322 | Fire | 56 | Water | Grass | Catchable wild / Alpha | — | — | Lava Surge |
+| Camerupt | 323 | Fire | 84 | Water | Grass | Catchable wild / Alpha | Numel | — | Volcanic Eruption |
+| Trapinch | 328 | Fight | 56 | Grass | — | Starter | — | Arena Trap | Pitfall Slam |
+| Vibrava | 329 | Fight | 80 | Grass | — | Starter evolution | Trapinch | Arena Trap | Earth Power |
+| Flygon | 330 | Fight | 100 | Grass | — | Starter evolution | Vibrava | Arena Trap | Dragon Claw |
+| Baltoy | 343 | Psychic | 58 | Dark | Fight | Catchable wild / Alpha | — | — | Relic Pulse |
+| Claydol | 344 | Psychic | 86 | Dark | Fight | Catchable wild / Alpha | Baltoy | — | Ancient Power |
+| Bagon | 371 | Dragon | 55 | Dragon | — | Catchable wild / Alpha | — | — | Dragon Claw |
+| Shelgon | 372 | Dragon | 78 | Dragon | — | Catchable wild / Alpha | Bagon | — | Draco Impact |
+| Salamence | 373 | Dragon | 106 | Dragon | — | Catchable wild / Alpha | Shelgon | — | Draco Meteor |
+| Beldum | 374 | Steel | 62 | Fight | Psychic | Catchable wild / Alpha | — | — | Magnetic Crash |
+| Metang | 375 | Steel | 80 | Fight | Psychic | Catchable wild / Alpha | Beldum | — | Meteor Mash |
+| Metagross | 376 | Steel | 100 | Fight | Psychic | Catchable wild / Alpha | Metang | — | Meteor Crush |
+| Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
+| Prinplup | 394 | Water | 82 | Thunder | — | Starter evolution | Piplup | Defiant Pride | Brine |
+| Empoleon | 395 | Water | 106 | Thunder | Fire | Starter evolution | Prinplup | Defiant Pride | Hydro Cannon |
+| Starly | 396 | Incolor | 40 | Thunder | — | Catchable wild / Alpha | — | — | Tailwind Rally |
+| Staravia | 397 | Incolor | 62 | Thunder | — | Catchable wild / Alpha | Starly | — | Aerial Rally |
+| Staraptor | 398 | Incolor | 88 | Fight | — | Catchable wild / Alpha | Staravia | — | Brave Rally |
+| Shellos | 422 | Water | 54 | Thunder | — | Catchable wild / Alpha | — | — | Tidal Surge |
+| Gastrodon | 423 | Water | 78 | Thunder | — | Catchable wild / Alpha | Shellos | — | Maelstrom |
+| Bronzor | 436 | Psychic | 52 | Dark | Steel | Catchable wild / Alpha | — | — | Extrasensory |
+| Bronzong | 437 | Psychic | 80 | Dark | Steel | Catchable wild / Alpha | Bronzor | — | Future Sight |
+| Gible | 443 | Dragon | 58 | Dragon | — | Catchable wild / Alpha | — | — | Dragon Rush |
+| Gabite | 444 | Dragon | 80 | Dragon | — | Catchable wild / Alpha | Gible | — | Outrage |
+| Garchomp | 445 | Dragon | 110 | Dragon | — | Catchable wild / Alpha | Gabite | — | Earthshatter |
+| Riolu | 447 | Fight | 48 | Psychic | Dark | Catchable wild / Alpha | — | — | Vacuum Wave |
+| Lucario | 448 | Fight | 76 | Psychic | Dark | Catchable wild / Alpha | Riolu | — | Aura Sphere |
+| Gallade | 475 | Fight | 88 | Psychic | — | Starter evolution | Kirlia | Synchronize | Sacred Blade |
+| Zorua | 570 | Dark | 48 | Fight | Psychic | Starter | — | Illusion | Illusory Strike |
+| Zoroark | 571 | Dark | 70 | Fight | Psychic | Starter evolution | Zorua | Illusion | Night Daze |
+| Foongus | 590 | Grass | 50 | Fire | Water | Catchable wild / Alpha | — | — | Spore Cloud |
+| Amoonguss | 591 | Grass | 78 | Fire | Water | Catchable wild / Alpha | Foongus | — | Rage Powder |
+| Joltik | 595 | Thunder | 48 | Fight | — | Starter | — | Compound Eyes | Electro Web |
+| Galvantula | 596 | Thunder | 68 | Fight | — | Starter evolution | Joltik | Compound Eyes | Sticky Web |
+| Ferroseed | 597 | Grass | 50 | Fire | Grass | Catchable wild / Alpha | — | — | Gyro Ball |
+| Ferrothorn | 598 | Grass | 74 | Fire | Grass | Catchable wild / Alpha | Ferroseed | — | Power Whip |
+| Klink | 599 | Steel | 44 | Fire | Grass | Legacy saved run | — | — | Gear Up |
+| Klang | 600 | Steel | 64 | Fire | Grass | Legacy saved run | Klink | — | Magnet Rise |
+| Klinklang | 601 | Steel | 92 | Fire | Grass | Legacy saved run | Klang | — | Magnetic Rally |
+| Mienfoo | 619 | Fight | 50 | Psychic | — | Catchable wild / Alpha | — | — | Quick Pivot |
+| Mienshao | 620 | Fight | 78 | Psychic | — | Catchable wild / Alpha | Mienfoo | — | High Jump Kick |
+| Deino | 633 | Dragon | 56 | Dragon | Fire | Catchable wild / Alpha | — | — | Crunch |
+| Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
+| Hydreigon | 635 | Dark | 106 | Fight | Psychic | Catchable wild / Alpha | Zweilous | — | Triple Barrage |
+| Phantump | 708 | Grass | 54 | Fire | Fight | Starter | — | Haunting Echo | Shadow Claw |
+| Trevenant | 709 | Grass | 80 | Fire | Fight | Starter evolution | Phantump | Haunting Echo | Phantom Grove |
+| Ursaluna | 901 | Incolor | 110 | Fight | — | Catchable wild / Alpha | Ursaring | — | Headlong Rush |
+| Varoom | 965 | Steel | 60 | Fire | Grass | Starter | — | Redline | Full Throttle |
+| Revavroom | 966 | Steel | 82 | Fire | Grass | Starter evolution | Varoom | Redline | Spin Out |
 
-Growlithe, Joltik, Piplup, Zorua, Trapinch, and Varoom are selectable. Trapinch drafts from eight species moves, its signature, and the shared starter cards. Its default deck includes a Poké Ball. Its line evolves through a Sun Stone or an evolution milestone. When a starter evolves, it keeps its passive. Deep Caverns Alpha leads on floors 18 and 23 can draw from the entire catchable roster. A caught family has 35% of its usual encounter weight for the remainder of the run.
+Final evolutions in three-stage lines unlock from Act 3 through an evolution milestone or a matching Evolution Stone. Gloom and Kirlia each offer two branches. A starter keeps its passive when it evolves. Pokémon with a set floor window use that same window for wild and Alpha encounters. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
 ## Legendary raid bosses
 
 | Pokémon | Dex | Type | Base HP | Weakness | Resistance | Availability | Evolves from | Passive | Signature |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Moltres | 146 | Fire | 185 | Water | Grass | Legendary raid boss · Floor 13 raid | — | Flame Body | Sky Burn |
-| Zapdos | 145 | Thunder | 175 | Fight | Steel | Legendary raid boss · Floor 13 raid | — | Static Pressure | Thunderous Roar |
-| Articuno | 144 | Water | 195 | Thunder | Grass | Legendary raid boss · Floor 13 raid | — | Permafrost Veil | Sheer Blizzard |
-| Ho-Oh | 250 | Fire | 250 | Water | Grass | Legendary raid boss · Floor 26 raid | — | Regenerator Flame | Sacred Fire |
-| Lugia | 249 | Psychic | 265 | Dark | Fight | Legendary raid boss · Floor 26 raid | — | Multiscale | Aeroblast |
-| Darkrai | 491 | Dark | 240 | Fight | Psychic | Legendary raid boss · Floor 26 raid | — | Bad Dreams | Dark Void |
+| Articuno | 144 | Water | 195 | Thunder | Grass | Legendary raid boss · The Wilds · Floor 13 | — | Permafrost Veil | Sheer Blizzard |
+| Zapdos | 145 | Thunder | 175 | Fight | Steel | Legendary raid boss · The Wilds · Floor 13 | — | Static Pressure | Thunderous Roar |
+| Moltres | 146 | Fire | 185 | Water | Grass | Legendary raid boss · The Wilds · Floor 13 | — | Flame Body | Sky Burn |
+| Lugia | 249 | Psychic | 265 | Dark | Fight | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Multiscale | Aeroblast |
+| Ho-Oh | 250 | Fire | 250 | Water | Grass | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Regenerator Flame | Sacred Fire |
+| Regirock | 377 | Fight | 255 | Grass | Thunder | Legendary raid boss · Deep Caverns · Floor 26 | — | Fault Sense | Fault Line |
+| Regice | 378 | Water | 240 | Steel | Water | Legendary raid boss · Deep Caverns · Floor 26 | — | Frostmark | Glacial Pulse |
+| Registeel | 379 | Steel | 260 | Fire | Grass | Legendary raid boss · Deep Caverns · Floor 26 | — | Tempered Shell | Lock-On Cannon |
+| Dialga | 483 | Steel | 290 | Fire | Grass | Legendary raid boss · Distortion / Summit · Floor 50 | — | Time Lock | Roar of Time |
+| Palkia | 484 | Water | 280 | Thunder | Fire | Legendary raid boss · Distortion / Summit · Floor 50 | — | Folded Space | Spacial Rend |
+| Giratina | 487 | Dark | 285 | Fight | Psychic | Legendary raid boss · Distortion / Summit · Floor 50 | — | Rift Walker | Shadow Force |
+| Darkrai | 491 | Dark | 240 | Fight | Psychic | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Bad Dreams | Dark Void |
+| Cobalion | 638 | Steel | 260 | Fire | Grass | Legendary raid boss · Ancient Ruins · Floor 39 | — | Duelist’s Challenge | Sacred Sword |
+| Terrakion | 639 | Fight | 265 | Water | Thunder | Legendary raid boss · Ancient Ruins · Floor 39 | — | Wind-Up | Faultbreaker |
+| Virizion | 640 | Grass | 245 | Fire | Fight | Legendary raid boss · Ancient Ruins · Floor 39 | — | Verdant Step | Leaf Blade |
 
 ## Moves and passives
 
@@ -126,6 +174,8 @@ Evolves into **Golbat**.
 
 ### Golbat
 
+Evolves into **Crobat**.
+
 Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
 
 - Wing Attack (1 Energy, Incolor) · Deal 7 damage.
@@ -145,6 +195,8 @@ Evolves into **Gloom**.
 - **Enemy move pool** · Absorb, Sleep Powder.
 
 ### Gloom
+
+Evolves into **Vileplume** or **Bellossom**.
 
 Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
 
@@ -207,6 +259,8 @@ Evolves into **Kadabra**.
 
 ### Kadabra
 
+Evolves into **Alakazam**.
+
 Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
 
 - Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn. Draw 1 card.
@@ -227,6 +281,8 @@ Evolves into **Machoke**.
 
 ### Machoke
 
+Evolves into **Machamp**.
+
 Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
 
 - Bulk Up (1 Energy, Fight) · Gain 1 Damage Reduction this turn. Gain 2 Strength this turn.
@@ -236,9 +292,11 @@ Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Disto
 
 ### Drowzee
 
-Regular encounters in The Wilds.
+Existing saved expeditions.
 
 Evolves into **Hypno**.
+
+Existing saved expeditions.
 
 - Confusion (1 Energy, Psychic) · Deal 7 damage. Apply 1 Weak.
 - Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
@@ -247,7 +305,7 @@ Evolves into **Hypno**.
 
 ### Hypno
 
-Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+Existing saved expeditions, including the former Hypno raid.
 
 - Hypnosis (1 Energy, Psychic) · Apply 2 Weak.
 - Nightmare (1 Energy, Psychic) · Deal 8 damage, or 13 if the target has Weak.
@@ -368,6 +426,8 @@ Evolves into **Ursaring**.
 - **Enemy move pool** · Slash, Sweet Scent, Fury Swipes.
 
 ### Ursaring
+
+Evolves into **Ursaluna**.
 
 Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
 
@@ -569,6 +629,8 @@ Evolves into **Shelgon**.
 
 ### Shelgon
 
+Evolves into **Salamence**.
+
 Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
 
 - Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
@@ -652,6 +714,8 @@ Evolves into **Gabite**.
 - **Enemy move pool** · Sand Tomb, Dragon Breath.
 
 ### Gabite
+
+Evolves into **Garchomp**.
 
 Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
 
@@ -827,9 +891,11 @@ Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Disto
 
 ### Klink
 
-Regular encounters in The Wilds.
+Existing saved expeditions.
 
 Evolves into **Klang**.
+
+Existing saved expeditions.
 
 - Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
 - Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
@@ -838,7 +904,11 @@ Evolves into **Klang**.
 
 ### Klang
 
-Regular encounters in The Wilds from floor 5, Deep Caverns, Ancient Ruins, Distortion / Summit.
+Existing saved expeditions.
+
+Evolves into **Klinklang**.
+
+Existing saved expeditions.
 
 - Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
 - Mirror Shot (1 Energy, Steel) · Deal 9 damage. Apply 1 Weak.
@@ -858,12 +928,280 @@ Evolves into **Zweilous**.
 
 ### Zweilous
 
+Evolves into **Hydreigon**.
+
 Regular encounters in Deep Caverns from floor 19, Ancient Ruins, Distortion / Summit.
 
 - Dragon Rage (1 Energy, Dragon) · Deal 9 damage.
 - Double Hit (1 Energy, Dragon) · Deal 6 damage twice.
 - **Signature** · Dragon Rush (2 Energy, Dragon) · Deal 15 damage. Apply 1 Weak.
 - **Enemy move pool** · Dragon Rage, Double Hit, Dragon Rush.
+
+### Starly
+
+The Wilds · Floors 1–8.
+
+Evolves into **Staravia**.
+
+- Wing Attack (1 Energy, Incolor) · Deal 7 damage. Reaches all lanes.
+- Growl (1 Energy, Incolor) · Apply 1 Weak.
+- Tailwind Rally (1 Energy, Incolor) · All living allies gain 1 Strength this turn. Draw 1 card.
+
+### Mareep
+
+The Wilds · Floors 6–12.
+
+Evolves into **Flaaffy**.
+
+- Thunder Shock (1 Energy, Thunder) · Deal 7 damage.
+- Cotton Guard (1 Energy, Thunder) · Gain 3 Damage Reduction until your next turn.
+- Static Screen (1 Energy, Thunder) · Gain 5 Damage Reduction until your next turn. Draw 1 card.
+
+### Mienfoo
+
+The Wilds · Floors 3–8.
+
+Evolves into **Mienshao**.
+
+- Drain Punch (1 Energy, Fight) · Deal 7 damage. Heal the caster for 3 HP.
+- Detect (1 Energy, Incolor) · Gain 1 Dodge. Exhaust.
+- Quick Pivot (1 Energy, Fight) · Deal 8 damage. Swap into the center lane if a living teammate is there.
+
+### Whismur
+
+Deep Caverns · Floors 14–18.
+
+Evolves into **Loudred**.
+
+- Echoed Voice (1 Energy, Incolor) · Deal 7 damage. Draw 1 card.
+- Astonish (1 Energy, Psychic) · Apply 2 Weak.
+- Sound Check (1 Energy, Incolor) · Apply 1 Weak to each enemy in reach. Draw 1 card.
+
+### Ponyta
+
+Deep Caverns · Floors 14–18.
+
+Evolves into **Rapidash**.
+
+- Ember Dash (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
+- Agility (1 Energy, Fire) · Gain 1 Dodge. Exhaust.
+- Blazing Pivot (1 Energy, Fire) · Deal 8 damage. Apply 1 Burn. Swap into the center lane if a living teammate is there.
+
+### Shroomish
+
+Deep Caverns · Floors 14–18.
+
+Evolves into **Breloom**.
+
+- Absorb (1 Energy, Grass) · Deal 6 damage. Heal the caster for 3 HP.
+- Headbutt (1 Energy, Incolor) · Deal 8 damage. Apply 1 Weak.
+- Seed Bomb (2 Energy, Grass) · Deal 14 damage. Apply 1 Weak.
+
+### Staravia
+
+The Wilds · Floors 9–12.
+
+Evolves from **Starly**.
+
+Evolves into **Staraptor**.
+
+- Wing Attack (1 Energy, Incolor) · Deal 7 damage. Reaches all lanes.
+- Whirlwind (1 Energy, Incolor) · Deal 7 damage. Apply 1 Weak. Reaches all lanes.
+- Aerial Rally (2 Energy, Incolor) · Deal 12 damage. All living allies gain 2 Strength this turn. Reaches all lanes.
+
+### Flaaffy
+
+Deep Caverns · Floors 14–18.
+
+Evolves from **Mareep**.
+
+Evolves into **Ampharos**.
+
+- Cotton Guard (1 Energy, Thunder) · Gain 3 Damage Reduction until your next turn.
+- Power Gem (1 Energy, Fight) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
+- Wool Barrier (1 Energy, Thunder) · Gain 6 Damage Reduction until your next turn. Draw 1 card.
+
+### Mienshao
+
+The Wilds · Floors 9–12.
+
+Evolves from **Mienfoo**.
+
+- Drain Punch (1 Energy, Fight) · Deal 7 damage. Heal the caster for 3 HP.
+- U-turn (1 Energy, Fight) · Deal 9 damage. Swap into the center lane if a living teammate is there.
+- High Jump Kick (2 Energy, Fight) · Deal 18 damage. Take 2 recoil damage.
+
+### Loudred
+
+Deep Caverns · Floors 19–25.
+
+Evolves from **Whismur**.
+
+Evolves into **Exploud**.
+
+- Echoed Voice (1 Energy, Incolor) · Deal 7 damage. Draw 1 card.
+- Bite Down (1 Energy, Dark) · Deal 9 damage. Apply 1 Weak.
+- Uproar (2 Energy, Incolor) · Deal 9 damage to all enemies. Apply 1 Weak to each survivor. Draw 1 card. Reaches all lanes.
+
+### Rapidash
+
+Deep Caverns · Floors 19–25.
+
+Evolves from **Ponyta**.
+
+- Ember Dash (1 Energy, Fire) · Deal 7 damage. Apply 1 Burn.
+- Flame Charge (1 Energy, Fire) · Deal 9 damage. Swap into the center lane if a living teammate is there.
+- Fire Spin (2 Energy, Fire) · Deal 15 damage. Apply 3 Burn.
+
+### Breloom
+
+Deep Caverns · Floors 19–25.
+
+Evolves from **Shroomish**.
+
+- Absorb (1 Energy, Grass) · Deal 6 damage. Heal the caster for 3 HP.
+- Mach Punch (1 Energy, Fight) · Deal 6 damage twice.
+- Spore Strike (2 Energy, Grass) · Deal 15 damage. Apply 2 Weak.
+
+### Alakazam
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Kadabra**.
+
+- Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn. Draw 1 card.
+- Mind Reader (1 Energy, Psychic) · Apply 2 Weak. Draw 1 card.
+- Psystrike (2 Energy, Psychic) · Deal 17 damage ignoring Damage Reduction, or 21 if the target has Weak.
+
+### Machamp
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Machoke**.
+
+- Bulk Up (1 Energy, Fight) · Gain 1 Damage Reduction this turn. Gain 2 Strength this turn.
+- Low Sweep (1 Energy, Fight) · Deal 10 damage. Apply 1 Weak.
+- Four-Arm Barrage (2 Energy, Fight) · Deal 5 damage 4 times.
+
+### Vileplume
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Gloom**.
+
+- Sleep Powder (1 Energy, Grass) · Apply 2 Weak.
+- Sludge Bomb (1 Energy, Dark) · Deal 9 damage. Apply 1 Weak.
+- Petal Blizzard (2 Energy, Grass) · Deal 10 damage to all enemies. Apply 1 Weak to each survivor. Reaches all lanes.
+
+### Bellossom
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Gloom**.
+
+- Sleep Powder (1 Energy, Grass) · Apply 2 Weak.
+- Quiver Dance (1 Energy, Grass) · Gain 2 Strength this turn. Gain 1 Dodge. Exhaust.
+- Sunny Bloom (2 Energy, Grass) · Deal 12 damage. Heal all living allies for 6 HP.
+
+### Crobat
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Golbat**.
+
+- Wing Attack (1 Energy, Incolor) · Deal 7 damage.
+- Air Slash (1 Energy, Incolor) · Deal 9 damage. Reaches all lanes.
+- Cross Venom (2 Energy, Dark) · Deal 8 damage twice. Apply 1 Weak per connecting strike.
+
+### Klinklang
+
+Evolve Klang in an existing run from Act 3.
+
+Evolves from **Klang**.
+
+- Shift Gear (1 Energy, Steel) · Gain 2 Strength this turn. Draw 1 card.
+- Gear Shift (1 Energy, Steel) · Gain 3 Strength this turn. Draw 1 card.
+- Magnetic Rally (2 Energy, Steel) · Deal 14 damage. All living allies gain 2 Strength this turn.
+
+### Ursaluna
+
+Distortion / Summit · Floors 40–49.
+
+Evolves from **Ursaring**.
+
+- Slash (1 Energy, Incolor) · Deal 8 damage.
+- Bulldoze (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.
+- Headlong Rush (2 Energy, Fight) · Deal 20 damage. Take 3 recoil damage.
+
+### Staraptor
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Staravia**.
+
+- Wing Attack (1 Energy, Incolor) · Deal 7 damage. Reaches all lanes.
+- Close Combat (1 Energy, Fight) · Deal 12 damage. Apply 1 Weak to the caster.
+- Brave Rally (2 Energy, Incolor) · Deal 17 damage. All living allies gain 2 Strength this turn. Take 2 recoil damage. Reaches all lanes.
+
+### Exploud
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Loudred**.
+
+- Echoed Voice (1 Energy, Incolor) · Deal 7 damage. Draw 1 card.
+- Hyper Voice (1 Energy, Incolor) · Deal 6 damage to all enemies. Reaches all lanes.
+- Boomburst (2 Energy, Incolor) · Deal 12 damage to all enemies. Apply 1 Weak to each survivor. Reaches all lanes.
+
+### Ampharos
+
+Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49.
+
+Evolves from **Flaaffy**.
+
+- Cotton Guard (1 Energy, Thunder) · Gain 3 Damage Reduction until your next turn.
+- Discharge Pulse (1 Energy, Thunder) · Deal 10 damage. Apply 1 Weak.
+- Beacon Guard (2 Energy, Thunder) · Deal 14 damage. Gain 6 Damage Reduction until your next turn. Draw 1 card.
+
+### Salamence
+
+Distortion / Summit · Floors 40–49.
+
+Evolves from **Shelgon**.
+
+- Dragon Dance (1 Energy, Dragon) · Gain 2 Strength this turn. Draw 1 card.
+- Dragon Breath (1 Energy, Dragon) · Deal 10 damage. Apply 1 Weak.
+- Draco Meteor (2 Energy, Dragon) · Deal 18 damage. Gain 2 Strength this turn. Apply 1 Weak to the caster. Reaches all lanes.
+
+### Garchomp
+
+Distortion / Summit · Floors 40–49.
+
+Evolves from **Gabite**.
+
+- Dragon Breath (1 Energy, Dragon) · Deal 8 damage. Apply 1 Burn.
+- Dig (1 Energy, Fight) · Deal 9 damage. Gain 1 Dodge.
+- Earthshatter (2 Energy, Fight) · Deal 13 damage to all enemies. Reaches all lanes.
+
+### Hydreigon
+
+Distortion / Summit · Floors 40–49.
+
+Evolves from **Zweilous**.
+
+- Dragon Rage (1 Energy, Dragon) · Deal 9 damage.
+- Dark Pulse (1 Energy, Dark) · Deal 9 damage. Apply 1 Weak.
+- Triple Barrage (2 Energy, Dragon) · Deal 7 damage 3 times. Take 2 recoil damage.
+
+### Gallade
+
+Evolve Kirlia from Act 3 at a milestone or with a Shiny Stone.
+
+Evolves from **Kirlia**.
+
+- Dazzling Gleam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.
+- Psycho Cut (1 Energy, Psychic) · Deal 10 damage ignoring Damage Reduction.
+- Sacred Blade (2 Energy, Fight) · Deal 17 damage, or 22 if the target has Weak.
 
 ## Shared Alpha cards
 

@@ -1617,8 +1617,7 @@ const plannerHabitats=game.captureHabitats();
 const planTargetKeys=['plannedCards','captures','held','trainer'];
 const possibleCardOwners=new Set([...availableStarters,...Object.keys(plannerHabitats)]);
 for(const id of possibleCardOwners){
-  const next=game.evolvedSpecies({id});
-  if(next)possibleCardOwners.add(next);
+  for(const next of game.evolutionTargets({id}))possibleCardOwners.add(next);
 }
 const currentTechniques=new Set(acts.flatMap(act=>act.bosses.map(id=>enemies[id]?.technique).filter(Boolean)));
 const plannerCatalogs={
@@ -1640,8 +1639,11 @@ function validatedDraft(deck,id){
   for(const cardId of deck) if(!game.starterCardProblem(cardId,id,valid,true))valid.push(cardId);
   return valid;
 }
+const retiredCaptureTargets={klink:'starly',klang:'staravia',drowzee:'whismur',hypno:'loudred'};
 function cleanPlanTargets(values,key){
-  return Array.isArray(values)?[...new Set(values.filter(id=>typeof id==='string'&&Object.hasOwn(plannerCatalogs[key],id)))]:[];
+  if(!Array.isArray(values))return [];
+  const ids=key==='captures'?values.map(id=>Object.hasOwn(retiredCaptureTargets,id)?retiredCaptureTargets[id]:id):values;
+  return [...new Set(ids.filter(id=>typeof id==='string'&&Object.hasOwn(plannerCatalogs[key],id)))];
 }
 function newPlan(name,deck){
   return {name,notes:'',deck:[...deck],plannedCards:[],captures:[],held:[],trainer:[]};
@@ -1998,7 +2000,9 @@ const pokemonHeightDm={
   305:9,306:21,309:6,310:15,322:7,323:19,328:7,329:11,330:20,343:5,344:15,371:6,372:11,
   374:6,375:12,376:16,377:17,378:18,379:19,393:4,394:8,395:17,422:3,
   423:9,436:5,437:13,443:7,444:14,447:7,448:12,483:54,484:42,487:45,491:15,570:7,571:16,590:2,591:6,
-  595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14,638:21,639:19,640:20,708:4,709:15,965:10,966:18
+  595:1,596:8,597:6,598:10,599:3,600:6,633:8,634:14,638:21,639:19,640:20,708:4,709:15,965:10,966:18,
+  45:12,65:15,68:16,77:10,78:17,169:18,179:6,180:8,181:14,182:4,285:4,286:12,293:6,
+  294:10,295:15,373:15,396:3,397:6,398:12,445:19,475:16,601:6,619:9,620:14,635:18,901:24
 };
 function battleSpriteSize(number){
   const height=pokemonHeightDm[number];
@@ -2536,21 +2540,24 @@ function reward(){
 }
 
 function rest(){return `<section class="choice-screen"><div class="large-symbol">✚</div><h1>Research camp</h1>${sceneMessage('PokéCenter',researchCampNotes[game.actIndex(state)])}${party()}<div class="option-buttons">${button('Rest · heal 35% max HP for every surviving Pokémon','rest:heal','primary')}${button('Study · add Professor’s Notes to your deck','rest:train')}</div><p class="muted">KO’d Pokémon cannot be revived.</p></section>`;}
-function evolutionChoices(candidates,action){
-  return candidates.map(mon=>button(mon.name+' → '+pokemon[game.evolvedSpecies(mon)].name,action+mon.uid,'primary')).join('');
+function evolutionChoices(options,action){
+  return options.map(({mon,id})=>{
+    const branch=game.evolutionTargets(mon).length>1?'~'+id:'';
+    return button(mon.name+' → '+pokemon[id].name,action+mon.uid+branch,'primary');
+  }).join('');
 }
 function evolutionDialog(stone){
   if(stone){
     return '<h2>'+stone.name+'</h2><p>Choose a '+stone.type+' teammate to evolve for '+stone.price+' Gold.</p><div class="option-buttons">'+
-      evolutionChoices(game.evolutionCandidates(state,stone.type),'stone-confirm:')+button('Cancel','close')+'</div>';
+      evolutionChoices(game.evolutionOptions(state,stone.type),'stone-confirm:')+button('Cancel','close')+'</div>';
   }
   return '<h2>Evolution Milestone</h2><p>'+(game.isFinalBattle(state)?'The summit boss is defeated. Choose a teammate to evolve before viewing your victory summary.':'The boss is defeated. Choose a teammate to evolve before taking your reward.')+'</p><div class="option-buttons">'+
-    evolutionChoices(game.evolutionCandidates(state),'milestone-evolve:')+button('Skip evolution','milestone-evolve:')+'</div>';
+    evolutionChoices(game.evolutionOptions(state),'milestone-evolve:')+button('Skip evolution','milestone-evolve:')+'</div>';
 }
 function stoneStock(){
   return game.stockEvolutionStones(state).map(stone=>{
     const sold=state.martSold?.includes(stone.id);
-    const eligible=game.evolutionCandidates(state,stone.type);
+    const eligible=game.evolutionOptions(state,stone.type);
     const reason=sold?'Sold':!eligible.length?'No eligible '+stone.type+' partner':state.gold<stone.price?'Need '+stone.price+' Gold':'Buy · '+stone.price+' Gold';
     return '<article class="mart-item evolution-stone" data-affinity-type="'+stone.type+'"><span class="stone-gem">'+itemSprite(stone.id)+'</span><h3>'+stone.name+'</h3><p>'+stone.type+' · '+stone.price+' Gold</p><p>Evolve 1 unevolved '+stone.type+' teammate</p>'+button(reason,'stone-buy:'+stone.id,'primary',Boolean(sold||!eligible.length||state.gold<stone.price))+'</article>';
   }).join('');
@@ -2903,14 +2910,15 @@ else if(action==='equip-relic')game.equipRelic(state,...arg.split('~'));
 else if(action==='stone-buy'&&state.phase==='mart'){
   const stone=game.stockEvolutionStones(state).find(item=>item.id===arg);
   if(stone&&state.gold>=stone.price&&!state.martSold?.includes(arg)){
-    const eligible=game.evolutionCandidates(state,stone.type);
+    const eligible=game.evolutionOptions(state,stone.type);
     if(eligible.length>1)overlay='stone:'+arg;
     else game.buyEvolutionStone(state,arg);
   }
 }else if(action==='stone-confirm'&&overlay?.startsWith('stone:')){
-  if(game.buyEvolutionStone(state,overlay.slice(6),arg))overlay=null;
+  if(game.buyEvolutionStone(state,overlay.slice(6),...arg.split('~')))overlay=null;
 }else if(action==='milestone-evolve'){
-  if(game.resolveMilestoneEvolution(state,arg||undefined))overlay=null;
+  const [uid,id]=(arg||'').split('~');
+  if(game.resolveMilestoneEvolution(state,uid||undefined,id))overlay=null;
 }else if(action==='mart-leave'&&state.phase==='mart'){
   game.advance(state);
   martSection='buy';
@@ -3696,12 +3704,18 @@ function starterProfile(mon){
   const stats=state.dex?.starterRuns?.[starter];
   const portrait=profile=>'<figure class="starter-evolution-form"><div class="starter-evolution-sprite" aria-hidden="true">'+
     battleSprite(profile)+'</div><figcaption>'+profile.name+'</figcaption></figure>';
+  const arrow='<span class="starter-evolution-arrow" aria-hidden="true">→</span>';
+  const branch='<span class="starter-evolution-arrow" aria-label="or">/</span>';
+  const stages=[];
+  for(let ids=[starter];ids.length;ids=ids.flatMap(id=>game.evolutionTargets({id}))){
+    stages.push(ids.map(id=>portrait(pokemon[id])).join(branch));
+  }
   const evolutionInfo=evolution?'<div class="starter-evolution-info"><span>On evolution</span><b>'+evolution.name+'</b>'+
     '<p>Gain <strong>'+cards[evolution.moves[1]].name+'</strong>. '+signature.name+' becomes <strong>'+cards[evolution.signature].name+'</strong>.</p>'+
     '<p><strong>'+mon.ability+'</strong> carries over.</p></div>':'';
   return '<section class="starter-profile" aria-label="'+mon.name+' starter profile" data-affinity-type="'+mon.type+'"><div class="starter-profile-banner"><div class="starter-identity"><span class="starter-element">'+
     energySymbol(mon.type)+mon.type+'</span><h2>'+mon.name+'</h2></div><div class="starter-evolution-line" aria-label="'+(evolution?'Evolution line':'Starter portrait')+'">'+
-    portrait(mon)+(evolution?'<span class="starter-evolution-arrow" aria-hidden="true">→</span>'+portrait(evolution):'')+'</div>'+
+    stages.join(arrow)+'</div>'+
     '<section class="starter-history" aria-label="'+mon.name+' run history"><h3>Run history</h3><dl><div><dt>Runs started</dt><dd>'+
     (stats?.runs??0)+'</dd></div><div><dt>Wins</dt><dd>'+(stats?.wins??0)+'</dd></div><div><dt>Best floor</dt><dd>'+
     (stats?.bestFloor||'—')+'</dd></div></dl></section></div><div class="starter-moves">'+
@@ -3856,11 +3870,11 @@ function captureAffinity(label,type){
 function captureWindows(locations){
   const first=locations[0];
   // An onward label is only accurate if each later act starts with this species in its wild pool.
-  const onward=locations.length>1&&locations.length===acts.length-first.act+1&&locations.every(({act,floor},i)=>
-    act===first.act+i&&(i===0||floor===acts[act-1].first));
+  const onward=locations.length>1&&locations.length===acts.length-first.act+1&&locations.every(({act,floor,last},i)=>
+    last===undefined&&act===first.act+i&&(i===0||floor===acts[act-1].first));
   const windows=onward?[first]:locations;
-  return `<ul class="capture-windows">${windows.map(({act,floor})=>
-    `<li class="capture-window"><b>From floor ${floor}</b><small>Act ${act} · ${acts[act-1].name}${onward?' onward':
+  return `<ul class="capture-windows">${windows.map(({act,floor,last})=>
+    `<li class="capture-window"><b>${last===undefined?'From floor '+floor:'Floors '+floor+'–'+last}</b><small>Act ${act} · ${acts[act-1].name}${onward?' onward':
       locations.length===1&&act<acts.length?' only':''}</small></li>`).join('')}</ul>`;
 }
 function captureMoveCard(move){
@@ -3872,7 +3886,7 @@ function captureDetail(row){
   if(!row)return '<aside class="planner-detail" aria-label="Details"><p class="planner-empty">No matching Pokémon to preview.</p></aside>';
   const {id,entry,locations,combos,planned}=row;
   const filled=!planned&&activePlan().captures.length>=MAX_PLAN_TARGETS;
-  const evolution=pokemon[game.evolvedSpecies({id})],previous=pokemon[entry.evolvesFrom];
+  const evolutions=game.evolutionTargets({id}).map(target=>pokemon[target].name),previous=pokemon[entry.evolvesFrom];
   return `<aside class="planner-detail" aria-labelledby="planner-detail-name">
     <div class="planner-detail-heading" data-affinity-type="${entry.type}">${plannerIcon('captures',id,entry)}
       <div><h2 id="planner-detail-name" tabindex="-1">${entry.name}</h2><p>${row.stage} · ${entry.hp} HP</p></div>
@@ -3885,7 +3899,7 @@ function captureDetail(row){
         ${captureAffinity('Type',entry.type)}${captureAffinity('Weakness',entry.weakness)}${captureAffinity('Resistance',entry.resistance)}
       </div>
       <div><h3>Wild encounters</h3>${captureWindows(locations)}</div>
-      ${previous||evolution?'<p>'+[previous?'Evolves from '+previous.name:null,evolution?'Evolves into '+evolution.name:null].filter(Boolean).join(' · ')+'</p>':''}
+      ${previous||evolutions.length?'<p>'+[previous?'Evolves from '+previous.name:null,evolutions.length?'Evolves into '+evolutions.join(' or '):null].filter(Boolean).join(' · ')+'</p>':''}
       ${combos.length?'<div><h3>Deck synergies</h3><ul class="capture-synergy">'+combos.map(combo=>'<li>'+combo+'</li>').join('')+'</ul></div>':''}
       <div><h3>Moves</h3><ul class="capture-move-grid">${captureMoves(id).map(captureMoveCard).join('')}</ul></div>
     </div></aside>`;
@@ -3898,7 +3912,8 @@ function captureBrowser(rows){
     families.get(row.line.root).push(row);
   }
   const lines=[...families].map(([id,forms])=>`<div class="planner-family" data-family="${id}" aria-label="${pokemon[id].name} evolution line">${
-    forms.sort((a,b)=>a.line.stage-b.line.stage).map((row,index)=>(index?'<span class="planner-evolution-arrow" aria-hidden="true">›</span>':'')+
+    forms.sort((a,b)=>a.line.stage-b.line.stage).map((row,index,ordered)=>(index?
+      '<span class="planner-evolution-arrow" aria-hidden="true">'+(ordered[index-1].line.stage===row.line.stage?'/':'›')+'</span>':'')+
       `<button type="button" class="planner-form" data-action="planner-entry:${row.id}" data-affinity-type="${row.entry.type}" aria-pressed="${row===selected}">
         ${plannerIcon('captures',row.id,row.entry)}<span><b>${row.entry.name}</b><small>${row.stage} · Floor ${row.floor}</small></span>
         ${row.planned?plannerMark():''}</button>`).join('')}</div>`).join('');

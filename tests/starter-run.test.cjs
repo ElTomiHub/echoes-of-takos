@@ -1298,7 +1298,8 @@ test('Deep Caverns fills the roster, stages the encounters and preserves single 
   const {game,cards}=loadGame();
   const families=[['numel','camerupt'],['wooper','quagsire'],['foongus','amoonguss'],
     ['chinchou','lanturn'],['bronzor','bronzong'],['riolu','lucario'],['zubat','golbat'],
-    ['deino','zweilous'],['teddiursa','ursaring'],['mawile']];
+    ['deino','zweilous'],['teddiursa','ursaring'],['mawile'],
+    ['whismur','loudred'],['ponyta','rapidash'],['shroomish','breloom']];
   for(const [base,evolution] of families){
     for(const id of [base,evolution].filter(Boolean)){
       const mon=game.makeMon(id);
@@ -2128,6 +2129,112 @@ test('regular Ruins encounters favor the wider wild pool', () => {
     game.beginBattle(run,'wild',()=>rolls.shift()??.45);
     assert.equal(run.combat.enemies[0].id,id);
   }
+});
+
+test('new wild lines obey capture windows and retired families remain usable in saves', () => {
+  const {game,pokemon}=loadGame();
+  const habitats=game.captureHabitats();
+  const windows={
+    starly:[1,8],staravia:[9,12],mareep:[6,12],flaaffy:[14,18],mienfoo:[3,8],mienshao:[9,12],
+    whismur:[14,18],loudred:[19,25],ponyta:[14,18],rapidash:[19,25],shroomish:[14,18],breloom:[19,25]
+  };
+  const encountered=new Set();
+  const retired=['drowzee','hypno','klink','klang','klinklang'];
+  for(const [id,[first,last]] of Object.entries(windows)){
+    assert.equal(habitats[id][0].floor,first);
+    assert.equal(habitats[id][0].last??[12,25,38,49][habitats[id][0].act-1],last);
+  }
+  for(const id of retired)assert.equal(habitats[id],undefined);
+  for(const floor of [1,3,6,8,9,12,14,17,18,19,24,25,33,40]){
+    for(let seed=0;seed<100;seed++){
+      const run=cavernFight(game,floor,'wild',seed/100);
+      for(const {id} of run.combat.enemies){
+        assert.ok(!retired.includes(id),id);
+        if(!windows[id])continue;
+        const [first,last]=windows[id];
+        assert.ok(floor>=first&&floor<=last,`${id} at floor ${floor}`);
+        encountered.add(id);
+      }
+    }
+  }
+  assert.equal(encountered.size,12);
+  const run=game.start('growlithe');
+  run.phase='evolution';
+  run.floor=32;
+  run.party.push(game.makeMon('klang'));
+  run.deck.push(...pokemon.klang.deck);
+  const reloaded=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.ok(game.evolvePartyMember(reloaded,'klang','klinklang'));
+  assert.equal(reloaded.party[1].id,'klinklang');
+});
+
+test('every final form unlocks in Act 3 and the branched forms can be chosen separately', () => {
+  const {game,pokemon,html,click,setState}=loadGame('#/run');
+  const expected={
+    gloom:['vileplume','bellossom'],kirlia:['gardevoir','gallade'],kadabra:['alakazam'],machoke:['machamp'],
+    shelgon:['salamence'],gabite:['garchomp'],golbat:['crobat'],zweilous:['hydreigon'],ursaring:['ursaluna'],
+    staravia:['staraptor'],loudred:['exploud'],flaaffy:['ampharos'],klang:['klinklang']
+  };
+  for(const [base,ids] of Object.entries(expected)){
+    const run=game.start('growlithe');
+    run.party=[game.makeMon(base)];
+    run.deck=[...pokemon[base].deck];
+    run.phase='evolution';
+    run.floor=25;
+    assert.equal(game.evolutionOptions(run).length,0,base);
+    run.floor=26;
+    assert.deepEqual(Array.from(game.evolutionOptions(run),({id})=>id),ids);
+    for(const id of ids){
+      const copy=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+      assert.ok(game.evolvePartyMember(copy,base,id),id);
+      assert.equal(copy.party[0].id,id);
+      assert.ok(copy.deck.includes(pokemon[id].signature+'~'+base));
+      assert.equal(game.evolvePartyMember(copy,base,id),false);
+    }
+  }
+  const run=game.start('ralts');
+  run.phase='evolution';
+  assert.ok(game.evolvePartyMember(run,'ralts','kirlia'));
+  delete run.evolutionReveal;
+  run.floor=26;
+  run.phase='evolution';
+  run.node='elite';
+  setState(run);
+  assert.match(html(),/milestone-evolve:ralts~gardevoir/);
+  assert.match(html(),/milestone-evolve:ralts~gallade/);
+  click('milestone-evolve:ralts~gallade');
+  assert.equal(run.party[0].id,'gallade');
+  assert.equal(run.party[0].passiveId,'ralts');
+  assert.equal(run.party[0].type,'Fight');
+
+  const shop=game.start('growlithe');
+  shop.floor=26;
+  shop.phase='mart';
+  shop.party=[game.makeMon('gloom')];
+  shop.gold=300;
+  shop.martStones=['leafStone'];
+  setState(shop);
+  click('stone-buy:leafStone');
+  assert.match(html(),/stone-confirm:gloom~vileplume/);
+  assert.match(html(),/stone-confirm:gloom~bellossom/);
+  assert.equal(game.buyEvolutionStone(shop,'leafStone','gloom','gallade'),false);
+  assert.equal(shop.gold,300);
+  click('stone-confirm:gloom~bellossom');
+  assert.equal(shop.party[0].id,'bellossom');
+  assert.equal(shop.gold,155);
+});
+
+test('pivot moves switch a living side-lane ally into the center for the card cost', () => {
+  const {game}=loadGame();
+  const run=game.start('growlithe');
+  run.party.push(game.makeMon('mienfoo'));
+  run.deck.push('mienfooMove2');
+  game.beginBattle(run,'wild',()=>0);
+  run.combat.hand=['mienfooMove2'];
+  assert.equal(game.play(run,0,1),true);
+  assert.equal(run.party[0].id,'mienfoo');
+  assert.equal(run.combat.energy,2);
+  assert.deepEqual(Array.from(run.combat.attackedBy),[0]);
 });
 
 test('Floor 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
