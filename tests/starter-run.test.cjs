@@ -961,7 +961,7 @@ test('the milestone evolution shows both forms, survives reload, and leads back 
 
 test('Floor 13 selects from three solo, uncatchable birds at their specified base HP', () => {
   const {game,cards,html,setState}=loadGame();
-  const specs=[[0,'moltres',185,'Water','Grass','Steel'],[.5,'zapdos',175,'Thunder','Steel','Thunder'],[.9,'articuno',195,'Thunder','Grass','Water']];
+  const specs=[[0,'moltres',185,'Water','Grass','Steel'],[.5,'zapdos',175,'Fight','Steel','Thunder'],[.9,'articuno',195,'Thunder','Grass','Water']];
   for(const [roll,id,hp,weakness,resistance,removed] of specs){
     const {run,bird}=birdFight(game,roll);
     assert.equal(run.combat.enemies.length,1);
@@ -2120,15 +2120,20 @@ test('Ruins Guardians offer evolutions and new species have the intended encount
 
 test('Floor 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
   const {game,html,setState}=loadGame('#/run');
-  for(const [roll,id,maxHp,signature,technique] of [
-    [0,'regirock',255,'faultLine','stoneSweep'],[.5,'regice',240,'glacialPulse','frostPierce'],
-    [.95,'registeel',260,'lockOnCannon','temperedStrike']
+  for(const [roll,id,maxHp,signature,technique,weakness,resistance] of [
+    [0,'regirock',255,'faultLine','stoneSweep','Grass','Thunder'],[.5,'regice',240,'glacialPulse','frostPierce','Steel','Water'],
+    [.95,'registeel',260,'lockOnCannon','temperedStrike','Fire','Grass']
   ]){
     const run=cavernFight(game,26,'boss',roll,'piplup');
     const [boss]=run.combat.enemies;
     assert.equal(run.combat.enemies.length,1);
     assert.equal(boss.id,id);
     assert.equal(boss.maxHp,maxHp);
+    assert.equal(boss.weakness,weakness);
+    assert.equal(boss.resistance,resistance);
+    assert.equal(game.typeMatchup(boss,weakness),1.5);
+    assert.equal(game.typeMatchup(boss,resistance),.75);
+    if(id==='regirock')assert.equal(game.typeMatchup(boss,'Water'),1);
     assert.match(game.captureProblem(run,boss),/Legendary Pokémon cannot be caught/);
     boss.hp=Math.floor(maxHp/2)+1;
     run.combat.hand=['tackle'];

@@ -64,12 +64,12 @@ Mist Veil (Water) · Gain 3 Damage Reduction. Apply 1 Weak to all allies.
 Frost Breath (Water) · Deal 12 damage, or 16 if the target has Weak.","Sheer Blizzard (Water) · Deal 8 damage and apply 2 Weak to all allies.","Ice Shard (Water) · Deal 11 damage and apply 1 Weak to one ally.
 Mist Veil (Water) · Gain 3 Damage Reduction. Apply 1 Weak to all allies.
 Frost Breath (Water) · Deal 12 damage, or 16 if the target has Weak.","13","Absolute Zero at 50% HP or less · Clear Weak and Burn, gain 5 Damage Reduction, and unlock Sheer Blizzard.","Glacial Focus (1 Energy, Water) · Gain 4 Damage Reduction until next turn. Apply 2 Weak to the target and draw 1 card."
-"Zapdos","zapdos","145","Thunder","175","Thunder","Steel","Legendary raid boss","","","","Static Pressure","Every third card played each turn deals 2 recoil damage to the Pokémon using that card.","","Drill Peck (Incolor) · Deal 6 damage twice to one ally.
+"Zapdos","zapdos","145","Thunder","175","Fight","Steel","Legendary raid boss","","","","Static Pressure","Every third card played each turn deals 2 recoil damage to the Pokémon using that card.","","Drill Peck (Incolor) · Deal 6 damage twice to one ally.
 Thunder Shockwave (Thunder) · Deal 7 damage to all allies.
 Charge Up (Thunder) · Gain 3 Strength for the next attack.","Thunderous Roar (Thunder) · Deal 16 damage to one ally. Apply 2 Weak to all allies.","Drill Peck (Incolor) · Deal 6 damage twice to one ally.
 Thunder Shockwave (Thunder) · Deal 7 damage to all allies.
 Charge Up (Thunder) · Gain 3 Strength for the next attack.","13","Overcharged Tempest at 50% HP or less · Clear Weak and Burn, gain 2 Dodge, and unlock Thunderous Roar.","Lightning Rod (1 Energy, Thunder) · Deal 8 damage twice. Ignore target Damage Reduction."
-"Moltres","moltres","146","Fire","185","Water","Grass","Legendary raid boss","","","","Flame Body","Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.","","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
+"Moltres","moltres","146","Fire","185","Water","Grass","Legendary raid boss","","","","Flame Body","When a single-target attack deals damage to Moltres, apply 1 Burn to its attacker. Triggers once per turn across the party.","","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
 Incinerate (Fire) · Deal 13 damage to one ally.
 Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.","Sky Burn (Fire) · Deal 9 damage and apply 2 Burn to all allies.","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
 Incinerate (Fire) · Deal 13 damage to one ally.
@@ -304,7 +304,7 @@ Heavy Metal (2 Energy, Steel) · Deal 18 damage. Gain 4 Damage Reduction until y
 Steel Wing (1 Energy, Steel) · Deal 10 damage. Gain 3 Damage Reduction until your next turn.","Hydro Cannon (2 Energy, Water) · Deal 17 damage. Apply 2 Weak. Draw 1 card.","","","",""
 "Flygon","flygon","330","Fight","100","Grass","","Starter evolution","Act 3 onward · evolve Vibrava after a Guardian or boss, or with a Sun Stone","Vibrava","","Arena Trap","Your attacks deal 2 extra damage per hit against enemies that already have Weak.","Trapinch","Dragon Pulse (1 Energy, Dragon) · Deal 10 damage ignoring Damage Reduction.
 Tailwind (1 Energy, Incolor) · Gain 1 Dodge. Exhaust. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 16 damage, or 22 if the target has Weak.","","","",""
-"Regirock","regirock","377","Fight","255","Water","Thunder","Legendary raid boss","Deep Caverns · Floor 26","","","Fault Sense","Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.","","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
+"Regirock","regirock","377","Fight","255","Grass","Thunder","Legendary raid boss","Deep Caverns · Floor 26","","","Fault Sense","Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.","","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
 Stone Edge (Fight) · Deal 15 damage to the marked lane.
 Brace (Incolor) · Gain 4 Damage Reduction.","Fault Line (Fight) · Deal 17 damage to the marked lane and 4 to allies in adjacent lanes.","Rock Tomb (Fight) · Deal 11 damage and apply 1 Weak to the marked lane.
 Stone Edge (Fight) · Deal 15 damage to the marked lane.

@@ -85,7 +85,7 @@ Growlithe, Joltik, Piplup, Zorua, Trapinch, and Varoom are selectable. Trapinch 
 | Pokémon | Dex | Type | Base HP | Weakness | Resistance | Availability | Evolves from | Passive | Signature |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Moltres | 146 | Fire | 185 | Water | Grass | Legendary raid boss · Floor 13 raid | — | Flame Body | Sky Burn |
-| Zapdos | 145 | Thunder | 175 | Thunder | Steel | Legendary raid boss · Floor 13 raid | — | Static Pressure | Thunderous Roar |
+| Zapdos | 145 | Thunder | 175 | Fight | Steel | Legendary raid boss · Floor 13 raid | — | Static Pressure | Thunderous Roar |
 | Articuno | 144 | Water | 195 | Thunder | Grass | Legendary raid boss · Floor 13 raid | — | Permafrost Veil | Sheer Blizzard |
 | Ho-Oh | 250 | Fire | 250 | Water | Grass | Legendary raid boss · Floor 26 raid | — | Regenerator Flame | Sacred Fire |
 | Lugia | 249 | Psychic | 265 | Dark | Fight | Legendary raid boss · Floor 26 raid | — | Multiscale | Aeroblast |
@@ -307,7 +307,7 @@ Regular encounters in The Wilds.
 
 ### Moltres
 
-**Flame Body** · Taking damage from a single-target attack applies 1 Burn to the attacker, once per card.
+**Flame Body** · When a single-target attack deals damage to Moltres, apply 1 Burn to its attacker. Triggers once per turn across the party.
 
 - Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
 - Incinerate (Fire) · Deal 13 damage to one ally.
