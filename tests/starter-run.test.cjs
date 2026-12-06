@@ -3034,41 +3034,40 @@ test('ordinary card rewards include a payoff or setup for the current deck', () 
   assert.equal(new Set(run.reward).size,3);
 });
 
-test('recruit review shows exactly what was added and previews one optional cut before confirming', () => {
-  const {game,run,target,play,html,click,setState}=itemFixture();
-  run.deck=['growlitheTackle','growlitheTackle','flameWheel','pokeBall'];
+test('normal captures add the full recruit kit and return directly to the route', () => {
+  const {game,pokemon,run,target,play,html,setState}=itemFixture();
+  const existing=['growlitheTackle','growlitheTackle','flameWheel','pokeBall'];
+  run.deck=[...existing];
   run.combat.captures=[game.makeMon('klink')];
   target.hp=1;
   assert.ok(play('growlitheTackle'));
+  assert.equal(run.phase,'reward');
   game.chooseReward(run);
-  const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
-  setState(saved);
-  assert.match(html(),/Make room for your recruit/);
-  assert.match(html(),/Added by Klink[\s\S]*Gear Grind[\s\S]*Existing cards/);
-  assert.match(html(),/Existing cards[\s\S]*Pounce[\s\S]*2 copies/);
-  assert.match(html(),/Existing cards[\s\S]*Flame Wheel[\s\S]*Poké Ball/);
-  assert.doesNotMatch(html(),/Select for removal, (Flame Wheel|Gear Grind|Poké Ball)/);
-  assert.equal(game.resolveRecruitCut(saved,saved.deck.indexOf('flameWheel')),false);
-  click('recruit-cut:confirm');
-  assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,2);
-  click('recruit-select:0');
-  assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,2);
-  assert.match(html(),/Deck · 7 → 6 cards[\s\S]*Remove one copy of Pounce/);
-  assert.match(html(),/Copies · 2 → 1/);
-  click('recruit-select:0');
-  assert.doesNotMatch(html(),/Confirm removal/);
-  click('recruit-select:0');
-  click('recruit-cut:confirm');
-  assert.equal(saved.deck.filter(id=>id==='growlitheTackle').length,1);
-  assert.ok(saved.party.some(mon=>mon.id==='klink'));
-  assert.equal(saved.recruitCut,undefined);
-  assert.doesNotMatch(html(),/Make room for your recruit/);
-  delete run.recruitCut.recruits;
+  assert.equal(run.phase,'map');
+  assert.ok(run.party.some(mon=>mon.id==='klink'));
+  assert.deepEqual(Array.from(run.deck),[...existing,...pokemon.klink.deck]);
+  assert.equal(run.recruitCut,undefined);
   setState(run);
-  assert.match(html(),/Incoming card details are unavailable for this saved recruit/);
-  assert.match(html(),/Your deck[\s\S]*Gear Grind/);
-  click('recruit-cut:');
-  assert.equal(run.deck.filter(id=>id==='growlitheTackle').length,2);
+  assert.match(html(),/Choose your route/);
+  assert.doesNotMatch(html(),/Make room for your recruit/);
+});
+
+test('saved runs waiting on the former recruit cut continue without changing their deck', () => {
+  const {game}=loadGame();
+  const run=game.start('growlithe');
+  run.party.push(game.makeMon('klink'));
+  run.deck=['growlitheTackle','growlitheTackle','flameWheel','pokeBall','klinkMove0'];
+  run.recruitCut={remaining:1,original:['growlitheTackle'],recruits:[]};
+  const saved=new Map([[game.SAVE_KEY,JSON.stringify(run)]]);
+  const storage={getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
+  const {html,click}=loadGame('#/run',{storage});
+  assert.match(html(),/Choose your route/);
+  assert.doesNotMatch(html(),/Make room for your recruit/);
+  click('node:0');
+  const resumed=JSON.parse(saved.get(game.SAVE_KEY));
+  assert.equal(resumed.phase,'combat');
+  assert.deepEqual(resumed.deck,run.deck);
+  assert.equal(resumed.recruitCut,undefined);
 });
 
 test('Moltres retaliates once per attacker per turn with Flame Body', () => {

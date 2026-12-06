@@ -1628,6 +1628,7 @@ function living(mon) { return mon && !mon.ko && mon.hp>0; }
 function upgradeSave(save) {
   const s=upgradeV1(save);
   if(!s)return s;
+  delete s.recruitCut;
   s.relics??=[];
   // Revise future nodes in expeditions created before the Caverns overhaul.
   if(s.route?.length===50){
@@ -1742,7 +1743,6 @@ function captureHabitats(){
   return habitats;
 }
 function beginBattle(s,type,rng=Math.random) {
-  delete s.recruitCut;
   pruneUnavailableCards(s);
   const long=isExpedition(s), act=actIndex(s);
   const cavernAlpha=isCavernAlpha(s,type), guardian=isRuinsGuardian(s,type);
@@ -3175,34 +3175,10 @@ function fillCaptureSlots(s){
   while(s.party.length<3&&s.combat.captures.length)addCapture(s,s.combat.captures.shift());
 }
 function addCapture(s,caught){
-  const basic=s.deck.filter(id=>['Attack','Skill'].includes(cards[id]?.kind));
-  const cut=s.recruitCut??={remaining:0,original:basic,recruits:[]};
-  cut.remaining++;
   caught.hp=Math.ceil(caught.maxHp/2);
   s.party.push(caught);
-  const incoming=[...pokemon[caught.id].deck];
-  if(caught.alpha)incoming.push(alphaCards[caught.type]);
-  s.deck.push(...incoming);
-  (cut.recruits??=[]).push({uid:caught.uid,cards:incoming});
-}
-function recruitCutOptions(s){
-  if(!s.recruitCut?.remaining||s.deck.length<=1)return [];
-  const eligible=new Set(s.recruitCut.original);
-  const options=[];
-  s.deck.forEach((id,index)=>{
-    if(eligible.delete(id))options.push({id,index});
-  });
-  return options;
-}
-function resolveRecruitCut(s,index){
-  const cut=s.recruitCut;
-  if(!cut||!['map','reward','relic','evolution','victory'].includes(s.phase))return false;
-  if(index===undefined){delete s.recruitCut;return true;}
-  if(!recruitCutOptions(s).some(option=>option.index===index))return false;
-  const [id]=s.deck.splice(index,1);
-  cut.original.splice(cut.original.indexOf(id),1);
-  if(--cut.remaining===0)delete s.recruitCut;
-  return true;
+  s.deck.push(...pokemon[caught.id].deck);
+  if(caught.alpha)s.deck.push(alphaCards[caught.type]);
 }
 const evolutionBySpecies=Object.fromEntries(evolvedRoster.map(([id,,,base])=>[base,id]));
 const evolutionStones=[
@@ -3418,6 +3394,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,recruitCutOptions,resolveRecruitCut,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,resolveTechnique,evolutionCandidates,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

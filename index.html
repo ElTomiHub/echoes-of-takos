@@ -1425,21 +1425,6 @@ header .brand .brand-mark{
 .record-win{color:#9ae7b3}
 .record-loss{color:#f5b8a9}
 @media(max-width:520px){.record-table th,.record-table td{padding:7px 6px;font-size:.8rem}.record-panels{gap:0}}
-.recruit-review{max-width:1320px;margin-inline:auto}
-.recruit-review h1{margin:0 0 8px}
-.recruit-review h2{margin:20px 0 8px;font-size:1.16rem}
-.recruit-review .draft-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,146px),1fr));gap:16px 12px;padding-inline:2px}
-.recruit-summary{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:10px 14px;margin:16px 0;background:#182b42;border:1px solid #496581;border-radius:10px;box-shadow:0 6px 12px #080f1b66}
-.recruit-summary p{margin:2px 0}
-.recruit-actions{display:flex;flex-wrap:wrap;gap:7px}
-.recruit-actions button,.recruit-tile button{min-height:40px}
-.recruit-tile{display:grid;grid-template-rows:1fr auto;min-width:0;border-radius:10px}
-.recruit-tile>.game-card{width:100%;min-width:0;max-width:none;text-align:left;cursor:default}
-.recruit-card-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 2px 0;font-size:12px}
-.recruit-card-controls button{padding:5px 8px;font-size:12px}
-.recruit-added .recruit-card-controls{color:#9ae7b3}
-.recruit-selected>.game-card{outline:2px solid var(--gold);outline-offset:2px}
-.recruit-selected .recruit-card-controls{color:var(--gold)}
 .event-party-review{max-width:680px;margin:18px auto;text-align:left}
 .event-party-review h2{font-size:1rem;margin:0 0 8px}
 .event-party-review>p{margin:8px 0 0}
@@ -1559,11 +1544,6 @@ header .brand .brand-mark{
  #app:has(.capture-planner)>header{height:auto;min-height:58px;padding:6px 10px;gap:5px 8px;flex-wrap:wrap}
  #app:has(.capture-planner)>header .brand{flex-basis:100%}
  #app:has(.capture-planner)>header :is(nav,.header-meta){flex-wrap:wrap}
-}
-@media(max-width:520px){
- .recruit-review .draft-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}
- .recruit-summary{padding:8px 10px}
- .recruit-actions button,.recruit-tile button{min-height:44px}
 }
 </style></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
@@ -2430,7 +2410,6 @@ function relicReward(){
 function activeRewardChoice(){
   if(currentPage()!=='run')return;
   if(['relic','reward','map','victory'].includes(state.phase)&&cards[state.techniqueOffer]?.legendaryTechnique)return 'technique';
-  if(['relic','reward','map','victory','evolution'].includes(state.phase)&&state.recruitCut?.remaining)return 'recruit';
 }
 function techniqueReward(){
   const id=state.techniqueOffer;
@@ -2443,66 +2422,6 @@ function techniqueReward(){
     <p class="intro">${escapeDeckName(note)}</p>
     <div class="legendary-reward-card">${card(id)}</div>
     <div class="option-buttons">${button('Take '+name,'take-technique','primary')}${button('Skip Technique','skip-technique')}</div></section>`;
-}
-let recruitRemoval;
-function recruitCopyCounts(ids){
-  const counts=new Map();
-  for(const id of ids)counts.set(id,(counts.get(id)??0)+1);
-  return counts;
-}
-function recruitDeckTile(id,count,{added=false,index,selected=false}={}){
-  const status=count===1?'1 copy':count+' copies';
-  const amount=added?'+'+status:selected?'Copies · '+count+' → '+(count-1):status;
-  const move=cards[id];
-  const canSelect=move&&index!==undefined;
-  const owner=move&&cardOwner(move);
-  const label=move&&(move.name+(owner?' · '+owner.name:''));
-  return `<article class="recruit-tile${added?' recruit-added':''}${selected?' recruit-selected':''}">
-    ${move?card(id,null,true,undefined,false):'<div class="game-card">'+escapeDeckName(id)+'</div>'}
-    <div class="recruit-card-controls"><strong>${amount}</strong>
-      ${added?'<span>Added</span>':canSelect?
-        `<button type="button" data-action="recruit-select:${index}" aria-pressed="${selected}" aria-label="${selected?'Clear removal of ':'Select for removal, '}${escapeDeckName(label)}">${selected?'Undo selection':'Select removal'}</button>`:
-        '<span>Protected</span>'}</div></article>`;
-}
-function recruitReward(){
-  const {remaining,recruits}=state.recruitCut;
-  const options=new Map(game.recruitCutOptions(state).map(({id,index})=>[id,index]));
-  const selected=recruitRemoval?.cut===state.recruitCut&&options.get(recruitRemoval.id)===recruitRemoval.index
-    ?recruitRemoval.id:undefined;
-  const owner=selected&&cardOwner(cards[selected]);
-  const removalLabel=selected?cards[selected].name+(owner?' · '+owner.name:''):'';
-  const existing=recruitCopyCounts(state.deck);
-  const incoming=(recruits??[]).flatMap(recruit=>{
-    const member=state.party.find(mon=>mon.uid===recruit.uid);
-    if(!member)return [];
-    const tiles=[];
-    for(const [id,count] of recruitCopyCounts(recruit.cards)){
-      const added=Math.min(count,existing.get(id)??0);
-      if(!added)continue;
-      existing.set(id,existing.get(id)-added);
-      tiles.push(recruitDeckTile(id,added,{added:true}));
-    }
-    return tiles.length?[`<section><h2>Added by ${escapeDeckName(member.label||member.name)}</h2>
-      <div class="draft-gallery">${tiles.join('')}</div></section>`]:[];
-  }).join('');
-  const deckSize=state.deck.length;
-  const note=options.size
-    ?(remaining===1?'You can remove one basic attack or skill from your existing deck.':
-      'You can remove up to '+remaining+' basic attacks or skills from your existing deck.')
-    :'There are no eligible basic attacks or skills to remove.';
-  return `<section class="gallery-builder recruit-review" data-reward-choice="recruit">
-    <h1 tabindex="-1">Make room for your recruit${recruits?.length>1?'s':''}</h1><p>${note}</p>
-    <div class="recruit-summary">
-      <div role="status"><strong>Deck · ${deckSize}${selected?' → '+(deckSize-1):''} cards</strong>
-        <p>${selected?'Remove one copy of '+escapeDeckName(removalLabel):'No card selected for removal'}</p></div>
-      <div class="recruit-actions">${selected?button('Confirm removal','recruit-cut:confirm','primary'):''}
-        ${button('Keep all cards','recruit-cut:',selected?'':'primary')}</div>
-    </div>
-    ${incoming||(!recruits?'<p class="muted">Incoming card details are unavailable for this saved recruit. Your full deck is shown below.</p>':'')}
-    <section><h2>${incoming?'Existing cards':'Your deck'}</h2>
-      <div class="draft-gallery" aria-label="Cards in your deck">${[...existing].filter(([,count])=>count>0).map(([id,count])=>
-        recruitDeckTile(id,count,{index:options.get(id),selected:id===selected})).join('')}</div></section>
-  </section>`;
 }
 let selectedBagItem;
 function relicInventory(){
@@ -2855,7 +2774,7 @@ function render(){
   const runViews={map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result};
   const normalView=runViews[state.phase]??mainMenu;
   const view=inMenu?mainMenu():evolution?evolutionScreen(evolution):rewardChoice?
-    (rewardChoice==='technique'?techniqueReward():recruitReward()):cinematic?cinematicScreen(cinematic):normalView();
+    techniqueReward():cinematic?cinematicScreen(cinematic):normalView();
   const layout=inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):
     inBattle?'battle-layout':'wide-run-layout';
   const items=!inMenu&&!inBattle&&!interlude?trainerItemBar(true):'';
@@ -2914,27 +2833,6 @@ $.addEventListener('click',e=>{
   const rewardChoice=activeRewardChoice();
   if(action==='take-technique'||action==='skip-technique'){
     if(rewardChoice==='technique'&&game.resolveTechnique(state,action==='take-technique'))render();
-    return;
-  }
-  if(action==='recruit-select'){
-    if(rewardChoice!=='recruit')return;
-    const option=game.recruitCutOptions(state).find(({index})=>index===Number(arg));
-    if(!option)return;
-    recruitRemoval=recruitRemoval?.cut===state.recruitCut&&recruitRemoval.index===option.index
-      ?undefined:{cut:state.recruitCut,...option};
-    render();
-    $.querySelector('[data-action="recruit-select:'+option.index+'"]')?.focus({preventScroll:true});
-    return;
-  }
-  if(action==='recruit-cut'){
-    if(rewardChoice!=='recruit')return;
-    const validSelection=arg==='confirm'&&recruitRemoval?.cut===state.recruitCut&&
-      state.deck[recruitRemoval.index]===recruitRemoval.id;
-    if((arg===''||validSelection)&&game.resolveRecruitCut(state,validSelection?recruitRemoval.index:undefined)){
-      recruitRemoval=undefined;
-      render();
-      if(activeRewardChoice()==='recruit')$.querySelector('[data-reward-choice] h1')?.focus({preventScroll:true});
-    }
     return;
   }
   if(rewardChoice&&['take-relic','reward','reroll-offers','milestone-evolve'].includes(action))return;
