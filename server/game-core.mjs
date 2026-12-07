@@ -162,13 +162,13 @@ const expeditionCinematics={
     {id:'reply',image:'deep-caverns.jpg',title:'The reply from below',
       text:'Your partner calls into the quiet. A second note rises through the stone, right where Mira said the pause would end.'},
     {id:'descent',image:'deep-caverns.jpg',title:'Deep Caverns',
-      text:'Mira’s chalk marks lead under the ridge. At a fork, the echoes come from two tunnels at once. You follow the one that answers your partner.'}
+      text:'At the first cavern camp, you find Mira’s Portable PC and a note in her handwriting. “Keep your backup team here. There’s room for three.” You follow her chalk marks deeper into the caves.'}
   ]},
   ruins:{label:'Act III · Ancient Ruins',finish:'Enter Ancient Ruins',shots:[
     {id:'rubbing',image:'deep-caverns.jpg',title:'The waymark',
       text:'Your Pokémon answer the echo together. The stone lights up, tracing three lanes just like the rubbing tucked into Mira’s notebook.'},
     {id:'ward',image:'ancient-ruins.jpg',title:'The ward stones',
-      text:'Beyond the arch, a golden light steps from the middle lane to the lower lane, then the upper lane. Mira left a note: “Stand in the light when the guardians strike.”'}
+      text:'Beyond the arch, a golden light steps from the middle lane to the lower lane, then the upper lane. Mira left a note: “Stand in the light when the guardians strike.” The Portable PC flickers. Its diagnostic warns that stored Pokémon will lose 5% of their max HP each floor.'}
   ]}
 };
 const researchCampNotes=[
@@ -1457,7 +1457,7 @@ function equipRelic(s,id,uid){
      !hasRelic(s,id)||relics[id]?.kind!=='Held')return false;
   const next=uid===undefined?null:s.party.find(mon=>mon.uid===uid&&living(mon));
   if(uid!==undefined&&!next)return false;
-  const previous=s.party.find(mon=>held(mon,id));
+  const previous=[...s.party,...pcReserves(s)].find(mon=>held(mon,id));
   if(previous===next)return true;
   const displaced=next?.heldRelic;
   if(previous){
@@ -1681,7 +1681,7 @@ function upgradeSave(save) {
       if(node&&!row.some(node=>node.type===after&&after!=='wild'))node.type=after;
     }
   }
-  for(const mon of [...s.party,...(s.combat?.captures??[])]){
+  for(const mon of [...s.party,...pcReserves(s),...(s.combat?.captures??[])]){
     mon.speciesId??=mon.id;
     mon.uid??=mon.id;
     mon.passiveId??=mon.id;
@@ -1698,7 +1698,7 @@ function upgradeSave(save) {
     enemy.resistance=enemies[enemy.id]?.resistance??enemy.resistance??enemy.resistances[0]??null;
     delete enemy.resistances;
   }
-  s.caughtFamilies??=[...new Set([...s.party,...(s.combat?.captures??[])]
+  s.caughtFamilies??=[...new Set([...s.party,...pcReserves(s),...(s.combat?.captures??[])]
     .map(mon=>speciesFamily(mon.id)).filter(id=>!isStarterFamily(id)))];
   if(['map','rest','mart','event','reward','relic','evolution','victory'].includes(s.phase)){
     retireKnockedOut(s);
@@ -2369,22 +2369,29 @@ function check(s,forecast=false){
   c.goldEarned=battleGold(s)+victoryRelicGold(s,wholePartySurvived);
   s.gold+=c.goldEarned;
   applyLuckyEgg(s);
-  if(s.node!=='boss'||!isExpedition(s))recoverAfterFloor(s);
+  const bossRecovery=s.node==='boss'&&isExpedition(s);
+  if(!bossRecovery)recoverAfterFloor(s);
   for(const p of s.party) if(living(p)&&(p.id==='bulbasaur'||p.ability==='Tag Team')) heal(p,2);
+  if(bossRecovery)recoverAfterFloor(s,true);
   s.history.push({floor:s.floor,type:s.node});
-  const needsCaptureChoice=s.party.length+(c.captures?.length||0)>3;
-  if(needsCaptureChoice)restorePartyOrder(s);
+  const pending=c.captures?.length??0;
+  const needsCaptureChoice=pending>0&&(hasPortablePc(s)||s.party.length+pending>3);
+  if(needsCaptureChoice){
+    restorePartyOrder(s);
+    if(!hasPortablePc(s))fillCaptureSlots(s);
+  }
   if(isFinalBattle(s)){
     for(const mon of s.party.filter(living))dexEntry(s,mon.id).wins++;
     s.dex.wins++;
     updateStarterRunStats(s,true);
-    if(needsCaptureChoice)fillCaptureSlots(s);
-    else collectCaptures(s);
     if(needsCaptureChoice)s.phase='capture';
-    else finishAlphaEncounter(s);
+    else{
+      collectCaptures(s);
+      finishAlphaEncounter(s);
+    }
     return;
   }
-  if(needsCaptureChoice){fillCaptureSlots(s);s.phase='capture';return;}
+  if(needsCaptureChoice){s.phase='capture';return;}
   collectCaptures(s);
   if(isMilestone(s))finishAlphaEncounter(s);
   else rollRewards(s);
@@ -2501,6 +2508,12 @@ function recoverAfterFloor(s,boss=false){
     recovery.push({name:mon.name,hp:restored});
     log(s,mon.name+' restores '+restored+' HP after the '+(s.combat?'battle.':'floor.'));
   }
+  for(const mon of pcReserves(s)){
+    const loss=pcFloorLoss(s,mon);
+    if(!loss)continue;
+    mon.hp-=loss;
+    log(s,mon.name+' loses '+loss+' HP in the Portable PC.');
+  }
   s.floorRecovery={floor:s.floor,party:recovery};
 }
 function cardTarget(card){
@@ -2520,6 +2533,7 @@ function captureProblem(s,enemy){
   if(!living(enemy)||!enemy.capturable)return 'Only wild Pokémon can be caught';
   const team=[...s.party,...(s.combat?.captures??[])];
   if(team.some(mon=>mon.id===enemy.id))return 'That Pokémon is already in your party';
+  if(pcReserves(s).some(mon=>mon.id===enemy.id))return 'That Pokémon is already in the Portable PC';
   const divisor=enemy.captureHpDivisor??(enemy.alpha?4:2);
   if(enemy.hp*divisor>enemy.maxHp)return 'Weaken the '+(enemy.alpha?'Alpha':'wild Pokémon')+' to '+(100/divisor)+'% HP or less';
   return '';
@@ -3251,20 +3265,88 @@ function pruneUnavailableCards(s){
     const card=cards[id];
     if(!card)return true;
     if(card.owner)return allies.some(mon=>ownsCard(mon,card));
-    if(id===alphaCards[card.type])return allies.some(mon=>mon.alpha&&mon.type===card.type);
+    if(card.alphaOnly)return allies.some(mon=>mon.alpha&&mon.type===card.type&&(!card.bound||ownsCard(mon,card)));
     return true;
   });
 }
 function fillCaptureSlots(s){
   while(s.party.length<3&&s.combat.captures.length)addCapture(s,s.combat.captures.shift());
 }
+function captureKit(s,mon){
+  const kit=[...pokemon[mon.id].deck];
+  if(mon.alpha)kit.push(alphaCards[mon.type]+(hasPortablePc(s)?'~'+mon.uid:''));
+  return kit;
+}
 function addCapture(s,caught){
   caught.hp=Math.ceil(caught.maxHp/2);
   s.party.push(caught);
-  const kit=pokemon[caught.id].deck;
-  s.deck.push(...kit);
-  (s.combat.recruitRewardCards??=[]).push(...kit);
-  if(caught.alpha)s.deck.push(alphaCards[caught.type]);
+  s.deck.push(...captureKit(s,caught));
+  (s.combat.recruitRewardCards??=[]).push(...pokemon[caught.id].deck);
+}
+
+const PC_CAPACITY=3;
+const PC_HP_LOSS_PERCENT=5;
+function hasPortablePc(s){return !s.coop&&isExpedition(s)&&s.floor+1>=acts[1].first;}
+function pcReserves(s){return hasPortablePc(s)?s.pcReserves??[]:[];}
+function pcFloorLoss(s,mon){
+  if(!hasPortablePc(s)||s.floor+1<acts[2].first)return 0;
+  return Math.max(0,Math.min(mon.hp-1,Math.ceil(mon.maxHp*PC_HP_LOSS_PERCENT/100)));
+}
+function canManagePc(s){return hasPortablePc(s)&&s.phase==='map'&&!s.cinematic&&!s.evolutionReveal&&!s.techniqueOffer;}
+function bindUnassignedAlphaCards(s){
+  const activeAlphas=s.party.filter(mon=>living(mon)&&mon.alpha);
+  const assigned=new Set(s.deck.map(id=>cards[id]).filter(card=>card?.alphaOnly&&card.bound).map(card=>card.ownerId));
+  s.deck=s.deck.map(id=>{
+    const card=cards[id];
+    if(!card?.alphaOnly||card.bound)return id;
+    const matching=activeAlphas.filter(mon=>mon.type===card.type);
+    const mon=matching.find(mon=>!assigned.has(mon.uid))??matching[0];
+    if(!mon)return id;
+    assigned.add(mon.uid);
+    return id+'~'+mon.uid;
+  });
+}
+function packMemberCards(s,mon){
+  bindUnassignedAlphaCards(s);
+  const packed=[];
+  s.deck=s.deck.filter(id=>{
+    const card=cards[id];
+    const owned=card&&(card.owner||card.alphaOnly&&card.bound)&&ownsCard(mon,card);
+    if(owned)packed.push(id);
+    return !owned;
+  });
+  return packed;
+}
+function storePartyMember(s,slot){
+  if(!canManagePc(s)||!Number.isInteger(slot)||!living(s.party[slot])||
+     s.party.filter(living).length<2||pcReserves(s).length>=PC_CAPACITY)return false;
+  const mon=s.party[slot];
+  mon.storedCards=packMemberCards(s,mon);
+  (s.pcReserves??=[]).push(mon);
+  s.party.splice(slot,1);
+  log(s,mon.name+' moved to the Portable PC.');
+  return true;
+}
+function deployReserve(s,reserveSlot,partySlot){
+  if(!canManagePc(s)||!Number.isInteger(reserveSlot))return false;
+  const reserves=pcReserves(s),mon=reserves[reserveSlot];
+  if(!living(mon))return false;
+  if(partySlot===undefined?s.party.length>=3:!Number.isInteger(partySlot)||!living(s.party[partySlot]))return false;
+  const storedCards=mon.storedCards??[];
+  if(partySlot===undefined){
+    reserves.splice(reserveSlot,1);
+    s.party.push(mon);
+    log(s,mon.name+' joined the active party.');
+  }else{
+    const outgoing=s.party[partySlot];
+    outgoing.storedCards=packMemberCards(s,outgoing);
+    reserves[reserveSlot]=outgoing;
+    s.party[partySlot]=mon;
+    log(s,mon.name+' swapped in for '+outgoing.name+'.');
+  }
+  s.deck.push(...storedCards);
+  delete mon.storedCards;
+  return true;
 }
 const evolutionBySpecies={};
 for(const [id,,,base] of evolvedRoster)(evolutionBySpecies[base]??=[]).push(id);
@@ -3283,8 +3365,9 @@ function evolutionTargets(mon){
 }
 function evolvedSpecies(mon){return evolutionTargets(mon)[0];}
 function evolutionOptions(s,type){
+  const recruited=[...s.party,...pcReserves(s)];
   return s.party.flatMap(mon=>living(mon)&&(!type||mon.type===type)?
-    evolutionTargets(mon).filter(id=>(!stageTwoIds.has(id)||actIndex(s)>=2)&&!s.party.some(other=>other.id===id))
+    evolutionTargets(mon).filter(id=>(!stageTwoIds.has(id)||actIndex(s)>=2)&&!recruited.some(other=>other.id===id))
       .map(id=>({mon,id})):[]);
 }
 function evolutionCandidates(s,type){return [...new Set(evolutionOptions(s,type).map(({mon})=>mon))];}
@@ -3299,8 +3382,10 @@ function evolvePartyMember(s,memberUid,targetId){
   const hp=Math.min(maxHp,mon.hp+maxHp-mon.maxHp);
   const bind=cardId=>cardId.split('~')[0]+'~'+memberUid;
   let replaced=false;
+  if(hasPortablePc(s)&&mon.alpha&&mon.type!==evolved.type)bindUnassignedAlphaCards(s);
   s.deck=s.deck.flatMap(cardId=>{
     const card=cards[cardId];
+    if(card?.alphaOnly&&card.bound&&ownsCard(mon,card))return [bind(alphaCards[evolved.type])];
     if(!card||!card.owner||!ownsCard(mon,card))return [cardId];
     if(card.kind!=='Signature')return [bind(cardId)];
     if(replaced)return [];
@@ -3364,15 +3449,33 @@ function resolveMilestoneEvolution(s,memberUid,targetId){
   else rollRewards(s);
   return true;
 }
-function resolveCapture(s,slot){
+function resolveCapture(s,choice){
   const queue=s.combat?.captures;
   if(s.phase!=='capture'||!queue?.length)return false;
-  if(slot!==undefined&&(!Number.isInteger(slot)||!s.party[slot]))return false;
+  const pc=hasPortablePc(s),reserves=pcReserves(s);
+  const partySlot=Number.isInteger(choice)&&s.party[choice]?choice:undefined;
+  const reserveSlot=typeof choice==='string'&&/^reserve-\d+$/.test(choice)?Number(choice.slice(8)):undefined;
+  const storage=pc&&(choice==='store'&&reserves.length<PC_CAPACITY||Boolean(reserves[reserveSlot]));
+  const join=pc&&choice==='party'&&s.party.length<3;
+  if(choice!==undefined&&partySlot===undefined&&!storage&&!join)return false;
   const caught=queue.shift();
-  if(slot!==undefined){
-    s.party.splice(slot,1);
+  if(storage){
+    caught.hp=Math.ceil(caught.maxHp/2);
+    caught.storedCards=captureKit(s,caught);
+    (s.pcReserves??=[])[reserveSlot??reserves.length]=caught;
+    log(s,caught.name+' was sent to the Portable PC.');
+  }else if(join)addCapture(s,caught);
+  else if(partySlot!==undefined){
+    const outgoing=s.party[partySlot];
+    if(pc){
+      if(reserves.length<PC_CAPACITY){
+        outgoing.storedCards=packMemberCards(s,outgoing);
+        (s.pcReserves??=[]).push(outgoing);
+      }else bindUnassignedAlphaCards(s);
+    }
+    s.party.splice(partySlot,1);
     addCapture(s,caught);
-    s.party.splice(slot,0,s.party.pop());
+    s.party.splice(partySlot,0,s.party.pop());
     pruneUnavailableCards(s);
   }
   if(!queue.length){
@@ -3500,6 +3603,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

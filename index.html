@@ -355,6 +355,21 @@
 .route-intro h1{margin:5px 0 7px;line-height:1.1;font-size:clamp(26px,4vw,50px)}
 .route-intro p{margin:0;color:#c4cfdd;font-size:14px;line-height:1.4}
 .route-companions h2{margin:0 0 7px;font-size:15px;color:#ffe0a3}
+.route-actions{display:flex;flex-wrap:wrap;gap:7px}
+.route-actions button{margin:0}
+.pc-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc-columns h3{margin:8px 0}
+.pc-list{display:grid;gap:7px}
+.pc-member{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:7px;width:100%;padding:8px;text-align:left;background:var(--panel);border:1px solid var(--edge);border-radius:8px}
+.pc-member img{width:38px;height:38px;object-fit:contain}
+.pc-member .art-fallback{font-size:20px}
+.pc-member b,.pc-member small{display:block;overflow-wrap:anywhere}
+.pc-member small{color:var(--muted)}
+.pc-member[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.pc-member>button{grid-column:2;justify-self:start;padding:5px 9px;font-size:12px}
+.pc-deploy{margin-top:8px}
+.pc-member .pc-decay{color:#ffd39d}
+@media(max-width:480px){.pc-columns{grid-template-columns:minmax(0,1fr)}}
 .route-party{display:grid;gap:7px}
 .route-companion{min-width:0;display:grid;grid-template-columns:clamp(32px,8vh,72px) minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;border:1px solid #344357;border-radius:8px;background:#111e2e}
 .route-companion.ko{opacity:.65}
@@ -1957,8 +1972,10 @@ function recoveredHpLabel(recovery){
 function map(){
   const lead=expeditionStory[game.actIndex(state)].lead;
   const recovery=state.floorRecovery?.floor===state.floor-1?recoveredHpLabel(state.floorRecovery.party):'';
+  const pc=game.canManagePc(state)?button('Portable PC · '+game.pcReserves(state).length+'/'+game.PC_CAPACITY,'pc-open','journal-button'):'';
+  const actions='<div class="route-actions">'+button('Field journal','journal','journal-button')+pc+'</div>';
   return '<section class="journey route-screen">'+journeyOverview(game.currentAct(state).name+' · Floor '+(state.floor+1)+' of '+game.totalFloors(state),
-    'Choose your route',lead+' Choose a highlighted node.'+(recovery?'<br>'+recovery:''),button('Field journal','journal','journal-button'))+
+    'Choose your route',lead+' Choose a highlighted node.'+(recovery?'<br>'+recovery:''),actions)+
     '<div class="route-chart">'+routeMap()+'</div></section>';
 }
 function fieldJournal(){
@@ -2420,8 +2437,50 @@ function combat(){
 
 function captureChoice(){
   const caught=state.combat.captures[0], label=caught.label||caught.name;
-  const choices=state.party.map((mon,i)=>button('Replace '+(mon.label||mon.name)+(mon.ko?' (KO’d)':' · '+mon.hp+'/'+mon.maxHp+' HP'),'capture-choice:'+i));
-  return '<section class="choice-screen"><div class="eyebrow">CAPTURE COMPLETE</div><h1>'+label+' was caught</h1><p class="intro">Your party is full. Replace a teammate to add '+label+' at half HP with its moves, or release it.</p><div class="option-buttons">'+choices.join('')+button('Release '+label,'capture-choice:','text-button')+'</div></section>';
+  const pc=game.hasPortablePc(state),reserves=game.pcReserves(state);
+  const room=reserves.length<game.PC_CAPACITY;
+  const choices=state.party.map((mon,i)=>{
+    const member=mon.label||mon.name;
+    const choice=pc?(room?'Swap in '+label+' · Store '+member:'Replace and release '+member):
+      'Replace '+member+(mon.ko?' (KO’d)':' · '+mon.hp+'/'+mon.maxHp+' HP');
+    return button(choice,'capture-choice:'+i);
+  });
+  if(pc){
+    if(state.party.length<3)choices.unshift(button('Add '+label+' to the party','capture-choice:party','primary'));
+    if(room)choices.push(button('Send '+label+' to the Portable PC · '+reserves.length+'/'+game.PC_CAPACITY,'capture-choice:store'));
+    else reserves.forEach((mon,i)=>choices.push(button('Release stored '+(mon.label||mon.name)+' · Store '+label,'capture-choice:reserve-'+i)));
+  }
+  const intro=pc?'Keep '+label+' at half HP in the party or the Portable PC.':'Your party is full. Replace a teammate to add '+label+' at half HP with its moves, or release it.';
+  return '<section class="choice-screen"><div class="eyebrow">CAPTURE COMPLETE</div><h1>'+label+' was caught</h1><p class="intro">'+intro+'</p><div class="option-buttons">'+choices.join('')+button('Release '+label,'capture-choice:','text-button')+'</div></section>';
+}
+let selectedReserve;
+function pcMemberSummary(mon,forecast=false){
+  const projected=forecast&&game.actIndex(state)>=2?mon.hp-game.pcFloorLoss(state,mon):undefined;
+  const item=relics[mon.heldRelic];
+  return art(mon.number)+'<span><b>'+escapeDeckName(mon.label||mon.name)+'</b><small>'+mon.hp+'/'+mon.maxHp+' HP'+
+    (item?' · '+escapeDeckName(item.name):'')+'</small>'+
+    (projected===undefined?'':'<small class="pc-decay">'+projected+' HP after this floor if stored</small>')+'</span>';
+}
+function portablePcScreen(){
+  const reserves=game.pcReserves(state);
+  const selected=reserves.findIndex(mon=>mon.uid===selectedReserve);
+  const selectedName=selected<0?'':escapeDeckName(reserves[selected].label||reserves[selected].name);
+  const canStore=state.party.length>1&&reserves.length<game.PC_CAPACITY;
+  const active=state.party.map((mon,i)=>'<div class="pc-member">'+pcMemberSummary(mon)+
+    (selected>=0?button('Swap in '+selectedName,'pc-deploy:'+selected+'~'+i):
+      canStore?button('Store '+escapeDeckName(mon.label||mon.name),'pc-store:'+i):'')+'</div>').join('');
+  const stored=reserves.map((mon,i)=>`<button type="button" class="pc-member" data-action="pc-select:${i}"
+    aria-pressed="${i===selected}">${pcMemberSummary(mon,true)}</button>`).join('');
+  const status=game.actIndex(state)>=2?
+    'Storage fault · Reserves lose '+game.PC_HP_LOSS_PERCENT+'% of max HP per completed floor, to a minimum of 1 HP.':
+    'Storage stable · Reserves keep their current HP.';
+  return `<h2>Portable PC</h2><p>${status}</p>
+    <p>${selected<0?'Choose a reserve to swap into your active party.':'Choose an active Pokémon to swap with '+selectedName+'.'}</p>
+    <div class="pc-columns">
+      <section><h3>Active party · ${state.party.length}/3</h3><div class="pc-list">${active}</div>
+        ${selected>=0&&state.party.length<3?button('Send out '+selectedName,'pc-deploy:'+selected,'primary pc-deploy'):''}</section>
+      <section><h3>Reserves · ${reserves.length}/${game.PC_CAPACITY}</h3><div class="pc-list">${stored||'<p>Send Pokémon here after a catch, or store a party member.</p>'}</div></section>
+    </div>`;
 }
 function relicTile(id,actions='',primaryAction=false){
   const relic=game.relics[id];
@@ -2471,6 +2530,8 @@ function relicInventory(){
   const selectedItem=game.relics[selected];
   const heldItems=owned.filter(id=>game.relics[id].kind==='Held');
   const trainerItems=owned.filter(id=>game.relics[id].kind==='Trainer');
+  const reserves=game.pcReserves(state);
+  const recruited=[...state.party,...reserves];
   const dragAttrs=id=>canEquip&&game.relics[id]?.kind==='Held'?'draggable="true" data-bag-drag="'+id+'"':'';
   const party=state.party.filter(game.living).map(mon=>{
     const uid=escapeDeckName(mon.uid);
@@ -2482,9 +2543,10 @@ function relicInventory(){
   }).join('');
   const list=ids=>ids.map(id=>{
     const item=game.relics[id];
-    const holder=state.party.find(mon=>game.living(mon)&&mon.heldRelic===id);
+    const holder=recruited.find(mon=>game.living(mon)&&mon.heldRelic===id);
+    const label=holder?'Held by '+escapeDeckName(holder.name)+(reserves.includes(holder)?' (PC)':''):item.kind==='Trainer'?'Active for party':'In Bag';
     return `<button type="button" class="bag-item" data-action="bag-select:${id}" aria-pressed="${selected===id}" ${dragAttrs(id)}>
-      ${itemSprite(id)}<span><b>${item.name}</b><small>${item.rarity} · ${holder?'Held by '+holder.name:item.kind==='Trainer'?'Active for party':'In Bag'}</small></span></button>`;
+      ${itemSprite(id)}<span><b>${item.name}</b><small>${item.rarity} · ${label}</small></span></button>`;
   }).join('');
   return `<section class="bag-view"><h2>Bag</h2><div class="bag-layout">
     <section class="bag-party"><h3>Party</h3>${party||'<p>No Pokémon in your party.</p>'}</section>
@@ -2492,7 +2554,7 @@ function relicInventory(){
       ${owned.length?`<div class="bag-item-list">${heldItems.length?'<h4>Held items</h4>'+list(heldItems):''}${trainerItems.length?'<h4>Trainer items</h4>'+list(trainerItems):''}</div>`:'<p>No items collected yet.</p>'}
     </section>
     ${selectedItem?`<section class="bag-detail"><div>${itemSprite(selected)}<h3>${selectedItem.name}</h3></div>
-      <p>${selectedItem.text}</p>${canEquip&&state.party.some(mon=>game.living(mon)&&mon.heldRelic===selected)?
+      <p>${selectedItem.text}</p>${canEquip&&recruited.some(mon=>game.living(mon)&&mon.heldRelic===selected)?
       button('Return to Bag','equip-relic:'+selected,'text-button'):''}</section>`:''}
     ${canEquip&&heldItems.length?'<div class="bag-return" data-bag-drop="">Drop here to return a held item to the Bag.</div>':
       heldItems.length?'<p class="bag-hint">Held items can be moved between battles.</p>':''}
@@ -2706,7 +2768,10 @@ function howToPlay(){
     <p>Side lanes reach their opposite lane and the middle. The middle reaches all lanes. Area moves follow the same reach rules unless the card says it reaches all lanes. With no card selected, choose two adjacent allies to swap for 1 Energy. Pivot moves can move their user into the middle. Unplayed cards go to Discard when you end your turn. When Draw runs out, the discard pile shuffles back into Draw. Exhausted cards stay out for the rest of the battle.</p>
     <h3>Catch and recruit</h3>
     <p>${escapeDeckName(pokeBallRules)} Legendary Pokémon cannot be caught.</p>
-    <p>Recruits join after you win, at half HP, and add their move kit to your deck. With a full party, replace a teammate or release the recruit. A retained Alpha also gives you its type’s Alpha card, which requires a matching Alpha to play. KO is permanent in solo, and cards tied to a lost teammate leave the deck after battle.</p>
+    <p>Recruits join after you win, at half HP, and add their move kit to your deck. With a full party, replace a teammate, use the Portable PC once unlocked, or release the recruit. A retained Alpha also gives you its type’s Alpha card, which requires a matching Alpha to play. KO is permanent in solo, and cards tied to a lost teammate leave the deck after battle.</p>
+    <h3>Manage reserves in the Portable PC</h3>
+    <p>Find Mira’s Portable PC at the first Deep Caverns camp in Act 2. It holds up to ${game.PC_CAPACITY} reserves. Send a recruit there after a battle, or open the PC on the route map to swap, store, or deploy a Pokémon before the next floor. Their HP, evolution, held item, and personal cards travel with them.</p>
+    <p>From Act 3, the PC drains ${game.PC_HP_LOSS_PERCENT}% of each reserve’s max HP after every completed floor, rounded up, to a minimum of 1 HP. The active team recovers before you swap. A recruit stored after a battle first loses HP after the following floor.</p>
     <h3>Evolve your party</h3>
     <p>When an eligible ally survives a milestone, you can evolve one teammate. Milestones include the Deep Caverns Alphas on floors ${cavernAlphas}, the Ruins Guardians on floors ${ruinsGuardians}, and most act bosses. You can also buy an Evolution Stone for ${stonePrice} Gold at the Poké Mart. Match the stone to the Pokémon’s current type. Final forms in three-stage lines unlock in Act 3.</p>
     <p>Evolution raises max HP, keeps the other moves you already have, adds one new move, and replaces the old Signature. Starters keep their passive. Gloom can become Vileplume or Bellossom, and Kirlia can become Gardevoir or Gallade. Gallade becomes Fight type, adds Psycho Cut, and replaces Healing Wish with Sacred Blade.</p>
@@ -2725,7 +2790,7 @@ function howToPlay(){
     <p>In a co-op expedition, two or three trainers play through Act 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
     <p>Your solo run saves automatically in this browser.</p>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='help'?'How to play':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='help'?'How to play':overlay==='pc'?'Portable PC':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -2931,7 +2996,7 @@ $.addEventListener('click',e=>{
   }
   if(rewardChoice&&['take-relic','reward','reroll-offers','milestone-evolve'].includes(action))return;
   if(action==='node'&&(activeCinematic()||activeEvolution()||rewardChoice))return;
-  if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,arg===''?undefined:Number(arg));else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell','remove'].includes(arg)){
@@ -2953,6 +3018,13 @@ else if(action==='mart-remove'&&martSection==='remove'&&game.removeMartCard(stat
 }
 else if(action==='reroll-offers')game.rerollOffers(state);
 else if(action==='relic-event')game.resolveRelicEvent(state,arg==='take');
+else if(action==='pc-open'&&currentPage()==='run'&&game.canManagePc(state)){selectedReserve=undefined;overlay='pc';}
+else if(action==='pc-select'&&overlay==='pc')selectedReserve=game.pcReserves(state)[Number(arg)]?.uid;
+else if(action==='pc-store'&&overlay==='pc')game.storePartyMember(state,Number(arg));
+else if(action==='pc-deploy'&&overlay==='pc'){
+  const [reserve,slot]=arg.split('~').map(Number);
+  if(game.deployReserve(state,reserve,slot))selectedReserve=undefined;
+}
 else if(action==='bag-select'&&overlay==='relics')selectedBagItem=arg;
 else if(action==='equip-relic')game.equipRelic(state,...arg.split('~'));
 else if(action==='stone-buy'&&state.phase==='mart'){
