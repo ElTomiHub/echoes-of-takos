@@ -156,7 +156,7 @@ const expeditionCinematics={
     {id:'trail',image:'the-wilds-clearing.jpg',title:'Into the Wilds',
       text:'A ranger marked the trail where Mira was last seen. Take one of her spare relics and follow it with your Pokémon.'}
   ]},
-  caverns:{label:'Act II · Deep Caverns',finish:'Enter Deep Caverns',shots:[
+  caverns:{label:'Region 2 · Deep Caverns',finish:'Enter Deep Caverns',shots:[
     {id:'ridge',image:'the-wilds-clearing.jpg',title:'Mira’s notebook',
       text:'Under the Legendary Bird’s perch, you find a sketch of two calls separated by a pause. Mira underlined the pause three times.'},
     {id:'reply',image:'deep-caverns.jpg',title:'The reply from below',
@@ -164,11 +164,11 @@ const expeditionCinematics={
     {id:'descent',image:'deep-caverns.jpg',title:'Deep Caverns',
       text:'At the first cavern camp, you find Mira’s Portable PC and a note in her handwriting. “Keep your backup team here. There’s room for three.” You follow her chalk marks deeper into the caves.'}
   ]},
-  ruins:{label:'Act III · Ancient Ruins',finish:'Enter Ancient Ruins',shots:[
+  ruins:{label:'Region 3 · Ancient Ruins',finish:'Enter Ancient Ruins',shots:[
     {id:'rubbing',image:'deep-caverns.jpg',title:'The waymark',
       text:'Your Pokémon answer the echo together. The stone lights up, tracing three lanes just like the rubbing tucked into Mira’s notebook.'},
     {id:'ward',image:'ancient-ruins.jpg',title:'The ward stones',
-      text:'Beyond the arch, a golden light steps from the middle lane to the lower lane, then the upper lane. Mira left a note: “Stand in the light when the guardians strike.” The Portable PC flickers. Its diagnostic warns that stored Pokémon will lose 5% of their max HP each floor.'}
+      text:'Beyond the arch, a golden light steps from the middle lane to the lower lane, then the upper lane. Mira left a note: “Stand in the light when the guardians strike.” The Portable PC flickers. Its diagnostic warns that stored Pokémon will lose 5% of their max HP each Marker.'}
   ]}
 };
 const researchCampNotes=[
@@ -1258,7 +1258,7 @@ const relics={
   poisonBarb:{name:'Poison Barb',kind:'Held',rarity:'Common',text:'When a single-target enemy attack connects, apply 1 Weak to the attacker per hit.'},
   razorClaw:{name:'Razor Claw',kind:'Held',rarity:'Uncommon',text:'Deal 3 extra damage per hit against Weakened targets. The first such connecting hit each turn draws 1 card.'},
   silkScarf:{name:'Silk Scarf',kind:'Held',rarity:'Common',text:'Incolor attacks deal 2 extra damage per hit. The holder’s first Incolor attack each turn costs 1 less Energy, to a minimum of 0.'},
-  bicycle:{name:'Bicycle',kind:'Trainer',rarity:'Uncommon',text:'Gain 1 Energy on Turn 1. Draw 1 extra card on Turn 1 of odd-numbered floors.'},
+  bicycle:{name:'Bicycle',kind:'Trainer',rarity:'Uncommon',text:'Gain 1 Energy on Turn 1. Draw 1 extra card on Turn 1 of odd-numbered Markers.'},
   dowsingMachine:{name:'Dowsing Machine',kind:'Trainer',rarity:'Uncommon',text:'Win with your whole starting party alive to earn 12 extra gold, or 20 in Alpha or Boss battles.'},
   luckyEgg:{name:'Lucky Egg',kind:'Trainer',rarity:'Rare',text:'After each of the first 10 wins with this item, each surviving party member gains 2 permanent Max HP.'},
   machoBrace:{name:'Macho Brace',kind:'Trainer',rarity:'Boss',text:'Gain 1 Energy each turn. Enemy attacks deal 1 extra damage per hit.'},
@@ -2506,7 +2506,7 @@ function recoverAfterFloor(s,boss=false){
     const restored=mon.hp-before;
     if(!restored)continue;
     recovery.push({name:mon.name,hp:restored});
-    log(s,mon.name+' restores '+restored+' HP after the '+(s.combat?'battle.':'floor.'));
+    log(s,mon.name+' restores '+restored+' HP after the '+(s.combat?'battle.':'Marker.'));
   }
   for(const mon of pcReserves(s)){
     const loss=pcFloorLoss(s,mon);

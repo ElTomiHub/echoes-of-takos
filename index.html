@@ -1858,7 +1858,7 @@ const plannerCatalogs={
   trainer:Object.fromEntries([
     ...Object.entries(relics).filter(([,relic])=>relic.kind==='Trainer'),
     ...game.evolutionStones.map(stone=>[stone.id,{...stone,category:'Evolution stone',
-      text:'Evolve an eligible '+stone.type+' Pokémon. Final evolutions in three-stage lines unlock from Act 3.'}])
+      text:'Evolve an eligible '+stone.type+' Pokémon. Final evolutions in three-stage lines unlock from Region 3.'}])
   ])
 };
 function validatedDraft(deck,id){
@@ -2058,10 +2058,10 @@ function outcomeSound(){
   if(cue)playSound(cue);
 }
 const gameRelease='Beta · v0.6';
-function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Echoes of Takos main menu" aria-describedby="game-release"><img class="brand-mark" src="assets/takos-emblem.svg" alt="" width="30" height="30"><span>ECHOES <b>OF TAKOS</b></span><span class="release-label" id="game-release">${gameRelease}</span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
+function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Echoes of Takos main menu" aria-describedby="game-release"><img class="brand-mark" src="assets/takos-emblem.svg" alt="" width="30" height="30"><span>ECHOES <b>OF TAKOS</b></span><span class="release-label" id="game-release">${gameRelease}</span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Region ${game.actIndex(state)+1}, Marker ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>M${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
 const routeSymbols={
-  wild:'<path d="m12 4 8 8-8 8-8-8z"/>',
-  rest:'<path d="M12 5v14M5 12h14" stroke-width="3"/>',
+  wild:'<path d="M5 17C1 7 11 5 20 4c0 9-2 16-11 16m-4 1c1-5 5-10 10-12"/>',
+  rest:'<path d="M20 6c-2.5-2.5-6-1.6-8 1-2-2.6-5.5-3.5-8-1-2 2-1.9 5.1.2 7.2l7.8 7.7 7.8-7.7C21.9 11.1 22 8 20 6z"/>',
   event:'<path d="M8.5 8.2A3.5 3.5 0 1 1 13 11.5c-1.1.7-1 1.5-1 2.5m0 3.6h.01" stroke-width="2.3"/>',
   mart:'<path d="M3 5h2l2.3 9h9.9l2-6H6m2.5 10.5h.01m7.8 0h.01" stroke-width="2"/>',
   trainer:'<path d="M7 20h10M9 20l1-5-3-4V6l4 2 1-4 1 4 4-2v5l-3 4 1 5"/>',
@@ -2080,7 +2080,7 @@ function routeLegend(){
   const route=game.expeditionRoute(state);
   const kinds=new Set(route.flatMap((row,floor)=>row.map(node=>routeKind(node.type,floor,route.length))));
   return '<div class="map-legend" aria-label="Map legend">'+Object.keys(routeSymbols).filter(kind=>kinds.has(kind)).map(kind=>{
-    const name=kind==='legendary'?'Legendary Boss':kind==='boss'&&route.length>12?'Act / Apex Boss':nodeMeta[kind].name;
+    const name=kind==='legendary'?'Legendary Boss':kind==='boss'&&route.length>12?'Region / Apex Boss':nodeMeta[kind].name;
     return '<span class="route-key" data-map-kind="'+kind+'"><i class="route-key-icon" aria-hidden="true">'+routeSymbol(kind)+'</i>'+name+'</span>';
   }).join('')+'</div>';
 }
@@ -2090,64 +2090,95 @@ function nodeLabel(type,floor){
   if(type!=='boss')return nodeMeta[type].name;
   if(game.totalFloors(state)===12)return 'Summit Alpha';
   if(routeKind(type,floor,game.totalFloors(state))==='legendary')return 'Legendary Boss';
-  return floor===game.totalFloors(state)-1?'Apex Boss':'Act Boss';
+  return floor===game.totalFloors(state)-1?'Apex Boss':'Region Boss';
 }
-function routeMap(){
+let previewNode=null;
+function routeRegionIndex(){
+  const regions=game.actList(state);
+  return regions[previewAct]?previewAct:game.actIndex(state);
+}
+function routeRegionPicker(){
+  const regions=game.actList(state),current=game.actIndex(state),selected=routeRegionIndex();
+  return `<div class="map-regions" role="group" aria-label="Expedition regions">${regions.map((region,index)=>{
+    const total=region.last-region.first+1;
+    const progress=Math.max(0,Math.min(total,state.floor+2-region.first));
+    const description='Region '+(index+1)+' · '+region.name+' · Markers '+region.first+'–'+region.last;
+    return `<button type="button" class="map-region-button" data-action="act-preview:${index}" aria-pressed="${index===selected}"
+      ${index===current?'aria-current="step"':''} aria-label="${description}" title="${description}">
+      <span class="map-region-track"><i style="--region-progress:${100*progress/total}%"></i></span>
+      <span class="map-region-name">Region ${index+1} <small>· ${region.first}–${region.last}</small></span>
+    </button>`;
+  }).join('')}</div>`;
+}
+function alignRouteGraph(graph){
+  graph.scrollTop=graph.scrollHeight*Number(graph.dataset.routeAnchor)/100-graph.clientHeight+48;
+}
+globalThis.addEventListener?.('resize',()=>{
+  for(const graph of $.querySelectorAll('.route-map-scroll'))alignRouteGraph(graph);
+});
+function routeMap(chooseNodes=false){
   const route=game.expeditionRoute(state);
-  const acts=game.actList(state), current=game.actIndex(state);
-  const selected=acts[previewAct]?previewAct:current;
-  const act=acts[selected], first=act.first-1, last=act.last-1;
-  const boss=enemies[game.plannedBoss(state,act)];
+  const regions=game.actList(state),current=game.actIndex(state),selected=routeRegionIndex();
+  const region=regions[selected],first=region.first-1,last=region.last-1;
+  const boss=enemies[game.plannedBoss(state,region)];
   const reachable=state.phase==='map'&&selected===current?game.reachableNodes(state):[];
-  const step=90/(last-first);
-  const x=lane=>17+lane*36;
-  const y=floor=>5+(last-floor)*step;
+  const steps=last-first+2;
+  const x=lane=>17+lane*37;
+  const y=floor=>100*(last-floor+.5)/steps;
   const trail=state.routeTrail??{};
-  const projected={};
+  const origin=selected===current&&state.floor>=first&&state.floor<=last?state.floor-1:first-1;
+  const anchor=Math.max(first-1,origin);
+  const showOrigin=chooseNodes&&selected===current&&reachable.length>0;
+  const originNode=route[origin]?.[trail[origin]];
+  const startLane=originNode?.lane??1;
+  const nodes=[],edges=[];
+  const projected=new Map();
   if(reachable.length){
-    projected[state.floor]=new Set(reachable);
+    projected.set(state.floor,new Set(reachable));
     for(let floor=state.floor;floor<last;floor++){
-      projected[floor+1]=new Set([...projected[floor]].flatMap(index=>game.routeLinks(route,floor,index)));
+      projected.set(floor+1,new Set([...projected.get(floor)].flatMap(index=>game.routeLinks(route,floor,index))));
     }
   }
-  const levels=[], rows=[], edges={muted:[],potential:[],traveled:[],open:[]};
-  for(let floor=last;floor>=first;floor--){
-    const isCurrent=floor===state.floor;
-    levels.push('<span class="ascent-level'+(isCurrent?' current':'')+'" style="--y:'+y(floor)+'%"'+(isCurrent?' aria-current="step"':'')+'>'+String(floor+1).padStart(2,'0')+'</span>');
-    rows.push('<span aria-hidden="true" class="ascent-row'+(isCurrent?' current':'')+'" style="--y:'+y(floor)+'%"></span>');
-    route[floor].forEach((node,index)=>{
+  for(let floor=first;floor<=last;floor++){
+    const position=y(floor);
+    nodes.push(`<span class="map-marker-number" style="--y:${position}%" ${floor===state.floor?'aria-current="step"':''}>${floor+1}</span>`);
+    for(const [index,node] of (route[floor]??[]).entries()){
       const reached=trail[floor]===index;
-      const ready=isCurrent&&reachable.includes(index);
-      const muted=floor<state.floor&&!reached||projected[floor]&&!projected[floor].has(index);
+      const ready=chooseNodes&&floor===state.floor&&reachable.includes(index);
+      const muted=floor<state.floor&&!reached||projected.has(floor)&&!projected.get(floor).has(index);
       const packSize=node.type==='wild'?game.cavernWildCount(state,floor,index):undefined;
-      const encounterLabel=node.type==='boss'&&boss?boss.name:nodeLabel(node.type,floor);
-      const label='Floor '+(floor+1)+': '+encounterLabel+(packSize?' · '+packSize+' opponents':'');
+      const name=node.type==='boss'&&boss?boss.name:nodeLabel(node.type,floor);
+      const label='Marker '+(floor+1)+': '+name+(packSize?' · '+packSize+' opponents':'');
       const kind=routeKind(node.type,floor,route.length);
-      levels.push('<button class="ascent-node '+node.type+(reached?' traveled':'')+(ready?' open':'')+(muted?' off-route':'')+
-        '" style="--x:'+x(node.lane)+'%;--y:'+y(floor)+'%" data-map-kind="'+kind+'" data-action="node:'+index+
-        '" aria-label="'+label+'" title="'+label+'" '+(ready?'':'disabled')+'>'+routeSymbol(kind)+
-        (packSize?'<span class="ascent-pack-size" aria-hidden="true">'+packSize+'</span>':'')+'</button>');
-      if(floor===last)return;
+      const isSelected=ready&&index===(reachable.includes(previewNode)?previewNode:reachable[0]);
+      const attrs=ready?`data-action="node-preview:${index}" aria-pressed="${isSelected}"`:'disabled';
+      nodes.push(`<button type="button" class="map-pin${ready?' open':''}${reached?' traveled':''}${muted?' off-route':''}"
+        style="--x:${x(node.lane)}%;--y:${position}%" data-map-kind="${kind}" ${attrs} aria-label="${label}" title="${label}">
+        ${routeSymbol(kind)}${packSize?'<span class="map-pack" aria-hidden="true">'+packSize+'</span>':''}</button>`);
+      if(floor===last)continue;
       for(const next of game.routeLinks(route,floor,index)){
-        const target=route[floor+1][next];
+        const target=route[floor+1]?.[next];
+        if(!target)continue;
+        if(showOrigin&&floor===origin&&reached)continue;
         const visited=reached&&trail[floor+1]===next;
-        const open=reached&&floor+1===state.floor&&reachable.includes(next);
-        const potential=floor>=state.floor&&(!projected[floor]||projected[floor].has(index));
-        const layer=visited?'traveled':open?'open':potential?'potential':'muted';
-        const from=y(floor),to=y(floor+1),mid=(from+to)/2;
-        edges[layer].push('<path class="'+layer+'" d="M '+x(node.lane)+' '+from+
-          ' C '+x(node.lane)+' '+mid+' '+x(target.lane)+' '+mid+' '+x(target.lane)+' '+to+'"/>');
+        const potential=floor>=state.floor&&(!projected.has(floor)||projected.get(floor).has(index));
+        edges.push(`<path class="${visited?'traveled':potential?'potential':'muted'}" d="M ${x(node.lane)} ${position} L ${x(target.lane)} ${y(floor+1)}"/>`);
       }
-    });
+    }
   }
-  const tabs=acts.length>1?'<div class="act-tabs" aria-label="Expedition acts">'+acts.map((chapter,index)=>
-    '<button data-action="act-preview:'+index+'" aria-pressed="'+(selected===index)+'"'+
-      (index===current?' aria-current="step"':'')+'><b>Act '+(index+1)+'</b> <span>'+chapter.name+'</span></button>').join('')+'</div>':'';
-  const bossPreview=boss?'<div class="route-boss-preview"><span aria-hidden="true">'+art(boss.number)+'</span><div><b>Floor '+act.last+' boss · '+boss.name+'</b><small>Weak to '+boss.weakness+(boss.resistance?' · Resists '+boss.resistance:'')+'</small></div></div>':'';
-  const heading=tabs||bossPreview?'<div class="act-route-heading">'+tabs+bossPreview+'</div>':'';
-  return '<div class="act-route">'+heading+'<div class="ascent-map" style="--floor-step:'+step+'%" aria-label="'+act.name+' route">'+
-    rows.join('')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
-    Object.values(edges).flat().join('')+'</svg>'+levels.join('')+'</div></div>'+routeLegend();
+  if(showOrigin){
+    for(const index of reachable){
+      const node=route[state.floor][index];
+      edges.push(`<path class="open" d="M ${x(startLane)} ${y(origin)} L ${x(node.lane)} ${y(state.floor)}"/>`);
+    }
+    const lead=state.party.find(game.living)??state.party[0];
+    if(lead)nodes.push(`<div class="map-position" style="--x:${x(startLane)}%;--y:${y(origin)}%" aria-label="Your party">${battleSprite(lead)}</div>`);
+  }
+  const chart=`<div class="route-map-scroll" tabindex="0" aria-label="${region.name} route. Scroll to view all markers." data-route-key="${state.floor}:${selected}:${chooseNodes}"
+    data-route-anchor="${y(anchor)}"><div class="route-map-canvas" style="--route-levels:${steps}">
+      <svg class="route-map-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edges.join('')}</svg>${nodes.join('')}
+    </div></div>`;
+  return chooseNodes?chart:routeRegionPicker()+chart+routeLegend();
 }
 
 function party(){
@@ -2174,14 +2205,76 @@ function journeyOverview(eyebrow,title,description,action=''){
 function recoveredHpLabel(recovery){
   return recovery?.length?'Recovered HP · '+recovery.map(({name,hp})=>escapeDeckName(name)+' +'+hp+' HP').join(' · '):'';
 }
+function mapPartyMember(mon){
+  const hp=Math.max(0,mon.hp);
+  const name=mon.label||mon.name;
+  return `<div class="map-party-member" data-affinity-type="${mon.type}" aria-label="${escapeDeckName(name)}, ${hp} of ${mon.maxHp} HP" title="${escapeDeckName(name)} · ${hp}/${mon.maxHp} HP">
+    <div class="map-party-art" aria-hidden="true">${battleSprite(mon)}</div>
+    <div class="map-party-info"><b>${name}</b><div class="health" aria-hidden="true"><i data-hp-band="${hpBand(hp,mon.maxHp)}" style="width:${100*hp/mon.maxHp}%"></i></div>
+    <small>${hp}/${mon.maxHp} HP</small></div>
+    ${mon.heldRelic?'<div class="map-held">'+relicHudIcon(mon.heldRelic,name)+'</div>':''}
+  </div>`;
+}
+function mapTools(){
+  return `<details class="map-tools"><summary>Run menu</summary><div class="map-tools-menu">
+    ${button('Field journal','journal')}${button('Deck · '+state.deck.length,'deck')}
+    <button type="button" data-action="relics" aria-label="Bag">Bag · ${state.relics?.length??0}</button>
+    ${pageLink('Pokédex','dex','map-tool-link','dex')}${button('How to play','help')}${button(soundEnabled?'Sound on':'Sound off','sound')}
+    ${button('Cancel run','cancel-run')}
+  </div></details>`;
+}
 function map(){
-  const lead=expeditionStory[game.actIndex(state)].lead;
+  const regions=game.actList(state),current=game.actIndex(state),selected=routeRegionIndex(),region=regions[selected];
+  const marker=state.floor+1,total=game.totalFloors(state);
   const recovery=state.floorRecovery?.floor===state.floor-1?recoveredHpLabel(state.floorRecovery.party):'';
-  const pc=game.canManagePc(state)?button('Portable PC · '+game.pcReserves(state).length+'/'+game.PC_CAPACITY,'pc-open','journal-button'):'';
-  const actions='<div class="route-actions">'+button('Field journal','journal','journal-button')+pc+'</div>';
-  return '<section class="journey route-screen">'+journeyOverview(game.currentAct(state).name+' · Floor '+(state.floor+1)+' of '+game.totalFloors(state),
-    'Choose your route',lead+' Choose a highlighted node.'+(recovery?'<br>'+recovery:''),actions)+
-    '<div class="route-chart">'+routeMap()+'</div></section>';
+  const reachable=selected===current?game.reachableNodes(state):[];
+  const index=reachable.includes(previewNode)?previewNode:reachable[0];
+  const node=game.expeditionRoute(state)[state.floor]?.[index];
+  const boss=enemies[game.plannedBoss(state,region)];
+  const bossName=boss?.name??(selected===regions.length-1?'Summit boss':'Region boss');
+  const kind=node?routeKind(node.type,state.floor,total):null;
+  const details={wild:'Battle a wild Pokémon. You may get a chance to catch it.',rest:'Rest your party or follow a field note.',
+    event:'Find out what waits along the trail.',mart:'Browse cards and gear at the Poké Mart.',elite:'Face a powerful Alpha Pokémon.',
+    doubleElite:'Face two Alpha Pokémon.',trainer:'Prepare for a tougher battle.',legendary:'Challenge the Legendary Pokémon guarding this region.',boss:'Challenge the guardian ahead.'};
+  const pcOpen=game.canManagePc(state),reserves=game.pcReserves(state);
+  const pcPanel=pcOpen?`<section class="map-pc" aria-label="Mira’s PC">
+      <button type="button" class="map-pc-open" data-action="pc-open"><b>Mira’s PC</b><span>${reserves.length}/${game.PC_CAPACITY}</span></button>
+      <div class="map-reserves">${reserves.map(mapPartyMember).join('')}${'<span class="map-empty" aria-hidden="true">+</span>'.repeat(Math.max(0,game.PC_CAPACITY-reserves.length))}</div>
+      <p class="map-pc-note">${current<2?'From Marker '+regions[2].first+', reserves begin to lose HP.':'Reserves lose '+game.PC_HP_LOSS_PERCENT+'% max HP per completed Marker, down to 1 HP.'}</p>
+    </section>`:regions.length>1?`<p class="map-pc-locked">PC unlocks in Region 2</p>`:'';
+  return `<section class="capture-planner trailhead route-redesign" aria-labelledby="map-title">
+    <div class="trail-header map-header">
+      <div class="trail-brand">${pageLink('<img src="assets/takos-emblem.svg" width="32" height="32" alt="Echoes of Takos main menu">','home','trail-logo','home')}
+        <h1 id="map-title" tabindex="-1"><span>Choose your path</span><span>${regions[current].name}</span></h1></div>
+      <p class="map-region-summary">Region ${current+1} · ${regions[current].name}</p>
+      <div class="map-header-actions"><span class="map-gold" aria-label="${state.gold} gold">◈ ${state.gold}</span>${mapTools()}</div>
+    </div>
+    <div class="map-body" data-map-marker="${marker}">
+      <div class="map-progress">${routeRegionPicker()}<p><strong>Marker ${marker} of ${total}</strong></p></div>
+      <div class="map-columns">
+        <aside class="map-side">
+          <section class="map-team" aria-label="Party"><div class="map-team-title"><h2>Party</h2><span>${state.party.length}/3</span></div>
+            <div class="map-team-list">${state.party.map(mapPartyMember).join('')}${'<span class="map-empty" aria-label="Open party slot"><span aria-hidden="true">+</span></span>'.repeat(Math.max(0,3-state.party.length))}</div></section>
+          ${pcPanel}${trainerItemBar(false)}
+        </aside>
+        <div class="map-board">
+          <div class="map-boss" data-map-kind="boss"><span class="map-boss-icon">${routeSymbol('boss')}</span>
+            <div><b>Marker ${region.last} boss · ${bossName}</b>
+              <small>${boss?'Weak to '+boss.weakness+(boss.resistance?' · Resists '+boss.resistance:''):'Defeat the boss to finish this route.'}</small></div>
+            ${recovery?`<span class="map-recovery">${recovery}</span>`:''}
+          </div>
+          ${routeMap(true)}
+          ${routeLegend()}
+        </div>
+      </div>
+    </div>
+    <div class="map-choice" aria-live="polite">
+      ${node?`<span class="map-choice-icon" data-map-kind="${kind}">${routeSymbol(kind)}</span><div><b>${nodeLabel(node.type,state.floor)}</b><p>${details[kind]??'Continue along the trail.'}</p></div>
+      ${button('Go here','node:'+index,'trail-next')}`:
+      `<div><b>Viewing Region ${selected+1}</b><p>${region.name} · Markers ${region.first}–${region.last}</p></div>
+      ${button('Back to current region','act-preview:'+current,'trail-next')}`}
+    </div>
+  </section>`;
 }
 function fieldJournal(){
   const index=game.actIndex(state);
@@ -2665,7 +2758,7 @@ function pcMemberSummary(mon,forecast=false){
   const item=relics[mon.heldRelic];
   return art(mon.number)+'<span><b>'+escapeDeckName(mon.label||mon.name)+'</b><small>'+mon.hp+'/'+mon.maxHp+' HP'+
     (item?' · '+escapeDeckName(item.name):'')+'</small>'+
-    (projected===undefined?'':'<small class="pc-decay">'+projected+' HP after this floor if stored</small>')+'</span>';
+    (projected===undefined?'':'<small class="pc-decay">'+projected+' HP after this Marker if stored</small>')+'</span>';
 }
 function portablePcScreen(){
   const reserves=game.pcReserves(state);
@@ -2678,7 +2771,7 @@ function portablePcScreen(){
   const stored=reserves.map((mon,i)=>`<button type="button" class="pc-member" data-action="pc-select:${i}"
     aria-pressed="${i===selected}">${pcMemberSummary(mon,true)}</button>`).join('');
   const status=game.actIndex(state)>=2?
-    'Storage fault · Reserves lose '+game.PC_HP_LOSS_PERCENT+'% of max HP per completed floor, to a minimum of 1 HP.':
+    'Storage fault · Reserves lose '+game.PC_HP_LOSS_PERCENT+'% of max HP per completed Marker, to a minimum of 1 HP.':
     'Storage stable · Reserves keep their current HP.';
   return `<h2>Portable PC</h2><p>${status}</p>
     <p>${selected<0?'Choose a reserve to swap into your active party.':'Choose an active Pokémon to swap with '+selectedName+'.'}</p>
@@ -2927,7 +3020,7 @@ function mart(){
   const buying=martSection==='buy';
   const selling=martSection==='sell';
   return `<section class="choice-screen mart-screen">
-    <div class="eyebrow">FLOOR ${state.floor+1}</div>
+    <div class="eyebrow">MARKER ${state.floor+1}</div>
     <h1>Poké Mart</h1>
     ${sceneMessage('Poké Mart','“Mira restocked on her way up. Take what your team needs.” Cards you buy go into your run deck.')}
     <p class="mart-wallet" aria-live="polite">◈ ${state.gold} gold</p>
@@ -2984,7 +3077,7 @@ function result(){
   return `<section class="run-recap ${won?'run-won':'run-lost'}">
     <div class="recap-banner">
       <div class="recap-outcome">${starter?'<div class="recap-portrait">'+art(starter.number)+'</div>':''}<div>
-        <p class="eyebrow">${game.currentAct(state).name} · Floor ${reached} of ${last}</p>
+        <p class="eyebrow">${game.currentAct(state).name} · Marker ${reached} of ${last}</p>
         <h1>${won?'Summit cleared':'Your party fainted'}</h1>${starter?'<p>Starter · '+escapeDeckName(starter.name)+'</p>':''}
       </div></div>
       <dl class="recap-metrics">${recapMetric('Knockouts',summary?knockouts:'—')}${recapMetric('Damage dealt',summary?summary.damage.toLocaleString():'—')}${recapMetric('Pokémon caught',summary?catches:'—')}</dl>
@@ -3006,9 +3099,9 @@ function howToPlay(){
   const stonePrice=game.evolutionStones[0].price;
   return `<h2>How to play</h2>
     <h3>Plan your expedition</h3>
-    <p>In Trailhead, choose a starter and build a deck of up to ${game.MAX_STARTER_CARDS} cards within ${game.MAX_STARTER_POINTS} draft points. Use Wishlist to plan optional targets. In Pokémon, check where each species appears and what moves it brings. A capture target also marks its later evolutions with a star and includes them in the In plan filter. They share the original target’s slot. Planned items carry a ★ In plan badge in their catalog.</p>
+    <p>In Trailhead, choose a starter and build a deck of up to ${game.MAX_STARTER_CARDS} cards within ${game.MAX_STARTER_POINTS} draft points. Use Wishlist to plan optional targets. In Pokémon, check where each species appears and what moves it brings. A capture target also marks its later evolutions with a star and includes them in the In plan filter. They share the original target’s slot. A filled heart marks a wished-for card or item.</p>
     <h3>Choose a route</h3>
-    <p>Solo expeditions span ${acts.length} acts and end at Floor ${acts.at(-1).last}. Choose a connected node on the route map. Keep an eye on enemy intents and the upcoming boss’s weakness. Legendary bosses fight solo and unlock their signature at half HP. After each completed floor, surviving allies recover 10% of their max HP, rounded up. Boss victories can restore more.</p>
+    <p>Solo expeditions span ${acts.length} regions and end at Marker ${acts.at(-1).last}. Select a highlighted node on the route map and choose Go here. Tap a Region bar to preview the trail ahead. Keep an eye on enemy intents and the upcoming boss’s weakness. Legendary bosses fight solo and unlock their signature at half HP. After each completed Marker, surviving allies recover 10% of their max HP, rounded up. Boss victories can restore more.</p>
     <h3>Battle and move</h3>
     <p>In solo, up to three allies share one hand and normally start each turn with 3 Energy and 5 cards. Select a card, then a highlighted target when needed. Drag-and-drop also works. Each Pokémon plays its own moves, including moves of a different type. Shared items and Supporters can be used by the team.</p>
     <p>Side lanes reach their opposite lane and the middle. The middle reaches all lanes. Area moves follow the same reach rules unless the card says it reaches all lanes. With no card selected, choose two adjacent allies to swap for 1 Energy. Pivot moves can move their user into the middle. Unplayed cards go to Discard when you end your turn. When Draw runs out, the discard pile shuffles back into Draw. Exhausted cards stay out for the rest of the battle.</p>
@@ -3016,10 +3109,10 @@ function howToPlay(){
     <p>${escapeDeckName(pokeBallRules)} Legendary Pokémon cannot be caught.</p>
     <p>Recruits join after you win, at half HP, and add their move kit to your deck. With a full party, replace a teammate, use the Portable PC once unlocked, or release the recruit. A retained Alpha also gives you its type’s Alpha card, which requires a matching Alpha to play. KO is permanent in solo, and cards tied to a lost teammate leave the deck after battle.</p>
     <h3>Manage reserves in the Portable PC</h3>
-    <p>Find Mira’s Portable PC at the first Deep Caverns camp in Act 2. It holds up to ${game.PC_CAPACITY} reserves. Send a recruit there after a battle, or open the PC on the route map to swap, store, or deploy a Pokémon before the next floor. Their HP, evolution, held item, and personal cards travel with them.</p>
-    <p>From Act 3, the PC drains ${game.PC_HP_LOSS_PERCENT}% of each reserve’s max HP after every completed floor, rounded up, to a minimum of 1 HP. The active team recovers before you swap. A recruit stored after a battle first loses HP after the following floor.</p>
+    <p>Find Mira’s Portable PC at the first Deep Caverns camp in Region 2. It holds up to ${game.PC_CAPACITY} reserves. Send a recruit there after a battle, or open the PC on the route map to swap, store, or deploy a Pokémon before the next Marker. Their HP, evolution, held item, and personal cards travel with them.</p>
+    <p>From Region 3, the PC drains ${game.PC_HP_LOSS_PERCENT}% of each reserve’s max HP after every completed Marker, rounded up, to a minimum of 1 HP. The active team recovers before you swap. A recruit stored after a battle first loses HP after the following Marker.</p>
     <h3>Evolve your party</h3>
-    <p>When an eligible ally survives a milestone, you can evolve one teammate. Milestones include the Deep Caverns Alphas on floors ${cavernAlphas}, the Ruins Guardians on floors ${ruinsGuardians}, and most act bosses. You can also buy an Evolution Stone for ${stonePrice} Gold at the Poké Mart. Match the stone to the Pokémon’s current type. Final forms in three-stage lines unlock in Act 3.</p>
+    <p>When an eligible ally survives a milestone, you can evolve one teammate. Milestones include the Deep Caverns Alphas on Markers ${cavernAlphas}, the Ruins Guardians on Markers ${ruinsGuardians}, and most region bosses. You can also buy an Evolution Stone for ${stonePrice} Gold at the Poké Mart. Match the stone to the Pokémon’s current type. Final forms in three-stage lines unlock in Region 3.</p>
     <p>Evolution raises max HP, keeps the other moves you already have, adds one new move, and replaces the old Signature. Starters keep their passive. Gloom can become Vileplume or Bellossom, and Kirlia can become Gardevoir or Gallade. Gallade becomes Fight type, adds Psycho Cut, and replaces Healing Wish with Sacred Blade.</p>
     <h3>Use the Poké Mart and Bag</h3>
     <p>Buy cards and items or remove one non-Signature card per visit for ${game.martCardRemovalPrice} Gold. Assign Held Items in the Bag between battles, one per Pokémon. Trainer Items affect the whole party.</p>
@@ -3033,10 +3126,10 @@ function howToPlay(){
       <li><b>Strength</b> adds damage to each hit for the duration shown on the card.</li>
     </ul>
     <h3>Play co-op</h3>
-    <p>In a co-op expedition, two or three trainers play through Act 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
+    <p>In a co-op expedition, two or three trainers play through Region 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
     <p>Your solo run saves automatically in this browser.</p>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Floor ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Floor ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -3103,7 +3196,7 @@ function achievementsPage(){
       return `<tr><th scope="row">${size} trainers</th><td>${number(stat.completed)}</td><td>${number(stat.wins)}</td>
         <td>${winRate(stat.wins,stat.completed)}</td><td>${stat.bestFloor||'—'}</td></tr>`;
     });
-    coopPanel=recordTable('Co-op team records',['Team','Finished','Act 1 clears','Clear rate','Best floor'],bySize);
+    coopPanel=recordTable('Co-op team records',['Team','Finished','Region 1 clears','Clear rate','Best Marker'],bySize);
   }
   const timestamp=run=>typeof run.date==='string'&&Number.isFinite(Date.parse(run.date))?Date.parse(run.date):0;
   const recent=[...solo.map(run=>({...run,size:1})),...(data?.recent??[])]
@@ -3111,22 +3204,22 @@ function achievementsPage(){
   const historyRows=recent.map(run=>{
     const won=run.outcome==='victory';
     const mode=run.size===1?'Solo':run.size+' trainers';
-    const outcome=won?(run.size===1?'Victory':'Act 1 cleared'):'Defeat';
+    const outcome=won?(run.size===1?'Victory':'Region 1 cleared'):'Defeat';
     const day=timestamp(run)?new Date(timestamp(run)).toLocaleDateString(undefined,{dateStyle:'medium'}):'—';
     return `<tr><th scope="row">${escapeDeckName(recordStarterName(run.starter))}</th><td>${mode}</td>
       <td class="${won?'record-win':'record-loss'}">${outcome}</td><td>${run.floor}</td><td>${escapeDeckName(day)}</td></tr>`;
   });
   const stats=[['Finished',number(solo.length)],['Wins',number(wins)],['Win rate',winRate(wins,solo.length)],
-    ['Best floor',bestFloor||'—'],['Most damage',solo.some(run=>Number.isSafeInteger(run.damage)&&run.damage>=0)?number(peakDamage):'—']];
+    ['Best Marker',bestFloor||'—'],['Most damage',solo.some(run=>Number.isSafeInteger(run.damage)&&run.damage>=0)?number(peakDamage):'—']];
   return `<section class="lobby-page records-page"><h1>Achievements</h1>
     <section class="record-panel"><h2>Solo records</h2><dl class="record-metrics">${stats.map(([label,value])=>recapMetric(label,value)).join('')}</dl></section>
     <div class="record-panels">
       <section class="record-panel"><h2>Solo starter stats</h2>
-        ${starterRows.length?recordTable('Stats by solo starter',['Starter','Starts','Wins','Best floor'],starterRows):'<p>Start a solo expedition to see your starter stats here.</p>'}</section>
+        ${starterRows.length?recordTable('Stats by solo starter',['Starter','Starts','Wins','Best Marker'],starterRows):'<p>Start a solo expedition to see your starter stats here.</p>'}</section>
       <section class="record-panel"><h2>Co-op records</h2>${coopPanel}</section>
     </div>
     <section class="record-panel"><h2>Recent expeditions</h2>
-      ${historyRows.length?recordTable('Latest finished solo and co-op expeditions',['Starter','Mode','Result','Floor','Date'],historyRows):'<p>Finish an expedition to see it here.</p>'}</section>
+      ${historyRows.length?recordTable('Latest finished solo and co-op expeditions',['Starter','Mode','Result','Marker','Date'],historyRows):'<p>Finish an expedition to see it here.</p>'}</section>
   </section>`;
 }
 
@@ -3221,6 +3314,10 @@ function render(){
   const normalView=runViews[state.phase]??mainMenu;
   const trailhead=isPlanningPage();
   const previousWishCard=$.querySelector('[data-wish-detail]')?.dataset.wishDetail;
+  const previousGraph=$.querySelector('.route-map-scroll');
+  const previousRouteKey=previousGraph?.dataset.routeKey,previousRouteScroll=previousGraph?.scrollTop??0;
+  const previousMapBody=$.querySelector('.map-body');
+  const previousMapMarker=previousMapBody?.dataset.mapMarker,previousMapScroll=previousMapBody?.scrollTop??0;
   const previousTrailBody=$.querySelector('.trail-body');
   const sameTrailPage=previousTrailBody?.dataset.trailPage===page;
   const trailScroll=sameTrailPage?previousTrailBody.scrollTop:0;
@@ -3231,8 +3328,9 @@ function render(){
     inBattle?'battle-layout':'wide-run-layout';
   const items=!inMenu&&!inBattle&&!interlude?trainerItemBar(true):'';
   const showingGift=activeStarterGift()&&!interlude;
+  const showingMap=onJourney&&!choosingReward;
   const content=page==='home'?'<main class="home-main">'+view+'</main>':
-    trailhead||showingGift?'<main class="trail-main">'+view+'</main>':
+    trailhead||showingGift||showingMap?'<main class="trail-main">'+view+'</main>':
     header()+'<div class="layout '+layout+'"><main>'+items+view+'</main>'+(inBattle?chronicle():'')+'</div>';
   $.innerHTML=content+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
   const trailBody=$.querySelector('.trail-body');
@@ -3240,6 +3338,12 @@ function render(){
   const typeChips=$.querySelector('.wish-type-chips');
   if(typeChips)typeChips.scrollLeft=typeChipScroll;
   syncPlannerHeader();
+  const mapBody=$.querySelector('.map-body');
+  if(mapBody&&mapBody.dataset.mapMarker===previousMapMarker)mapBody.scrollTop=previousMapScroll;
+  for(const graph of $.querySelectorAll('.route-map-scroll')){
+    if(graph.dataset.routeKey===previousRouteKey)graph.scrollTop=previousRouteScroll;
+    else alignRouteGraph(graph);
+  }
   if(evolution&&!evolution.revealed)playEvolutionAnimation();
   playRelicPulses();
   const hand=$.querySelector('.hand');
@@ -3298,6 +3402,15 @@ $.addEventListener('click',e=>{
   }
   if(rewardChoice&&['take-relic','reward','reroll-offers','milestone-evolve'].includes(action))return;
   if(action==='node'&&(activeCinematic()||activeEvolution()||rewardChoice))return;
+  if(action==='node-preview'&&currentPage()==='run'&&state.phase==='map'&&routeRegionIndex()===game.actIndex(state)){
+    const index=Number(arg);
+    if(game.reachableNodes(state).includes(index)){
+      previewNode=index;
+      render();
+      $.querySelector('[data-action="node-preview:'+index+'"]')?.focus({preventScroll:true});
+    }
+    return;
+  }
   if(action==='gift-select'&&activeStarterGift()&&!activeCinematic()&&state.relicOffer.ids.includes(arg)){
     selectedStarterGift=arg;
     render();
@@ -3315,7 +3428,7 @@ $.addEventListener('click',e=>{
     playSound('card');
     return;
   }
-  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic'){
   if(activeStarterGift()&&(activeCinematic()||arg!==selectedStarterGift))return;
   if(game.chooseRelic(state,arg))selectedStarterGift=undefined;
@@ -4040,6 +4153,7 @@ function launchDraft(){
   game.recordStarterRun(state);
   selectedStarterGift=undefined;
   previewAct=null;
+  previewNode=null;
   game.offerStarterGift(state);
   state.cinematic={id:'opening',beat:0};
   navigatePage('run',true);
@@ -4335,13 +4449,6 @@ function plannerEntries(category){
   return rows.sort((a,b)=>Number(b.planned)-Number(a.planned)||
     order[view.sort]?.(a,b)||a.entry.name.localeCompare(b.entry.name));
 }
-function plannerMeta(row){
-  const {entry,stage,locations,price}=row;
-  if(locations)return [entry.type,stage,entry.hp+' HP','Floor '+row.floor];
-  const kind=entry.category??({Held:'Held item',Trainer:'Trainer item'}[entry.kind]??entry.kind);
-  return [kind,entry.rarity,entry.type,pokemon[entry.owner]?.name,
-    entry.cost!==undefined?entry.cost+' Energy':null,price!==undefined?price+' gold':null].filter(Boolean);
-}
 function plannerMark(label='In plan'){
   const text=escapeDeckName(label);
   return '<span class="planner-mark" title="'+text+'" aria-label="'+text+'">★</span>';
@@ -4357,7 +4464,7 @@ function captureWindows(locations){
     last===undefined&&act===first.act+i&&(i===0||floor===acts[act-1].first));
   const windows=onward?[first]:locations;
   return `<ul class="capture-windows">${windows.map(({act,floor,last})=>
-    `<li class="capture-window"><b>${last===undefined?'From floor '+floor:'Floors '+floor+'–'+last}</b><small>Act ${act} · ${acts[act-1].name}${onward?' onward':
+    `<li class="capture-window"><b>${last===undefined?'From Marker '+floor:'Markers '+floor+'–'+last}</b><small>Region ${act} · ${acts[act-1].name}${onward?' onward':
       locations.length===1&&act<acts.length?' only':''}</small></li>`).join('')}</ul>`;
 }
 function captureMoveCard(move){
@@ -4374,8 +4481,6 @@ function captureDetail(row){
   return `<aside class="planner-detail" aria-labelledby="planner-detail-name">
     <div class="planner-detail-heading" data-affinity-type="${entry.type}">${plannerIcon('captures',id,entry)}
       <div><h2 id="planner-detail-name" tabindex="-1">${entry.name}</h2><p>${row.stage} · ${entry.hp} HP</p></div>
-      <button type="button" class="capture-plan-action${planned?'':' primary'}" data-action="plan-toggle:${id}" aria-pressed="${planned}"
-        aria-label="${planned?(includedThrough?'Remove '+escapeDeckName(includedThrough)+' from plan':'Remove from plan'):'Plan capture'}" ${filled?'disabled title="All five capture slots are filled"':''}>${planned?'★ In plan':'Plan capture'}</button>
     </div>
     <div class="planner-detail-body">
       ${filled?'<p class="muted">Remove one target to make room for another.</p>':''}
@@ -4387,7 +4492,9 @@ function captureDetail(row){
       ${previous||evolutions.length?'<p>'+[previous?'Evolves from '+previous.name:null,evolutions.length?'Evolves into '+evolutions.join(' or '):null].filter(Boolean).join(' · ')+'</p>':''}
       ${combos.length?'<div><h3>Deck synergies</h3><ul class="capture-synergy">'+combos.map(combo=>'<li>'+combo+'</li>').join('')+'</ul></div>':''}
       <div><h3>Moves</h3><ul class="capture-move-grid">${captureMoves(id).map(captureMoveCard).join('')}</ul></div>
-    </div></aside>`;
+    </div>
+    <div class="capture-wish-actions">${wishToggle('captures',id,entry,planned,filled,true,includedThrough)}</div>
+  </aside>`;
 }
 function captureBrowser(rows){
   const selected=rows.find(row=>row.id===plannerViews.captures.selected)??rows[0];
@@ -4400,88 +4507,96 @@ function captureBrowser(rows){
     forms.sort((a,b)=>a.line.stage-b.line.stage).map((row,index,ordered)=>(index?
       '<span class="planner-evolution-arrow" aria-hidden="true">'+(ordered[index-1].line.stage===row.line.stage?'/':'›')+'</span>':'')+
       `<button type="button" class="planner-form" data-action="planner-entry:${row.id}" data-affinity-type="${row.entry.type}" aria-pressed="${row===selected}">
-        ${plannerIcon('captures',row.id,row.entry)}<span><b>${row.entry.name}</b><small>${row.stage} · Floor ${row.floor}</small></span>
+        ${plannerIcon('captures',row.id,row.entry)}<span><b>${row.entry.name}</b><small>${row.stage} · Marker ${row.floor}</small></span>
         ${row.planned?plannerMark(row.captureTarget===row.id?'In plan':'In plan via '+pokemon[row.captureTarget].name):''}</button>`).join('')}</div>`).join('');
   return `<section class="planner-catalog" aria-labelledby="planner-list-title"><div class="planner-catalog-heading">
     <h2 id="planner-list-title" tabindex="-1">Wild Pokémon</h2><small class="muted" role="status">${rows.length} ${rows.length===1?'match':'matches'}</small></div>
     <div class="planner-rows">${lines||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>${captureDetail(selected)}`;
 }
-function plannerTiles(category,rows){
-  const filled=activePlan()[category].length>=MAX_PLAN_TARGETS;
-  return `<section class="planner-tiles-region" aria-labelledby="planner-list-title"><div class="planner-catalog-heading">
-    <h2 id="planner-list-title" tabindex="-1">${plannerCategories[category]}</h2>
-    <small class="muted" role="status">${filled?'Plan full · ':''}${rows.length} ${rows.length===1?'match':'matches'}</small></div>
-    <div class="planner-tiles">${rows.map(row=>{
-      const item=category==='held'||category==='trainer'||row.entry.kind==='Item';
-      const label=item?(row.planned?'★ In plan':'☆ Plan item'):(row.planned?'★':'☆');
-      return `<article class="planner-tile" data-affinity-type="${row.entry.type??''}" ${row.planned?'data-planned':''}>
-        <div class="planner-tile-heading" ${item?'data-item':''}>${plannerIcon(category,row.id,row.entry)}<div><h3>${row.entry.name}</h3><small>${plannerMeta(row).join(' · ')}</small></div>
-        <button type="button" class="planner-star" data-action="plan-toggle-${category}:${row.id}" aria-pressed="${row.planned}"
-          aria-label="${row.planned?'Remove ':'Plan '}${escapeDeckName(row.entry.name)}" title="${row.planned?'Remove from plan':filled?'Plan full':'Add to plan'}"
-          ${item?'data-item-badge':''} ${filled&&!row.planned?'disabled':''}>${label}</button></div>
-        <p>${row.entry.text}</p></article>`;
-    }).join('')||'<p class="planner-empty">No matches. Try changing your filters.</p>'}</div></section>`;
-}
 function trailIcon(name){
   const paths={
     heart:'<path d="M20.8 5.8a5.3 5.3 0 0 0-7.5 0L12 7.1l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5l1.3 1.3L12 22l7.5-7.4 1.3-1.3a5.3 5.3 0 0 0 0-7.5z"/>',
     shield:'<path d="M12 3c2.5 2 5.5 2.7 8 3v5c0 4.7-3.2 8.5-8 10-4.8-1.5-8-5.3-8-10V6c2.5-.3 5.5-1 8-3z"/>',
-    evolve:'<path d="M5 19 19 5M8 5h11v11"/>'
+    evolve:'<path d="M5 19 19 5M8 5h11v11"/>',
+    cards:'<rect x="5" y="5" width="12" height="15" rx="2"/><path d="m9 3 10 1a2 2 0 0 1 2 2l-1 12"/>',
+    pokemon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3 12h6.5m5 0H21"/>',
+    held:'<path d="M3 12 12 3h8v8l-9 9z"/><circle cx="16.5" cy="6.5" r="1"/>',
+    trainer:'<rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V4h6v2M8 13h8v5H8z"/>'
   };
   return `<svg class="trail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 }
-function wishCardToggle(id,showLabel=false){
-  const list=activePlan().plannedCards;
-  const chosen=list.includes(id),full=list.length>=MAX_PLAN_TARGETS;
-  const label=(chosen?'Remove ':'Wish for ')+cards[id].name;
-  return `<button type="button" class="wish-heart" data-action="plan-toggle-plannedCards:${id}" aria-pressed="${chosen}"
-    aria-label="${escapeDeckName(label)}" title="${!chosen&&full?'All five card wishes are filled':escapeDeckName(label)}" ${!chosen&&full?'disabled':''}>
+function wishAction(category){
+  return category==='captures'?'plan-toggle':'plan-toggle-'+category;
+}
+function wishEntryName(entry){
+  const owner=pokemon[entry.owner];
+  return owner?entry.name+' · '+owner.name:entry.name;
+}
+function wishToggle(category,id,entry,chosen,full,showLabel=false,includedThrough=''){
+  const label=chosen?'Remove '+(includedThrough||wishEntryName(entry))+' from wishes':'Wish for '+wishEntryName(entry);
+  return `<button type="button" class="wish-heart" data-action="${wishAction(category)}:${id}" aria-pressed="${chosen}"
+    aria-label="${escapeDeckName(label)}" title="${!chosen&&full?'All five wish slots are filled':escapeDeckName(label)}" ${!chosen&&full?'disabled':''}>
     ${trailIcon('heart')}${showLabel?`<span>${chosen?'Remove wish':'Add to wishes'}</span>`:''}</button>`;
 }
-function wishCardRows(rows){
+function wishItemFace({id,entry,price}){
+  const kind=entry.category??(entry.kind==='Held'?'Held item':'Trainer item');
+  return `<div class="game-card tactile-card wish-item-face">
+    <span class="type-seal" aria-hidden="true">${itemSymbol()}</span>
+    <span class="card-name">${entry.name}</span>
+    <span class="card-art">${itemSprite(id)}<span class="card-kind">${entry.rarity??kind}</span></span>
+    <span class="card-effect">${entry.text}</span>
+    <span class="card-footer">${kind}${price===undefined?'':' · '+price+' gold'}</span>
+  </div>`;
+}
+function wishCatalog(category,rows){
+  const moves=category==='plannedCards';
   const normal=[],alpha=[];
-  for(const row of rows)(row.entry.alphaOnly||row.entry.kind==='Alpha'?alpha:normal).push(row);
-  const renderRows=list=>list.map(({id,entry,planned})=>`<li class="wish-card-row" ${planned?'data-planned':''} data-affinity-type="${entry.type}">
-    <button type="button" class="wish-card-open" data-action="wish-card:${id}" aria-label="View ${escapeDeckName(entry.name)}">
-      ${plannerIcon('plannedCards',id,entry)}
-      <span class="wish-card-copy"><b>${entry.name}</b><span class="wish-preview">${entry.text}</span></span>
-      <span class="wish-energy"><b>${entry.cost}</b> <small>Energy</small></span>
-    </button>
-    ${wishCardToggle(id)}
-  </li>`).join('');
+  for(const row of rows)(moves&&row.entry.alphaOnly?alpha:normal).push(row);
+  const full=activePlan()[category].length>=MAX_PLAN_TARGETS;
+  const tiles=list=>`<ul class="wish-card-grid">${list.map(row=>{
+    const {id,entry,planned}=row;
+    return `<li class="wish-card-tile" ${planned?'data-planned':''} data-affinity-type="${entry.type??''}">
+      ${moves?card(id,null,false,'wish-card:'+id,false):wishItemFace(row)}
+      ${wishToggle(category,id,entry,planned,full)}
+    </li>`;
+  }).join('')}</ul>`;
   return `<section class="wish-cards" aria-labelledby="planner-list-title">
-    <div class="planner-catalog-heading"><h3 id="planner-list-title" tabindex="-1">Planned cards</h3>
-      <small role="status">${activePlan().plannedCards.length===MAX_PLAN_TARGETS?'Plan full · ':''}${rows.length} ${rows.length===1?'match':'matches'}</small></div>
-    ${normal.length?`<ul class="wish-card-list">${renderRows(normal)}</ul>`:''}
-    ${alpha.length?`<section class="wish-alpha" aria-label="Alpha cards"><h3>Alpha cards</h3><ul class="wish-card-list">${renderRows(alpha)}</ul></section>`:''}
-    ${rows.length?'':'<p class="planner-empty">No matching cards. Try another type or search.</p>'}
+    <div class="planner-catalog-heading"><h3 id="planner-list-title" tabindex="-1">${moves?'Planned cards':plannerCategories[category]}</h3>
+      <small role="status">${full?'Plan full · ':''}${rows.length} ${rows.length===1?'match':'matches'}</small></div>
+    ${normal.length?tiles(normal):''}
+    ${alpha.length?`<section class="wish-alpha" aria-label="Alpha cards"><h3>Alpha cards</h3>${tiles(alpha)}</section>`:''}
+    ${rows.length?'':'<p class="planner-empty">No matches. Try changing your filters.</p>'}
   </section>`;
 }
 function wishCardDetail(id){
-  return `<div class="wish-card-detail" data-wish-detail="${id}">${card(id,null,true,'',false)}${wishCardToggle(id,true)}</div>`;
+  const list=activePlan().plannedCards;
+  return `<div class="wish-card-detail" data-wish-detail="${id}">${card(id,null,true,'',false)}
+    ${wishToggle('plannedCards',id,cards[id],list.includes(id),list.length>=MAX_PLAN_TARGETS,true)}</div>`;
 }
-function trailWishesTray(){
-  const chosen=activePlan()[plannerCategory];
+function wishCategoryBox(key,label){
+  const active=key===plannerCategory;
+  const chosen=activePlan()[key];
   const slots=Array.from({length:MAX_PLAN_TARGETS},(_,i)=>{
     const id=chosen[i];
-    if(!id)return `<span class="trail-wish-empty" aria-label="Empty wish slot">${trailIcon('heart')}</span>`;
-    const entry=plannerEntry(plannerCategory,id);
-    const action=plannerCategory==='captures'?'plan-toggle':'plan-toggle-'+plannerCategory;
-    return `<button type="button" class="trail-wish-slot" data-action="${action}:${id}" data-wish-slot
-      title="Remove ${escapeDeckName(entry.name)}" aria-label="Remove ${escapeDeckName(entry.name)} from wishes">
-      ${plannerIcon(plannerCategory,id,entry)}<span>${entry.name}</span>${trailIcon('heart')}
-    </button>`;
+    if(!id)return `<span class="trail-wish-empty" aria-hidden="true">${trailIcon('heart')}</span>`;
+    const entry=plannerEntry(key,id);
+    const remove='Remove '+wishEntryName(entry)+' from wishes';
+    return `<button type="button" class="trail-wish-slot" data-action="wish-slot:${key}~${id}" data-wish-slot
+      title="${escapeDeckName(remove)}" aria-label="${escapeDeckName(remove)}">${plannerIcon(key,id,entry)}<span class="wish-slot-name">${entry.name}</span></button>`;
   });
-  return `<div class="trail-wishes" aria-label="My wishes">
-    <div class="trail-wishes-count">${trailIcon('heart')}<b>My wishes</b><small>${chosen.length}/${MAX_PLAN_TARGETS}</small></div>
-    <div class="trail-wish-slots">${slots.join('')}</div>
+  return `<div class="wish-category-box" ${active?'data-active':''}>
+    <button type="button" id="plan-tab-${key}" class="wish-category" data-action="planner-category:${key}"
+      data-planner-tab="${key}" aria-pressed="${active}" aria-controls="planner-panel"
+      aria-label="${label}, ${chosen.length} of ${MAX_PLAN_TARGETS} wishes" title="${label}">
+      ${trailIcon(({plannedCards:'cards',captures:'pokemon'})[key]??key)}<b>${label}</b>
+      <small>${chosen.length}/${MAX_PLAN_TARGETS}</small>
+    </button>
+    <div class="trail-wish-slots" role="group" aria-label="${label} wish slots">${slots.join('')}</div>
   </div>`;
 }
 function plannerBrowser(){
   const rows=plannerEntries(plannerCategory);
-  if(plannerCategory==='captures')return captureBrowser(rows);
-  if(plannerCategory==='plannedCards')return wishCardRows(rows);
-  return plannerTiles(plannerCategory,rows);
+  return plannerCategory==='captures'?captureBrowser(rows):wishCatalog(plannerCategory,rows);
 }
 function plannerFilters(){
   const view=plannerViews[plannerCategory];
@@ -4493,7 +4608,7 @@ function plannerFilters(){
   const scope=`<div class="planner-view" aria-label="Show entries">${[['all','Browse'],['planned','In plan']].map(([value,label])=>
     `<button type="button" data-action="planner-scope:${value}" aria-pressed="${view.scope===value}">${label}</button>`).join('')}</div>`;
   const rarity=select('rarity','Rarity',[['','All rarities'],...options(['Common','Uncommon','Rare','Boss'])]);
-  const sort=captures?[['synergy','Deck synergy'],['floor','Earliest floor'],['name','Name A–Z'],['dex','Pokédex number'],['hp','Highest HP'],['stage','Evolution stage']]:
+  const sort=captures?[['synergy','Deck synergy'],['floor','Earliest Marker'],['name','Name A–Z'],['dex','Pokédex number'],['hp','Highest HP'],['stage','Evolution stage']]:
     [['name','Name A–Z'],...(moves?[['energy','Lowest Energy']]:[]),['price','Lowest gold price']];
   const search=`<label class="planner-search">Search<input id="capture-search" type="search" placeholder="${captures?'Name, type, or move':'Name or effect'}" value="${escapeDeckName(view.query)}"></label>`;
   if(moves){
@@ -4511,17 +4626,9 @@ function plannerFilters(){
     </div>`;
   }
   return `<div class="planner-controls" aria-label="Catalog filters">${scope}${search}
-    ${captures?type+select('stage','Stage',[['','All stages'],...options(evolutionStages)])+select('act','Zone',[['','All zones'],...acts.map(({name},i)=>[String(i+1),name])]):
+    ${captures?type+select('stage','Stage',[['','All stages'],...options(evolutionStages)])+select('act','Region',[['','All regions'],...acts.map(({name},i)=>[String(i+1),name])]):
       (trainer?select('category','Kind',[['','All items'],['Trainer','Trainer items'],['Evolution stone','Evolution stones']]):'')+rarity}
     ${select('sort','Sort by',sort)}</div>`;
-}
-function plannerTab(key,label){
-  const active=key===plannerCategory;
-  return `<button type="button" id="plan-tab-${key}" class="planner-tab" role="tab" aria-selected="${active}" aria-controls="planner-panel"
-    tabindex="${active?0:-1}" data-action="planner-category:${key}" data-planner-tab="${key}"
-    aria-label="${label}, ${activePlan()[key].length} of ${MAX_PLAN_TARGETS} wishes"><span><b>${label}</b>
-    ${key==='held'||key==='trainer'?'<b class="wish-tab-short">'+label.split(' ')[0]+'</b>':''}
-    <small>${activePlan()[key].length}/${MAX_PLAN_TARGETS}</small></span></button>`;
 }
 function planCreator(){
   const {plans,active}=planBook(),plan=plans[active];
@@ -4563,10 +4670,10 @@ function trailWishlist(){
   return `<section class="trail-wishlist" aria-labelledby="trail-step-title">
     <div class="planner-sticky">
       <h2 id="trail-step-title" tabindex="-1">Wishlist</h2>
-      <div class="planner-tabs" role="tablist" aria-label="Wishlist categories">${Object.entries(plannerCategories).map(([key,label])=>plannerTab(key,label)).join('')}</div>
+      <div class="wish-categories" role="group" aria-label="Wishlist categories">${Object.entries(plannerCategories).map(([key,label])=>wishCategoryBox(key,label)).join('')}</div>
       ${plannerFilters()}
     </div>
-    <div id="planner-panel" class="planner-panel" role="tabpanel" aria-labelledby="plan-tab-${plannerCategory}">
+    <div id="planner-panel" class="planner-panel" role="region" aria-label="${plannerCategories[plannerCategory]} catalog">
       <div id="capture-results" class="${plannerCategory==='captures'?'planner-browser':'planner-full-width'}">${plannerBrowser()}</div>
     </div>
   </section>`;
@@ -4577,7 +4684,7 @@ function runPlanner(){
   const cardCount=draft.length;
   const points=game.getStarterDeckPoints(draft);
   return `<section class="capture-planner trailhead" data-trail-step="${step+1}" aria-labelledby="trail-title">
-    <div class="trail-header">
+    <div class="trail-header" data-affinity-type="${pokemon[starter].type}">
       <div class="trail-brand">${pageLink('<img src="assets/takos-emblem.svg" width="32" height="32" alt="Echoes of Takos main menu">','home','trail-logo','home')}
         <h1 id="trail-title">Trailhead</h1></div>
       <ol class="trail-progress" aria-label="Trailhead steps">${['Starter','Deck','Wishlist'].map((label,i)=>
@@ -4591,7 +4698,6 @@ function runPlanner(){
       ${step===0?trailStarters():step===1?starterBuilder():trailWishlist()}
     </div>
     <div class="trail-bottom">
-      ${step===2?trailWishesTray():''}
       <nav class="trail-footer" aria-label="Trailhead navigation">
         <span class="trail-summary">${trailType(pokemon[starter].type)} <b>${pokemon[starter].name}</b>
           ${step?'<span>'+cardCount+'/'+game.MAX_STARTER_CARDS+' cards · '+points+'/'+game.MAX_STARTER_POINTS+' pts</span>':''}</span>
@@ -4755,28 +4861,35 @@ function handlePlannerAction(action,arg){
     $.querySelector('[data-action="planner-scope:'+arg+'"]')?.focus({preventScroll:true});
     return true;
   }
-  const toggle=plannerCategory==='captures'?'plan-toggle':'plan-toggle-'+plannerCategory;
-  if(action!==toggle||!plannerEntry(plannerCategory,arg))return false;
-  const plan=activePlan(),list=plan[plannerCategory];
-  const target=plannerCategory==='captures'?plannedCaptureTarget(arg,list):arg;
+  if(action==='wish-slot'){
+    const [category,id]=arg.split('~');
+    if(Object.hasOwn(plannerCategories,category)&&activePlan()[category].includes(id))toggleWish(category,id,true);
+    return true;
+  }
+  if(action!==wishAction(plannerCategory)||!plannerEntry(plannerCategory,arg))return false;
+  toggleWish(plannerCategory,arg);
+  return true;
+}
+function toggleWish(category,id,fromSlot=false){
+  const plan=activePlan(),list=plan[category];
+  const target=category==='captures'?plannedCaptureTarget(id,list):id;
   const index=list.indexOf(target);
   if(index>=0)list.splice(index,1);
   else{
-    const next=cleanPlanTargets([...list,arg],plannerCategory);
-    if(next.length>MAX_PLAN_TARGETS)return true;
-    plan[plannerCategory]=next;
+    const next=cleanPlanTargets([...list,id],category);
+    if(next.length>MAX_PLAN_TARGETS)return;
+    plan[category]=next;
   }
-  view.selected=arg;
+  plannerViews[category].selected=id;
   const scroll=$.querySelector('.planner-rows')?.scrollTop??0;
   planSaveProblem=!saveDraft();
   render();
   const rows=$.querySelector('.planner-rows');
   if(rows)rows.scrollTop=scroll;
-  const selector='[data-action="'+action+':'+arg+'"]:not(:disabled)';
-  const nextFocus=overlay?$.querySelector('.modal '+selector):
-    $.querySelector('#planner-panel '+selector)??$.querySelector(selector)??$.querySelector('#planner-list-title');
+  const selector='[data-action="'+wishAction(category)+':'+id+'"]:not(:disabled)';
+  const nextFocus=fromSlot?$.querySelector('#plan-tab-'+category):
+    overlay?$.querySelector('.modal '+selector):$.querySelector('#planner-panel '+selector)??$.querySelector('#planner-list-title');
   nextFocus?.focus({preventScroll:true});
-  return true;
 }
 $.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&planMenuOpen&&!overlay){

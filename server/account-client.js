@@ -151,7 +151,7 @@
       item.textContent = [
         record.outcome === 'victory' ? 'Victory' : 'Defeat',
         starter.charAt(0).toUpperCase() + starter.slice(1),
-        'Floor ' + record.floor,
+        'Marker ' + record.floor,
         record.damage === null ? null : record.damage + ' damage',
         Number.isFinite(+date) ? date.toLocaleDateString() : null
       ].filter(Boolean).join(' · ');

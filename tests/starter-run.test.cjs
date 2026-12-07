@@ -65,7 +65,7 @@ test('Achievements renders solo records, legacy starter stats, and account-only 
   setState(run);
   assert.match(html(),/<dt>Finished<\/dt><dd>2<\/dd>/);
   assert.match(html(),/<dt>Win rate<\/dt><dd>50%<\/dd>/);
-  assert.match(html(),/<dt>Best floor<\/dt><dd>50<\/dd>/);
+  assert.match(html(),/<dt>Best Marker<\/dt><dd>50<\/dd>/);
   assert.match(html(),/Varoom<\/th><td>3<\/td>\s*<td>1<\/td><td>17<\/td>/);
   assert.match(html(),/Loading co-op records/);
   finishLoad({
@@ -74,7 +74,7 @@ test('Achievements renders solo records, legacy starter stats, and account-only 
   });
   await new Promise(resolve=>setImmediate(resolve));
   assert.match(html(),/2 trainers<\/th><td>3<\/td><td>2<\/td>\s*<td>67%<\/td><td>13<\/td>/);
-  assert.match(html(),/Trapinch<\/th><td>2 trainers<\/td>\s*<td class="record-win">Act 1 cleared<\/td>/);
+  assert.match(html(),/Trapinch<\/th><td>2 trainers<\/td>\s*<td class="record-win">Region 1 cleared<\/td>/);
   const guest=loadGame('#/achievements',{storage});
   guest.setState(guest.game.fresh());
   assert.match(guest.html(),/Sign in to see your two- and three-trainer records/);
@@ -89,7 +89,7 @@ function defeatAlpha(game, run, floor) {
   while (run.phase === 'combat' && run.combat.hand.length) assert.equal(game.play(run, 0), true);
 }
 
-test('Floor 6 evolution keeps the original teammate and its move cards through rewards and reload', () => {
+test('Marker 6 evolution keeps the original teammate and its move cards through rewards and reload', () => {
   const { game, cards } = loadGame();
   let run = game.start('growlithe');
   delete run.route;
@@ -148,7 +148,7 @@ test('New game opens Trailhead and Begin ascent is available only in Wishlist', 
   assert.match(mainMenu(), /Build your starter deck/);
   assert.doesNotMatch(mainMenu(), /data-action="launch"/);
   click('trail-step:planner');
-  assert.match(mainMenu(), /id="plan-tab-plannedCards"[^>]*aria-selected="true"/);
+  assert.match(mainMenu(), /id="plan-tab-plannedCards"[^>]*aria-pressed="true"/);
   assert.match(mainMenu(), /data-action="launch"/);
   click('trail-step:deckbuilder');
   assert.match(mainMenu(), /Piplup/);
@@ -159,7 +159,7 @@ test('New game opens Trailhead and Begin ascent is available only in Wishlist', 
 });
 
 for (const [floor, type, divisor] of [[1, 'wild', 2], [6, 'trainer', 4]]) {
-  test(`Floor ${floor} Poké Ball enforces the HP threshold and consumes a failed copy only`, () => {
+  test(`Marker ${floor} Poké Ball enforces the HP threshold and consumes a failed copy only`, () => {
     const { game } = loadGame();
     const run = game.start('growlithe');
     run.floor = floor - 1;
@@ -194,7 +194,7 @@ for (const [floor, type, divisor] of [[1, 'wild', 2], [6, 'trainer', 4]]) {
   });
 }
 
-test('the route screen shows the party and uses map nodes as the only route controls', () => {
+test('the route screen previews a connected path before entering the encounter', () => {
   const { click, html } = loadGame();
   click('builder');
   click('trail-step:deckbuilder');
@@ -206,16 +206,20 @@ test('the route screen shows the party and uses map nodes as the only route cont
   assert.match(html(),/Mira’s gift/);
   click(html().match(/data-action="(gift-select:\w+)"/)[1]);
   click(html().match(/data-action="(take-relic:\w+)"/)[1]);
-  assert.match(html(), /class="layout route-screen-layout"/);
-  assert.match(html(), /Choose your route/);
-  assert.match(html(), /Your companions/);
+  assert.match(html(), /class="capture-planner trailhead route-redesign"/);
+  assert.match(html(), /Choose your path/);
+  assert.match(html(), /aria-label="Party"/);
   assert.match(html(), /Growlithe/);
   assert.match(html(), /68\/68 HP/);
-  assert.match(html(), /aria-label="Floor 12:/);
+  assert.match(html(), /aria-label="Marker 12:/);
   assert.doesNotMatch(html(), /<aside class="sidebar"|route-quick-picks/);
-  const open = html().match(/<button class="ascent-node [^"]* open"[^>]*data-action="(node:\d+)"/);
-  assert.ok(open);
-  click(open[1]);
+  const reachable=[...html().matchAll(/class="map-pin open"[^>]*data-action="node-preview:(\d+)"/g)];
+  assert.ok(reachable.length>1);
+  const index=reachable[1][1];
+  click('node-preview:'+index);
+  assert.match(html(), /Marker 1 of 50/);
+  assert.match(html(), new RegExp('data-action="node:'+index+'"[^>]*>Go here'));
+  click('node:'+index);
   assert.match(html(), /class="layout battle-layout"/);
 });
 
@@ -448,12 +452,12 @@ test('a dedicated run link resumes the same run after visiting Pokédex', () => 
   click(html().match(/data-action="(gift-select:\w+)"/)[1]);
   click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.equal(location.hash,'#/run');
-  assert.match(html(),/Choose your route/);
+  assert.match(html(),/Choose your path/);
   click('dex');
   assert.equal(location.hash,'#/pokedex');
   assert.match(html(),/<h1>Pokédex<\/h1>/);
   visit('#/run');
-  assert.match(html(),/Choose your route/);
+  assert.match(html(),/Choose your path/);
 });
 
 function relicBattle(game,id,starter='growlithe'){
@@ -979,7 +983,7 @@ test('the milestone evolution shows both forms, survives reload, and leads back 
   assert.match(html(),/Choose a relic/);
 });
 
-test('Floor 13 selects from three solo, uncatchable birds at their specified base HP', () => {
+test('Marker 13 selects from three solo, uncatchable birds at their specified base HP', () => {
   const {game,cards,html,setState}=loadGame();
   const specs=[[0,'moltres',185,'Water','Grass','Steel'],[.5,'zapdos',175,'Fight','Steel','Thunder'],[.9,'articuno',195,'Thunder','Grass','Water']];
   for(const [roll,id,hp,weakness,resistance,removed] of specs){
@@ -1005,7 +1009,7 @@ test('Floor 13 selects from three solo, uncatchable birds at their specified bas
   }
 });
 
-test('the Act 1 boss rewards lead to a resumable and skippable Deep Caverns cinematic', () => {
+test('the Region 1 boss rewards lead to a resumable and skippable Deep Caverns cinematic', () => {
   const {game,html,setState,click}=loadGame('#/run');
   let {run,bird}=birdFight(game,0);
   bird.hp=1;
@@ -1019,7 +1023,7 @@ test('the Act 1 boss rewards lead to a resumable and skippable Deep Caverns cine
   click('reward:');
   assert.equal(run.floor,13);
   assert.match(html(), /Mira’s notebook/);
-  assert.doesNotMatch(html(), /Choose your route/);
+  assert.doesNotMatch(html(), /Choose your path/);
   click('node:0');
   assert.equal(run.phase,'map');
   click('cinematic-next');
@@ -1030,7 +1034,7 @@ test('the Act 1 boss rewards lead to a resumable and skippable Deep Caverns cine
   click('cinematic-skip');
   assert.equal(run.floor,13);
   assert.equal(run.cinematic,undefined);
-  assert.match(html(), /Deep Caverns[\s\S]*Choose your route/);
+  assert.match(html(), /Choose your path[\s\S]*Deep Caverns/);
   setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
   assert.doesNotMatch(html(), /Skip cinematic/);
 });
@@ -1229,16 +1233,16 @@ test('route markers and legend share encounter kinds, with clear current and pre
   for(const kind of ['wild','rest','event','mart','elite','doubleElite','legendary','boss']){
     assert.match(map,new RegExp('class="route-key" data-map-kind="'+kind+'"'));
   }
-  assert.match(map,/class="ascent-row current"/);
-  assert.match(map,/class="ascent-node wild open"[^>]*data-map-kind="wild"/);
-  assert.match(map,/data-map-kind="legendary"[^>]*aria-label="Floor 13: (?:Moltres|Zapdos|Articuno)"/);
+  assert.match(map,/class="map-marker-number"[^>]*aria-current="step">1/);
+  assert.match(map,/class="map-pin open"[^>]*data-map-kind="wild"/);
+  assert.match(map,/data-map-kind="legendary"[^>]*aria-label="Marker 13: (?:Moltres|Zapdos|Articuno)"/);
   assert.match(map,/class="potential"/);
   click('act-preview:3');
-  assert.match(html(),/aria-label="Distortion \/ Summit route"/);
-  assert.match(html(),/data-map-kind="doubleElite"[^>]*aria-label="Floor 43: Double Alpha"/);
-  assert.doesNotMatch(html(),/class="ascent-node [^"]* open"/);
+  assert.match(html(),/aria-label="Distortion \/ Summit route\./);
+  assert.match(html(),/data-map-kind="doubleElite"[^>]*aria-label="Marker 43: Double Alpha"/);
+  assert.doesNotMatch(html(),/class="map-pin open"/);
   click('act-preview:0');
-  assert.match(html(),/class="ascent-node wild open"/);
+  assert.match(html(),/class="map-pin open"/);
 });
 
 test('route companions show equipped items with the battle tooltip control', () => {
@@ -1247,10 +1251,10 @@ test('route companions show equipped items with the battle tooltip control', () 
   run.relics=['quickClaw'];
   assert.ok(game.equipRelic(run,'quickClaw',run.party[0].uid));
   setState(run);
-  assert.match(html(),/class="route-companion-item"><button[^>]*data-relic-info="quickClaw" aria-label="Joltik holds Quick Claw"[^>]*>[\s\S]*?<span>Quick Claw<\/span>/);
+  assert.match(html(),/class="map-held"><button[^>]*data-relic-info="quickClaw" aria-label="Joltik holds Quick Claw"/);
   assert.ok(game.equipRelic(run,'quickClaw'));
   setState(run);
-  assert.doesNotMatch(html(),/class="route-companion-item"/);
+  assert.doesNotMatch(html(),/class="map-held"/);
 });
 
 test('solo raid sprites use the boss scale and only show an aura after awakening', () => {
@@ -1293,10 +1297,10 @@ test('the run recap uses run-local damage, knockouts and catches with no sidebar
   assert.doesNotMatch(page,/<aside class="sidebar"|<footer|data-action="cancel-run"/);
 });
 
-test('Cancel Run is a header action and keeps its confirmation', () => {
+test('Cancel Run remains available from the map menu and keeps its confirmation', () => {
   const {game,html,setState,click}=loadGame();
   setState(game.start());
-  assert.match(html(),/<header>[\s\S]*class="cancel-run-top" data-action="cancel-run"[\s\S]*<\/header>/);
+  assert.match(html(),/<details class="map-tools">[\s\S]*data-action="cancel-run"[\s\S]*<\/details>/);
   assert.doesNotMatch(html(),/<footer|<aside class="sidebar"/);
   click('cancel-run');
   assert.match(html(),/Cancel this run\?/);
@@ -1472,7 +1476,7 @@ test('A saved Darkrai raid retains its Weak, Feint Attack, and Energy drain mech
   assert.equal(run.combat.energy,3);
 });
 
-test('Floor 39 rolls one Unova Legendary and offers its Technique before Act 4', () => {
+test('Marker 39 rolls one Unova Legendary and offers its Technique before Region 4', () => {
   const {game,html,setState}=loadGame('#/run');
   for(const [roll,id,signature,technique] of [
     [0,'cobalion','cobalionSacredSword','oathguard'],
@@ -1625,7 +1629,7 @@ test('old routes migrate future cavern nodes without changing links or visited b
   assert.equal(JSON.stringify(run.route.map(row=>row.map(node=>node.next))),links);
   setState(run);
   click('act-preview:1');
-  assert.match(html(),/data-map-kind="legendary"[^>]*aria-label="Floor 26: (?:Regirock|Regice|Registeel)"/);
+  assert.match(html(),/data-map-kind="legendary"[^>]*aria-label="Marker 26: (?:Regirock|Regice|Registeel)"/);
 });
 
 test('battle HUD uses threshold colors, a symbol for Alphas, and separate intent lines', () => {
@@ -1873,7 +1877,7 @@ test('act-specific events use the same saved choice IDs and relic trades keep th
   setState(game.upgradeSave(JSON.parse(JSON.stringify(run))));
   assert.match(html(), /The sealed field locker/);
   click('relic-event:take');
-  assert.match(html(), /Choose your route/);
+  assert.match(html(), /Choose your path/);
   assert.match(html(), /◈ 5 gold|◈ 5<\/span>/);
 });
 
@@ -2068,7 +2072,7 @@ test('Acts 1 and 2 use their illustrated battlefields and keep each combatant ac
   assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
 });
 
-test('Act 3 opens with a saved, skippable cinematic and uses its illustrated battlefield', () => {
+test('Region 3 opens with a saved, skippable cinematic and uses its illustrated battlefield', () => {
   const {game,html,setState,click}=loadGame('#/run');
   let run=cavernFight(game,26,'boss',0);
   game.advance(run);
@@ -2082,7 +2086,7 @@ test('Act 3 opens with a saved, skippable cinematic and uses its illustrated bat
   assert.match(html(),/assets\/ancient-ruins\.jpg/);
   click('cinematic-skip');
   assert.equal(run.cinematic,undefined);
-  assert.match(html(),/Ancient Ruins[\s\S]*Choose your route/);
+  assert.match(html(),/Choose your path[\s\S]*Ancient Ruins/);
   game.beginBattle(run,'wild',()=>0);
   setState(run);
   assert.match(html(),/data-act="3"><div class="act-landscape ruins-landscape"/);
@@ -2205,7 +2209,7 @@ test('new wild lines obey capture windows and retired families remain usable in 
   assert.equal(reloaded.party[1].id,'klinklang');
 });
 
-test('every final form unlocks in Act 3 and the branched forms can be chosen separately', () => {
+test('every final form unlocks in Region 3 and the branched forms can be chosen separately', () => {
   const {game,pokemon,html,click,setState}=loadGame('#/run');
   const expected={
     gloom:['vileplume','bellossom'],kirlia:['gardevoir','gallade'],kadabra:['alakazam'],machoke:['machamp'],
@@ -2274,7 +2278,7 @@ test('pivot moves switch a living side-lane ally into the center for the card co
   assert.deepEqual(Array.from(run.combat.attackedBy),[0]);
 });
 
-test('Floor 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
+test('Marker 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
   const {game,html,setState}=loadGame('#/run');
   for(const [roll,id,maxHp,signature,technique,weakness,resistance] of [
     [0,'regirock',255,'faultLine','stoneSweep','Grass','Thunder'],[.5,'regice',240,'glacialPulse','frostPierce','Steel','Water'],
@@ -2427,7 +2431,7 @@ test('capture plans mark every later evolution, share slots, and retain the sele
   const {html,click}=loadGame('#/run/plan',{storage});
   click('planner-entry:gloom');
   click('planner-scope:all');
-  assert.match(html(),/data-action="plan-toggle:gloom"[^>]*aria-pressed="false"[^>]*>Plan capture/);
+  assert.match(html(),/data-action="plan-toggle:gloom"[^>]*aria-pressed="false"[\s\S]*?<span>Add to wishes<\/span>/);
   click('plan-toggle:gloom');
   const saved=()=>JSON.parse(data.get(key)).plans.growlithe.plans[0].captures;
   assert.deepEqual(saved(),['aron','mareep','starly','gloom']);
@@ -2440,7 +2444,7 @@ test('capture plans mark every later evolution, share slots, and retain the sele
   assert.doesNotMatch(html(),/planner-entry:oddish/);
   click('planner-entry:bellossom');
   click('planner-scope:planned');
-  assert.match(html(),/aria-label="Remove Gloom from plan"/);
+  assert.match(html(),/aria-label="Remove Gloom from wishes"/);
   assert.match(html(),/Included through Gloom\./);
   const restored=loadGame('#/run/plan',{storage});
   restored.click('planner-scope:planned');
@@ -2464,7 +2468,7 @@ test('How to play describes capture planning, both evolution branches, and the u
   click('help');
   assert.match(html(),/role="dialog"[^>]+aria-label="How to play"/);
   assert.match(html(),/capture target also marks its later evolutions with a star/);
-  assert.match(html(),/Final forms in three-stage lines unlock in Act 3/);
+  assert.match(html(),/Final forms in three-stage lines unlock in Region 3/);
   assert.match(html(),/Gloom can become Vileplume or Bellossom, and Kirlia can become Gardevoir or Gallade/);
   assert.match(html(),/adds one new move, and replaces the old Signature/);
   assert.match(html(),/remove one non-Signature card per visit for 50 Gold/);
@@ -2480,38 +2484,39 @@ test('capture details show the plan action, matchups, wild windows, and move car
     return html().slice(html().indexOf('<aside class="planner-detail"')).split('</aside>')[0];
   };
   const golduck=detail('golduck');
-  assert.match(golduck,/planner-detail-heading[\s\S]*?plan-toggle:golduck[\s\S]*?planner-detail-body/);
+  assert.match(golduck,/planner-detail-heading[\s\S]*?planner-detail-body[\s\S]*?capture-wish-actions[\s\S]*?plan-toggle:golduck/);
   assert.match(golduck,/data-relation="type" data-affinity-type="Water"/);
   assert.match(golduck,/data-relation="weakness" data-affinity-type="Thunder"/);
   assert.match(golduck,/data-relation="resistance" data-affinity-type=""[\s\S]*?None/);
   assert.equal((golduck.match(/class="capture-window"/g)??[]).length,1);
-  assert.match(golduck,/From floor 5<\/b><small>Act 1 · The Wilds onward/);
+  assert.match(golduck,/From Marker 5<\/b><small>Region 1 · The Wilds onward/);
   assert.match(golduck,/data-move-kind="Signature"[\s\S]*?<h4>Hydro Pump<\/h4>/);
   const baltoy=detail('baltoy');
-  assert.match(baltoy,/From floor 27<\/b><small>Act 3 · Ancient Ruins only/);
+  assert.match(baltoy,/From Marker 27<\/b><small>Region 3 · Ancient Ruins only/);
   assert.match(baltoy,/data-relation="resistance" data-affinity-type="Fight"/);
   const psyduck=detail('psyduck');
-  assert.match(psyduck,/From floor 1<\/b><small>Act 1 · The Wilds only/);
+  assert.match(psyduck,/From Marker 1<\/b><small>Region 1 · The Wilds only/);
   assert.match(psyduck,/data-move-kind="Skill"[\s\S]*?<h4>Disable<\/h4>/);
   click('plan-toggle:psyduck');
-  assert.match(detail('psyduck'),/aria-label="Remove from plan"[\s\S]*?★ In plan/);
+  assert.match(detail('psyduck'),/aria-label="Remove Psyduck from wishes"[\s\S]*?<span>Remove wish<\/span>/);
 });
 
-test('Trailhead keeps Wishlist filters and the wishes tray on the Wishlist step', () => {
+test('Trailhead combines the category controls and wish slots above Wishlist filters', () => {
   const {html,click}=loadGame('#/run/plan');
   for(const category of ['captures','plannedCards','held','trainer']){
     click('planner-category:'+category);
     const filters=html().split('<div class="planner-sticky">')[1]?.split('<div id="planner-panel"')[0];
-    assert.match(filters,/class="planner-tabs"/);
+    assert.match(filters,/class="wish-categories"/);
     assert.match(filters,/class="planner-controls/);
-    assert.match(html(),/class="trail-wishes"/);
+    assert.equal((filters.match(/class="trail-wish-slots"/g)??[]).length,4);
+    assert.equal((filters.match(/class="trail-wish-empty"/g)??[]).length,20);
   }
   click('trail-plan-menu');
   assert.match(html(),/class="plan-creator"/);
   assert.doesNotMatch(html(),/id="capture-starter"/);
   click('trail-step:deckbuilder');
   assert.match(html(),/class="draft-workspace"/);
-  assert.doesNotMatch(html(),/class="trail-wishes"|data-action="launch"/);
+  assert.doesNotMatch(html(),/class="wish-categories"|data-action="launch"/);
 });
 
 test('Trailhead filters, sorts, and limits each catalog independently', () => {
@@ -2533,7 +2538,7 @@ test('Trailhead filters, sorts, and limits each catalog independently', () => {
   click('wish-type:');
   change('category','Battle item');
   click('planner-scope:all');
-  assert.match(html(),/class="wish-card-list"/);
+  assert.match(html(),/class="wish-card-grid"/);
   assert.match(html(),/plan-toggle-plannedCards:potion/);
   assert.doesNotMatch(html(),/planner-detail|plan-toggle-plannedCards:leafStone/);
   click('plan-toggle-plannedCards:potion');
@@ -2562,15 +2567,19 @@ test('Trailhead filters, sorts, and limits each catalog independently', () => {
   assert.equal(JSON.parse(data.get(key)).plans.trapinch.plans[0].trainer.includes('leafStone'),false);
 });
 
-test('every item catalog marks planned items with a visible in-plan badge', () => {
+test('held and trainer items show wished hearts and can be removed from their category box', () => {
   const {html,click}=loadGame('#/run/plan');
   for(const [category,id] of [['held','lifeOrb'],['trainer','bicycle'],['trainer','leafStone']]){
     click('planner-category:'+category);
     const action='plan-toggle-'+category+':'+id;
-    const itemButton=()=>html().match(new RegExp('data-action="'+action+'"[^>]+>[^<]+'))?.[0];
-    assert.match(itemButton(),/aria-pressed="false"[^>]*data-item-badge[^>]*>☆ Plan item/);
+    const itemButton=()=>html().match(new RegExp('class="wish-heart" data-action="'+action+'"[^>]+>'))?.[0];
+    assert.match(itemButton(),/aria-pressed="false"/);
     click(action);
-    assert.match(itemButton(),/aria-pressed="true"[^>]*data-item-badge[^>]*>★ In plan/);
+    assert.match(itemButton(),/aria-pressed="true"/);
+    const slot='wish-slot:'+category+'~'+id;
+    assert.ok(html().includes('data-action="'+slot+'" data-wish-slot'));
+    click(slot);
+    assert.match(itemButton(),/aria-pressed="false"/);
   }
 });
 
@@ -2621,7 +2630,7 @@ test('named run plans preserve legacy targets and launch the selected deck', () 
   assert.match(restored.html(),/option value="2" selected>Burn &lt;setup> copy/);
 });
 
-test('Act 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
+test('Region 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
   const {game,cards}=loadGame();
   for(const [starter,second,third] of [
     ['piplup','prinplup','empoleon'],['trapinch','vibrava','flygon'],
@@ -3313,7 +3322,7 @@ test('normal captures add the full recruit kit before rolling synergy rewards', 
   assert.deepEqual(Array.from(run.deck),[...existing,...pokemon.klink.deck]);
   assert.equal(run.recruitCut,undefined);
   setState(run);
-  assert.match(html(),/Choose your route/);
+  assert.match(html(),/Choose your path/);
   assert.doesNotMatch(html(),/Make room for your recruit/);
 });
 
@@ -3330,7 +3339,7 @@ test('Mira’s Portable PC unlocks with the Deep Caverns and offers storage even
   assert.equal(game.hasPortablePc(run),true);
   assert.equal(game.canManagePc(run),false);
   click('cinematic-skip');
-  assert.match(html(),/Portable PC · 0\/3/);
+  assert.match(html(),/data-action="pc-open"><b>Mira’s PC<\/b><span>0\/3/);
   run.node='wild';
   game.beginBattle(run,'wild',()=>0);
   const [target,...others]=run.combat.enemies;
@@ -3359,7 +3368,7 @@ test('Mira’s Portable PC unlocks with the Deep Caverns and offers storage even
   assert.ok(pokemon[stored.id].deck.every(id=>run.deck.includes(id)));
 });
 
-test('storage damage ticks once before swaps and starts on the first completed floor of Act 3', () => {
+test('storage damage ticks once before swaps and starts on the first completed floor of Region 3', () => {
   const {game,html,setState,click}=loadGame('#/run');
   const run=game.start();
   const reserve=game.makeMon('camerupt');
@@ -3376,7 +3385,7 @@ test('storage damage ticks once before swaps and starts on the first completed f
   click('cinematic-skip');
   click('pc-open');
   assert.match(html(),/Storage fault/);
-  assert.match(html(),/26 HP after this floor/);
+  assert.match(html(),/26 HP after this Marker/);
   assert.equal(reserve.hp,31);
   click('close');
   run.node='wild';
@@ -3487,7 +3496,7 @@ test('Caverns opens with pairs, then marks an easier route beside larger wild pa
       run.floor=floor-1;
       run.route[run.floor].forEach(node=>{node.type='wild';});
       setState(run);
-      assert.match(html(),new RegExp('Floor '+floor+': Wild encounter · '+sizes[slot]+' opponents'));
+      assert.match(html(),new RegExp('Marker '+floor+': Wild encounter · '+sizes[slot]+' opponents'));
       game.chooseNode(run,index,()=>.8);
       assert.equal(run.combat.enemies.length,sizes[slot]);
     });
@@ -3500,10 +3509,10 @@ test('the act map previews the scheduled boss and older battles keep their oppon
   const itinerary=Array.from(game.actList(run),act=>game.plannedBoss(run,act));
   assert.ok(itinerary.every((id,index)=>game.actList(run)[index].bosses.includes(id)));
   setState(run);
-  assert.ok(html().includes('Floor 13 boss · '+enemies[itinerary[0]].name));
+  assert.ok(html().includes('Marker 13 boss · '+enemies[itinerary[0]].name));
   assert.ok(html().includes('Weak to '+enemies[itinerary[0]].weakness));
   click('act-preview:3');
-  assert.ok(html().includes('Floor 50 boss · '+enemies[itinerary[3]].name));
+  assert.ok(html().includes('Marker 50 boss · '+enemies[itinerary[3]].name));
   const restored=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   assert.deepEqual(Array.from(game.actList(restored),act=>game.plannedBoss(restored,act)),itinerary);
   restored.floor=12;
@@ -3547,7 +3556,7 @@ test('saved runs waiting on the former recruit cut continue without changing the
   const saved=new Map([[game.SAVE_KEY,JSON.stringify(run)]]);
   const storage={getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)};
   const {html,click}=loadGame('#/run',{storage});
-  assert.match(html(),/Choose your route/);
+  assert.match(html(),/Choose your path/);
   assert.doesNotMatch(html(),/Make room for your recruit/);
   click('node:0');
   const resumed=JSON.parse(saved.get(game.SAVE_KEY));
@@ -3964,10 +3973,10 @@ test('Wishlist recommends starter and Incolor cards, groups Alpha cards, and pre
   click('trail-step:planner');
   assert.match(html(),/data-action="wish-type:recommended" aria-pressed="true"[^>]*>Water \+ Incolor/);
   assert.match(html(),/<section class="wish-alpha" aria-label="Alpha cards">/);
-  assert.doesNotMatch(html(),/<li class="wish-card-row"[^>]*data-affinity-type="(?:Fire|Fight)"/);
+  assert.doesNotMatch(html(),/<li class="wish-card-tile"[^>]*data-affinity-type="(?:Fire|Fight)"/);
   click('wish-type:Fire');
-  assert.match(html(),/<li class="wish-card-row"[^>]*data-affinity-type="Fire"/);
-  assert.doesNotMatch(html(),/<li class="wish-card-row"[^>]*data-affinity-type="Water"/);
+  assert.match(html(),/<li class="wish-card-tile"[^>]*data-affinity-type="Fire"/);
+  assert.doesNotMatch(html(),/<li class="wish-card-tile"[^>]*data-affinity-type="Water"/);
   click('wish-type:');
   click('wish-card:potion');
   assert.match(html(),/aria-label="Card details"/);
@@ -3999,5 +4008,26 @@ test('Mira’s gift shows the existing choices and grants only the confirmed ite
   click('take-relic:premierBallCase');
   assert.equal(run.phase,'map');
   assert.deepEqual(Array.from(run.relics),['premierBallCase']);
-  assert.match(html(),/Choose your route/);
+  assert.match(html(),/Choose your path/);
+});
+
+test('Wishlist card faces reuse the deck layout and show the owner for same-name moves', () => {
+  const {click,dispatch,html}=loadGame('#/run/plan');
+  click('planner-category:plannedCards');
+  click('wish-type:');
+  dispatch('input',{target:{id:'capture-search',value:'Absorb'}});
+  click('planner-scope:all');
+  const tiles=html().match(/<li class="wish-card-tile"[\s\S]*?<\/li>/g);
+  assert.equal(tiles.length,3);
+  for(const owner of ['Oddish','Shroomish','Breloom']){
+    const tile=tiles.find(markup=>markup.includes('<span>'+owner+'</span>'));
+    assert.ok(tile,owner);
+    assert.match(tile,/class="cost" aria-label="1 Energy"/);
+    assert.match(tile,/class="card-art"/);
+    assert.match(tile,/class="card-footer"/);
+    assert.match(tile,/class="wish-heart"/);
+  }
+  click('trail-step:builder');
+  click('starter-select:trapinch');
+  assert.match(html(),/class="trail-header" data-affinity-type="Fight"/);
 });

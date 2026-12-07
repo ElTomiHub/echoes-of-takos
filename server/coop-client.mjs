@@ -10,7 +10,7 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<'
 const button=(label,action,value='',style='',attrs='')=>
   `<button type="button" data-action="${action}" data-value="${escape(value)}" class="${style}" ${attrs}>${escape(label)}</button>`;
 const statusNames={lobby:'Lobby',closed:'Closed',map:'Route',combat:'Battle',reward:'Rewards',mart:'Poké Mart',
-  rest:'Research camp',event:'Supply cache',victory:'Act 1 cleared',defeat:'Expedition ended'};
+  rest:'Research camp',event:'Supply cache',victory:'Region 1 cleared',defeat:'Expedition ended'};
 let code=codeFrom(location.hash), room, rooms=[], waitingInvite=false, busy=false, polling=false, selected=null;
 let lobbyStarter='', lobbyDeck='', stageKey='', noticeTimer, loadError='';
 const showNotice=value=>{
@@ -35,7 +35,7 @@ function entrance(){
   const list=rooms.length?'<ul class="rooms">'+rooms.map(entry=>{
     const names=entry.players.join(', ');
     const label=entry.status==='lobby'?'Open lobby':['victory','defeat','closed'].includes(entry.status)?'View result':'Resume';
-    const progress=Number.isInteger(entry.floor)?' · Floor '+(entry.floor+1):'';
+    const progress=Number.isInteger(entry.floor)?' · Marker '+(entry.floor+1):'';
     return `<li><span><strong>${escape(names)}</strong><br><small>${statusNames[entry.status]??'Expedition'}${progress} · ${entry.players.length}/${entry.size}</small></span>
       ${button(label,'open',entry.code)}</li>`;
   }).join('')+'</ul>':'<p class="subtle">Your expeditions will appear here.</p>';
@@ -100,7 +100,7 @@ function recoveryNote(floor){
 function route(){
   const boss=enemies[room.bossId];
   return `<section class="stage hero"><h1>Choose your route</h1><p>Everyone votes. On a tie, the host’s vote breaks it.</p>
-    ${boss?'<p><b>Floor 13 boss · '+escape(boss.name)+'</b> · Weak to '+escape(boss.weakness)+'</p>':''}
+    ${boss?'<p><b>Marker 13 boss · '+escape(boss.name)+'</b> · Weak to '+escape(boss.weakness)+'</p>':''}
     ${recoveryNote(room.floor-1)}
     <div class="route-options">${room.routes.map(({type,index})=>button((type==='boss'&&boss?boss.name:nodeMeta[type]?.name??type)+' · Path '+(index+1),'vote',index,
       '','aria-pressed="'+(me().vote===index)+'"')).join('')}</div></section>`;
@@ -241,7 +241,7 @@ function mart(){
 function supplies(){
   return `<section class="stage hero"><h1>Supply cache</h1>
     <h2>Current team</h2><ul class="players">${room.party.map(mon=>`<li><strong>${escape(mon.name)}</strong><span>${mon.hp}/${mon.maxHp} HP</span></li>`).join('')}</ul>
-    <p>Whichever option you choose, finishing the floor restores 10% max HP, up to full health.</p><div class="actions">
+    <p>Whichever option you choose, finishing the Marker restores 10% max HP, up to full health.</p><div class="actions">
     ${button('Heal everyone by 20%','supplies','heal','','aria-pressed="'+(me().vote==='heal')+'"')}
     ${button('Take 30 shared Gold','supplies','gold','','aria-pressed="'+(me().vote==='gold')+'"')}</div></section>`;
 }
@@ -279,7 +279,7 @@ function render(){
   else if(room.status==='lobby')app.innerHTML=lobby();
   else{
     const views={map:route,combat:battle,reward,rest:camp,mart,event:supplies};
-    const overview=Number.isInteger(room.floor)?`<div class="summary"><strong>The Wilds · Floor ${room.floor+1}/13</strong><span>${room.gold} shared Gold</span></div>`:'';
+    const overview=Number.isInteger(room.floor)?`<div class="summary"><strong>The Wilds · Marker ${room.floor+1}/13</strong><span>${room.gold} shared Gold</span></div>`:'';
     app.innerHTML=overview+(views[room.status]??result)()+`<section class="panel"><h2>Trainers</h2>${playerList()}</section>`+inventory();
   }
   for(const item of app.querySelectorAll('details[data-preserve]'))item.open=open.includes(item.dataset.preserve);
