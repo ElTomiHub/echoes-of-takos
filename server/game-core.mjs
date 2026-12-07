@@ -3100,13 +3100,15 @@ function forecastEnemyTurn(s){
   const {party,combat:{enemies}}=simulation;
   result.enemies=enemies.map(()=>({statuses:{}}));
   const links=new Map();
-  function link(enemy,ally,attack){
+  function link(enemy,ally,attack,loss=0){
     const key=enemy+':'+ally;
-    if(attack||!links.has(key))links.set(key,{enemy,ally,attack});
+    const previous=links.get(key);
+    links.set(key,{enemy,ally,attack:attack||Boolean(previous?.attack),loss:(previous?.loss??0)+loss});
   }
   endTurn(simulation,hit=>{
-    result.party[hit.ally].loss+=hit.before-hit.after;
-    link(hit.enemy,hit.ally,true);
+    const loss=hit.before-hit.after;
+    result.party[hit.ally].loss+=loss;
+    link(hit.enemy,hit.ally,true,loss);
   },undefined,(enemy,tracked)=>{
     for(const {mon,before} of tracked){
       if(!living(mon))continue;

@@ -223,8 +223,8 @@ test('the route screen previews a connected path before entering the encounter',
   assert.match(html(), /class="layout battle-layout"/);
 });
 
-test('battle log groups the current and previous turn under team passives', () => {
-  const { game, setState, html } = loadGame();
+test('Battle Log opens on demand and groups turns under team passives', () => {
+  const { game, setState, html, click } = loadGame();
   const run=game.start('growlithe');
   game.chooseNode(run,0,()=>0);
   game.endTurn(run);
@@ -232,8 +232,14 @@ test('battle log groups the current and previous turn under team passives', () =
   const page=html();
   assert.doesNotMatch(page, /<aside class="sidebar"|Tacos Battle Colosseum|FLOOR 1 ·/);
   assert.match(page, /<h1>Wild encounter<\/h1>/);
-  assert.match(page, /<h2>Battle Log<\/h2>[\s\S]*Team passives[\s\S]*Warm heart[\s\S]*data-log-turn="2" open[\s\S]*data-log-turn="1" ><summary>Turn 1/);
-  assert.match(page, /class="damage">[^<]+damage/);
+  assert.match(page, /data-action="battle-log"/);
+  assert.doesNotMatch(page, /class="chronicle-feed"/);
+  click('battle-log');
+  assert.match(html(), /role="dialog"[^>]*aria-label="Battle Log"/);
+  assert.match(html(), /<h2>Battle Log<\/h2>[\s\S]*Team passives[\s\S]*Warm heart[\s\S]*data-log-turn="2" open[\s\S]*data-log-turn="1" ><summary>Turn 1/);
+  assert.match(html(), /class="damage">[^<]+damage/);
+  click('close');
+  assert.doesNotMatch(html(), /class="chronicle-feed"/);
 });
 
 test('selecting a card switches the targeting guide while keeping the hand and card order', () => {
@@ -661,11 +667,13 @@ test('Forecast assigns status-only intents, enemy buffs, and retargeting after a
   assert.deepEqual(Array.from(forecast.links,link=>[link.enemy,link.ally]),[[0,0],[1,1]]);
   assert.equal(forecast.party[0].loss,1);
   assert.ok(forecast.party[1].loss>0);
+  assert.deepEqual(Array.from(forecast.links,link=>link.loss),[1,forecast.party[1].loss]);
   enemy.pattern=[{kind:'weak',value:2}];
   second.pattern=[{kind:'reduction',value:3}];
   forecast=game.forecastEnemyTurn(run);
   assert.equal(forecast.links.length,1);
   assert.equal(forecast.links[0].attack,false);
+  assert.equal(forecast.links[0].loss,0);
   assert.equal(forecast.party[0].loss,0);
   assert.equal(forecast.party[0].statuses.weak,2);
   assert.equal(forecast.enemies[1].statuses.reduction,3);
@@ -1004,7 +1012,7 @@ test('Marker 13 selects from three solo, uncatchable birds at their specified ba
     assert.equal(resumed.resistances,undefined);
     assert.equal(game.intent(run,bird).move,bird.moves[0]);
     setState(run);
-    const shownIntent=html().match(/raid-intents[^>]*><span>([^<]+)<\/span><\/button>/);
+    const shownIntent=html().match(/raid-intents[^>]*>[\s\S]*?<span class="intent-name">([^<]+)<\/span>/);
     assert.equal(shownIntent?.[1],cards[bird.moves[0]].name);
   }
 });
@@ -1646,7 +1654,7 @@ test('battle HUD uses threshold colors, a symbol for Alphas, and separate intent
   assert.match(html(),/data-hp-band="critical" style="width:24%"/);
   assert.match(html(),/class="unit-alpha" role="img" aria-label="Alpha"/);
   assert.doesNotMatch(html(),/↑ Evolved/);
-  assert.match(html(),/Iron Defense<\/span><span class="intent-detail">Gain 3 Damage Reduction/);
+  assert.match(html(),/Iron Defense<\/span>[\s\S]*?<span class="intent-detail">Gain 3 Damage Reduction/);
   assert.match(html(),/class="unit-status-chip status-weak".*aria-label="Weak: 1"/);
   critical.hp=25;
   setState(run);
@@ -2059,7 +2067,9 @@ test('Acts 1 and 2 use their illustrated battlefields and keep each combatant ac
   setState(run);
   assert.match(html(), /data-act="1"><div class="act-landscape wilds-landscape"/);
   assert.match(html(), /assets\/the-wilds-clearing\.jpg/);
-  assert.match(html(), /The Wilds · Takos/);
+  assert.match(html(), /class="battle-region">The Wilds<\/span>/);
+  assert.match(html(), /class="battle-turn-count">Turn 1<\/span>/);
+  assert.match(html(), /class="dock-energy" aria-label="3 of 3 Energy"/);
   assert.equal((html().match(/data-action="swap:\d"/g) ?? []).length, 3);
   assert.match(html(), /data-action="target:0"/);
   run.floor = 13;
@@ -2796,6 +2806,7 @@ test('wild groups and Alpha escorts use support damage in both forecasts and com
     const ally=resumed.party[0], hp=ally.hp;
     game.endTurn(resumed);
     assert.equal(forecast.party[0].loss,expected.reduce((sum,hit)=>sum+hit,0));
+    assert.deepEqual(Array.from(forecast.links,link=>link.loss),expected);
     assert.equal(hp-ally.hp,forecast.party[0].loss);
   }
 });

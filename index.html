@@ -1790,7 +1790,7 @@ main.home-main{padding:0}
 @media(prefers-reduced-motion:reduce){
   .lobby-home .home-button{transition:none}
 }
-</style><link rel="stylesheet" href="assets/trailhead.css"></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js"></script>
 <script type="module">
@@ -2443,7 +2443,7 @@ function catchChanceLabel(enemy){
   return Math.round(game.captureChance(enemy,state)*100)+'% catch chance';
 }
 function enemyForecastLabel(forecast){
-  return forecast?.loss?`<small class="incoming-hp enemy-forecast" title="Incoming attacks: ${forecast.loss} HP loss" aria-label="Incoming attacks: ${forecast.loss} HP loss">−${forecast.loss}</small>`:'';
+  return forecast?.loss?`<small class="incoming-hp enemy-forecast" title="Incoming attacks: ${forecast.loss} HP loss" aria-label="Incoming attacks: ${forecast.loss} HP loss">−${forecast.loss} <span>incoming</span></small>`:'';
 }
 function enemyForecastHp(mon,forecast){
   if(!forecast?.loss)return '';
@@ -2467,7 +2467,26 @@ function fighterPassive(mon,index){
   if(mon.ability==='Arena Trap')return '<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">Arena Trap</span>';
   return '';
 }
-function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark){
+function fighterIntent(mon,index,links){
+  const action=game.intent(state,mon);
+  const [name,detail]=intentLines(mon,action);
+  const type=cards[action?.move]?.type??mon.type;
+  const hits=links.filter(link=>link.attack);
+  const loss=hits.reduce((sum,link)=>sum+link.loss,0);
+  const target=links.length===1?state.party[links[0].ally]:null;
+  const targets=target?'→ '+(target.label||target.name):links.length>1?'→ '+links.length+' targets':'';
+  const forecast=links.map(({ally,attack,loss:damage})=>
+    (state.party[ally].label||state.party[ally].name)+(attack?': '+damage+' HP loss':': status effect')).join('\n');
+  return `<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}"
+    data-intent="${index}" data-intent-forecast="${escapeDeckName(forecast)}" ${hits.length?'data-damaging':''}
+    aria-label="Explain ${escapeDeckName(mon.label||mon.name)}'s upcoming action" aria-expanded="false">
+    <span class="intent-top" data-affinity-type="${type}">${energySymbol(type)}
+      <span class="intent-name">${escapeDeckName(name)}</span>${hits.length?`<b class="intent-amount">${loss}${hits.length>1?' total':''}</b>`:''}
+      ${!hits.length?'<span class="intent-compact-effect">Effect</span>':''}</span>
+    <span class="intent-detail">${escapeDeckName(targets||detail)}</span>
+  </button>`;
+}
+function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark,intents){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
   const aiming=tapped&&canAimAtEnemy(tapped);
@@ -2487,27 +2506,25 @@ function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark){
   const label=mon.label||mon.name;
   const alphaBadge=mon.alpha?'<span class="unit-alpha" role="img" aria-label="Alpha" title="Alpha">'+
     '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1.5 4.5 2.5 5.5 7 7-4.5 1.5-5.5 2.5-7 7-1.5-4.5-2.5-5.5-7-7C5.5 6.5 6.5 5.5 8 1Z"/></svg></span>':'';
-  const action=enemy?game.intent(state,mon):null;
-  const [intentName,intentDetail]=action?intentLines(mon,action):[];
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
   return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} ${warded?'data-ruins-ward':''} ${bossMark?'data-boss-mark="'+bossMark+'"':''} ${enemy&&game.inShadowRift(state,mon)?'data-shadow-rift':''}>
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
-    ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:enemy?`<button type="button" class="unit-intent ${mon.raidSignature?'raid-intents':''}" data-intent="${index}" aria-label="Explain ${label}'s upcoming action" aria-expanded="false">${mon.raidSignature?'<span>'+escapeDeckName(intentName)+'</span>':
-      '<span class="intent-name"><span class="intent-icon" aria-hidden="true">'+({attack:'⚔',swap:'⇄'}[action?.kind]??'◆')+'</span>'+escapeDeckName(intentName)+'</span>'+
-      '<span class="intent-detail">'+escapeDeckName(intentDetail)+'</span>'}</button>`:''}
+    ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:
+      enemy?fighterIntent(mon,index,intents.filter(link=>link.enemy===index)):''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
-    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b>${enemyForecastLabel(forecast)}</span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span><span class="unit-status">${unitStatuses(mon,forecast,enemy)}</span>${!enemy?fighterPassive(mon,index):''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
+    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span>${enemyForecastLabel(forecast)}<span class="unit-status">${unitStatuses(mon,forecast,enemy)}</span>${!enemy?fighterPassive(mon,index):''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${enemy&&mon.id==='shelgon'&&mon.raidSignature?'<span class="unit-matchup" title="'+raidShellHint+'">'+
         (game.bossShellClosed(state,mon)?'Shell closed · 3 less damage per hit':'Shell open')+'</span>':''}
       ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
   </div>`;
 }
-function formation(team,enemy,forecast,warded,bossStatus){
+function formation(team,enemy,forecast,warded,bossStatus,intents=[]){
   const living=team.map((mon,index)=>({mon,index})).filter(({mon})=>game.living(mon));
   return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index],
-    mon===warded,mon===bossStatus?.member?bossStatus.mark:undefined)).join('');
+    mon===warded,mon===bossStatus?.member?bossStatus.mark:undefined,intents)).join('');
+
 }
 function enemyIntentLines(links){
   if(!links.length)return '';
@@ -2697,40 +2714,70 @@ function raidBossStatus(boss){
     if(game.intent(state,boss).move==='giratinaEnterRift')return {label:'Rift Walker',detail:'Enters the rift at the end of this turn'};
   }
 }
+function battleHud(c,bird){
+  const context=bird?.name??nodeLabel(state.node,state.floor);
+  const area=game.currentAct(state).name;
+  return `<div class="battle-hud">
+    <div class="battle-context">${trailIcon('pin')}<b>Marker ${state.floor+1}</b><h1>${context}</h1><span class="battle-region">${area}</span></div>
+    <span class="battle-turn-count">Turn ${c.turn}</span>
+    <div class="battle-hud-actions">
+      <button type="button" data-action="relics" aria-label="Bag" title="Bag">${trailIcon('trainer')}<span>Bag ${state.relics?.length??0}</span></button>
+      <button type="button" data-action="deck" aria-label="Deck" title="Deck">${trailIcon('cards')}<span>Deck ${state.deck.length}</span></button>
+      <button type="button" data-action="battle-log" aria-label="Battle Log" title="Battle Log">${trailIcon('log')}<span>Log</span></button>
+      <details class="battle-menu"><summary aria-label="Run menu" title="Run menu">${trailIcon('more')}</summary>
+        <div class="battle-menu-content">${pageLink('Main menu','home','','home')}
+          ${button('Expedition map','route')}${pageLink('Pokédex','dex','','dex')}
+          ${button('How to play','help')}${button(soundEnabled?'Sound on':'Sound off','sound')}
+          ${button('Cancel run','cancel-run')}
+        </div>
+      </details>
+    </div>
+  </div>`;
+}
 function combat(){
   const c=state.combat;
   const forecast=game.forecastEnemyTurn(state);
   const bird=c.enemies.find(mon=>mon.legendary);
   const awakening=bird?.phaseShifted&&state.log[0]?.startsWith('Mythic Awakening');
-  const pileButton=pile=>button('<span>'+pile+'</span><b>'+c[pile].length+'</b>','pile:'+pile);
+  const pileButton=pile=>`<button type="button" data-action="pile:${pile}" aria-label="${pile} pile, ${c[pile].length} cards">
+    <span class="pile-label">${({draw:'Draw',discard:'Discard',exhaust:'Exhaust'})[pile]}</span>
+    ${pile!=='draw'?'<span class="pile-short" aria-hidden="true">'+(pile==='discard'?'Disc':'Exh')+'</span>':''}
+    <b>${c[pile].length}</b>
+  </button>`;
   const tapped=pendingCast?.card??(tapCardIndex===null?null:cards[c.hand[tapCardIndex]]);
   const recoilActor=tapped?.recoil?(state.party[pendingCast?.actor]??game.cardActor(state,tapped)):null;
   const tappedEffect=tapped?[tapped.text,recoilDescription(tapped,recoilActor)].filter(Boolean).join(' · '):'';
   const fieldReady=tapped&&!pendingCast&&game.cardTarget(tapped)==='field';
   const instruction=pendingCast?pendingCast.card.name+' · '+(pendingCast.actor===undefined?'Choose a Pokémon to play it':'Choose the ally receiving the effect'):tapped?tapped.name+' · Tap '+(game.cardTarget(tapped)==='enemy'?'an opponent':fieldReady?(canAimAtEnemy(tapped)?'an opponent or Play':'Play'):'an ally'):battleMessage();
   const act=game.actIndex(state)+1;
-  const location=act===1?'The Wilds · Takos':act===2?'Deep Caverns':act===3?'Ancient Ruins':'Distortion / Summit';
   const ward=game.ruinsWard(state);
   const wardDetail=ward?.member?'+'+ward.amount+' Damage Reduction for '+ward.member.name:'Empty lane';
   const bossStatus=raidBossStatus(bird);
-  return `<section class="battle"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
-    <div class="battle-heading"><div><h1>${bird?bird.name:nodeLabel(state.node,state.floor)}</h1>${bird?'<small class="raid-title">'+bird.title+'</small>':location?'<small class="battle-location">'+location+'</small>':''}</div><span class="turn-badge">TURN ${c.turn}</span></div>
-    ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
-    ${bossStatus?`<div class="ruins-ward ruins-boss-status" role="status"><b>${bossStatus.label}</b><small>${bossStatus.detail}</small></div>`:''}
-    ${trainerItemBar()}
-    ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
-    ${enemyIntentLines(forecast.links)}
-    <div class="field-drop" data-field-drop>Play team or shared cards here</div><div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party,ward?.member,bossStatus)}</div>
-    <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true,forecast.enemies)}</div>
-    <div class="battle-turn-controls"><div class="dock-energy"><div class="energy-orb">${c.energy}<small>/ ${c.turnEnergy??3}</small></div><span>Energy</span></div>${button('End turn','end','primary',c.researchDiscard)}</div>
+  return `<section class="battle battle-redesign"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
+    ${battleHud(c,bird)}
+    <div class="battle-notes">
+      ${trainerItemBar()}
+      ${bird?.title?'<small class="raid-title">'+bird.title+'</small>':''}
+      ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
+      ${bossStatus?`<div class="ruins-ward ruins-boss-status" role="status"><b>${bossStatus.label}</b><small>${bossStatus.detail}</small></div>`:''}
+    </div>
+    <div class="battle-stage">
+      ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
+      ${enemyIntentLines(forecast.links)}
+      <div class="field-drop" data-field-drop>Play team or shared cards here</div>
+      <div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party,ward?.member,bossStatus)}</div>
+      <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true,forecast.enemies,undefined,undefined,forecast.links)}</div>
+    </div>
   </div><div class="command-dock ${tapped?'choosing-target':''}">
     <div class="dialogue-frame battle-dialogue"><span class="dialogue-heading">Battle</span>
       <div class="touch-guide" role="status"><span><span class="aim-instructions">${escapeDeckName(captureMessage||instruction)}${tapped?'<small class="touch-card-effect">'+escapeDeckName(tappedEffect)+'</small>':''}</span><span class="aim-message" hidden></span></span><span class="touch-actions">${fieldReady?button('Play','play-field','primary'):''}${tapped?button('Cancel','tap-cancel','text-button'):''}</span></div>
       <div class="card-preview" role="status">${escapeDeckName(battleMessage())}</div>
     </div>
-    <div class="dock-piles dock-piles--left">${pileButton("discard")}${pileButton("exhaust")}</div>
+    <div class="dock-energy" aria-label="${c.energy} of ${c.turnEnergy??3} Energy"><div class="energy-orb">${c.energy}<small>/${c.turnEnergy??3}</small></div></div>
+    <div class="dock-piles battle-draw">${pileButton('draw')}</div>
     <div class="hand">${c.hand.map((id,i)=>card(id,i)).join('')||'<p class="empty-hand">No cards in hand</p>'}</div>
-    <div class="dock-piles dock-piles--right">${pileButton("draw")}</div>
+    <div class="dock-piles battle-spent">${pileButton('discard')}${pileButton('exhaust')}</div>
+    <div class="battle-turn-controls">${button('End turn','end','primary',c.researchDiscard)}</div>
   </div>${cardTargetArrow()}</section>`;
 }
 
@@ -3129,7 +3176,7 @@ function howToPlay(){
     <p>In a co-op expedition, two or three trainers play through Region 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
     <p>Your solo run saves automatically in this browser.</p>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='battle-log')content=chronicle();else if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='battle-log'?'Battle Log':overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -3310,6 +3357,7 @@ function render(){
   const onJourney=!inMenu&&!interlude&&(state.phase==='map'||choosingReward);
   const inBattle=!inMenu&&!interlude&&state.phase==='combat';
   const previousFeed=$.querySelector('.chronicle-feed');
+  const previousLogTurn=previousFeed?.dataset.turn,previousLogScroll=previousFeed?.scrollTop??0;
   const runViews={map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result};
   const normalView=runViews[state.phase]??mainMenu;
   const trailhead=isPlanningPage();
@@ -3325,13 +3373,14 @@ function render(){
   const view=inMenu?mainMenu():evolution?evolutionScreen(evolution):rewardChoice?
     techniqueReward():cinematic?cinematicScreen(cinematic):normalView();
   const layout=inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):
-    inBattle?'battle-layout':'wide-run-layout';
+    'wide-run-layout';
   const items=!inMenu&&!inBattle&&!interlude?trainerItemBar(true):'';
   const showingGift=activeStarterGift()&&!interlude;
   const showingMap=onJourney&&!choosingReward;
   const content=page==='home'?'<main class="home-main">'+view+'</main>':
     trailhead||showingGift||showingMap?'<main class="trail-main">'+view+'</main>':
-    header()+'<div class="layout '+layout+'"><main>'+items+view+'</main>'+(inBattle?chronicle():'')+'</div>';
+    inBattle?'<div class="layout battle-layout"><main>'+view+'</main></div>':
+    header()+'<div class="layout '+layout+'"><main>'+items+view+'</main></div>';
   $.innerHTML=content+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
   const trailBody=$.querySelector('.trail-body');
   if(trailBody)trailBody.scrollTop=trailScroll;
@@ -3349,11 +3398,12 @@ function render(){
   const hand=$.querySelector('.hand');
   if(hand){hand.scrollLeft=handLeft;hand.scrollTop=handTop;}
   const feed=$.querySelector('.chronicle-feed');
-  if(feed&&previousFeed&&feed.dataset.turn===previousFeed.dataset.turn)feed.scrollTop=previousFeed.scrollTop;
+  if(feed&&feed.dataset.turn===previousLogTurn)feed.scrollTop=previousLogScroll;
   if(page==='dex'&&!overlay)refreshDexControls();
   cardAim=null;
   if(inBattle)layoutEnemyIntentLines();
   if(overlay)$.querySelector('.modal')?.focus();
+  else if(previousFeed&&inBattle)$.querySelector('[data-action="battle-log"]')?.focus({preventScroll:true});
   else if(previousWishCard)$.querySelector('[data-action="wish-card:'+previousWishCard+'"]')?.focus({preventScroll:true});
   else if(evolution&&previousReveal!==Boolean(evolution.revealed)){
     $.querySelector('#evolution-title')?.focus({preventScroll:true});
@@ -3428,7 +3478,7 @@ $.addEventListener('click',e=>{
     playSound('card');
     return;
   }
-  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='battle-log'&&state.phase==='combat'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic'){
   if(activeStarterGift()&&(activeCinematic()||arg!==selectedStarterGift))return;
   if(game.chooseRelic(state,arg))selectedStarterGift=undefined;
@@ -3494,16 +3544,14 @@ function layoutEnemyIntentLines(){
   if(!canvas)return;
   const field=canvas.getBoundingClientRect();
   for(const line of canvas.querySelectorAll('.intent-connector')){
-    const source=combatant('target',line.dataset.intentEnemy)?.querySelector('.unit-plate')?.getBoundingClientRect();
-    const target=combatant('switch',line.dataset.intentAlly)?.querySelector('.unit-plate')?.getBoundingClientRect();
+    const source=combatant('target',line.dataset.intentEnemy)?.querySelector('.unit-sprite')?.getBoundingClientRect();
+    const target=combatant('switch',line.dataset.intentAlly)?.querySelector('.unit-sprite')?.getBoundingClientRect();
     if(!source||!target)continue;
-    const gap=source.left-target.right;
-    const x1=(gap>12?source.left-3:source.left+source.width/2)-field.left;
-    const x2=(gap>12?target.right+5:target.left+target.width/2)-field.left;
-    const y1=source.top+Math.min(12,source.height/2)-field.top;
-    const y2=target.top+Math.min(12,target.height/2)-field.top;
-    const bend=Math.min(32,Math.max(0,gap)*.14);
-    line.setAttribute('d',`M ${x1} ${y1} Q ${(x1+x2)/2} ${(y1+y2)/2+bend} ${x2} ${y2}`);
+    const x1=source.left+source.width/2-source.height*.38-field.left;
+    const x2=target.left+target.width/2+target.height*.44-field.left;
+    const y1=source.top+source.height*.54-field.top;
+    const y2=target.top+target.height*.54-field.top;
+    line.setAttribute('d',`M ${x1} ${y1} L ${x2} ${y2}`);
   }
 }
 let cardAim=null;
@@ -4518,6 +4566,9 @@ function trailIcon(name){
     heart:'<path d="M20.8 5.8a5.3 5.3 0 0 0-7.5 0L12 7.1l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5l1.3 1.3L12 22l7.5-7.4 1.3-1.3a5.3 5.3 0 0 0 0-7.5z"/>',
     shield:'<path d="M12 3c2.5 2 5.5 2.7 8 3v5c0 4.7-3.2 8.5-8 10-4.8-1.5-8-5.3-8-10V6c2.5-.3 5.5-1 8-3z"/>',
     evolve:'<path d="M5 19 19 5M8 5h11v11"/>',
+    pin:'<path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
+    log:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
     cards:'<rect x="5" y="5" width="12" height="15" rx="2"/><path d="m9 3 10 1a2 2 0 0 1 2 2l-1 12"/>',
     pokemon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3 12h6.5m5 0H21"/>',
     held:'<path d="M3 12 12 3h8v8l-9 9z"/><circle cx="16.5" cy="6.5" r="1"/>',
@@ -4953,6 +5004,7 @@ function closeStatus(){
   shownStatus.chip.setAttribute('aria-expanded','false');
   shownStatus.chip.removeAttribute('aria-describedby');
   shownStatus.popup.remove();
+  if(shownStatus.battleStrip)shownStatus.battleStrip.textContent=battleMessage();
   shownStatus=null;
 }
 function showStatus(chip,pinned=false){
@@ -4973,6 +5025,7 @@ function showStatus(chip,pinned=false){
   const description=document.createElement('span');
   if(enemy)description.className='intent-description';
   description.textContent=relic?relic.text:affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy):status.text(stacks,Number(chip.dataset.temp));
+  if(enemy&&chip.dataset.intentForecast)description.textContent+='\nForecast\n'+chip.dataset.intentForecast;
   if(enemy?.id==='shelgon'&&enemy.raidSignature)description.textContent+='\n'+raidShellHint;
   popup.append(heading,description);
   document.body.append(popup);
@@ -4981,7 +5034,14 @@ function showStatus(chip,pinned=false){
   popup.style.top=(anchor.top>=box.height+12?anchor.top-box.height-8:Math.min(innerHeight-box.height-8,anchor.bottom+8))+'px';
   chip.setAttribute('aria-expanded','true');
   chip.setAttribute('aria-describedby','status-tooltip');
-  shownStatus={chip,popup,pinned};
+  const battleStrip=enemy&&pinned&&tapCardIndex===null&&!pendingCast&&
+    globalThis.matchMedia?.('(max-width: 740px)').matches?$.querySelector('.battle-dialogue .card-preview'):null;
+  if(battleStrip){
+    const name=chip.querySelector('.intent-name')?.textContent??'Next action';
+    const forecast=chip.dataset.intentForecast?.replaceAll('\n',' · ');
+    battleStrip.textContent=(enemy.label||enemy.name)+' · '+name+(forecast?' · '+forecast:'');
+  }
+  shownStatus={chip,popup,pinned,battleStrip};
 }
 document.addEventListener('pointerover',event=>{
   const chip=event.target.closest('[data-status], [data-intent], [data-affinity], [data-relic-info]');
