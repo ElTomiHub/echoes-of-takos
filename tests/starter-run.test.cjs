@@ -134,11 +134,26 @@ test('run history counts launches and assigns summit wins to the original starte
   assert.equal(run.dex.starterRuns.arcanine, undefined);
 });
 
-test('New Game opens the deck builder directly and Back returns to the lobby', () => {
+test('New game opens Trailhead and Begin ascent is available only in Wishlist', () => {
   const { mainMenu, click } = loadGame();
   assert.match(mainMenu(), /data-action="builder".*New game/);
   click('builder');
+
+  assert.match(mainMenu(), /Choose your starter/);
+  assert.doesNotMatch(mainMenu(), /data-action="launch"/);
+  click('launch');
+  assert.match(mainMenu(), /Choose your starter/);
+  click('starter-select:piplup');
+  click('trail-step:deckbuilder');
   assert.match(mainMenu(), /Build your starter deck/);
+  assert.doesNotMatch(mainMenu(), /data-action="launch"/);
+  click('trail-step:planner');
+  assert.match(mainMenu(), /id="plan-tab-plannedCards"[^>]*aria-selected="true"/);
+  assert.match(mainMenu(), /data-action="launch"/);
+  click('trail-step:deckbuilder');
+  assert.match(mainMenu(), /Piplup/);
+  click('trail-step:builder');
+  assert.match(mainMenu(), /data-action="starter-select:piplup" aria-pressed="true"/);
   click('home');
   assert.match(mainMenu(), /data-action="builder".*New game/);
 });
@@ -182,11 +197,14 @@ for (const [floor, type, divisor] of [[1, 'wild', 2], [6, 'trainer', 4]]) {
 test('the route screen shows the party and uses map nodes as the only route controls', () => {
   const { click, html } = loadGame();
   click('builder');
+  click('trail-step:deckbuilder');
+  click('trail-step:planner');
   click('launch');
   assert.match(html(), /The empty lab/);
   assert.match(html(), /Skip cinematic/);
   click('cinematic-skip');
-  assert.match(html(),/Starter gift/);
+  assert.match(html(),/Mira’s gift/);
+  click(html().match(/data-action="(gift-select:\w+)"/)[1]);
   click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.match(html(), /class="layout route-screen-layout"/);
   assert.match(html(), /Choose your route/);
@@ -414,8 +432,9 @@ test('the lobby exposes distinct deep links for Pokédex, Lab, and Achievements'
 });
 
 test('a dedicated run link resumes the same run after visiting Pokédex', () => {
-  const { click, html, location, visit } = loadGame('#/run/new');
+  const { click, html, location, visit } = loadGame('#/run/deck');
   assert.match(html(),/Build your starter deck/);
+  click('trail-step:planner');
   click('launch');
   click('cinematic-next');
   assert.match(html(), /Mira’s last recording/);
@@ -425,7 +444,8 @@ test('a dedicated run link resumes the same run after visiting Pokédex', () => 
   click('cinematic-next');
   assert.match(html(), /Into the Wilds/);
   click('cinematic-next');
-  assert.match(html(),/Starter gift/);
+  assert.match(html(),/Mira’s gift/);
+  click(html().match(/data-action="(gift-select:\w+)"/)[1]);
   click(html().match(/data-action="(take-relic:\w+)"/)[1]);
   assert.equal(location.hash,'#/run');
   assert.match(html(),/Choose your route/);
@@ -1757,8 +1777,8 @@ test('post-battle rewards and supply events can add another Poké Ball', () => {
 
 test('starter profiles show their evolution sprites, card changes and retained passives', () => {
   const {click,html}=loadGame('#/run/new');
-  assert.match(html(), /\/shuffle\/icons\/growlithe\.png/);
-  assert.match(html(), /\/shuffle\/icons\/piplup\.png/);
+  assert.match(html(), /\/animated\/58\.gif/);
+  assert.match(html(), /\/animated\/393\.gif/);
   for(const [id,number,name,move,signature,passive] of [
     ['growlithe',59,'Arcanine','Flame Charge','Flare Blitz','Warm heart'],
     ['joltik',596,'Galvantula','Signal Beam','Sticky Web','Compound Eyes'],
@@ -1774,7 +1794,7 @@ test('starter profiles show their evolution sprites, card changes and retained p
 });
 
 test('draft filters and saved decks open on demand and keep card filtering active', () => {
-  const {click,dispatch,html}=loadGame('#/run/new');
+  const {click,dispatch,html}=loadGame('#/run/deck');
   assert.match(html(), /id="filters" aria-label="Card filters" hidden/);
   assert.match(html(), /id="saved-decks" aria-label="Saved decks" hidden/);
   assert.match(html(), /10 \/ 10 cards<\/b><b>12 \/ 12 pts/);
@@ -1820,8 +1840,9 @@ test('the field journal reveals completed act clues after reload and keeps the s
   game.offerStarterGift(run, () => 0);
   setState(run);
   assert.match(html(), /Professor Mira’s field log/);
-  assert.match(html(), /assets\/professor-mira\.jpg/);
+  assert.match(html(), /assets\/mira-home\.webp/);
   assert.match(html(), /My Echo Receiver picked up a reply/);
+  click('gift-select:' + run.relicOffer.ids[0]);
   click('take-relic:' + run.relicOffer.ids[0]);
   click('journal');
   assert.match(html(), /<h2>Field journal<\/h2>/);
@@ -2372,27 +2393,28 @@ test('Stone Sweep targets a lane and splashes only its adjacent lanes', () => {
   assert.equal(targets[1].hp,before[1]);
 });
 
-test('Run Planner groups wild evolution families and saves five capture targets per plan', () => {
+test('Trailhead groups wild evolution families and saves five capture targets per plan', () => {
   const key='pokemon-tacos-starter-draft';
   const data=new Map();
   const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
   const {game,html,click,location}=loadGame('#/run/new',{storage});
-  assert.match(html(),/Run Planner/);
-  assert.match(html(),/id="plan-tab-deck"[^>]*aria-selected="true"/);
-  assert.match(html(),/class="plan-start"[\s\S]*?sprites\/pokemon\/58\.png[\s\S]*?id="capture-starter"[\s\S]*?Begin Ascent/);
+  assert.match(html(),/Trailhead/);
+  assert.equal((html().match(/data-action="starter-select:/g)??[]).length,8);
   click('starter-select:trapinch');
+  click('trail-step:deckbuilder');
+  click('trail-step:planner');
   click('planner-category:captures');
-  assert.equal(location.hash,'#/run/new');
+  assert.equal(location.hash,'#/run/plan');
   assert.match(html(),/data-family="poochyena"[^>]*>(?:(?!<\/div>)[\s\S])*planner-entry:poochyena(?:(?!<\/div>)[\s\S])*planner-entry:mightyena/);
   click('planner-entry:baltoy');
   click('planner-scope:all');
   assert.match(html(),/Psybeam sets up Trapinch’s Arena Trap/);
   const targets=['baltoy','metagross','aggron','poochyena','ferroseed'];
   for(const id of [...targets,'psyduck'])click('plan-toggle:'+id);
-  assert.match(html(),/<b>Captures<\/b> <small>5\/5/);
+  assert.match(html(),/<b>Pokémon<\/b>\s*<small>5\/5/);
   assert.deepEqual(JSON.parse(data.get(key)).plans.trapinch.plans[0].captures,targets);
   assert.match(html(),/title="In plan"[^>]*>★/);
-  assert.match(loadGame('#/run/plan',{storage}).html(),/<b>Captures<\/b> <small>5\/5/);
+  assert.match(loadGame('#/run/plan',{storage}).html(),/<b>Pokémon<\/b>\s*<small>5\/5/);
   assert.equal(game.captureHabitats().metagross[0].floor,33);
   assert.equal(game.captureHabitats().regice,undefined);
   assert.equal(game.captureHabitats().empoleon,undefined);
@@ -2409,7 +2431,7 @@ test('capture plans mark every later evolution, share slots, and retain the sele
   click('plan-toggle:gloom');
   const saved=()=>JSON.parse(data.get(key)).plans.growlithe.plans[0].captures;
   assert.deepEqual(saved(),['aron','mareep','starly','gloom']);
-  assert.match(html(),/<b>Captures<\/b> <small>4\/5/);
+  assert.match(html(),/<b>Pokémon<\/b>\s*<small>4\/5/);
   click('planner-scope:planned');
   for(const id of ['vileplume','bellossom']){
     const control=html().match(new RegExp('data-action="planner-entry:'+id+'"[^>]*>[\\s\\S]*?</button>'))?.[0];
@@ -2475,22 +2497,24 @@ test('capture details show the plan action, matchups, wild windows, and move car
   assert.match(detail('psyduck'),/aria-label="Remove from plan"[\s\S]*?★ In plan/);
 });
 
-test('the planner pins the plan controls, tabs, and active catalog filters together', () => {
+test('Trailhead keeps Wishlist filters and the wishes tray on the Wishlist step', () => {
   const {html,click}=loadGame('#/run/plan');
   for(const category of ['captures','plannedCards','held','trainer']){
     click('planner-category:'+category);
-    const header=html().split('<div class="planner-sticky">')[1]?.split('<div id="planner-panel"')[0];
-    assert.match(header,/class="plan-creator"/);
-    assert.match(header,/class="plan-start"/);
-    assert.match(header,/class="planner-tabs"/);
-    assert.match(header,/class="planner-controls"/);
+    const filters=html().split('<div class="planner-sticky">')[1]?.split('<div id="planner-panel"')[0];
+    assert.match(filters,/class="planner-tabs"/);
+    assert.match(filters,/class="planner-controls/);
+    assert.match(html(),/class="trail-wishes"/);
   }
-  click('planner-category:deck');
-  assert.match(html(),/class="planner-sticky"[\s\S]*?id="plan-tab-deck"[^>]*aria-selected="true"/);
-  assert.match(html(),/id="planner-panel"[\s\S]*?class="draft-workspace"/);
+  click('trail-plan-menu');
+  assert.match(html(),/class="plan-creator"/);
+  assert.doesNotMatch(html(),/id="capture-starter"/);
+  click('trail-step:deckbuilder');
+  assert.match(html(),/class="draft-workspace"/);
+  assert.doesNotMatch(html(),/class="trail-wishes"|data-action="launch"/);
 });
 
-test('Run Planner filters, sorts, and limits each catalog independently', () => {
+test('Trailhead filters, sorts, and limits each catalog independently', () => {
   const key='pokemon-tacos-starter-draft';
   const data=new Map([[key,JSON.stringify({starter:'trapinch',capturePlans:{trapinch:['baltoy']}})]]);
   const storage={getItem:id=>data.get(id),setItem:(id,value)=>data.set(id,value)};
@@ -2506,13 +2530,14 @@ test('Run Planner filters, sorts, and limits each catalog independently', () => 
   assert.ok(html().indexOf('planner-entry:aggron')<html().indexOf('planner-entry:metagross'));
   assert.doesNotMatch(html(),/planner-entry:baltoy|planner-entry:registeel/);
   click('planner-category:plannedCards');
+  click('wish-type:');
   change('category','Battle item');
   click('planner-scope:all');
-  assert.match(html(),/class="planner-tiles"/);
+  assert.match(html(),/class="wish-card-list"/);
   assert.match(html(),/plan-toggle-plannedCards:potion/);
   assert.doesNotMatch(html(),/planner-detail|plan-toggle-plannedCards:leafStone/);
   click('plan-toggle-plannedCards:potion');
-  assert.equal(html().match(/class="planner-star" data-action="plan-toggle-plannedCards:([^"]+)"/)[1],'potion');
+  assert.equal(html().match(/class="wish-heart" data-action="plan-toggle-plannedCards:([^"]+)"/)[1],'potion');
   assert.doesNotMatch(html(),/planner-targets|planner-open-slot/);
   click('plan-toggle-plannedCards:potion');
   const sets={
@@ -2539,7 +2564,7 @@ test('Run Planner filters, sorts, and limits each catalog independently', () => 
 
 test('every item catalog marks planned items with a visible in-plan badge', () => {
   const {html,click}=loadGame('#/run/plan');
-  for(const [category,id] of [['held','lifeOrb'],['trainer','bicycle'],['trainer','leafStone'],['plannedCards','potion']]){
+  for(const [category,id] of [['held','lifeOrb'],['trainer','bicycle'],['trainer','leafStone']]){
     click('planner-category:'+category);
     const action='plan-toggle-'+category+':'+id;
     const itemButton=()=>html().match(new RegExp('data-action="'+action+'"[^>]+>[^<]+'))?.[0];
@@ -2559,6 +2584,7 @@ test('named run plans preserve legacy targets and launch the selected deck', () 
   const saved=()=>JSON.parse(data.get(key)).plans.growlithe;
   const select=index=>dispatch('change',{target:{id:'plan-active',value:String(index)}});
   const write=value=>dispatch('input',{target:{id:'plan-editor-input',value}});
+  click('trail-plan-menu');
   assert.match(html(),/Imported targets 2/);
   click('plan-creator:rename');
   write('Burn <setup>');
@@ -2584,11 +2610,15 @@ test('named run plans preserve legacy targets and launch the selected deck', () 
   assert.equal(saved().plans.length,4);
   assert.equal(saved().plans[3].deck.length,10);
   select(2);
+  click('trail-step:deckbuilder');
+  click('trail-step:planner');
   click('planner-category:trainer');
   click('launch');
   assert.equal(location.hash,'#/run');
   assert.deepEqual(JSON.parse(data.get(game.SAVE_KEY)).deck,['pokeBall']);
-  assert.match(loadGame('#/run/new',{storage}).html(),/option value="2" selected>Burn &lt;setup> copy/);
+  const restored=loadGame('#/run/new',{storage});
+  restored.click('trail-plan-menu');
+  assert.match(restored.html(),/option value="2" selected>Burn &lt;setup> copy/);
 });
 
 test('Act 3 unlocks third forms while keeping the starter’s identity, passive, and deck ownership', () => {
@@ -3688,8 +3718,8 @@ test('Phantump is a Grass starter with a legal deck and a starter-only evolution
   assert.match(html(),/Haunting Echo/);
   assert.match(html(),/assets\/phantump\.gif/);
   assert.match(html(),/assets\/trevenant\.gif/);
-  assert.match(html(),/assets\/phantump-logo\.webp/);
-  assert.match(html(),/assets\/varoom-logo\.webp/);
+  assert.match(html(),/assets\/phantump\.gif/);
+  assert.match(html(),/assets\/varoom\.png/);
 });
 
 test('Haunting Echo recovers one owned attack per turn and supports the three-card opening combo', () => {
@@ -3814,7 +3844,7 @@ test('reduced motion reveals the selected stone evolution immediately', () => {
   assert.match(html(),/Evolution Stones/);
 });
 
-test('Zorua is the Dark starter and the original five choices show Pokémon Shuffle icons', () => {
+test('Zorua is the Dark starter and the original five choices show Gen 5 sprites', () => {
   const { game, cards, html, visit, click }=loadGame('#/');
   const deck=game.getDefaultStarterDeck('zorua');
   assert.equal(deck.length,10);
@@ -3828,17 +3858,19 @@ test('Zorua is the Dark starter and the original five choices show Pokémon Shuf
   click('starter-select:zorua');
   assert.match(html(),/data-action="starter-select:zorua" aria-pressed="true"/);
   assert.doesNotMatch(html(),/data-action="starter-select:zoroark"/);
-  for(const id of ['growlithe','joltik','piplup','zorua','trapinch']){
-    assert.ok(html().includes('https://img.pokemondb.net/sprites/shuffle/icons/'+id+'.png'),id);
+  for(const number of [58,595,393,570,328]){
+    assert.ok(html().includes('/animated/'+number+'.gif'),number);
   }
   assert.match(html(),/animated\/570\.gif/);
   assert.match(html(),/animated\/571\.gif/);
   assert.match(html(),/<b>Illusion<\/b>/);
   assert.match(html(),/<b>Illusory Strike<\/b>/);
   assert.match(html(),/<strong>Night Daze<\/strong>/);
+  click('trail-step:deckbuilder');
+  click('trail-step:planner');
   click('launch');
   click('cinematic-skip');
-  assert.match(html(),/Starter gift/);
+  assert.match(html(),/Mira’s gift/);
   const run=game.start('zorua');
   assert.equal(run.party[0].maxHp,48);
   assert.equal(game.typeMatchup(run.party[0],'Fight'),1.5);
@@ -3923,4 +3955,49 @@ test('existing Zoroark runs retain their original cards and Illusion', () => {
   assert.equal(run.party[0].dodge,1);
   run.combat.hand=['nightDaze'];
   assert.equal(game.play(run,0),true);
+});
+
+test('Wishlist recommends starter and Incolor cards, groups Alpha cards, and previews a wished-for card', () => {
+  const {click,html}=loadGame('#/run/new');
+  click('starter-select:piplup');
+  click('trail-step:deckbuilder');
+  click('trail-step:planner');
+  assert.match(html(),/data-action="wish-type:recommended" aria-pressed="true"[^>]*>Water \+ Incolor/);
+  assert.match(html(),/<section class="wish-alpha" aria-label="Alpha cards">/);
+  assert.doesNotMatch(html(),/<li class="wish-card-row"[^>]*data-affinity-type="(?:Fire|Fight)"/);
+  click('wish-type:Fire');
+  assert.match(html(),/<li class="wish-card-row"[^>]*data-affinity-type="Fire"/);
+  assert.doesNotMatch(html(),/<li class="wish-card-row"[^>]*data-affinity-type="Water"/);
+  click('wish-type:');
+  click('wish-card:potion');
+  assert.match(html(),/aria-label="Card details"/);
+  assert.match(html(),/wish-card-detail[\s\S]*?card-name">Potion/);
+  click('plan-toggle-plannedCards:potion');
+  assert.match(html(),/data-wish-slot[^>]*aria-label="Remove Potion from wishes"/);
+  assert.match(html(),/data-action="plan-toggle-plannedCards:potion" aria-pressed="true"/);
+  click('close');
+  assert.doesNotMatch(html(),/aria-label="Card details"/);
+  click('plan-toggle-plannedCards:potion');
+  assert.doesNotMatch(html(),/aria-label="Remove Potion from wishes"/);
+});
+
+test('Mira’s gift shows the existing choices and grants only the confirmed item', () => {
+  const {game,html,setState,click}=loadGame('#/run');
+  const run=game.start('piplup');
+  run.phase='relic';
+  run.relicOffer={source:'Starter gift',next:'map',ids:['pokeDollRelic','premierBallCase','wideLens']};
+  setState(run);
+  assert.match(html(),/Mira’s gift/);
+  assert.equal((html().match(/data-action="gift-select:/g)??[]).length,3);
+  assert.match(html(),/disabled>Choose an item/);
+  click('gift-select:pokeDollRelic');
+  click('gift-select:premierBallCase');
+  assert.match(html(),/data-action="take-relic:premierBallCase"[^>]*>Take Premier Ball Case/);
+  assert.deepEqual(Array.from(run.relics),[]);
+  click('take-relic:pokeDollRelic');
+  assert.equal(run.phase,'relic');
+  click('take-relic:premierBallCase');
+  assert.equal(run.phase,'map');
+  assert.deepEqual(Array.from(run.relics),['premierBallCase']);
+  assert.match(html(),/Choose your route/);
 });
