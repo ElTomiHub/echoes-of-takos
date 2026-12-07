@@ -258,29 +258,11 @@
 
 .lobby-layout{display:block;min-height:calc(100svh - 94px)}
 .lobby-layout main{width:min(1120px,100%);margin:auto;padding-inline:clamp(10px,3vw,34px)}
-.lobby-home{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(14px,3vw,36px);
- min-height:clamp(370px,65svh,670px);padding:clamp(20px,5vw,68px);margin-top:12px;overflow:hidden;border:1px solid #685975;border-radius:20px;
- background:radial-gradient(ellipse at 83% 30%,#b270655c,transparent 44%),linear-gradient(152deg,#202638 22%,#3c2b48 70%,#161b2f)}
-.lobby-home h1,.lobby-page h1{font:800 clamp(33px,6vw,72px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0 12px;letter-spacing:-.04em}
-.lobby-home h1 em{color:var(--gold);font-style:normal}.lobby-home p,.lobby-page p{color:#d1d8e6}
-.lobby-play{display:flex;align-items:center;gap:13px;min-height:64px;width:min(320px,100%);padding:12px 20px;text-align:left;font-size:22px}
-.lobby-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.lobby-tile{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:73px;padding:6px 2px;font-size:11px;font-weight:700;border-bottom:3px solid var(--tile)}
-.lobby-tile span{font-size:21px;color:var(--tile)}
-.lobby-dex{--tile:#73c7fb}.lobby-achievements{--tile:#f6bc60}.lobby-settings{--tile:#91dfc0}.lobby-lab{--tile:#c7a2fa}
-.lobby-office-art{
- display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:53% center;
- border:1px solid #82acb599;border-radius:16px 9px 16px 9px;background:#14263c;box-shadow:0 14px 28px #0a182870
-}
+.lobby-page h1{font:800 clamp(33px,6vw,72px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0 12px;letter-spacing:-.04em}
+.lobby-page p{color:#d1d8e6}
 .lobby-page{max-width:850px;margin:12px auto;padding:clamp(12px,4vw,36px);border:1px solid var(--edge);border-radius:14px;background:#111e2e}
 .lobby-page h1{font-size:clamp(26px,5vw,46px);margin-top:12px}
-.lobby-run-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 14px}
 .lobby-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:380px;padding:8px 0}
-@media(max-width:600px){
- .lobby-home{grid-template-columns:1fr;gap:18px;min-height:0;padding:18px 12px}
- .lobby-tile{font-size:10px;min-height:64px}
-}
-
 .lobby-layout:has(.starter-select-page)>main{width:100%;padding-block-start:clamp(14px,2.5vw,34px)}
 .starter-page-title{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .starter-page-title h1{margin:0;font-size:clamp(23px,3.7vw,44px);line-height:1.1}
@@ -439,12 +421,6 @@
 
 .nav-page{padding:10px 15px;color:var(--muted);text-decoration:none;font-size:14px;border-radius:8px;white-space:nowrap}
 .nav-page:hover,.nav-page[aria-current="page"]{background:#1c2939;color:var(--gold)}
-.lobby-run-actions>a,.lobby-links>a{color:inherit;text-decoration:none;border:1px solid var(--edge);border-radius:8px;background:#162335}
-.lobby-run-actions>a:hover,.lobby-links>a:hover{background:#203249;border-color:#627084}
-.lobby-run-actions>a.primary{background:var(--gold);color:#192233;font-weight:700}
-.lobby-run-actions>a.primary:hover{background:#f6d697}
-.lobby-run-actions .continue-run{padding:10px 14px;font-size:14px}
-.lobby-links>a.lobby-tile{border-bottom:3px solid var(--tile)}
 @media(max-width:800px){.nav-page{padding:10px 8px}.nav-page span{display:none}}
 @media(max-width:600px){.nav-page{font-size:11px;padding:6px 4px}body:has(.battle-layout) header .nav-page{font-size:10px;padding:5px 3px}}
 .tactile-card .type-seal:has(.item-symbol){color:#ffd390;border-color:#d6a45e}
@@ -618,11 +594,11 @@
 [data-affinity-type="Incolor"]{--type-ink:#dce3ef;--type-frame:#a5a8bc;--type-wash:#363e50}
 [data-affinity-type]{--affinity-color:var(--type-frame,#a5a8bc);--starter-accent:var(--type-ink,var(--accent))}
 button,a{transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease}
-button, .lobby-links>a,.lobby-run-actions>a{background:var(--panel);border-color:var(--edge);border-radius:12px;color:var(--text)}
-button:hover:not(:disabled),.lobby-links>a:hover,.lobby-run-actions>a:hover{background:var(--surface-soft);border-color:#827397}
+button{background:var(--panel);border-color:var(--edge);border-radius:12px;color:var(--text)}
+button:hover:not(:disabled){background:var(--surface-soft);border-color:#827397}
 button:focus-visible,a:focus-visible{outline-color:var(--focus);outline-offset:3px}
-button.primary,.lobby-run-actions>a.primary{background:var(--accent);border-color:var(--accent);color:#221c32;box-shadow:0 2px 0 #997439}
-button.primary:hover:not(:disabled),.lobby-run-actions>a.primary:hover{background:#f5d49a;color:#221c32;transform:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:#221c32;box-shadow:0 2px 0 #997439}
+button.primary:hover:not(:disabled){background:#f5d49a;color:#221c32;transform:none}
 #app>header{height:58px;padding:0 clamp(12px,2.2vw,34px);gap:10px;background:var(--panel);border-bottom:1px solid var(--edge)}
 header nav,header .header-meta{gap:6px;align-items:center}
 header nav button,header .nav-page,header .sound-toggle{font-size:12px;padding:7px 9px;color:var(--text)}
@@ -637,11 +613,8 @@ header .rank{display:none}
 .cancel-run-top{border-color:#794e5b;background:#442c3c;color:#ffc4cb}
 .layout{min-height:calc(100svh - 58px)}
 .sidebar{background:var(--panel)}
-.lobby-home{border-color:#46516d;border-radius:16px;box-shadow:var(--shadow);
-  background:radial-gradient(ellipse at 79% 45%,#506285 0%,transparent 47%),linear-gradient(118deg,#34405c,#2b344f 45%,#263d53)}
-.lobby-home p,.lobby-page p,.route-intro p,.route-companion-info small,.route-key,.modal p,.starter-history dt,
+.lobby-page p,.route-intro p,.route-companion-info small,.route-key,.modal p,.starter-history dt,
 .starter-moves p,.recap-outcome p,.recap-metrics dt,.recap-totals dt,.recap-species-tile small{color:var(--muted)}
-.lobby-tile span{color:#f3ce89}
 :is(.lobby-page,.chronicle,.command-dock,.route-companion,.starter-profile,.starter-roster,.starter-deck-bar,.named-decks,
  .relic-card,.mart-item,.evolution-stone,.modal,.recap-panel,.dex-tile,.dex-summary,.path-option,.party-member){
   background:var(--panel);border-color:var(--edge);border-radius:14px;box-shadow:var(--shadow)
@@ -990,7 +963,7 @@ header .nav-page[aria-current="page"]{background:#313554;color:#eee3ff}
 }
 body{font-family:var(--body);background:
   radial-gradient(ellipse at 50% -20%,#284a67 0,transparent 50%),var(--bg)}
-:is(h1,h2,h3,.brand,.lobby-play,.battle-turn-controls button,.eyebrow,.turn-badge,.panel-heading){
+:is(h1,h2,h3,.brand,.battle-turn-controls button,.eyebrow,.turn-badge,.panel-heading){
   font-family:var(--heading)
 }
 h1{letter-spacing:-.015em}
@@ -1013,31 +986,14 @@ header nav [data-action="relics"]{border-color:#c89954;background:#4e3b28;color:
 header nav small{border-color:#83add966;background:#0b203660}
 .header-progress{background:#183b5a;color:#d9f5ff;border:1px solid #4e8aab}
 .header-meta .gold{background:#4c3924;color:#ffe1a3;border:1px solid #a57b46}
-:is(.lobby-home,.lobby-page,.route-companion,.starter-profile,.starter-roster,.named-decks,.recap-panel,.relic-card,.mart-item,.modal){
+:is(.lobby-page,.route-companion,.starter-profile,.starter-roster,.named-decks,.recap-panel,.relic-card,.mart-item,.modal){
   border-radius:17px 9px 17px 9px;border-color:#487497;
 }
-.lobby-home{
-  background:radial-gradient(ellipse at 78% 52%,#398788 0%,transparent 52%),linear-gradient(125deg,#162d4c,#205761);
-  border-color:#6bbad0;isolation:isolate;
-}
-.lobby-home::before{
-  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(126deg,#a5f1e306 0 9px,transparent 9px 20px);
-}
-.lobby-home h1{font-family:var(--heading);font-weight:900;letter-spacing:.005em;text-shadow:0 4px 0 #0c243e88}
-.lobby-home h1 em{color:#ffd98c}
-.lobby-home p{max-width:42ch;color:#d0e8f4}
-@media(max-width:740px){
- .lobby-home{grid-template-columns:minmax(0,1fr);min-height:0}
- .lobby-office-art{aspect-ratio:3/2}
-}
-.lobby-links>a{color:#eaf6ff;background:#153752;border-color:#466f8b}
-.lobby-links .lobby-tile span{color:var(--tile)}
-.lobby-run-actions>a.primary, .choice-screen button.primary{
+.choice-screen button.primary{
   border-radius:14px 7px 14px 7px;background:linear-gradient(#ffe1a2,#efb860);
   border-color:#ffcf85;color:#292032;box-shadow:0 2px 0 #986737;
 }
-.lobby-run-actions>a.primary:hover,.choice-screen button.primary:hover{background:#ffe3aa;color:#292032}
+.choice-screen button.primary:hover{background:#ffe3aa;color:#292032}
 .ascent-map{background:radial-gradient(ellipse at 54% 2%,#264968,#182b43 75%);border-color:#5387ab}
 .act-tabs button[aria-pressed="true"]{background:#224e6b;border-color:#66bbce}
 .modal{background:linear-gradient(152deg,#203d58,#182942 75%);border:2px solid #5e9fba;box-shadow:0 0 0 4px #0d273e,var(--shadow)}
@@ -1292,9 +1248,6 @@ header nav small{border-color:#83add966;background:#0b203660}
 header .brand .brand-mark{
   width:30px;height:30px;border:0;background:none;box-shadow:none;object-fit:contain
 }
-.lobby-game-title{display:flex;align-items:center;gap:clamp(8px,1.7vw,20px);margin:0 0 12px}
-.lobby-game-title img{display:block;width:clamp(45px,7vw,96px);height:auto;flex:none}
-.lobby-home .lobby-game-title h1{margin:0;min-width:0}
 @media(max-width:600px){header .brand .brand-mark{width:24px;height:24px}}
 .brand .release-label{
   padding:3px 7px;border:1px solid #aa8251;border-radius:999px;letter-spacing:0;
@@ -1584,6 +1537,259 @@ header .brand .brand-mark{
  #app:has(.capture-planner)>header .brand{flex-basis:100%}
  #app:has(.capture-planner)>header :is(nav,.header-meta){flex-wrap:wrap}
 }
+
+/* The main menu has its own palette and layout. */
+main.home-main{padding:0}
+.home-main ~ [role="status"]{top:0;left:0}
+.lobby-home{
+  --home-ink:#2b2350;
+  --home-cream:#fff5df;
+  --home-edge:#d8bc88;
+  --home-teal:#23b6af;
+  --home-teal-edge:#138781;
+  --home-amber:#ffb946;
+  --home-amber-edge:#d48a23;
+  --home-coral:#e95849;
+  --home-coral-edge:#b94435;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 52%;
+  grid-template-rows:1fr 1fr;
+  align-content:center;
+  min-height:100svh;
+  overflow:hidden;
+  color:var(--home-ink);
+  background:linear-gradient(166deg,#c8e8df 0%,#f8e4aa 49%,#ffd28a 100%);
+}
+.home-heading,.home-controls{
+  grid-column:1;
+  width:min(100%,34rem);
+  margin-inline-start:clamp(32px,7.1vw,144px);
+  position:relative;
+  z-index:1;
+}
+.home-heading{grid-row:1;align-self:end;padding-top:80px}
+.home-release{
+  display:inline-block;
+  padding:4px 14px;
+  border-radius:999px;
+  color:#ffe398;
+  background:var(--home-ink);
+  font-size:14px;
+  font-weight:800;
+}
+.lobby-home h1{
+  margin:15px 0 0;
+  color:var(--home-cream);
+  font:800 clamp(54px,7.3vw,124px)/.94 "Nunito Sans","Trebuchet MS",sans-serif;
+  letter-spacing:-.055em;
+  -webkit-text-stroke:1px #a94e37;
+  text-shadow:0 .06em 0 #ac4433;
+}
+.lobby-home h1 span{display:block}
+.home-tagline{
+  font-size:clamp(16px,1.65vw,23px);
+  line-height:1.4;
+  font-weight:700;
+  margin:20px 0 0;
+}
+.home-tools{
+  position:absolute;
+  z-index:2;
+  top:clamp(16px,3.4vw,50px);
+  right:clamp(18px,4.7vw,68px);
+  display:flex;
+  gap:12px;
+}
+.lobby-home .home-icon{display:block;width:26px;height:26px;flex:none}
+.lobby-home .home-button{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  align-items:center;
+  min-width:0;
+  min-height:48px;
+  padding:8px 10px;
+  border:0;
+  border-radius:999px;
+  color:var(--home-ink);
+  background:var(--home-fill,var(--home-cream));
+  box-shadow:0 5px 0 var(--home-edge);
+  text-align:center;
+  text-decoration:none;
+  font-weight:800;
+  transition:filter .15s,transform .15s,box-shadow .15s;
+}
+.lobby-home .home-button:hover{
+  filter:brightness(1.045);
+  background:var(--home-fill,var(--home-cream));
+}
+.lobby-home .home-button:focus-visible{outline-color:var(--home-ink)}
+.lobby-home .home-button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--home-edge)}
+.home-tools .home-button{width:52px;min-height:52px;padding:0}
+.home-controls{
+  grid-row:2;
+  align-self:start;
+  display:grid;
+  gap:19px;
+  max-width:calc(100% - clamp(50px,9.3vw,170px));
+  padding:25px 0 56px;
+}
+.home-actions,.home-shortcuts{
+  display:grid;
+  gap:14px;
+}
+.home-actions{grid-template-columns:repeat(2,minmax(0,1fr));font-size:clamp(17px,2vw,25px)}
+.home-actions .home-button{min-height:62px}
+.home-actions .home-primary{
+  --home-edge:var(--home-coral-edge);
+  grid-column:1/-1;
+  min-height:74px;
+  font-size:clamp(23px,2.6vw,35px);
+  color:var(--home-cream);
+  --home-fill:var(--home-coral);
+}
+.home-actions .home-coop{--home-edge:var(--home-teal-edge);--home-fill:var(--home-teal)}
+.home-actions .home-coop:nth-child(2){grid-column:1/-1}
+.home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-shortcuts .home-button{
+  flex-direction:column;
+  min-height:78px;
+  gap:5px;
+  border-radius:22px;
+  font-weight:700;
+}
+.home-shortcuts .home-account{display:none}
+.home-portrait{
+  --home-ring-size:clamp(490px,64vw,1050px);
+  grid-area:1/2/3/3;
+  position:relative;
+  display:grid;
+  place-items:end center;
+  overflow:visible;
+  pointer-events:none;
+}
+.home-portrait::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:51%;
+  width:var(--home-ring-size);
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,#ffe18b 0 34%,transparent 34.3%),
+    radial-gradient(circle,transparent 0 43%,#fff7dfad 43.1% 43.55%,transparent 43.65% 52%,
+      #fff7df94 52.1% 52.55%,transparent 52.65% 61%,#fff7df83 61.1% 61.55%,
+      transparent 61.65% 70%,#fff7df75 70.1% 70.55%,transparent 70.65%);
+}
+.home-portrait img{
+  display:block;
+  position:relative;
+  width:min(90%,67svh,660px);
+  height:auto;
+  max-height:87svh;
+  object-fit:contain;
+  object-position:bottom;
+  image-rendering:pixelated;
+}
+.home-cloud{
+  position:absolute;
+  top:24%;
+  left:0;
+  width:clamp(54px,8vw,140px);
+  height:clamp(12px,1.9vw,28px);
+  border-radius:50%;
+  background:#fffceecc;
+}
+.home-cloud::after{
+  content:"";
+  position:absolute;
+  inset:-40% 14% 28% 33%;
+  border-radius:50%;
+  background:#fffcee;
+}
+.home-cloud--far{top:34%;left:auto;right:6%;scale:.7}
+@media(max-width:720px){
+  .lobby-home{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(clamp(206px,62vw,310px),1fr) auto;
+    background:linear-gradient(180deg,#78d1e8 0%,#acdbcf 33%,#ffdf96 67%);
+  }
+  .home-tools{
+    top:max(16px,env(safe-area-inset-top));
+    left:clamp(15px,5vw,30px);
+    right:clamp(15px,5vw,30px);
+    justify-content:space-between;
+  }
+  .home-tools .home-account{display:none}
+  .home-tools .home-button{width:44px;min-height:44px}
+  .home-tools .home-icon{width:23px;height:23px}
+  .home-heading{
+    grid-row:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width:auto;
+    margin:0;
+    padding:clamp(72px,10svh,96px) 12px 0;
+    text-align:center;
+  }
+  .lobby-home h1{
+    order:-1;
+    margin:0 0 13px;
+    font-size:clamp(49px,13.5vw,78px);
+  }
+  .home-tagline{display:none}
+  .home-release{font-size:13px;padding:3px 11px}
+  .home-portrait{
+    --home-ring-size:clamp(355px,115vw,620px);
+    grid-area:2/1;
+  }
+  .home-portrait::before{top:51%}
+  .home-portrait img{
+    position:absolute;
+    top:4px;
+    width:auto;
+    height:max(100%,min(81vw,295px));
+    max-height:none;
+    max-width:94%;
+    object-fit:contain;
+    object-position:top;
+  }
+  .home-cloud{top:9%;left:5%;width:19vw}
+  .home-cloud--far{top:3%;left:auto;right:5%}
+  .home-controls{
+    grid-area:3/1;
+    align-self:stretch;
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:18px clamp(14px,5vw,34px) max(20px,env(safe-area-inset-bottom));
+    border-radius:30px 30px 0 0;
+    background:var(--home-cream);
+    gap:13px;
+  }
+  .home-actions,.home-shortcuts{width:min(100%,460px);margin-inline:auto;gap:10px}
+  .home-actions .home-button{min-height:52px;font-size:18px}
+  .home-actions .home-primary{min-height:60px;font-size:25px}
+  .home-actions .home-new{--home-edge:var(--home-teal-edge);--home-fill:var(--home-teal)}
+  .home-actions .home-coop{--home-edge:var(--home-amber-edge);--home-fill:var(--home-amber)}
+  .home-shortcuts:has(.home-account){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .home-shortcuts .home-button{
+    min-height:56px;
+    padding:5px 1px;
+    font-size:14px;
+    --home-fill:transparent;
+    box-shadow:none;
+    border-radius:10px;
+  }
+  .home-shortcuts .home-account{display:flex}
+}
+@media(prefers-reduced-motion:reduce){
+  .lobby-home .home-button{transition:none}
+}
 </style></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js"></script>
@@ -1853,7 +2059,8 @@ function outcomeSound(){
   const cue={victory:'victory',reward:'victory',defeat:'defeat'}[state.phase];
   if(cue)playSound(cue);
 }
-function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Echoes of Takos main menu" aria-describedby="game-release"><img class="brand-mark" src="assets/takos-emblem.svg" alt="" width="30" height="30"><span>ECHOES <b>OF TAKOS</b></span><span class="release-label" id="game-release">Beta · v0.6</span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
+const gameRelease='Beta · v0.6';
+function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Echoes of Takos main menu" aria-describedby="game-release"><img class="brand-mark" src="assets/takos-emblem.svg" alt="" width="30" height="30"><span>ECHOES <b>OF TAKOS</b></span><span class="release-label" id="game-release">${gameRelease}</span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Act ${game.actIndex(state)+1}, floor ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>F${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
 const routeSymbols={
   wild:'<path d="m12 4 8 8-8 8-8-8z"/>',
   rest:'<path d="M12 5v14M5 12h14" stroke-width="3"/>',
@@ -2883,6 +3090,58 @@ function achievementsPage(){
       ${historyRows.length?recordTable('Latest finished solo and co-op expeditions',['Starter','Mode','Result','Floor','Date'],historyRows):'<p>Finish an expedition to see it here.</p>'}</section>
   </section>`;
 }
+
+const homeIcons={
+  play:'<path d="m7 4 13 8-13 8z"/>',
+  coop:'<path d="M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M21 21v-2a4 4 0 0 0-3-3.9M16 3.2a4 4 0 0 1 0 7.6"/><circle cx="9" cy="7" r="4"/>',
+  book:'<path d="M12 5v16M3 4.5C6 3 9 3 12 5c3-2 6-2 9-.5v15c-3-1.5-6-1.5-9 1-3-2.5-6-2.5-9-1z"/>',
+  lab:'<path d="M9 3h6m-5 0v6l-4.5 10A1.4 1.4 0 0 0 6.8 21h10.4a1.4 1.4 0 0 0 1.3-2L14 9V3M8 14h8"/>',
+  trophy:'<path d="M7 4h10v7a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 4v4m-4 1h8"/>',
+  account:'<circle cx="12" cy="7" r="3.5"/><path d="M5.5 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2"/>',
+  settings:'<path d="m10 3-.5 2.4-1.4.8-2.4-.8-2 3.4 1.9 1.6v1.6l-1.9 1.7 2 3.5 2.4-.8 1.4.8.5 2.8h4l.5-2.8 1.4-.8 2.4.8 2-3.5-1.9-1.7v-1.6l1.9-1.6-2-3.4-2.4.8-1.4-.8L14 3z"/><circle cx="12" cy="11.5" r="2.75"/>',
+  sound:'<path d="M3 9v6h4l5 4V5L7 9zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  muted:'<path d="M3 9v6h4l5 4V5L7 9zm13 0 5 6m0-6-5 6"/>'
+};
+function homeIcon(name){
+  return `<svg class="home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${homeIcons[name]}</svg>`;
+}
+function homeSoundIcon(){
+  return homeIcon(soundEnabled?'sound':'muted');
+}
+function homeMenu(){
+  const ongoing=hasActiveRun();
+  const account=globalThis.takosAccount;
+  return `<section class="lobby-home" aria-labelledby="home-title">
+    <div class="home-tools">
+      <button type="button" class="home-button home-sound" data-action="sound" aria-label="Sound effects" aria-pressed="${soundEnabled}">${homeSoundIcon()}</button>
+      ${account?`<a class="home-button home-account" href="server/account.html" aria-label="Account" aria-describedby="home-account-status">${homeIcon('account')}</a>`:''}
+      ${pageLink(homeIcon('settings')+'<span class="sr-only">Settings</span>','settings','home-button')}
+    </div>
+    <div class="home-heading">
+      <span class="home-release">${gameRelease}</span>
+      <h1 id="home-title">Echoes <span>of Takos</span></h1>
+      <p class="home-tagline">Follow Mira's notes. Bring her home.</p>
+    </div>
+    <div class="home-portrait">
+      <span class="home-cloud" aria-hidden="true"></span><span class="home-cloud home-cloud--far" aria-hidden="true"></span>
+      <img src="assets/mira-home.webp" alt="Professor Mira holding her Echo Receiver" decoding="async">
+    </div>
+    <div class="home-controls">
+      <div class="home-actions">
+        ${ongoing?pageLink(homeIcon('play')+'<span>Continue</span>','run','home-button home-primary','resume'):''}
+        ${pageLink((ongoing?'':homeIcon('play'))+'<span>New game</span>','builder','home-button '+(ongoing?'home-new':'home-primary'),'builder')}
+        <a class="home-button home-coop" href="coop.html">${homeIcon('coop')}<span>Co-op</span></a>
+      </div>
+      <nav class="home-shortcuts" aria-label="Expedition resources">
+        ${pageLink(homeIcon('book')+'<span>Takodex</span>','dex','home-button')}
+        ${pageLink(homeIcon('lab')+'<span>Lab</span>','lab','home-button')}
+        ${pageLink(homeIcon('trophy')+'<span>Medals</span>','achievements','home-button')}
+        ${account?`<a class="home-button home-account" href="server/account.html" aria-describedby="home-account-status">${homeIcon('account')}<span>Account</span></a>`:''}
+      </nav>
+      ${account?'<span class="sr-only" id="home-account-status" data-account-status></span>':''}
+    </div>
+  </section>`;
+}
 function mainMenu(){
   const menuPage=currentPage();
   if(isPlanningPage())return runPlanner();
@@ -2894,17 +3153,7 @@ function mainMenu(){
   if(menuPage==='lab')return '<section class="lobby-page"><h1>Lab</h1>'+
     miraMessage('Professor Mira’s field log',starterGiftNote)+
     '<p>Permanent upgrades will be available here in a later update.</p></section>';
-  return '<section class="lobby-home"><div class="lobby-copy"><div class="lobby-game-title"><img src="assets/takos-emblem.svg" alt="" width="96" height="96"><h1>Echoes <em>of Takos</em></h1></div>'+
-    '<p>'+storyPremise+'</p>'+
-    '<div class="lobby-run-actions">'+pageLink('<span aria-hidden="true">▶</span> New Game','builder','primary lobby-play','builder')+
-    '<a href="coop.html" class="continue-run">Co-op Expedition</a>'+
-    (hasActiveRun()?pageLink('Continue Run · Floor '+(state.floor+1),'run','continue-run','resume'):'')+'</div>'+
-    '<div class="lobby-links">'+
-    [['dex','◉','Pokédex'],['achievements','✦','Achievements'],['settings','⚙','Settings'],['lab','⚗','Lab']].map(([page,icon,label])=>
-      pageLink('<span aria-hidden="true">'+icon+'</span>'+label,page,'lobby-tile lobby-'+page)).join('')+
-(globalThis.takosAccount?'<a class="lobby-tile" href="server/account.html">Account &amp; run history <small data-account-status></small></a>':'')+
-    '</div></div><img class="lobby-office-art" src="assets/mira-office.jpg" width="1200" height="800" '+
-    'alt="Professor Mira with the Echo Receiver and an open field journal in her office." decoding="async"></section>';
+  return homeMenu();
 }
 function render(){
   if(resolvingTurn)return;
@@ -2936,8 +3185,9 @@ function render(){
   const layout=inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):
     inBattle?'battle-layout':'wide-run-layout';
   const items=!inMenu&&!inBattle&&!interlude?trainerItemBar(true):'';
-  $.innerHTML=header()+'<div class="layout '+layout+'"><main>'+items+view+'</main>'+
-    (inBattle?chronicle():'')+'</div>'+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
+  const content=page==='home'?'<main class="home-main">'+view+'</main>':
+    header()+'<div class="layout '+layout+'"><main>'+items+view+'</main>'+(inBattle?chronicle():'')+'</div>';
+  $.innerHTML=content+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
   syncPlannerHeader();
   if(evolution&&!evolution.revealed)playEvolutionAnimation();
   playRelicPulses();
@@ -2996,7 +3246,18 @@ $.addEventListener('click',e=>{
   }
   if(rewardChoice&&['take-relic','reward','reroll-offers','milestone-evolve'].includes(action))return;
   if(action==='node'&&(activeCinematic()||activeEvolution()||rewardChoice))return;
-  if(action==='sound'){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}$.querySelectorAll('[data-action="sound"]').forEach(control=>{control.textContent=soundEnabled?'Sound on':'Sound off';control.setAttribute('aria-pressed',String(soundEnabled));});playSound('card');return;}if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(action==='sound'){
+    soundEnabled=!soundEnabled;
+    try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}
+    for(const control of $.querySelectorAll('[data-action="sound"]')){
+      if(control.classList.contains('home-sound'))control.innerHTML=homeSoundIcon();
+      else control.textContent=soundEnabled?'Sound on':'Sound off';
+      control.setAttribute('aria-pressed',String(soundEnabled));
+    }
+    playSound('card');
+    return;
+  }
+  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'){previewAct=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic')game.chooseRelic(state,arg);
 else if(action==='relic-buy')game.buyRelic(state,arg);
 else if(action==='mart-section'&&state.phase==='mart'&&['buy','sell','remove'].includes(arg)){
@@ -4403,7 +4664,7 @@ function updateDexFilter(event){
 }
 $.addEventListener('input',updateDexFilter);
 $.addEventListener('change',updateDexFilter);
-if(globalThis.location&&!globalThis.location.hash)navigatePage(currentPage(),true);
+if(globalThis.location&&!globalThis.location.hash)navigatePage('home',true);
 globalThis.addEventListener?.('hashchange',()=>{
   applyPage(pageFromHash());
   render();

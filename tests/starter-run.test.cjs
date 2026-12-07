@@ -136,11 +136,11 @@ test('run history counts launches and assigns summit wins to the original starte
 
 test('New Game opens the deck builder directly and Back returns to the lobby', () => {
   const { mainMenu, click } = loadGame();
-  assert.match(mainMenu(), /data-action="builder".*New Game/);
+  assert.match(mainMenu(), /data-action="builder".*New game/);
   click('builder');
   assert.match(mainMenu(), /Build your starter deck/);
   click('home');
-  assert.match(mainMenu(), /data-action="builder".*New Game/);
+  assert.match(mainMenu(), /data-action="builder".*New game/);
 });
 
 for (const [floor, type, divisor] of [[1, 'wild', 2], [6, 'trainer', 4]]) {
@@ -1789,15 +1789,29 @@ test('draft filters and saved decks open on demand and keep card filtering activ
   assert.doesNotMatch(html(), /data-action="draft-add:pokeBall"/);
 });
 
-test('the prologue and release label appear in the lobby and top-left logo', () => {
-  const { html } = loadGame();
-  const page = html();
-  assert.match(page, /<a class="brand"[^>]*>.*<span class="release-label" id="game-release">Beta · v0.6<\/span><\/a>/);
-  assert.equal(page.split('Beta · v0.6').length, 2);
-  assert.match(page, /<h1>Echoes <em>of Takos<\/em><\/h1>/);
-  assert.match(page, /class="lobby-office-art" src="assets\/mira-office\.jpg"/);
-  assert.match(page, /class="brand-mark" src="assets\/takos-emblem\.svg"/);
-  assert.match(page, /Professor Mira vanished while studying how Pokémon work together in the Takos region/);
+test('the redesigned home links to the existing destinations and offers Continue for a saved run', () => {
+  const account={showStatus(){}};
+  const { game, html, click, setState, location } = loadGame('#/',{account});
+  assert.doesNotMatch(html(), /<header>|data-action="resume"/);
+  assert.match(html(), /class="home-release">Beta · v0.6<\/span>/);
+  assert.match(html(), /<h1 id="home-title">Echoes <span>of Takos<\/span><\/h1>/);
+  assert.match(html(), /src="assets\/mira-home\.webp"/);
+  assert.match(html(), /class="home-button home-primary"[^>]*data-action="builder"/);
+  assert.match(html(), /href="coop.html"/);
+  assert.match(html(), /href="server\/account\.html"/);
+
+  click('menu-page:settings');
+  assert.match(html(), /<h1>Settings<\/h1>/);
+  assert.match(html(), /class="brand-mark" src="assets\/takos-emblem\.svg"/);
+  click('help');
+  assert.match(html(), /aria-label="How to play"/);
+  click('home');
+  const run=game.start('joltik');
+  setState(run);
+  assert.match(html(), /class="home-button home-primary"[^>]*data-action="resume"/);
+  assert.match(html(), /class="home-button home-new"[^>]*data-action="builder"/);
+  click('resume');
+  assert.equal(location.hash,'#/run');
 });
 
 test('the field journal reveals completed act clues after reload and keeps the summit ending hidden', () => {
