@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111d32">
+  <meta name="theme-color" content="#1FB5B0" data-sun="#1FB5B0" data-moon="#0F0C26"><script>(()=>{const d=document.documentElement,k='takos-theme';let p;try{p=localStorage.getItem(k)}catch{}if(p!=='sun'&&p!=='moon')p='auto';const t=p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'moon':'sun'):p;d.dataset.theme=t;d.dataset.themePreference=p;const m=document.querySelector('meta[name="theme-color"]');m.content=t==='moon'?m.dataset.moon:m.dataset.sun})()</script>
   <title>Co-op Expedition · Echoes of Takos</title>
   <link rel="icon" href="assets/takos-emblem.svg">
   <link rel="stylesheet" href="server/coop.css">
   <script src="server/account-config.js" defer></script>
   <script src="server/account-client.js" defer></script>
   <script src="server/coop-client.mjs" type="module"></script>
-</head>
-<body>
+<link rel="stylesheet" href="assets/theme.css"><script src="server/theme.js" defer></script></head>
+<body class="coop-theme">
   <header class="top">
     <a class="brand" href="./"><img src="assets/takos-emblem.svg" width="34" height="34" alt="">Echoes of Takos</a>
     <button id="all-rooms" type="button" hidden>All rooms</button>
