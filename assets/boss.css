@@ -1,0 +1,157 @@
+/* Featured raid HUD and awakening. Theme colors are shared with the rest of the battle UI. */
+.battle-redesign[data-boss-fight]{
+  --boss-ink:var(--theme-text);
+  --boss-muted:var(--theme-muted);
+  --boss-surface:var(--theme-surface);
+  --boss-edge:var(--theme-edge);
+}
+.battle-redesign[data-boss-fight] .battle-notes{padding-block:2px 0;gap:5px 8px}
+.boss-hud{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;flex:0 1 min(570px,100%);max-width:100%;
+  margin-inline:clamp(0px,1vw,12px);padding:10px 13px;
+  color:var(--boss-ink);background:var(--boss-surface);
+  border:1px solid var(--boss-edge);border-radius:17px;box-shadow:0 3px var(--boss-edge)
+}
+.boss-hud-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.boss-hud-name{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.boss-hud-name h2{font-family:inherit;font-size:1.45rem;line-height:1.05;letter-spacing:0;margin:0}
+.boss-hud-name>span{font-size:.84rem;color:var(--boss-muted)}
+.boss-hud-emblem{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:1.24rem;
+  background:var(--theme-type-fill,var(--theme-alternate));color:var(--theme-type-ink,var(--boss-ink))
+}
+.boss-hud-emblem svg{width:18px;height:18px}
+.boss-hud .boss-hud-hp{position:relative;color:var(--boss-ink);font-size:1.06rem;white-space:nowrap;margin:0;font-variant-numeric:tabular-nums}
+.boss-hud .health-label small{font-size:inherit;color:inherit}
+.boss-hud .health.boss-health-track{
+  position:relative;width:100%;height:16px;display:block;overflow:hidden;border-radius:999px;background:var(--theme-hp-track)
+}
+.boss-hud .boss-health-track i{
+  position:relative;display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--affinity-color) 64%,var(--theme-surface)),var(--affinity-color))
+}
+.boss-hud .boss-threshold{
+  position:absolute;z-index:3;top:0;bottom:0;width:3px;transform:translateX(-50%);
+  background:var(--theme-dark-bar);box-shadow:0 0 0 1px var(--theme-on-dark);pointer-events:none
+}
+.boss-hud-badges{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.boss-badge{
+  display:inline-flex;align-items:center;gap:4px;width:max-content;max-width:100%;
+  border-radius:999px;padding:2px 7px;color:var(--boss-ink);background:var(--theme-alternate);
+  font-size:.74rem;font-weight:800;line-height:1.15
+}
+.boss-badge svg{width:12px;height:12px;flex:none}
+.boss-phase{color:var(--theme-on-dark);background:var(--theme-dark-bar)}
+.boss-signature{color:var(--boss-muted)}
+.boss-signature[data-unlocked="true"]{color:var(--theme-gold);background:var(--theme-gold-fill)}
+.boss-badge:is(.boss-weakness,.boss-resistance){
+  color:var(--theme-type-ink,var(--boss-ink));background:var(--theme-type-fill,var(--theme-alternate))
+}
+.battle-redesign[data-boss-fight] .battle-notes .ruins-boss-status{background:var(--boss-surface)}
+.battle-redesign[data-boss-fight] .battle-stage .formation .combatant[data-featured-boss][data-alone="true"]{
+  width:clamp(135px,19vw,205px)
+}
+.battle-redesign[data-boss-fight] .battle-stage .combatant[data-featured-boss][data-alone="true"]>.unit-sprite{
+  height:clamp(77px,15svh,139px)
+}
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss]>.unit-plate{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:4px 7px
+}
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss]>.unit-plate>.health-label,
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss]>.unit-plate>.health,
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss]>.unit-plate>.unit-affinity,
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss]>.unit-plate>strong{display:none}
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss] .unit-matchup{
+  flex:1 0 100%;text-align:center;color:var(--boss-muted);font-size:.73rem
+}
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss] .unit-status{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:2px 4px
+}
+.battle-redesign[data-boss-fight] .combatant[data-featured-boss] .unit-status:empty{display:none}
+.battle-redesign .battle-stage .combatant[data-lethal]>.unit-plate{
+  border-color:var(--theme-danger);box-shadow:0 0 0 2px var(--theme-danger)
+}
+.battle-redesign .battle-stage [data-lethal-forecast]{
+  background:var(--theme-danger-fill);color:var(--theme-danger)
+}
+.battle-redesign .battle-stage [data-lethal-forecast] strong{font-size:inherit;color:inherit;overflow:visible}
+
+.battle-redesign .battlefield[data-boss-awakened] .battle-stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(circle at 14% 19%,var(--theme-night-star) 0 1px,transparent 2px),
+    radial-gradient(circle at 35% 36%,var(--theme-night-star) 0 1px,transparent 2px),
+    radial-gradient(circle at 63% 20%,var(--theme-night-star) 0 2px,transparent 3px),
+    radial-gradient(circle at 69% 74%,var(--theme-night-star) 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 55%,var(--theme-night-star) 0 2px,transparent 3px),
+    radial-gradient(circle at 24% 82%,var(--theme-night-star) 0 1px,transparent 2px);
+  opacity:.8
+}
+.boss-phase-overlay{
+  position:absolute;z-index:26;inset:0;display:grid;place-items:center;
+  padding:10px;background:color-mix(in srgb,var(--theme-dark-bar) 63%,transparent)
+}
+.boss-phase-dialog{
+  width:min(500px,100%);max-height:100%;overflow:auto;
+  padding:clamp(11px,2.6vw,24px);text-align:center;
+  border:3px solid var(--affinity-color,var(--theme-focus));border-radius:19px;
+  background:var(--theme-page);color:var(--theme-text);
+  box-shadow:0 4px 0 var(--theme-edge);animation:boss-phase-arrival 180ms ease-out
+}
+@keyframes boss-phase-arrival{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.boss-phase-dialog h2{margin:4px 0 2px;font-family:inherit;font-size:clamp(1.29rem,3vw,2.05rem);line-height:1.14;text-wrap:balance}
+.boss-awakening-kicker{color:var(--theme-type-ink,var(--theme-teal));font-size:.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.13em}
+.boss-awakening-name{color:var(--theme-type-ink,var(--theme-muted));font-size:.9rem;font-weight:800;margin:3px 0}
+.boss-phase-dialog ul{
+  display:grid;justify-content:center;gap:5px;margin:11px auto;padding:0;list-style:none;text-align:left;line-height:1.25
+}
+.boss-phase-dialog li{display:flex;align-items:flex-start;gap:7px;font-size:.87rem}
+.boss-phase-dialog li :is(svg,span){flex:none;width:16px;height:16px;color:var(--theme-type-ink,var(--theme-teal));text-align:center}
+.boss-phase-dialog button.boss-awakening-continue{
+  min-height:40px;padding:6px 14px;background:var(--theme-coral);color:var(--theme-on-coral);
+  border:1px solid var(--theme-coral-edge);border-radius:999px;box-shadow:0 2px var(--theme-coral-edge);font-weight:850
+}
+.boss-phase-dialog button.boss-awakening-continue:focus-visible{outline-color:var(--theme-focus)}
+@media(prefers-reduced-motion:reduce){.boss-phase-dialog{animation:none}}
+@media(max-width:740px){
+  .boss-hud{flex-basis:100%;margin-inline:0;padding:7px 9px;gap:5px;border-radius:13px}
+  .boss-hud-heading{gap:6px}
+  .boss-hud-emblem{width:25px;height:25px;font-size:1rem}
+  .boss-hud-emblem svg{width:15px;height:15px}
+  .boss-hud-name h2{font-size:1.13rem}
+  .boss-hud-name>span{display:none}
+  .boss-hud .boss-hud-hp{font-size:.88rem}
+  .boss-hud .health.boss-health-track{height:11px}
+  .boss-badge{padding:2px 5px;font-size:.61rem;gap:2px}
+  .boss-badge svg{width:10px;height:10px}
+  .battle-redesign[data-boss-fight] .battle-stage .formation .combatant[data-featured-boss][data-alone="true"]{width:min(139px,88%)}
+  .battle-redesign[data-boss-fight] .battle-stage .combatant[data-featured-boss][data-alone="true"]>.unit-sprite{height:clamp(53px,11svh,92px)}
+  .battle-redesign[data-boss-fight] .combatant[data-featured-boss] .unit-matchup{font-size:.63rem}
+}
+@media(max-height:690px) and (max-width:740px){
+  .battle-redesign[data-boss-fight] .battle-stage .formation{inset-block:14px 4px}
+  .battle-redesign[data-boss-fight] .battle-stage .allies .unit-sprite{height:32px}
+  .boss-phase-dialog li{font-size:.8rem}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:620px){
+  .boss-hud{flex-basis:100%;margin:0;padding:4px 6px;gap:3px}
+  .boss-hud-name h2{font-size:1rem}
+  .boss-hud-name>span{display:none}
+  .boss-hud-emblem{width:21px;height:21px;font-size:.88rem}
+  .boss-hud .health.boss-health-track{height:8px}
+  .boss-hud .boss-hud-hp,.boss-badge{font-size:.65rem}
+  .boss-badge{padding:1px 4px}
+  .battle-redesign[data-boss-fight] .battle-stage .combatant[data-featured-boss][data-alone="true"]>.unit-sprite{height:54px}
+  .battle-redesign[data-boss-fight] .combatant[data-featured-boss] .unit-matchup{font-size:.58rem}
+  .boss-phase-dialog{padding:8px 12px}
+  .boss-phase-dialog h2{font-size:1.2rem}
+  .boss-phase-dialog ul{margin:6px 0;gap:3px}
+}
+.battle-redesign[data-boss-fight] .battle-notes{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.boss-hud{width:min(570px,100%);margin-inline:0}
+.boss-hud .health-label b{color:inherit}
+.boss-hud .boss-mechanic{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;color:var(--boss-muted);font-size:.73rem;line-height:1.16
+}
+.boss-hud .boss-mechanic b{color:var(--boss-ink)}

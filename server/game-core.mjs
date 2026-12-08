@@ -2085,9 +2085,11 @@ function spreadWildAttacks(s,allies){
     assigned[mon.target]=(assigned[mon.target]??0)+1;
   }
 }
+const RAID_AWAKENING_PERCENT=50;
+function reachedRaidAwakening(enemy){return enemy.hp*100<=enemy.maxHp*RAID_AWAKENING_PERCENT;}
 function plannedEnemyAction(s,enemy){
   if(inShadowRift(s,enemy))return {kind:'move',move:enemy.raidSignature,raidSignature:true};
-  const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&enemy.hp*2<=enemy.maxHp);
+  const shifted=enemy.raidSignature&&(enemy.phaseShifted||!enemy.legendary&&reachedRaidAwakening(enemy));
   const freshShift=enemy.legendary?enemy.signaturePending:!enemy.phaseShifted;
   const signatureReady=shifted&&s.combat.turn-(enemy.signatureTurn??-Infinity)>=(enemy.signatureInterval??1);
   const signature=signatureReady&&(enemy.id==='terrakion'?enemy.step%2===1:freshShift||enemy.step%2===0);
@@ -2343,7 +2345,7 @@ function dexEntry(s,id){
 function awakenLegendary(s,enemy){
   const shift=enemy.shift;
   if(!enemy.legendary||!shift||!cards[enemy.raidSignature]||enemy.phaseShifted||
-     !living(enemy)||enemy.hp*2>enemy.maxHp)return;
+     !living(enemy)||!reachedRaidAwakening(enemy))return;
   enemy.phaseShifted=true;
   enemy.signaturePending=true;
   enemy.weak=0;
@@ -3134,7 +3136,9 @@ function forecastEnemyTurn(s){
   }
   endTurn(simulation,hit=>{
     const loss=hit.before-hit.after;
-    result.party[hit.ally].loss+=loss;
+    const forecast=result.party[hit.ally];
+    forecast.loss+=loss;
+    if(loss&&hit.after===0)forecast.lethal=true;
     link(hit.enemy,hit.ally,true,loss);
   },undefined,(enemy,tracked)=>{
     for(const {mon,before} of tracked){
@@ -3636,6 +3640,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
+return {SAVE_KEY,RAID_AWAKENING_PERCENT,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

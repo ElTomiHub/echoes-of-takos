@@ -60,6 +60,10 @@ const scenarios = [
     { id: 'wild', label: 'Wild battle', adjustable: true },
     { id: 'capture-test', label: 'Battle with a weakened wild Pokémon', marker: 3 },
     ...acts.map((act, i) => ({ id: 'boss-' + i, label: 'Boss · ' + act.name, marker: act.last })),
+    { id: 'articuno-phase-1', label: 'Articuno · Phase 1', marker: 13 },
+    { id: 'articuno-phase-2', label: 'Articuno · Phase 2 and lethal forecast', marker: 13 },
+    { id: 'articuno-awakening', label: 'Articuno · Trigger awakening', marker: 13,
+      hint: 'Play the first attack on Articuno to cross the 50% HP mark.' },
     { id: 'rest', label: 'PokéCenter', marker: 12 },
     { id: 'mart', label: 'Poké Mart', marker: 16 },
     { id: 'bag', label: 'Bag with held and Trainer items', marker: 8 },
@@ -123,7 +127,7 @@ export function createPreview(id, { starter, marker } = {}) {
     if (id === 'opening') state.cinematic = { id: 'opening', beat: 0 };
   } else {
     const teammate = addTeammate(state, 'shellos');
-    if (!['faint','capture-test','evolution'].includes(id)) addTeammate(state, 'starly');
+    if (!['faint','capture-test','evolution'].includes(id)) addTeammate(state, id.startsWith('articuno-') ? 'ferroseed' : 'starly');
     teammate.hp = Math.ceil(teammate.maxHp * .63);
     if (id === 'bag' || id === 'faint') equipSampleItems(state);
   }
@@ -138,8 +142,24 @@ export function createPreview(id, { starter, marker } = {}) {
     state.eventId = scenario.eventId ?? 0;
     if (scenario.cost) state.relicEvent = { cost: scenario.cost, id: scenario.cost === 'hp' ? 'assaultVest' : 'wideLens' };
     else delete state.relicEvent;
-  } else if (id.startsWith('boss-')) {
+  } else if (id.startsWith('boss-') || id.startsWith('articuno-')) {
+    if (id.startsWith('articuno-')) state.route[state.floor][0].bossId='articuno';
     startEncounter(state, 'boss', rng);
+    if (id==='articuno-phase-2' || id==='articuno-awakening') {
+      const boss=state.combat.enemies[0];
+      boss.hp=Math.ceil(boss.maxHp*game.RAID_AWAKENING_PERCENT/100);
+      boss.reduction=0;
+      boss.target=0;
+      state.party[0].hp=12;
+      const attack=starterId==='growlithe'?'growlitheTackle':'tackle';
+      if (!state.deck.includes(attack)) state.deck.push(attack);
+      const {hand,draw}=state.combat;
+      const available=hand.includes(attack)?hand:draw;
+      const index=available.indexOf(attack);
+      if (index>=0) available.splice(index,1);
+      hand.unshift(attack);
+      if (id==='articuno-phase-2') game.play(state,0,0,undefined,0);
+    }
   } else if (id === 'caverns' || id === 'ruins') {
     state.cinematic = { id, beat: 0 };
   } else if (id === 'rest' || id === 'mart') {

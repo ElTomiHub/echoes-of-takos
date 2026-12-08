@@ -330,10 +330,6 @@ async function stageSave(scenario,variant){
   await pageCall(async(scenario,variant)=>{
     const {createPreview}=await import('/server/developer-mode.mjs'), {game}=await import('/server/game-core.mjs');
     const {state}=createPreview(scenario);
-    if(variant==='awakening'){
-      state.combat.enemies[0].phaseShifted=true;
-      state.log.unshift('Mythic Awakening · Second phase');
-    }
     if(variant==='entry')state.dex.species.starly.caught=1;
     if(variant==='history')localStorage.setItem('takos-run-history-v1',JSON.stringify([
       {id:'theme-qa',outcome:'victory',floor:50,starter:'growlithe',damage:2475,date:'2026-12-08T03:00:00.000Z'}]));
@@ -412,8 +408,10 @@ async function run() {
       }
     }
     if(!quick){
-      await stageSave('boss-3','awakening');
-      await navigate(base+'/?theme-case=awakening#/run','.awakening-banner');
+      await pick('articuno-awakening');
+      await click('play:0');
+      await click('target:0');
+      await until('Boolean(document.querySelector(".boss-phase-dialog"))');
       await snap('boss-phase-change');
       await stageSave('victory','history');
       await navigate(base+'/?theme-case=history#/achievements','.records-page');

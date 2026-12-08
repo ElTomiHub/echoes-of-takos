@@ -1266,18 +1266,55 @@ test('route companions show equipped items with the battle tooltip control', () 
   assert.doesNotMatch(html(),/class="map-held"/);
 });
 
-test('solo raid sprites use the boss scale and only show an aura after awakening', () => {
-  const {game,html,setState}=loadGame();
+test('raid HUD follows the real HP threshold and announces an observed awakening once', () => {
+  const {game,html,setState,click}=loadGame();
   const {run,bird}=birdFight(game,.9);
   setState(run);
   assert.match(html(),/combatant enemy raid-boss/);
   assert.match(html(),/data-affinity-type="Water" style="--sprite-size:85%"/);
-  assert.doesNotMatch(html(),/class="raid-aura"/);
-  bird.phaseShifted=true;
+  assert.match(html(),/aria-valuemax="195" aria-valuenow="195"/);
+  assert.match(html(),/Phase 1 · Permafrost Veil/);
+  assert.match(html(),/Signature at 50%/);
+  assert.match(html(),/Weak to Thunder/);
+  assert.match(html(),/Resists Grass/);
+  assert.doesNotMatch(html(),/class="raid-aura"|class="boss-phase-dialog"/);
+
+  bird.hp=98;
+  bird.reduction=0;
+  run.combat.hand=['tackle'];
+  assert.ok(game.play(run,0));
   setState(run);
   assert.match(html(),/combatant enemy raid-boss raid-awakened/);
   assert.match(html(),/class="raid-aura" aria-hidden="true"/);
-  assert.match(html(),/Permafrost Veil · Phase 2/);
+  assert.match(html(),/Phase 2 · Absolute Zero/);
+  assert.match(html(),/Signature unlocked/);
+  assert.match(html(),/The Frost Monarch awakens/);
+  assert.match(html(),/Gains 5 Damage Reduction/);
+  assert.match(html(),/Sheer Blizzard unlocked/);
+  assert.match(html(),/class="battle-stage" inert/);
+  const turn=run.combat.turn;
+  click('end');
+  assert.equal(run.combat.turn,turn);
+  click('boss-awakening-close');
+  setState(run);
+  assert.doesNotMatch(html(),/class="boss-phase-dialog"/);
+  const resumed=loadGame();
+  resumed.setState(JSON.parse(JSON.stringify(run)));
+  assert.match(resumed.html(),/Phase 2 · Absolute Zero/);
+  assert.doesNotMatch(resumed.html(),/class="boss-phase-dialog"/);
+});
+
+test('a lethal raid forecast depends on actual resolved damage and protection', () => {
+  const {game,html,setState}=loadGame();
+  const {run,ally}=birdFight(game,.9);
+  ally.hp=1;
+  setState(run);
+  assert.ok(game.forecastEnemyTurn(run).party[0].lethal);
+  assert.match(html(),/Lethal!<\/strong> −1/);
+  ally.dodge=1;
+  setState(run);
+  assert.equal(game.forecastEnemyTurn(run).party[0].lethal,undefined);
+  assert.doesNotMatch(html(),/data-lethal-forecast/);
 });
 
 test('the run recap uses run-local damage, knockouts and catches with no sidebar or footer', () => {
@@ -1507,7 +1544,7 @@ test('Marker 39 rolls one Unova Legendary and offers its Technique before Region
     }
     assert.equal(game.intent(run,boss).move,signature);
     setState(run);
-    assert.match(html(),/ruins-boss-status/);
+    assert.match(html(),/class="boss-mechanic"/);
     if(id!=='terrakion')game.endTurn(run);
     else assert.equal(boss.step,1);
     boss.hp=1;
@@ -2379,7 +2416,7 @@ test('Marker 26 selects one Regi, awakens at half HP, and awards its Technique',
     assert.ok(boss.phaseShifted);
     assert.equal(game.intent(run,boss).move,signature);
     setState(run);
-    assert.match(html(),/ruins-boss-status/);
+    assert.match(html(),/class="boss-mechanic"/);
     game.endTurn(run);
     assert.equal(boss.step,1);
     assert.notEqual(game.intent(run,boss).move,signature);

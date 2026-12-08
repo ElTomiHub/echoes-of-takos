@@ -1790,7 +1790,7 @@ main.home-main{padding:0}
 @media(prefers-reduced-motion:reduce){
   .lobby-home .home-button{transition:none}
 }
-</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"><link rel="stylesheet" href="assets/preview-events.css"><link rel="stylesheet" href="assets/theme.css"><script src="server/theme.js" defer></script></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"><link rel="stylesheet" href="assets/preview-events.css"><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/boss.css"><script src="server/theme.js" defer></script></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js" data-game-account></script>
 <script type="module">
@@ -1944,12 +1944,16 @@ function hpBand(hp,maxHp){
   return hp*4<maxHp?'critical':hp*2<=maxHp?'low':'healthy';
 }
 function updateBattleHp(unit,hp,maxHp){
-  const label=unit.querySelector('.health-label b');
-  if(label?.firstChild)label.firstChild.nodeValue=hp;
-  const bar=unit.querySelector('.health i');
-  if(bar){
-    bar.style.width=Math.max(0,100*hp/maxHp)+'%';
-    bar.dataset.hpBand=hpBand(hp,maxHp);
+  for(const panel of [unit,featuredBossHud(unit)].filter(Boolean)){
+    const label=panel.querySelector('.health-label b');
+    if(label?.firstChild)label.firstChild.nodeValue=hp;
+    const track=panel.querySelector('.health');
+    track?.setAttribute('aria-valuenow',String(hp));
+    const bar=track?.querySelector('i');
+    if(bar){
+      bar.style.width=Math.max(0,100*hp/maxHp)+'%';
+      bar.dataset.hpBand=hpBand(hp,maxHp);
+    }
   }
 }
 function health(p){return `<div class="health-label"><span>♥ HP</span><b>${p.hp}<small> / ${p.maxHp}</small></b></div><div class="health"><i data-hp-band="${hpBand(p.hp,p.maxHp)}" style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></i></div>`;}
@@ -2359,7 +2363,7 @@ const statusDetails={
  dodge:{label:'Dodge',icon:'<path d="m9 1-6 8h4l-1 6 7-9H9z"/>',text:n=>'Negates the next '+n+' attack '+(n===1?'hit':'hits')+', spending one Dodge per hit. Burn still deals damage.'},
  reduction:{label:'Damage Reduction',icon:'<path d="M8 1 14 4v4c0 3-3 6-6 7-3-1-6-4-6-7V4zm-3 6v2h6V7z" fill-rule="evenodd"/>',text:n=>'Reduces each incoming attack hit by '+n+', to a minimum of 0. Expires at the start of its next turn. Does not reduce Burn.'}
 };
-function unitStatuses(mon,forecast,enemy=false){
+function unitStatuses(mon,forecast,enemy=false,expanded=false){
   const changes=forecast?.statuses??{};
   return [...Object.keys(statusDetails),'nextAttackStrength'].map(key=>{
     const status=statusDetails[key==='nextAttackStrength'?'strength':key];
@@ -2368,7 +2372,7 @@ function unitStatuses(mon,forecast,enemy=false){
     if(!active&&!delta)return '';
     const style='status-'+(key==='nextAttackStrength'?'strength':key);
     const icon='<svg viewBox="0 0 16 16" aria-hidden="true">'+status.icon+'</svg>';
-    const current=active?`<button type="button" class="unit-status-chip ${style}" data-status="${key}" data-stacks="${mon[key]}" data-temp="${mon.tempStrength||0}" aria-label="${status.label}: ${mon[key]}" aria-expanded="false">${icon}<span>${mon[key]}</span></button>`:'';
+    const current=active?`<button type="button" class="unit-status-chip ${style}" data-status="${key}" data-stacks="${mon[key]}" data-temp="${mon.tempStrength||0}" aria-label="${status.label}: ${mon[key]}" aria-expanded="false">${icon}<span>${expanded?(key==='reduction'?'DR':status.label)+' ':''}${mon[key]}</span></button>`:'';
     if(!delta)return '<span class="unit-status-group">'+current+'</span>';
     const signed=(delta>0?'+':'−')+Math.abs(delta);
     const label=(enemy?'Planned: ':'Incoming: ')+signed+' '+status.label+(key==='nextAttackStrength'?' for the next attack':'');
@@ -2488,7 +2492,11 @@ function catchChanceLabel(enemy){
   return Math.round(game.captureChance(enemy,state)*100)+'% catch chance';
 }
 function enemyForecastLabel(forecast){
-  return forecast?.loss?`<small class="incoming-hp enemy-forecast" title="Incoming attacks: ${forecast.loss} HP loss" aria-label="Incoming attacks: ${forecast.loss} HP loss">−${forecast.loss} <span>incoming</span></small>`:'';
+  if(!forecast?.loss)return '';
+  const lethal=forecast.lethal;
+  const label=(lethal?'Lethal forecast: ':'Incoming attacks: ')+forecast.loss+' HP loss';
+  return `<small class="incoming-hp enemy-forecast" ${lethal?'data-lethal-forecast':''} title="${label}" aria-label="${label}">
+    ${lethal?'<strong>Lethal!</strong> ':''}−${forecast.loss} <span>incoming</span></small>`;
 }
 function enemyForecastHp(mon,forecast){
   if(!forecast?.loss)return '';
@@ -2531,7 +2539,7 @@ function fighterIntent(mon,index,links){
     <span class="intent-detail">${escapeDeckName(targets||detail)}</span>
   </button>`;
 }
-function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark,intents){
+function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark,intents,featuredBoss){
   const profile=pokemon[mon.id]??enemies[mon.id]??mon;
   const tapped=tapCardIndex===null?null:cards[state.combat.hand[tapCardIndex]];
   const aiming=tapped&&canAimAtEnemy(tapped);
@@ -2552,23 +2560,23 @@ function fighter(mon,index,enemy,team,alone,forecast,warded,bossMark,intents){
   const alphaBadge=mon.alpha?'<span class="unit-alpha" role="img" aria-label="Alpha" title="Alpha">'+
     '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1.5 4.5 2.5 5.5 7 7-4.5 1.5-5.5 2.5-7 7-1.5-4.5-2.5-5.5-7-7C5.5 6.5 6.5 5.5 8 1Z"/></svg></span>':'';
   const raidClass=enemy&&mon.raidSignature?'raid-boss'+(mon.phaseShifted?' raid-awakened':''):'';
-  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}" data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} ${warded?'data-ruins-ward':''} ${bossMark?'data-boss-mark="'+bossMark+'"':''} ${enemy&&game.inShadowRift(state,mon)?'data-shadow-rift':''}>
+  return `<div class="combatant ${enemy?'enemy':'ally'} ${raidClass} ${selected?'focused':''} ${tapClass} ${swapping?'swap-origin':''} ${adjacent?'swap-adjacent':''}"${mon===featuredBoss?` data-featured-boss="${index}"`:''}${forecast?.lethal?' data-lethal':''} data-alone="${alone}" style="--slot:${slot};--stagger:${!alone&&slot===1?1:0}" ${enemy?'data-action="target:'+index+'" aria-pressed="'+selected+'"':'data-ally="'+index+'" data-action="swap:'+index+'" aria-pressed="'+swapping+'"'} ${warded?'data-ruins-ward':''} ${bossMark?'data-boss-mark="'+bossMark+'"':''} ${enemy&&game.inShadowRift(state,mon)?'data-shadow-rift':''}>
     <button type="button" class="combatant-action" aria-label="${escapeDeckName(aimingCapture?label+' · '+(catchBlock||catchLabel):label)}" title="${enemy?escapeDeckName(catchBlock||catchLabel||intentLabel(mon)):'Select for adjacent swap · 1 Energy'}"></button>
     ${aimingCapture?`<span class="unit-intent catch-odds ${catchBlock?'catch-odds--blocked':''}" aria-hidden="true">${catchLabel}</span>`:
       enemy?fighterIntent(mon,index,intents.filter(link=>link.enemy===index)):''}
     <span class="unit-sprite" data-affinity-type="${mon.type}" style="--sprite-size:${battleSpriteSize(mon.number)}%">
       ${raidClass&&mon.phaseShifted?'<span class="raid-aura" aria-hidden="true"></span>':''}${battleSprite(mon)}</span>
-    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span>${enemyForecastLabel(forecast)}<span class="unit-status">${unitStatuses(mon,forecast,enemy)}</span>${!enemy?fighterPassive(mon,index):''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
+    <span class="unit-plate">${alphaBadge}${affinityBadge('type',mon.type)}<strong title="${escapeDeckName(label)}">${mon.alpha?mon.name:label}</strong><span class="health-label"><b>${mon.hp}<small>/${mon.maxHp}</small></b></span><span class="health"><i data-hp-band="${hpBand(mon.hp,mon.maxHp)}" style="width:${100*mon.hp/mon.maxHp}%"></i>${enemyForecastHp(mon,forecast)}</span>${enemyForecastLabel(forecast)}<span class="unit-status">${unitStatuses(mon,forecast,enemy,mon===featuredBoss)}</span>${!enemy?fighterPassive(mon,index):''}${profile.weakness?affinityBadge('weakness',profile.weakness):''}${affinityBadge('resistance',profile.resistance)}
       ${!enemy&&game.relics[mon.heldRelic]?'<span class="held-item-badge">'+relicHudIcon(mon.heldRelic,mon.name)+'</span>':''}
       ${enemy&&mon.id==='shelgon'&&mon.raidSignature?'<span class="unit-matchup" title="'+raidShellHint+'">'+
         (game.bossShellClosed(state,mon)?'Shell closed · 3 less damage per hit':'Shell open')+'</span>':''}
-      ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+mon.ability+' · Phase '+(mon.phaseShifted?2:1)+'</span>':''}</span>
+      ${mon.legendary?'<span class="unit-matchup" title="'+escapeDeckName(mon.description)+'">'+escapeDeckName(mon.ability)+'</span>':''}</span>
   </div>`;
 }
-function formation(team,enemy,forecast,warded,bossStatus,intents=[]){
+function formation(team,enemy,forecast,warded,bossStatus,intents=[],featuredBoss){
   const living=team.map((mon,index)=>({mon,index})).filter(({mon})=>game.living(mon));
   return living.map(({mon,index})=>fighter(mon,index,enemy,team,living.length===1,forecast[index],
-    mon===warded,mon===bossStatus?.member?bossStatus.mark:undefined,intents)).join('');
+    mon===warded,mon===bossStatus?.member?bossStatus.mark:undefined,intents,featuredBoss)).join('');
 
 }
 function enemyIntentLines(links){
@@ -2759,8 +2767,83 @@ function raidBossStatus(boss){
     if(game.intent(state,boss).move==='giratinaEnterRift')return {label:'Rift Walker',detail:'Enters the rift at the end of this turn'};
   }
 }
-function battleHud(c,bird){
-  const context=bird?.name??nodeLabel(state.node,state.floor);
+function bossHealthPanel(boss,index,mechanic){
+  const phase=boss.phaseShifted?2:1;
+  const threshold=game.RAID_AWAKENING_PERCENT;
+  const phaseName=phase===2?boss.awakening??'Enraged':boss.ability;
+  const emblem=boss.id==='articuno'?'<span aria-hidden="true">❄</span>':energySymbol(boss.type);
+  const signature=cards[boss.raidSignature];
+  return `<section class="boss-hud" data-boss-hud="${index}" data-boss-phase="${phase}" data-affinity-type="${boss.type}" aria-label="${escapeDeckName(boss.name)} boss status">
+    <div class="boss-hud-heading"><span class="boss-hud-emblem">${emblem}</span>
+      <div class="boss-hud-name"><h2>${escapeDeckName(boss.name)}</h2>${boss.title?'<span>'+escapeDeckName(boss.title)+'</span>':''}</div>
+      <span class="health-label boss-hud-hp"><b>${boss.hp}<small>/${boss.maxHp}</small></b></span>
+    </div>
+    <div class="health boss-health-track" role="progressbar" aria-label="${escapeDeckName(boss.name)} HP" aria-valuemin="0" aria-valuemax="${boss.maxHp}" aria-valuenow="${boss.hp}">
+      <i style="width:${100*boss.hp/boss.maxHp}%"></i>
+      ${signature?'<span class="boss-threshold" aria-hidden="true" style="left:'+threshold+'%"></span>':''}
+    </div>
+    <div class="boss-hud-badges">
+      <span class="boss-badge boss-phase">Phase ${phase}${phaseName?' · '+escapeDeckName(phaseName):''}</span>
+      ${signature?`<span class="boss-badge boss-signature" data-unlocked="${phase===2}" title="${escapeDeckName(signature.name)}">
+        <span aria-hidden="true">${phase===2?'✦':'🔒'}</span> ${phase===2?'Signature unlocked':'Signature at '+threshold+'%'}</span>`:''}
+      ${boss.weakness?`<span class="boss-badge boss-weakness" data-affinity-type="${boss.weakness}">${energySymbol(boss.weakness)} Weak to ${boss.weakness}</span>`:''}
+      ${boss.resistance?`<span class="boss-badge boss-resistance" data-affinity-type="${boss.resistance}">${energySymbol(boss.resistance)} Resists ${boss.resistance}</span>`:''}
+    </div>
+    ${mechanic?`<div class="boss-mechanic"><b>${escapeDeckName(mechanic.label)}</b><span>${escapeDeckName(mechanic.detail)}</span></div>`:''}
+  </section>`;
+}
+let observedRaid,observedRaidShift,bossAwakening;
+function observeBossPhase(boss){
+  // The engine owns the phase. The presentation only announces a transition observed in this battle.
+  if(observedRaid!==boss){
+    observedRaid=boss;
+    observedRaidShift=Boolean(boss?.phaseShifted);
+    bossAwakening=undefined;
+  }else if(boss?.phaseShifted&&!observedRaidShift){
+    observedRaidShift=true;
+    bossAwakening=boss;
+  }
+}
+function activeBossAwakening(){
+  return currentPage()==='run'&&state.phase==='combat'&&state.combat?.enemies.includes(bossAwakening)?bossAwakening:undefined;
+}
+function dismissBossAwakening(){
+  bossAwakening=undefined;
+  render();
+  $.querySelector('[data-action="end"]')?.focus({preventScroll:true});
+}
+function bossAwakeningDialog(boss){
+  const shift=boss.shift??{};
+  const gain=[
+    shift.heal&&'Restores up to '+shift.heal+' HP',
+    shift.strength&&'Gains '+shift.strength+' Strength',
+    shift.dodge&&'Gains '+shift.dodge+' Dodge',
+    shift.reduction&&'Gains '+shift.reduction+' Damage Reduction',
+    shift.teamWeak&&'Applies '+shift.teamWeak+' Weak to your party'
+  ].filter(Boolean);
+  const signature=cards[boss.raidSignature]?.name;
+  return `<div class="boss-phase-overlay">
+    <section class="boss-phase-dialog" role="dialog" aria-modal="true" aria-labelledby="boss-awakening-title" data-affinity-type="${boss.type}">
+      <span class="boss-awakening-kicker">Phase 2</span>
+      <h2 id="boss-awakening-title">${escapeDeckName(boss.title??boss.name)} awakens</h2>
+      ${boss.awakening?`<p class="boss-awakening-name">${escapeDeckName(boss.awakening)}</p>`:''}
+      <ul>
+        ${signature?`<li><span aria-hidden="true">✦</span> ${escapeDeckName(signature)} unlocked</li>`:''}
+        ${gain.map(detail=>`<li>${energySymbol(boss.type)} ${escapeDeckName(detail)}</li>`).join('')}
+        ${boss.legendary?'<li><span aria-hidden="true">◈</span> Clears Weak and Burn</li>':''}
+        ${boss.weakness?`<li>${energySymbol(boss.weakness)} Still weak to ${boss.weakness}</li>`:''}
+      </ul>
+      ${button('Continue battle','boss-awakening-close','boss-awakening-continue')}
+    </section>
+  </div>`;
+}
+function featuredBossHud(unit){
+  const index=unit?.dataset?.featuredBoss;
+  if(index!==undefined)return $.querySelector('.boss-hud[data-boss-hud="'+index+'"]');
+}
+
+function battleHud(c,boss){
+  const context=boss?'Boss':nodeLabel(state.node,state.floor);
   const area=game.currentAct(state).name;
   return `<div class="battle-hud">
     <div class="battle-context">${trailIcon('pin')}<b>Marker ${state.floor+1}</b><h1>${context}</h1><span class="battle-region">${area}</span></div>
@@ -2782,8 +2865,10 @@ function battleHud(c,bird){
 function combat(){
   const c=state.combat;
   const forecast=game.forecastEnemyTurn(state);
-  const bird=c.enemies.find(mon=>mon.legendary);
-  const awakening=bird?.phaseShifted&&state.log[0]?.startsWith('Mythic Awakening');
+  const boss=c.enemies.find(mon=>game.living(mon)&&(mon.legendary||mon.raidSignature));
+  observeBossPhase(boss);
+  const awakening=activeBossAwakening();
+  const inert=awakening?' inert':'';
   const pileButton=pile=>`<button type="button" data-action="pile:${pile}" aria-label="${pile} pile, ${c[pile].length} cards">
     <span class="pile-label">${({draw:'Draw',discard:'Discard',exhaust:'Exhaust'})[pile]}</span>
     ${pile!=='draw'?'<span class="pile-short" aria-hidden="true">'+(pile==='discard'?'Disc':'Exh')+'</span>':''}
@@ -2797,22 +2882,21 @@ function combat(){
   const act=game.actIndex(state)+1;
   const ward=game.ruinsWard(state);
   const wardDetail=ward?.member?'+'+ward.amount+' Damage Reduction for '+ward.member.name:'Empty lane';
-  const bossStatus=raidBossStatus(bird);
-  return `<section class="battle battle-redesign"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
-    <div class="battle-top">${battleHud(c,bird)}${trainerItemBar('battle')}</div>
-    <div class="battle-notes">
-      ${bird?.title?'<small class="raid-title">'+bird.title+'</small>':''}
+  const bossStatus=raidBossStatus(boss);
+  return `<section class="battle battle-redesign"${boss?' data-boss-fight':''}><div class="battlefield" data-act="${act}"${boss?.phaseShifted?' data-boss-awakened':''}>${arenaLandscape(act)}
+    <div class="battle-top"${inert}>${battleHud(c,boss)}${trainerItemBar('battle')}</div>
+    <div class="battle-notes"${inert}>
+      ${boss?bossHealthPanel(boss,c.enemies.indexOf(boss),bossStatus):''}
       ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
-      ${bossStatus?`<div class="ruins-ward ruins-boss-status" role="status"><b>${bossStatus.label}</b><small>${bossStatus.detail}</small></div>`:''}
     </div>
-    <div class="battle-stage">
-      ${awakening?'<div class="awakening-banner" role="status">Mythic Awakening · '+bird.awakening+'</div>':''}
+    <div class="battle-stage"${inert}>
       ${enemyIntentLines(forecast.links)}
       <div class="field-drop" data-field-drop>Play team or shared cards here</div>
       <div class="formation allies" aria-label="Allies">${formation(state.party,false,forecast.party,ward?.member,bossStatus)}</div>
-      <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true,forecast.enemies,undefined,undefined,forecast.links)}</div>
+      <div class="formation opponents" aria-label="Opponents">${formation(c.enemies,true,forecast.enemies,undefined,undefined,forecast.links,boss)}</div>
     </div>
-  </div><div class="command-dock ${tapped?'choosing-target':''}">
+    ${awakening?bossAwakeningDialog(awakening):''}
+  </div><div class="command-dock ${tapped?'choosing-target':''}"${inert}>
     <div class="dialogue-frame battle-dialogue"><span class="dialogue-heading">Battle</span>
       <div class="touch-guide" role="status"><span><span class="aim-instructions">${escapeDeckName(captureMessage||instruction)}${tapped?'<small class="touch-card-effect">'+escapeDeckName(tappedEffect)+'</small>':''}</span><span class="aim-message" hidden></span></span><span class="touch-actions">${fieldReady?button('Play','play-field','primary'):''}${tapped?button('Cancel','tap-cancel','text-button'):''}</span></div>
       <div class="card-preview" role="status">${escapeDeckName(battleMessage())}</div>
@@ -3623,7 +3707,7 @@ $.addEventListener('change',event=>{
   if(key==='hide')hidePreviewButton=event.target.checked;
 });
 document.addEventListener('keydown',event=>{
-  if(!developerTools||resolvingTurn||!event.shiftKey||event.key.toLowerCase()!=='d'||
+  if(!developerTools||resolvingTurn||activeBossAwakening()||!event.shiftKey||event.key.toLowerCase()!=='d'||
     ['INPUT','SELECT','TEXTAREA'].includes(event.target?.tagName)||event.target?.isContentEditable)return;
   event.preventDefault();
   if(currentPage()==='developer')returnToPreview();
@@ -3716,7 +3800,8 @@ function render(){
   if(page==='dex'&&!overlay)refreshDexControls();
   cardAim=null;
   if(inBattle)layoutEnemyIntentLines();
-  if(overlay)$.querySelector('.modal')?.focus();
+  if(activeBossAwakening())$.querySelector('[data-action="boss-awakening-close"]')?.focus({preventScroll:true});
+  else if(overlay)$.querySelector('.modal')?.focus();
   else if(previousBag)($.querySelector('.trainer-rail-bag')??$.querySelector('.battle-hud-actions [data-action="relics"]')??$.querySelector('.map-tools summary'))?.focus({preventScroll:true});
   else if(previousFeed&&inBattle)$.querySelector('[data-action="battle-log"]')?.focus({preventScroll:true});
   else if(previousWishCard)$.querySelector('[data-action="wish-card:'+previousWishCard+'"]')?.focus({preventScroll:true});
@@ -3745,6 +3830,10 @@ $.addEventListener('click',e=>{
     e.preventDefault();
   }
   const a=el.dataset.action;const [action,arg]=a.split(':');
+  if(activeBossAwakening()){
+    if(action==='boss-awakening-close')dismissBossAwakening();
+    return;
+  }
   if(handleDeveloperAction(action,arg)||handleMysteryAction(action,arg))return;
   if(isPlanningPage()&&handlePlannerAction(action,arg))return;
   if(action==='records-retry'&&currentPage()==='achievements'){
@@ -3862,7 +3951,17 @@ if(action==='play'&&e.detail===0&&tapCardIndex!==null){
   ($.querySelector('.opponents .tap-target .combatant-action')??$.querySelector('[data-preview="'+tapCardIndex+'"]'))?.focus({preventScroll:true});
 }
 });
-document.addEventListener('keydown',e=>{if(resolvingTurn)return;if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+document.addEventListener('keydown',e=>{
+  if(resolvingTurn)return;
+  if(activeBossAwakening()){
+    if(e.key==='Escape')dismissBossAwakening();
+    if(e.key==='Tab'){
+      e.preventDefault();
+      $.querySelector('[data-action="boss-awakening-close"]')?.focus({preventScroll:true});
+    }
+    return;
+  }
+  if(e.key==='Escape'&&!overlay&&(pendingCast||tapCardIndex!==null)){cancelTargeting();render();return;}if(e.key==='Escape'&&overlay){overlay=null;render();}if(e.key==='Tab'&&overlay){const els=[...$.querySelectorAll('.modal button:not([disabled])')];if(!els.length)return;const first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('modal'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
 function combatant(side,index){
   return $.querySelector(side==='switch'?'.combatant[data-ally="'+index+'"]':'.combatant[data-action="target:'+index+'"]');
@@ -3912,7 +4011,7 @@ function showCardTargetArrow(actorSlot,index,matchup,damage){
   const attacker=combatant('switch',actorSlot)?.querySelector('.unit-sprite');
   const target=combatant('target',index);
   const defender=target?.querySelector('.unit-sprite');
-  const plate=target?.querySelector('.unit-plate');
+  const plate=featuredBossHud(target)??target?.querySelector('.unit-plate');
   const canvas=$.querySelector('.card-target-arrow');
   if(!attacker||!defender||!plate||!canvas)return;
   target.dataset.aimMatchup=matchup;
@@ -3985,7 +4084,7 @@ function strikeGroups(strikes,key){
 function showStrike(unit,strike){
   updateBattleHp(unit,strike.after,strike.maxHp);
   const status=unit.querySelector('.unit-status');
-  if(status)status.innerHTML=unitStatuses(strike.statuses);
+  if(status)status.innerHTML=unitStatuses(strike.statuses,undefined,false,unit.dataset?.featuredBoss!==undefined);
   const label=strike.damage?'-'+strike.damage+' HP':strike.dodged?'Dodged':strike.prevented?'Protected':'No damage';
   const effects=[strike.weak>0?'+'+strike.weak+' Weak':'',strike.burn>0?'+'+strike.burn+' Burn':''].filter(Boolean);
   battleEffect(unit,[label,...effects].join(' · '),strike.damage?'damage':'status');
@@ -4072,7 +4171,7 @@ function clearCardPreview(){
   if(panel)panel.textContent=battleMessage();
 }
 function previewCard(element,drop,aim=false){
-  if(resolvingTurn||currentPage()!=='run'||overlay||pendingCast||state.phase!=='combat')return;
+  if(resolvingTurn||currentPage()!=='run'||overlay||pendingCast||activeBossAwakening()||state.phase!=='combat')return;
   clearCardPreview();
   const index=Number(element.dataset.preview);
   const card=cards[state.combat.hand[index]];
@@ -4126,7 +4225,7 @@ function previewCard(element,drop,aim=false){
     segment.className='hp-preview '+(nextHp<mon.hp?'hp-loss':'hp-gain');
     segment.style.left=100*Math.min(mon.hp,nextHp)/mon.maxHp+'%';
     segment.style.width=100*Math.abs(mon.hp-nextHp)/mon.maxHp+'%';
-    target.querySelector('.health').append(segment);
+    (featuredBossHud(target)??target).querySelector('.health').append(segment);
   };
   const modifier=target=>{
     const multiplier=game.typeMatchup(target,card.type);
