@@ -1543,11 +1543,18 @@ const relicEvents=[
   {title:'The ringing waymark',text:'Mira sketched the relic inside this stone. Her notes warn that the Pokémon reaching for it will lose 10 HP.',cost:'hp'},
   {title:'The collector’s bargain',text:'A relic hunter found one of Mira’s missing tools. The price is taking a Curse card into your deck.',cost:'curse'}
 ];
+const relicTradeGold=35,relicTradeHp=10,relicTradeCurse='rocketCurse';
+function relicTradePreview(s){
+  switch(s.relicEvent?.cost){
+    case 'gold': return {kind:'gold',cost:relicTradeGold};
+    case 'hp': return {kind:'hp',cost:relicTradeHp,payer:s.party.find(mon=>living(mon)&&mon.hp>relicTradeHp)};
+    case 'curse': return {kind:'curse',card:relicTradeCurse};
+  }
+}
 function relicEventCost(s){
-  const encounter=s.relicEvent;
-  if(!encounter)return '';
-  if(encounter.cost==='gold'&&s.gold<35)return 'Requires 35 gold';
-  if(encounter.cost==='hp'&&!s.party.some(mon=>living(mon)&&mon.hp>10))return 'Requires a living ally above 10 HP';
+  const trade=relicTradePreview(s);
+  if(trade?.kind==='gold'&&s.gold<trade.cost)return 'Requires '+trade.cost+' gold';
+  if(trade?.kind==='hp'&&!trade.payer)return 'Requires a living ally above '+trade.cost+' HP';
   return '';
 }
 function resolveRelicEvent(s,take){
@@ -1555,9 +1562,10 @@ function resolveRelicEvent(s,take){
   if(s.phase!=='event'||!encounter)return false;
   if(take){
     if(relicEventCost(s)||!addRelic(s,encounter.id))return false;
-    if(encounter.cost==='gold')s.gold-=35;
-    if(encounter.cost==='hp')s.party.find(mon=>living(mon)&&mon.hp>10).hp-=10;
-    if(encounter.cost==='curse')s.deck.push('rocketCurse');
+    const trade=relicTradePreview(s);
+    if(trade?.kind==='gold')s.gold-=trade.cost;
+    if(trade?.kind==='hp')trade.payer.hp-=trade.cost;
+    if(trade?.kind==='curse')s.deck.push(trade.card);
   }
   advance(s);
   return true;
@@ -3608,6 +3616,7 @@ function rerollOffers(s,rng=Math.random){
 }
 function chooseReward(s,id){if(s.phase!=='reward'||id&&!s.reward.includes(id))return;if(id)s.deck.push(id);advance(s);}
 function rest(s,option){if(s.phase!=='rest')return;if(option==='heal')s.party.filter(p=>!p.ko).forEach(p=>p.hp=Math.min(p.maxHp,p.hp+Math.ceil(p.maxHp*.35)));if(option==='train')s.deck.push('research');advance(s);}
+function eventHealing(mon){return Math.min(mon.maxHp-mon.hp,Math.ceil(mon.maxHp*.2));}
 function event(s,option){
   if(s.phase!=='event')return;
   const scene=encounterScene(s);
@@ -3615,7 +3624,7 @@ function event(s,option){
     !(scene.choices.some(([id])=>id==='prune')&&option.startsWith('remove-')))return;
   if(option==='ball')s.deck.push('pokeBall');
   else if(option==='supplies'){s.deck.push('potion');s.gold+=20;}
-  else if(option==='heal')for(const mon of s.party.filter(living))heal(mon,Math.ceil(mon.maxHp*.2));
+  else if(option==='heal')for(const mon of s.party.filter(living))heal(mon,eventHealing(mon));
   else if(option==='gold')s.gold+=30;
   else if(option==='research')s.deck.push('research');
   else if(option.startsWith('remove-')){
@@ -3627,6 +3636,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,event};})();
+return {SAVE_KEY,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

@@ -1,4 +1,5 @@
 (() => {
+  if (document.currentScript?.hasAttribute('data-game-account') && new URLSearchParams(location.search).get('dev') === '1') return;
   const settings = globalThis.takosAccountConfig;
   if (!settings?.endpoint) return;
   const historyKey = 'takos-run-history-v1';

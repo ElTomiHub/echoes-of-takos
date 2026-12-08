@@ -1790,19 +1790,21 @@ main.home-main{padding:0}
 @media(prefers-reduced-motion:reduce){
   .lobby-home .home-button{transition:none}
 }
-</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"><link rel="stylesheet" href="assets/preview-events.css"></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
-<script src="server/account-client.js"></script>
+<script src="server/account-client.js" data-game-account></script>
 <script type="module">
 import { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game } from './server/game-core.mjs';
-await globalThis.takosAccount?.initialize();
+const developerTools=new URLSearchParams(location.search).get('dev')==='1'?await import('./server/developer-mode.mjs'):null;
+if(!developerTools)await globalThis.takosAccount?.initialize();
 (()=>{
-const progressStorage=globalThis.takosAccount?.storage??localStorage;
+const progressStorage=developerTools?developerTools.previewStorage():globalThis.takosAccount?.storage??localStorage;
+const soundStorage=developerTools?progressStorage:localStorage;
 const RUN_HISTORY_KEY='takos-run-history-v1';
 let coopRecordState={status:'idle'};
 let state;try{state=JSON.parse(progressStorage.getItem(game.SAVE_KEY));if(![1,2,3,4].includes(state?.version)||!Array.isArray(state.party)||!Array.isArray(state.deck)||!['setup','map','combat','capture','evolution','reward','relic','rest','event','mart','victory','defeat'].includes(state.phase))state=null;}catch{}state=game.upgradeSave(state)||game.fresh();let starter='growlithe';
-const pagePaths={home:'/',run:'/run',builder:'/run/new',deckbuilder:'/run/deck',planner:'/run/plan',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings'};
-const pageTitles={run:'Run',builder:'Trailhead',deckbuilder:'Trailhead · Deck',planner:'Trailhead · Wishlist',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings'};
+const pagePaths={home:'/',run:'/run',builder:'/run/new',deckbuilder:'/run/deck',planner:'/run/plan',dex:'/pokedex',lab:'/lab',achievements:'/achievements',settings:'/settings',...(developerTools?{developer:'/developer'}:{})};
+const pageTitles={run:'Run',builder:'Trailhead',deckbuilder:'Trailhead · Deck',planner:'Trailhead · Wishlist',dex:'Pokédex',lab:'Lab',achievements:'Achievements',settings:'Settings',developer:'Developer Mode'};
 let selectedPage=pageFromHash();
 function pageFromHash(){
   const path=globalThis.location?.hash.slice(1);
@@ -2013,7 +2015,7 @@ function card(id,index=null,draftTile=false,action='inspect:'+id,showDraftPoints
 
 const soundKey='spire-of-tacos.sound';
 let soundEnabled=true;
-try{soundEnabled=localStorage.getItem(soundKey)!=='off';}catch{}
+try{soundEnabled=soundStorage.getItem(soundKey)!=='off';}catch{}
 let soundContext;
 const cues={
   card:[460,630], hit:[160,72], heal:[440,554,659], status:[330,410],
@@ -2215,9 +2217,9 @@ function mapPartyMember(mon){
     ${mon.heldRelic?'<div class="map-held">'+relicHudIcon(mon.heldRelic,name)+'</div>':''}
   </div>`;
 }
-function mapTools(){
+function mapTools(journal=true){
   return `<details class="map-tools"><summary>Run menu</summary><div class="map-tools-menu">
-    ${button('Field journal','journal')}${button('Deck · '+state.deck.length,'deck')}
+    ${journal?button('Field journal','journal'):''}${button('Deck · '+state.deck.length,'deck')}
     <button type="button" data-action="relics" aria-label="Bag">Bag · ${state.relics?.length??0}</button>
     ${pageLink('Pokédex','dex','map-tool-link','dex')}${button('How to play','help')}${button(soundEnabled?'Sound on':'Sound off','sound')}
     ${button('Cancel run','cancel-run')}
@@ -3040,14 +3042,169 @@ function martRelicStock(){
     return relicTile(id,button(sold?'Sold':'Buy · '+price+' gold','relic-buy:'+id,'primary',sold||state.gold<price),true);
   }).join('');
 }
-function relicEventView(){
-  const scene=game.relicEventScene(state);
-  const problem=game.relicEventCost(state);
-  return `<section class="choice-screen relic-screen"><h1>${escapeDeckName(scene.title)}</h1>${sceneMessage('Mystery Event',scene.text)}
-    ${eventPartyReview()}
-    <div class="relic-grid">${relicTile(state.relicEvent.id,button(problem||'Accept trade','relic-event:take','primary',Boolean(problem)),true)}</div>
-    ${button('Leave','relic-event:leave','text-button')}</section>`;
+let mysteryPreview,mysteryCard,mysteryRun,mysteryMarker;
+function resetMysterySelection(){
+  mysteryRun=state;
+  mysteryMarker=state.floor;
+  mysteryPreview=undefined;
+  mysteryCard=undefined;
 }
+function mysteryArt(kind){
+  return `<div class="mystery-art" data-mystery-art="${kind}" data-region="${game.actIndex(state)+1}" aria-hidden="true">
+    <i class="mystery-hills"></i><i class="mystery-ground"></i><i class="mystery-scenery"></i><i class="mystery-subject"></i>
+  </div>`;
+}
+function mysteryPage(scene,kind,body,footer){
+  const art=mysteryArt(kind),story=`<div class="mystery-card mystery-story"><b>Mystery event</b><p>${escapeDeckName(scene.text)}</p></div>`;
+  const gold=`<span class="bag-gold" aria-label="${state.gold} gold">◈ ${state.gold} <span>gold</span></span>`;
+  return `<section class="mystery-page" data-mystery-kind="${kind}" aria-labelledby="mystery-title">
+    <div class="mystery-header"><span>Mystery event</span>${mapTools(false)}</div>
+    <div class="mystery-items">${trainerItemBar('event')}${gold}</div>
+    <div class="mystery-layout">
+      <aside class="mystery-aside">${art}${story}</aside>
+      <div class="mystery-main">
+        <h1 id="mystery-title" tabindex="-1">${escapeDeckName(scene.title)}</h1>
+        ${kind==='prune'?`<details class="mystery-phone-story"><summary>Read the field note</summary>${story}</details>`:''}
+        ${body}${footer}
+      </div>
+    </div>
+  </section>`;
+}
+function mysteryHealth(mon,delta){
+  const before=mon.hp,after=before+delta;
+  const start=100*Math.min(before,after)/mon.maxHp,change=100*Math.abs(delta)/mon.maxHp;
+  return `<div class="mystery-mon"><span class="mystery-avatar" data-affinity-type="${mon.type}" aria-hidden="true">
+    ${escapeDeckName(mon.name[0])}<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${mon.number}.png" alt="" onerror="this.hidden=true">
+  </span><div class="mystery-health">
+    <div><b>${escapeDeckName(mon.name)}</b><span>${delta?`${before} → ${after}`:`${before}`}/${mon.maxHp} HP</span></div>
+    <div class="mystery-meter" aria-hidden="true">
+      <span style="width:${start}%"></span><i class="${delta<0?'mystery-loss':'mystery-gain'}" style="left:${start}%;width:${change}%"></i>
+    </div>
+  </div></div>`;
+}
+function mysteryFooter({leave='event:leave',action='',label='',note='',undo=false}={}){
+  return `<div class="mystery-footer">
+    ${action?button(escapeDeckName(label),action,'mystery-primary'):''}
+    ${undo?button('Undo selection','mystery-undo','mystery-undo'):''}
+    ${button('Leave',leave,'mystery-leave')}${note?`<p>${escapeDeckName(note)}</p>`:''}
+  </div>`;
+}
+function mysteryOption(choice,label,detail,badge='',select=false){
+  const icon={heal:'♡',gold:'◈',prune:'−',ball:'◉',research:'▤',supplies:'✚'}[choice];
+  const active=mysteryPreview===choice;
+  return `<button type="button" class="mystery-option" data-choice="${choice}"
+      data-action="${select?'mystery-preview':'event'}:${choice}" ${select?`aria-pressed="${active}"`:''}>
+    <span class="mystery-choice-icon" aria-hidden="true">${icon}</span>
+    <span><b>${label}</b><small>${detail}</small></span>
+    ${badge?`<span class="mystery-option-badge">${badge}</span>`:''}
+  </button>`;
+}
+function mysteryHealing(scene){
+  mysteryPreview??='heal';
+  const heal=mysteryPreview==='heal',living=state.party.filter(game.living);
+  const healLabel=game.actIndex(state)===0?'Rest by the pool':'Rest here';
+  const goldLabel=game.actIndex(state)===0?'Search the shallows':'Search nearby';
+  const body=mysteryOption('heal',healLabel,'Restore 20% max HP to each living ally.',
+    living.map(mon=>'+'+game.eventHealing(mon)).join(' · '),true)
+    +mysteryOption('gold',goldLabel,'Gain 30 gold.',state.gold+' → '+(state.gold+30),true)
+    +`<div class="mystery-card mystery-team" aria-label="Current team">
+        <h2>${heal?'Current team · Rest preview':'Current team · Search preview'}</h2>
+        ${living.map(mon=>mysteryHealth(mon,heal?game.eventHealing(mon):0)).join('')}
+      </div>`;
+  return mysteryPage(scene,'heal',body,mysteryFooter({
+    action:'event:'+mysteryPreview,label:heal?healLabel:goldLabel,
+    note:'Survivors recover 10% of max HP after this Marker either way.'
+  }));
+}
+function mysteryDeckCard(id,index){
+  const move=cards[id];
+  if(!move)return '';
+  const removable=game.removableDeckCard(state,index);
+  const selected=index===mysteryCard&&removable;
+  const art=move.capture?pokeBallSymbol():move.kind==='Item'?itemSymbol():energySymbol(move.type);
+  const lock=move.kind==='Signature'?'Signature':removable?'':'Keep one card';
+  return `<button type="button" class="mystery-deck-card type-${move.type.toLowerCase()}" data-affinity-type="${move.type}" data-action="mystery-card:${index}"
+      aria-pressed="${Boolean(selected)}" aria-label="${escapeDeckName((removable?'Select ':'Locked: ')+move.name)}"
+      title="${escapeDeckName(move.text)}" ${removable?'':'disabled'}>
+    <span class="mystery-deck-name"><span>${move.cost}</span>${escapeDeckName(move.name)}</span>
+    <span class="mystery-deck-art" aria-hidden="true">${art}</span>
+    ${lock?`<small>${lock}</small>`:''}${selected?'<span class="mystery-card-selection">Selected</span>':''}
+  </button>`;
+}
+function mysteryPrune(scene){
+  mysteryPreview??='prune';
+  const remove=mysteryPreview==='prune';
+  const selected=remove?game.removableDeckCard(state,mysteryCard):null;
+  const options=`<div class="mystery-tabs" role="group" aria-label="Event choices">
+    <button data-action="mystery-preview:gold" aria-pressed="${!remove}">Take 30 gold</button>
+    <button data-action="mystery-preview:prune" aria-pressed="${remove}">Remove a card</button>
+  </div>`;
+  const content=remove?`<div class="mystery-card mystery-deck-panel">
+    <h2>Choose a card to remove</h2>
+    <div class="mystery-deck">${state.deck.map(mysteryDeckCard).join('')}</div>
+    <p>Signature cards stay. Your deck keeps at least one card.</p>
+  </div>`:`<div class="mystery-card mystery-gold-preview"><b>Gain 30 gold</b><span>${state.gold} → ${state.gold+30} gold</span></div>`;
+  return mysteryPage(scene,'prune',options+content,mysteryFooter({
+    action:selected?'event:remove-'+mysteryCard:remove?'':'event:gold',
+    label:selected?'Remove '+selected.name:'Take 30 gold',undo:Boolean(selected)
+  }));
+}
+function relicEventView(){
+  const scene=game.relicEventScene(state),item=game.relics[state.relicEvent.id];
+  const trade=game.relicTradePreview(state),problem=game.relicEventCost(state);
+  const reward=`<div class="mystery-card mystery-reward">${gearIcon(state.relicEvent.id)}
+    <div><small>${item.rarity} · ${item.kind==='Held'?'Held item':'Trainer item'}</small>
+      <h2>${item.name}</h2><p>${item.text}</p></div></div>`;
+  let cost='';
+  if(trade?.kind==='hp')cost=`<div class="mystery-card mystery-trade-cost" data-cost="hp">
+    <h2>Cost · ${trade.payer?escapeDeckName(trade.payer.name)+' pays '+trade.cost+' HP':trade.cost+' HP'}</h2>
+    ${trade.payer?mysteryHealth(trade.payer,-trade.cost):''}${problem?`<p>${problem}</p>`:''}
+  </div>`;
+  if(trade?.kind==='gold')cost=`<div class="mystery-card mystery-trade-cost" data-cost="gold">
+    <h2>Cost · ${trade.cost} gold</h2><p>${problem?`Not enough gold · ${state.gold} available`:`${state.gold} → ${state.gold-trade.cost} gold`}</p>
+  </div>`;
+  if(trade?.kind==='curse')cost=`<div class="mystery-card mystery-trade-cost" data-cost="curse">
+    <div><h2>Cost · Add a Curse</h2><p>${cards[trade.card].text}</p></div>
+    <div class="mystery-curse-preview">
+      <b><span aria-hidden="true">−</span>${cards[trade.card].name}</b>
+      <i aria-hidden="true">✦</i><small>Curse · Unplayable</small>
+    </div>
+  </div>`;
+  return mysteryPage(scene,'trade-'+(trade?.kind??'gold'),reward+cost+
+    `<div class="mystery-trade-accept">${button('Accept trade','relic-event:take','mystery-primary',Boolean(problem))}</div>`,
+    mysteryFooter({leave:'relic-event:leave'}));
+}
+function event(){
+  if(mysteryRun!==state||mysteryMarker!==state.floor)resetMysterySelection();
+  if(state.relicEvent)return relicEventView();
+  const scene=game.encounterScene(state);
+  if(scene.choices.some(([id])=>id==='heal'))return mysteryHealing(scene);
+  if(scene.choices.some(([id])=>id==='prune'))return mysteryPrune(scene);
+  const supply=scene.choices.some(([id])=>id==='supplies');
+  const body=supply?mysteryOption('supplies','Take a Potion and 20 gold','Add a Potion to your deck.',state.gold+' → '+(state.gold+20)):
+    mysteryOption('research','Take Professor’s Notes','Add Professor’s Notes to your deck.');
+  return mysteryPage(scene,supply?'supplies':'research',body+mysteryOption('ball','Take a Poké Ball','Add a Poké Ball to your deck.'),mysteryFooter());
+}
+function handleMysteryAction(action,arg){
+  if(state.phase!=='event'||currentPage()!=='run'||state.relicEvent||!action.startsWith('mystery-'))return false;
+  const choices=game.encounterScene(state).choices;
+  if(action==='mystery-preview'&&choices.some(([id])=>id===arg)){
+    mysteryPreview=arg;
+    mysteryCard=undefined;
+  }else if(action==='mystery-card'&&mysteryPreview==='prune'&&game.removableDeckCard(state,Number(arg))){
+    const index=Number(arg);
+    mysteryCard=mysteryCard===index?undefined:index;
+  }else if(action==='mystery-undo'){
+    mysteryCard=undefined;
+  }else return false;
+  const deckScroll=$.querySelector('.mystery-deck')?.scrollTop;
+  render();
+  const deck=$.querySelector('.mystery-deck');
+  if(deck&&deckScroll!==undefined)deck.scrollTop=deckScroll;
+  ($.querySelector('[data-action="'+action+(arg?':'+arg:'')+'"]')??$.querySelector('.mystery-deck-card:not([disabled])'))?.focus({preventScroll:true});
+  return true;
+}
+
 function reward(){
   const recovery=recoveredHpLabel(state.floorRecovery?.floor===state.floor?state.floorRecovery.party:state.combat?.wildRecovery);
   const overview=journeyOverview('ENCOUNTER COMPLETE · +'+game.battleGold(state)+' GOLD','Choose a reward','Select a card to add it to your deck.'+(recovery?'<br>'+recovery:''),
@@ -3137,21 +3294,6 @@ function mart(){
     ${buying?martPurchases()+rerollButton('Refresh shop'):selling?martSales():martRemoval()}
   </section>`;
 }
-function eventPartyReview(canRest=false){
-  return `<section class="event-party-review" aria-label="Current team"><h2>Current team</h2>${routeParty()}
-    ${canRest?'<p class="muted">Whichever option you choose, finishing the floor restores 10% max HP, up to full health.</p>':''}</section>`;
-}
-function event(){
-  if(state.relicEvent)return relicEventView();
-  const scene=game.encounterScene(state);
-  return '<section class="choice-screen"><h1>'+escapeDeckName(scene.title)+'</h1>'+sceneMessage('Mystery Event',scene.text)+
-    eventPartyReview(scene.choices.some(([id])=>id==='heal'))+'<div class="option-buttons">'+
-    scene.choices.map(([id,label])=>id==='prune'?'<details><summary>'+label+'</summary>'+
-      state.deck.map((cardId,index)=>cards[cardId].kind==='Signature'?'':button('Remove '+cards[cardId].name,'event:remove-'+index,'',state.deck.length<=1)).join('')+'</details>':
-      button(label,'event:'+id,'primary')).join('')+
-    button('Continue without taking anything','event:leave')+'</div></section>';
-}
-
 function recapMetric(label,value){
   return '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
 }
@@ -3366,7 +3508,7 @@ function homeMenu(){
       <div class="home-actions">
         ${ongoing?pageLink(homeIcon('play')+'<span>Continue</span>','run','home-button home-primary','resume'):''}
         ${pageLink((ongoing?'':homeIcon('play'))+'<span>New game</span>','builder','home-button '+(ongoing?'home-new':'home-primary'),'builder')}
-        <a class="home-button home-coop" href="coop.html">${homeIcon('coop')}<span>Co-op</span></a>
+        ${developerTools?'':`<a class="home-button home-coop" href="coop.html">${homeIcon('coop')}<span>Co-op</span></a>`}
       </div>
       <nav class="home-shortcuts" aria-label="Expedition resources">
         ${pageLink(homeIcon('book')+'<span>Takodex</span>','dex','home-button')}
@@ -3378,13 +3520,111 @@ function homeMenu(){
     </div>
   </section>`;
 }
+let previewOptions={starter:playableStarterIds[0],marker:1};
+let currentPreview, previewReturn, hidePreviewButton=false;
+function developerPage(){
+  const groups=developerTools.scenarios.map(group=>{
+    const tiles=group.scenarios.map(item=>`<button class="dev-scenario" type="button" data-action="dev-preview:${item.id}">
+      <b>${escapeDeckName(item.label)}</b>${item.adjustable?'<small>Uses chosen Marker</small>':item.hint?`<small>${escapeDeckName(item.hint)}</small>`:item.marker?`<small>Marker ${item.marker}</small>`:''}
+    </button>`).join('');
+    return group.collapsible?`<details class="dev-group"><summary>${escapeDeckName(group.title)}</summary><div class="dev-scenarios">${tiles}</div></details>`:
+      `<section class="dev-group"><h2>${escapeDeckName(group.title)}</h2><div class="dev-scenarios">${tiles}</div></section>`;
+  }).join('');
+  return `<main class="dev-page">
+    <header class="dev-heading"><h1 tabindex="-1">Developer Mode</h1><a href="./#/settings">Exit Developer Mode</a></header>
+    <section class="dev-controls">
+      <p>Open a playable preview. Changes last until you refresh or exit.</p>
+      <div class="dev-options">
+        <label>Starter <select data-dev-option="starter">${playableStarterIds.map(id=>`<option value="${id}" ${previewOptions.starter===id?'selected':''}>${pokemon[id].name}</option>`).join('')}</select></label>
+        <label>Marker <input data-dev-option="marker" type="number" min="1" max="${acts.at(-1).last}" value="${previewOptions.marker}"></label>
+        <label class="dev-hide"><input type="checkbox" data-dev-option="hide" ${hidePreviewButton?'checked':''}> Hide preview button for screenshots</label>
+      </div>
+      <div class="dev-actions">
+        ${previewReturn?button('Return to preview','dev-return'):''}
+        ${currentPreview?button('Reset '+escapeDeckName(currentPreview.label),'dev-reset'):''}
+        <small>Use Shift+D to switch between the picker and your preview. You can also use your browser’s Back button.</small>
+      </div>
+    </section>
+    ${groups}
+  </main>`;
+}
+function openDeveloper(){
+  if(currentPage()!=='developer')previewReturn={page:currentPage(),overlay};
+  navigatePage('developer');
+  render();
+  $.querySelector('.dev-heading h1')?.focus({preventScroll:true});
+}
+function returnToPreview(){
+  if(!previewReturn)return;
+  navigatePage(previewReturn.page);
+  overlay=previewReturn.overlay;
+  render();
+}
+function loadPreview(id,options){
+  const preview=developerTools.createPreview(id,options);
+  if(!preview)return;
+  state=preview.state;
+  currentPreview={id,options:{...options},label:preview.label};
+  selectStarter(preview.starter);
+  previewAct=null;
+  previewNode=null;
+  selectedStarterGift=undefined;
+  selectedReserve=undefined;
+  bagTab='held';
+  selectedBagItem=undefined;
+  martSection='buy';
+  martSaleMessage='';
+  swapFrom=null;
+  cancelTargeting();
+  resetMysterySelection();
+  notice=preview.hint??'';
+  navigatePage(preview.page);
+  overlay=preview.overlay;
+  previewReturn={page:preview.page,overlay};
+  render();
+  if(!overlay){
+    const heading=$.querySelector('main h1');
+    heading?.setAttribute('tabindex','-1');
+    heading?.focus({preventScroll:true});
+  }
+}
+function handleDeveloperAction(action,arg){
+  if(!developerTools)return false;
+  if(action==='dev-open')openDeveloper();
+  else if(action==='dev-return')returnToPreview();
+  else if(action==='dev-preview'&&currentPage()==='developer')loadPreview(arg,previewOptions);
+  else if(action==='dev-reset'&&currentPage()==='developer'&&currentPreview)loadPreview(currentPreview.id,currentPreview.options);
+  else return false;
+  return true;
+}
+$.addEventListener('change',event=>{
+  if(!developerTools)return;
+  const key=event.target.dataset.devOption;
+  if(key==='starter'&&playableStarterIds.includes(event.target.value))previewOptions.starter=event.target.value;
+  if(key==='marker'){
+    const value=Number(event.target.value);
+    previewOptions.marker=Number.isInteger(value)?Math.min(acts.at(-1).last,Math.max(1,value)):1;
+    event.target.value=previewOptions.marker;
+  }
+  if(key==='hide')hidePreviewButton=event.target.checked;
+});
+document.addEventListener('keydown',event=>{
+  if(!developerTools||resolvingTurn||!event.shiftKey||event.key.toLowerCase()!=='d'||
+    ['INPUT','SELECT','TEXTAREA'].includes(event.target?.tagName)||event.target?.isContentEditable)return;
+  event.preventDefault();
+  if(currentPage()==='developer')returnToPreview();
+  else openDeveloper();
+});
+
 function mainMenu(){
   const menuPage=currentPage();
+  if(menuPage==='developer')return developerPage();
   if(isPlanningPage())return runPlanner();
   if(menuPage==='dex')return '<section class="lobby-page lobby-dex">'+dexGallery()+'</section>';
   if(menuPage==='settings')return '<section class="lobby-page">' +
     '<h1>Settings</h1><div class="lobby-setting"><span>Sound effects</span>'+button(soundEnabled?'Sound on':'Sound off','sound','sound-toggle')+
-    '</div>'+button('Export progress','export-progress')+' '+button('How to play','help','text-button')+'</section>';
+    '</div>'+(developerTools?'':button('Export progress','export-progress')+' ')+button('How to play','help','text-button')+
+    (developerTools?'':' <a class="developer-settings-link" href="?dev=1#/developer" target="_blank" rel="noopener">Developer Mode ↗</a>')+'</section>';
   if(menuPage==='achievements')return achievementsPage();
   if(menuPage==='lab')return '<section class="lobby-page"><h1>Lab</h1>'+
     miraMessage('Professor Mira’s field log',starterGiftNote)+
@@ -3432,14 +3672,16 @@ function render(){
     techniqueReward():cinematic?cinematicScreen(cinematic):normalView();
   const layout=inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):
     'wide-run-layout';
-  const items=!inMenu&&!inBattle&&!interlude?trainerItemBar('outside'):'';
+  const showingEvent=!inMenu&&!interlude&&state.phase==='event';
+  const items=!inMenu&&!inBattle&&!interlude&&!showingEvent?trainerItemBar('outside'):'';
   const showingGift=activeStarterGift()&&!interlude;
   const showingMap=onJourney&&!choosingReward;
-  const content=page==='home'?'<main class="home-main">'+view+'</main>':
-    trailhead||showingGift||showingMap?'<main class="trail-main">'+view+'</main>':
+  const content=page==='developer'?view:page==='home'?'<main class="home-main">'+view+'</main>':
+    trailhead||showingGift||showingMap||showingEvent?'<main class="trail-main">'+view+'</main>':
     inBattle?'<div class="layout battle-layout"><main>'+view+'</main></div>':
     header()+'<div class="layout '+layout+'"><main>'+items+view+'</main></div>';
-  $.innerHTML=content+modal()+(page==='run'?renderReturnedGear():'')+'<div role="status" class="sr-only">'+notice+'</div>';
+  const previewButton=developerTools&&page!=='developer'&&!hidePreviewButton?button('Developer','dev-open','dev-launcher'):'';
+  $.innerHTML=content+previewButton+modal()+(page==='run'?renderReturnedGear():'')+'<div role="status" class="sr-only">'+notice+'</div>';
   const trailBody=$.querySelector('.trail-body');
   if(trailBody)trailBody.scrollTop=trailScroll;
   const typeChips=$.querySelector('.wish-type-chips');
@@ -3489,6 +3731,7 @@ $.addEventListener('click',e=>{
     e.preventDefault();
   }
   const a=el.dataset.action;const [action,arg]=a.split(':');
+  if(handleDeveloperAction(action,arg)||handleMysteryAction(action,arg))return;
   if(isPlanningPage()&&handlePlannerAction(action,arg))return;
   if(action==='records-retry'&&currentPage()==='achievements'){
     coopRecordState={status:'idle'};
@@ -3541,7 +3784,7 @@ $.addEventListener('click',e=>{
   }
   if(action==='sound'){
     soundEnabled=!soundEnabled;
-    try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}
+    try{soundStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}
     for(const control of $.querySelectorAll('[data-action="sound"]')){
       if(control.classList.contains('home-sound'))control.innerHTML=homeSoundIcon();
       else control.textContent=soundEnabled?'Sound on':'Sound off';
@@ -3550,7 +3793,7 @@ $.addEventListener('click',e=>{
     playSound('card');
     return;
   }
-  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='battle-log'&&state.phase==='combat'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event')game.event(state,arg);else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='battle-log'&&state.phase==='combat'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event'){game.event(state,arg);resetMysterySelection();}else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic'){
   if(activeStarterGift()&&(activeCinematic()||arg!==selectedStarterGift))return;
   if(game.chooseRelic(state,arg))selectedStarterGift=undefined;
@@ -5193,7 +5436,10 @@ function updateDexFilter(event){
 }
 $.addEventListener('input',updateDexFilter);
 $.addEventListener('change',updateDexFilter);
-if(globalThis.location&&!globalThis.location.hash)navigatePage('home',true);
+if(globalThis.location){
+  if(developerTools)navigatePage('developer',true);
+  else if(!globalThis.location.hash)navigatePage('home',true);
+}
 globalThis.addEventListener?.('hashchange',()=>{
   applyPage(pageFromHash());
   render();

@@ -39,6 +39,7 @@ function loadGame(initialHash, dom={}) {
     document: { querySelector: () => root, addEventListener() {}, createElement: dom.createElement },
     localStorage: dom.storage ?? { getItem: () => null, setItem() {} },
     takosAccount: dom.account,
+    developerTools: null,
     performance: { now: () => 1000 },
     matchMedia: dom.matchMedia,
     ...browser
@@ -3150,8 +3151,8 @@ test('mystery events show team HP and non-combat floors heal once after resolvin
   run.eventId=game.encounterEvents.findIndex((_,index)=>game.encounterScene({...run,eventId:index}).choices.some(([id])=>id==='heal'));
   assert.ok(run.eventId>=0);
   setState(run);
-  assert.match(html(),/Current team[\s\S]*Piplup[\s\S]*20\/60 HP/);
-  assert.match(html(),/finishing the floor restores 10% max HP/);
+  assert.match(html(),/Current team[\s\S]*Piplup[\s\S]*20 → 32\/60 HP/);
+  assert.match(html(),/recover 10% of max HP after this Marker/);
   click('event:leave');
   assert.equal(run.party[0].hp,26);
   assert.equal(run.floor,1);
