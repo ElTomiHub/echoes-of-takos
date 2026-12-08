@@ -1790,7 +1790,7 @@ main.home-main{padding:0}
 @media(prefers-reduced-motion:reduce){
   .lobby-home .home-button{transition:none}
 }
-</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js"></script>
 <script type="module">
@@ -2243,19 +2243,19 @@ function map(){
       <p class="map-pc-note">${current<2?'From Marker '+regions[2].first+', reserves begin to lose HP.':'Reserves lose '+game.PC_HP_LOSS_PERCENT+'% max HP per completed Marker, down to 1 HP.'}</p>
     </section>`:regions.length>1?`<p class="map-pc-locked">PC unlocks in Region 2</p>`:'';
   return `<section class="capture-planner trailhead route-redesign" aria-labelledby="map-title">
-    <div class="trail-header map-header">
+    <div class="map-top"><div class="trail-header map-header">
       <div class="trail-brand">${pageLink('<img src="assets/takos-emblem.svg" width="32" height="32" alt="Echoes of Takos main menu">','home','trail-logo','home')}
         <h1 id="map-title" tabindex="-1"><span>Choose your path</span><span>${regions[current].name}</span></h1></div>
       <p class="map-region-summary">Region ${current+1} · ${regions[current].name}</p>
       <div class="map-header-actions"><span class="map-gold" aria-label="${state.gold} gold">◈ ${state.gold}</span>${mapTools()}</div>
-    </div>
+    </div>${trainerItemBar('map')}</div>
     <div class="map-body" data-map-marker="${marker}">
       <div class="map-progress">${routeRegionPicker()}<p><strong>Marker ${marker} of ${total}</strong></p></div>
       <div class="map-columns">
         <aside class="map-side">
           <section class="map-team" aria-label="Party"><div class="map-team-title"><h2>Party</h2><span>${state.party.length}/3</span></div>
             <div class="map-team-list">${state.party.map(mapPartyMember).join('')}${'<span class="map-empty" aria-label="Open party slot"><span aria-hidden="true">+</span></span>'.repeat(Math.max(0,3-state.party.length))}</div></section>
-          ${pcPanel}${trainerItemBar(false)}
+          ${pcPanel}
         </aside>
         <div class="map-board">
           <div class="map-boss" data-map-kind="boss"><span class="map-boss-icon">${routeSymbol('boss')}</span>
@@ -2413,16 +2413,59 @@ function itemSprite(id){
   return '<img class="item-sprite" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'+
     itemSpriteNames[id]+'.png" onerror="this.hidden=true"><span class="item-sprite-fallback" aria-hidden="true">◆</span>';
 }
+function trainerItemStatus(id){
+  if(id==='vsSeeker')return state.vsSeekerUsed?'Spent':'Ready';
+  if(id==='luckyEgg'&&(state.luckyEggBonus??0)>=20)return 'Spent';
+  const combat=state.phase==='combat'?state.combat:null;
+  if(['pokeDollRelic','premierBallCase','trainersWhistle'].includes(id))return combat?.battleItems?.[id]?'Spent':'Ready';
+  if(['scrambleSwitch','strategyGuide'].includes(id))return combat?.turnItems?.[id]?'Spent':'Ready';
+  return 'Passive';
+}
+function ownedRelics(kind){
+  return (state.relics??[]).filter(id=>game.relics[id]?.kind===kind);
+}
+function gearIcon(id){
+  return `<span class="gear-icon" data-gear-id="${id}" aria-hidden="true">${itemSprite(id)}</span>`;
+}
 function relicHudIcon(id,owner){
   const item=game.relics[id];
-  const label=owner?owner+' holds '+item.name:item.name+' · Trainer Item';
+  const status=item.kind==='Trainer'?trainerItemStatus(id):'';
+  const label=owner?owner+' holds '+item.name:item.name+' · '+status;
   return '<button type="button" class="relic-hud-icon" data-relic-info="'+id+'" aria-label="'+escapeDeckName(label)+
-    '" aria-expanded="false">'+itemSprite(id)+'</button>';
+    '" aria-expanded="false"'+(status?' data-item-status="'+status+'"':'')+'>'+itemSprite(id)+'</button>';
 }
-function trainerItemBar(outside=false){
-  const items=(state.relics??[]).filter(id=>game.relics[id]?.kind==='Trainer');
-  return items.length?'<div class="trainer-items'+(outside?' trainer-items--outside':'')+
-    '" role="group" aria-label="Trainer Items">'+items.map(id=>relicHudIcon(id)).join('')+'</div>':'';
+function trainerItemBar(place){
+  const items=ownedRelics('Trainer');
+  if(place==='outside')return items.length?'<div class="trainer-items trainer-items--outside" role="group" aria-label="Trainer Items">'+
+    items.map(id=>relicHudIcon(id)).join('')+'</div>':'';
+  const map=place==='map';
+  if(!items.length&&(!map||!ownedRelics('Held').length))return '';
+  return `<div class="trainer-rail">
+    ${items.length?`<span class="trainer-rail-label">Trainer items</span><div class="trainer-items" role="group" aria-label="Trainer Items">
+      ${items.slice(0,7).map((id,i)=>`<span data-gear-id="${id}" ${i>=3?'data-rail-extra':''}>${relicHudIcon(id)}</span>`).join('')}
+    </div>`:''}
+    ${items.length>3?`<button type="button" class="trainer-more" data-action="bag-tab:trainer" aria-label="Open all ${items.length} Trainer items"
+      ${items.length<=7?'data-phone-only':''}><span class="trainer-more-wide">+${items.length-7}</span><span class="trainer-more-phone">+${items.length-3}</span></button>`:''}
+    ${map?button('Bag','relics','trainer-rail-bag'):''}
+  </div>`;
+}
+const announcedHeldItems=new WeakSet(Object.values(state.returnedHeldItems??{}).filter(item=>item&&typeof item==='object'));
+let returnedGearNotice,returnedGearTimer;
+function renderReturnedGear(){
+  const returned=Object.entries(state.returnedHeldItems??{}).filter(([id,entry])=>
+    entry&&typeof entry==='object'&&typeof entry.message==='string'&&game.relics[id]?.kind==='Held'&&!announcedHeldItems.has(entry));
+  if(returned.length){
+    for(const [,entry] of returned)announcedHeldItems.add(entry);
+    returnedGearNotice={run:state,returned};
+    globalThis.clearTimeout?.(returnedGearTimer);
+    returnedGearTimer=globalThis.setTimeout?.(()=>{
+      returnedGearNotice=undefined;
+      $.querySelector('.gear-toast')?.remove();
+    },5200);
+  }
+  return returnedGearNotice?.run===state?`<div class="gear-toast" role="status">
+    ${returnedGearNotice.returned.map(([id,{message}])=>`<div>${gearIcon(id)}<span>${escapeDeckName(message)}</span></div>`).join('')}
+  </div>`:'';
 }
 let relicHudRun=state;
 let visibleRelicActivations={...state.relicActivations};
@@ -2754,9 +2797,8 @@ function combat(){
   const wardDetail=ward?.member?'+'+ward.amount+' Damage Reduction for '+ward.member.name:'Empty lane';
   const bossStatus=raidBossStatus(bird);
   return `<section class="battle battle-redesign"><div class="battlefield" data-act="${act}">${arenaLandscape(act)}
-    ${battleHud(c,bird)}
+    <div class="battle-top">${battleHud(c,bird)}${trainerItemBar('battle')}</div>
     <div class="battle-notes">
-      ${trainerItemBar()}
       ${bird?.title?'<small class="raid-title">'+bird.title+'</small>':''}
       ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
       ${bossStatus?`<div class="ruins-ward ruins-boss-status" role="status"><b>${bossStatus.label}</b><small>${bossStatus.detail}</small></div>`:''}
@@ -2909,42 +2951,57 @@ function techniqueReward(){
     <div class="option-buttons">${button('Take '+name,'take-technique','primary')}${button('Skip Technique','skip-technique')}</div></section>`;
 }
 let selectedBagItem;
+let bagTab='held';
 function relicInventory(){
-  const canEquip=['map','rest','mart','event','reward','relic','evolution'].includes(state.phase);
-  const owned=(state.relics??[]).filter(id=>game.relics[id]);
-  const selected=owned.includes(selectedBagItem)?selectedBagItem:owned[0];
+  const canEquip=game.canEquipRelics(state);
+  const heldItems=ownedRelics('Held'),trainerItems=ownedRelics('Trainer');
+  const selected=heldItems.includes(selectedBagItem)?selectedBagItem:heldItems[0];
   const selectedItem=game.relics[selected];
-  const heldItems=owned.filter(id=>game.relics[id].kind==='Held');
-  const trainerItems=owned.filter(id=>game.relics[id].kind==='Trainer');
   const reserves=game.pcReserves(state);
-  const recruited=[...state.party,...reserves];
-  const dragAttrs=id=>canEquip&&game.relics[id]?.kind==='Held'?'draggable="true" data-bag-drag="'+id+'"':'';
+  const holders=[...state.party,...reserves].filter(game.living);
+  const dragAttrs=id=>canEquip?'draggable="true" data-bag-drag="'+id+'"':'';
   const party=state.party.filter(game.living).map(mon=>{
     const uid=escapeDeckName(mon.uid);
     const item=game.relics[mon.heldRelic];
     return `<article class="bag-member" data-bag-drop="${uid}">
       <div class="bag-member-summary">${art(mon.number)}<div><b>${mon.name}</b><small>${mon.hp}/${mon.maxHp} HP</small></div></div>
-      <div class="bag-member-item">${item?`<button type="button" data-action="bag-select:${mon.heldRelic}" ${dragAttrs(mon.heldRelic)}>${itemSprite(mon.heldRelic)}${item.name}</button>`:'<span>No held item</span>'}
-      ${canEquip&&selectedItem?.kind==='Held'&&mon.heldRelic!==selected?button('Equip','equip-relic:'+selected+'~'+uid):''}</div></article>`;
+      <div class="bag-member-item">${item?`<button type="button" data-action="bag-select:${mon.heldRelic}" ${dragAttrs(mon.heldRelic)}>${gearIcon(mon.heldRelic)}${item.name}</button>`:'<span>No held item</span>'}
+      ${canEquip&&selectedItem&&mon.heldRelic!==selected?button('Equip','equip-relic:'+selected+'~'+uid):''}</div></article>`;
   }).join('');
-  const list=ids=>ids.map(id=>{
+  const heldGrid=heldItems.map(id=>{
     const item=game.relics[id];
-    const holder=recruited.find(mon=>game.living(mon)&&mon.heldRelic===id);
-    const label=holder?'Held by '+escapeDeckName(holder.name)+(reserves.includes(holder)?' (PC)':''):item.kind==='Trainer'?'Active for party':'In Bag';
+    const holder=holders.find(mon=>mon.heldRelic===id);
+    const label=holder?'Held by '+escapeDeckName(holder.name)+(reserves.includes(holder)?' (PC)':''):'In Bag';
+    const back=!holder&&state.returnedHeldItems?.[id];
     return `<button type="button" class="bag-item" data-action="bag-select:${id}" aria-pressed="${selected===id}" ${dragAttrs(id)}>
-      ${itemSprite(id)}<span><b>${item.name}</b><small>${item.rarity} · ${label}</small></span></button>`;
+      ${gearIcon(id)}${back?'<span class="bag-back-flag" aria-label="Returned from a fainted Pokémon">Back</span>':''}
+      <span><b>${item.name}</b><small>${item.rarity} · ${label}</small></span>
+    </button>`;
   }).join('');
-  return `<section class="bag-view"><h2>Bag</h2><div class="bag-layout">
-    <section class="bag-party"><h3>Party</h3>${party||'<p>No Pokémon in your party.</p>'}</section>
-    <section class="bag-stock"><h3>Items <small>${owned.length}</small></h3>
-      ${owned.length?`<div class="bag-item-list">${heldItems.length?'<h4>Held items</h4>'+list(heldItems):''}${trainerItems.length?'<h4>Trainer items</h4>'+list(trainerItems):''}</div>`:'<p>No items collected yet.</p>'}
-    </section>
-    ${selectedItem?`<section class="bag-detail"><div>${itemSprite(selected)}<h3>${selectedItem.name}</h3></div>
-      <p>${selectedItem.text}</p>${canEquip&&recruited.some(mon=>game.living(mon)&&mon.heldRelic===selected)?
-      button('Return to Bag','equip-relic:'+selected,'text-button'):''}</section>`:''}
-    ${canEquip&&heldItems.length?'<div class="bag-return" data-bag-drop="">Drop here to return a held item to the Bag.</div>':
-      heldItems.length?'<p class="bag-hint">Held items can be moved between battles.</p>':''}
-  </div></section>`;
+  const trainers=trainerItems.map(id=>{
+    const item=game.relics[id],status=trainerItemStatus(id);
+    return `<li class="bag-trainer-row" data-item-status="${status}">
+      ${gearIcon(id)}<div><h3>${item.name}</h3><p>${item.text}</p></div><span class="gear-status">${status}</span>
+    </li>`;
+  }).join('');
+  return `<section class="bag-view"><h2>Bag</h2>
+    <div class="bag-toolbar">
+      <div class="bag-tabs" role="group" aria-label="Bag categories">
+        ${[['held','Held items',heldItems.length],['trainer','Trainer items',trainerItems.length]].map(([key,label,count])=>
+          `<button type="button" data-action="bag-tab:${key}" aria-controls="bag-content" aria-pressed="${bagTab===key}">
+            <span>${label}</span> <b>${count}</b>
+          </button>`).join('')}
+      </div><span class="bag-gold" aria-label="${state.gold} gold">◈ ${state.gold}</span>
+    </div>
+    <div id="bag-content">${bagTab==='trainer'?`<ul class="bag-trainer-list">${trainers||'<li>No Trainer items collected yet.</li>'}</ul>`:
+      `${heldGrid?`<div class="bag-held-grid" role="group" aria-label="Held items">${heldGrid}</div>`:'<p>No held items collected yet.</p>'}
+      ${selectedItem?`<div class="bag-held-description"><b>${selectedItem.name}</b><p>${selectedItem.text}</p>
+        ${canEquip&&holders.some(mon=>mon.heldRelic===selected)?button('Return to Bag','equip-relic:'+selected):''}</div>`:''}
+      ${heldGrid?`<p class="bag-hint">${canEquip?'Drag onto a Pokémon or select an item and tap Equip.':'You can swap held items between encounters.'}
+        A fainted Pokémon’s item returns to your Bag.</p>`:''}
+      ${party&&heldGrid?`<section class="bag-party"><h3>Party</h3><div>${party}</div></section>`:''}
+      ${canEquip&&heldGrid?'<div class="bag-return" data-bag-drop="">Drop here to return a held item to the Bag.</div>':''}`}
+    </div></section>`;
 }
 let draggedBagItem;
 $.addEventListener('dragstart',event=>{
@@ -3162,7 +3219,7 @@ function howToPlay(){
     <p>When an eligible ally survives a milestone, you can evolve one teammate. Milestones include the Deep Caverns Alphas on Markers ${cavernAlphas}, the Ruins Guardians on Markers ${ruinsGuardians}, and most region bosses. You can also buy an Evolution Stone for ${stonePrice} Gold at the Poké Mart. Match the stone to the Pokémon’s current type. Final forms in three-stage lines unlock in Region 3.</p>
     <p>Evolution raises max HP, keeps the other moves you already have, adds one new move, and replaces the old Signature. Starters keep their passive. Gloom can become Vileplume or Bellossom, and Kirlia can become Gardevoir or Gallade. Gallade becomes Fight type, adds Psycho Cut, and replaces Healing Wish with Sacred Blade.</p>
     <h3>Use the Poké Mart and Bag</h3>
-    <p>Buy cards and items or remove one non-Signature card per visit for ${game.martCardRemovalPrice} Gold. Assign Held Items in the Bag between battles, one per Pokémon. Trainer Items affect the whole party.</p>
+    <p>Buy cards and items or remove one non-Signature card per visit for ${game.martCardRemovalPrice} Gold. Assign Held Items in the Bag between battles, one per Pokémon. When a Pokémon faints, its held item returns to the Bag. Trainer Items affect the whole party.</p>
     <h3>Read damage and status effects</h3>
     <p>Matching the attacker’s type adds 25% damage per hit. Hitting a weakness adds 50%. Resistance cuts damage by 25%. These multipliers combine before rounding and Damage Reduction.</p>
     <ul class="field-guide-effects">
@@ -3176,7 +3233,7 @@ function howToPlay(){
     <p>In a co-op expedition, two or three trainers play through Region 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
     <p>Your solo run saves automatically in this browser.</p>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='battle-log')content=chronicle();else if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="${overlay==='battle-log'?'Battle Log':overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='battle-log')content=chronicle();else if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal${overlay==='relics'?' bag-modal':''}" role="dialog" aria-modal="true" aria-label="${overlay==='relics'?'Bag':overlay==='battle-log'?'Battle Log':overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -3356,6 +3413,7 @@ function render(){
   const choosingReward=!inMenu&&state.phase==='reward';
   const onJourney=!inMenu&&!interlude&&(state.phase==='map'||choosingReward);
   const inBattle=!inMenu&&!interlude&&state.phase==='combat';
+  const previousBag=$.querySelector('.bag-modal');
   const previousFeed=$.querySelector('.chronicle-feed');
   const previousLogTurn=previousFeed?.dataset.turn,previousLogScroll=previousFeed?.scrollTop??0;
   const runViews={map,combat,capture:captureChoice,evolution:party,reward,relic:relicReward,rest,event,mart,victory:result,defeat:result};
@@ -3374,14 +3432,14 @@ function render(){
     techniqueReward():cinematic?cinematicScreen(cinematic):normalView();
   const layout=inMenu?'lobby-layout':onJourney?(choosingReward?'route-screen-layout reward-layout':'route-screen-layout'):
     'wide-run-layout';
-  const items=!inMenu&&!inBattle&&!interlude?trainerItemBar(true):'';
+  const items=!inMenu&&!inBattle&&!interlude?trainerItemBar('outside'):'';
   const showingGift=activeStarterGift()&&!interlude;
   const showingMap=onJourney&&!choosingReward;
   const content=page==='home'?'<main class="home-main">'+view+'</main>':
     trailhead||showingGift||showingMap?'<main class="trail-main">'+view+'</main>':
     inBattle?'<div class="layout battle-layout"><main>'+view+'</main></div>':
     header()+'<div class="layout '+layout+'"><main>'+items+view+'</main></div>';
-  $.innerHTML=content+modal()+'<div role="status" class="sr-only">'+notice+'</div>';
+  $.innerHTML=content+modal()+(page==='run'?renderReturnedGear():'')+'<div role="status" class="sr-only">'+notice+'</div>';
   const trailBody=$.querySelector('.trail-body');
   if(trailBody)trailBody.scrollTop=trailScroll;
   const typeChips=$.querySelector('.wish-type-chips');
@@ -3403,6 +3461,7 @@ function render(){
   cardAim=null;
   if(inBattle)layoutEnemyIntentLines();
   if(overlay)$.querySelector('.modal')?.focus();
+  else if(previousBag)($.querySelector('.trainer-rail-bag')??$.querySelector('.battle-hud-actions [data-action="relics"]')??$.querySelector('.map-tools summary'))?.focus({preventScroll:true});
   else if(previousFeed&&inBattle)$.querySelector('[data-action="battle-log"]')?.focus({preventScroll:true});
   else if(previousWishCard)$.querySelector('[data-action="wish-card:'+previousWishCard+'"]')?.focus({preventScroll:true});
   else if(evolution&&previousReveal!==Boolean(evolution.revealed)){
@@ -3467,6 +3526,19 @@ $.addEventListener('click',e=>{
     $.querySelector('[data-action="gift-select:'+arg+'"]')?.focus({preventScroll:true});
     return;
   }
+  if(action==='bag-tab'&&['held','trainer'].includes(arg)&&currentPage()==='run'&&hasActiveRun()){
+    bagTab=arg;
+    overlay='relics';
+    render();
+    $.querySelector('.bag-tabs [aria-pressed="true"]')?.focus({preventScroll:true});
+    return;
+  }
+  if(action==='bag-select'&&overlay==='relics'&&ownedRelics('Held').includes(arg)){
+    selectedBagItem=arg;
+    render();
+    $.querySelector('.bag-item[aria-pressed="true"]')?.focus({preventScroll:true});
+    return;
+  }
   if(action==='sound'){
     soundEnabled=!soundEnabled;
     try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch{}
@@ -3510,7 +3582,6 @@ else if(action==='pc-deploy'&&overlay==='pc'){
   const [reserve,slot]=arg.split('~').map(Number);
   if(game.deployReserve(state,reserve,slot))selectedReserve=undefined;
 }
-else if(action==='bag-select'&&overlay==='relics')selectedBagItem=arg;
 else if(action==='equip-relic')game.equipRelic(state,...arg.split('~'));
 else if(action==='stone-buy'&&state.phase==='mart'){
   const stone=game.stockEvolutionStones(state).find(item=>item.id===arg);
@@ -5021,10 +5092,12 @@ function showStatus(chip,pinned=false){
   popup.id='status-tooltip';
   popup.setAttribute('role','tooltip');
   const heading=document.createElement('strong');
-  heading.textContent=relic?relic.name+' · '+relic.kind+' Item':affinity||(enemy?(enemy.label||enemy.name)+' · Next action':status.label+' · '+stacks);
+  heading.textContent=relic?relic.name+' · '+relic.rarity:affinity||(enemy?(enemy.label||enemy.name)+' · Next action':status.label+' · '+stacks);
   const description=document.createElement('span');
   if(enemy)description.className='intent-description';
   description.textContent=relic?relic.text:affinity?chip.dataset.affinityDescription:enemy?intentLabel(enemy):status.text(stacks,Number(chip.dataset.temp));
+  if(relic?.kind==='Trainer')description.textContent+=' · '+trainerItemStatus(chip.dataset.relicInfo);
+  if(relic)popup.classList.add('gear-tooltip');
   if(enemy&&chip.dataset.intentForecast)description.textContent+='\nForecast\n'+chip.dataset.intentForecast;
   if(enemy?.id==='shelgon'&&enemy.raidSignature)description.textContent+='\n'+raidShellHint;
   popup.append(heading,description);

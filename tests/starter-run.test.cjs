@@ -1737,6 +1737,73 @@ test('Bag supports drag to equip, swap, and return items, with a tap equivalent'
   assert.match(html(),/Life Orb<\/b><small>Boss · In Bag/);
 });
 
+test('a fainted Pokémon returns its held item once and the Bag marks it Back',()=>{
+  const {game,html,setState,click}=loadGame('#/run');
+  const run=game.start('growlithe');
+  const shellos=game.makeMon('shellos');
+  run.party.push(shellos);
+  run.relics=['leftovers'];
+  assert.ok(game.equipRelic(run,'leftovers',shellos.uid));
+  game.chooseNode(run,0,()=>.2);
+  run.combat.enemies=run.combat.enemies.slice(0,1);
+  const [enemy]=run.combat.enemies;
+  enemy.target=1;
+  enemy.pattern=[{kind:'attack',value:10}];
+  shellos.hp=1;
+  const before=JSON.stringify(run);
+  game.forecastEnemyTurn(run);
+  assert.equal(JSON.stringify(run),before);
+  game.endTurn(run);
+  assert.equal(shellos.ko,true);
+  assert.equal(shellos.heldRelic,undefined);
+  assert.ok(run.relics.includes('leftovers'));
+  const message='Shellos fainted. Leftovers returned to your Bag.';
+  assert.deepEqual(Array.from(run.log).filter(line=>line===message),[message]);
+  assert.equal(run.returnedHeldItems.leftovers.message,message);
+  setState(run);
+  assert.match(html(),/class="gear-toast" role="status"[\s\S]*Shellos fainted\. Leftovers returned to your Bag\./);
+  click('relics');
+  assert.match(html(),/class="bag-back-flag"[^>]*>Back/);
+  assert.doesNotMatch(html(),/data-bag-drag="leftovers"/);
+  const resumed=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  assert.equal(resumed.returnedHeldItems.leftovers.message,message);
+  assert.equal(Array.from(resumed.log).filter(line=>line===message).length,1);
+  resumed.phase='map';
+  assert.ok(game.equipRelic(resumed,'leftovers',resumed.party[0].uid));
+  assert.equal(resumed.returnedHeldItems.leftovers,undefined);
+  assert.equal(resumed.party[0].heldRelic,'leftovers');
+  const oldSave=JSON.parse(before);
+  oldSave.party[1].hp=0;
+  oldSave.party[1].ko=true;
+  assert.equal(game.upgradeSave(oldSave).party[1].heldRelic,undefined);
+  assert.equal(oldSave.returnedHeldItems.leftovers.message,message);
+});
+
+test('Trainer item rail and Bag share the current trigger status and trainer count',()=>{
+  const {game,html,setState,click}=loadGame('#/run');
+  const run=game.start();
+  run.relics=['pokeDollRelic','premierBallCase','wideLens','sootheBell','vsSeeker','leftovers'];
+  setState(run);
+  assert.match(html(),/class="map-top"[\s\S]*class="trainer-rail"[\s\S]*Open all 5 Trainer items[\s\S]*class="map-body"/);
+  assert.match(html(),/data-relic-info="pokeDollRelic"[^>]*data-item-status="Ready"/);
+  click('bag-tab:trainer');
+  assert.match(html(),/class="modal bag-modal"[^>]*aria-label="Bag"/);
+  assert.match(html(),/data-action="bag-tab:trainer"[^>]*aria-pressed="true"[\s\S]*<span>Trainer items<\/span> <b>5<\/b>/);
+  assert.doesNotMatch(html(),/class="bag-held-grid"/);
+  click('close');
+  game.chooseNode(run,0,()=>.2);
+  run.combat.battleItems={pokeDollRelic:true};
+  setState(run);
+  assert.match(html(),/class="battle-top"[\s\S]*class="trainer-rail"[\s\S]*class="battle-stage"/);
+  assert.match(html(),/data-relic-info="pokeDollRelic"[^>]*data-item-status="Spent"/);
+  assert.match(html(),/data-relic-info="wideLens"[^>]*data-item-status="Passive"/);
+  click('relics');
+  assert.match(html(),/class="bag-trainer-row" data-item-status="Spent"[\s\S]*<h3>Poké Doll<\/h3>/);
+  click('bag-tab:held');
+  assert.match(html(),/class="bag-held-grid"[\s\S]*<b>Leftovers<\/b>/);
+  assert.doesNotMatch(html(),/data-bag-drag/);
+});
+
 test('handheld dialogue renders battle messages, card targeting and PokéCenter options', () => {
   const { game, setState, click, html } = loadGame();
   const run = game.start('growlithe');

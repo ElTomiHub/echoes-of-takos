@@ -1,0 +1,192 @@
+/* Expedition gear */
+.trainer-rail,.bag-modal,.gear-toast{
+  --gear-ink:#2b2350;
+  --gear-muted:#635775;
+  --gear-paper:#fffdf6;
+  --gear-edge:#e0c992;
+}
+.trainer-rail{
+  position:relative;z-index:9;display:flex;align-items:center;gap:8px;
+  min-width:0;padding:5px clamp(9px,1.6vw,24px) 8px;color:var(--gear-ink);
+}
+.map-top .trainer-rail{
+  background:#fff9e9;border-bottom:1px solid var(--gear-edge);padding-inline:var(--trail-inset)
+}
+.battle-top .trainer-rail{padding-top:0}
+.trainer-rail .trainer-items{
+  position:static;transform:none;display:flex;align-items:center;gap:6px;max-width:none;min-width:0
+}
+.trainer-rail-label{font-size:.78rem;font-weight:850;line-height:1.1;white-space:nowrap}
+.battle-top .trainer-rail-label{display:none}
+[data-gear-id]{
+  --gear-tint:#eee6fa;
+  --gear-rim:#bca8d2;
+}
+:is([data-gear-id="pokeDollRelic"],[data-gear-id="focusBand"]){--gear-tint:#fbe1e9;--gear-rim:#ce9cab}
+:is([data-gear-id="premierBallCase"],[data-gear-id="charcoal"],[data-gear-id="blackBelt"]){--gear-tint:#fbe5d6;--gear-rim:#d5a284}
+:is([data-gear-id="wideLens"],[data-gear-id="focusSash"],[data-gear-id="townMap"]){--gear-tint:#e0f1fb;--gear-rim:#91bddd}
+:is([data-gear-id="leftovers"],[data-gear-id="sitrusBerry"],[data-gear-id="sootheBell"]){--gear-tint:#e0f1dd;--gear-rim:#a4c49a}
+.trainer-rail .relic-hud-icon,.gear-icon{
+  position:relative;display:grid;place-items:center;flex:none;width:39px;height:39px;padding:0;
+  border-radius:11px;border:2px solid var(--gear-rim);background:var(--gear-tint);
+  color:#634764;box-shadow:0 2px #b4a28390
+}
+.trainer-rail .relic-hud-icon:hover:not(:disabled){filter:brightness(1.035);outline:1px solid #745083;outline-offset:1px}
+.trainer-rail .relic-hud-icon[aria-expanded="true"]{outline:2px solid var(--gear-ink);outline-offset:1px}
+:is(.trainer-rail .relic-hud-icon,.gear-icon) .item-sprite{
+  grid-area:1/1;display:block;width:70%;height:70%;object-fit:contain;image-rendering:pixelated
+}
+:is(.trainer-rail .relic-hud-icon,.gear-icon) .item-sprite[hidden]{display:none}
+:is(.trainer-rail .relic-hud-icon,.gear-icon) .item-sprite-fallback{
+  grid-area:1/1;color:#755779;font-size:1rem;line-height:1;z-index:auto
+}
+:is(.trainer-rail .relic-hud-icon,.gear-icon) .item-sprite:not([hidden])~.item-sprite-fallback{display:none}
+.trainer-rail [data-item-status="Spent"]{background:#e7e5ed;border-color:#a39eb6}
+.trainer-rail [data-item-status="Spent"] .item-sprite{opacity:.51;filter:saturate(.44)}
+.trainer-rail [data-item-status="Spent"]::before{
+  content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;
+  border:1.5px solid #fff8e6;border-radius:50%;background:#7382a1;z-index:1
+}
+.trainer-rail .trainer-rail-bag,.trainer-rail .trainer-more{
+  min-height:32px;padding:3px 9px;border:1px solid var(--gear-edge);border-radius:999px;
+  background:var(--gear-paper);color:var(--gear-ink);font-size:.8rem;font-weight:850;
+  box-shadow:0 2px var(--gear-edge)
+}
+.trainer-rail :is(.trainer-rail-bag,.trainer-more):hover:not(:disabled){background:#ffebc7;color:var(--gear-ink)}
+.trainer-rail-bag{margin-inline-start:auto}
+.trainer-rail .trainer-more[data-phone-only],.trainer-more-phone{display:none}
+.status-tooltip.gear-tooltip{
+  border:1px solid #554571;background:#302654;color:#fff4de;
+  box-shadow:0 5px 14px #1a153c50;line-height:1.35
+}
+.status-tooltip.gear-tooltip strong{color:#ffe29f}
+.status-tooltip.gear-tooltip span{color:#fff4de}
+#app .gear-toast{
+  position:fixed;inset:auto auto clamp(56px,14vh,137px) 50%;transform:translateX(-50%);z-index:9;
+  display:grid;gap:6px;width:max-content;max-width:calc(100vw - 24px);pointer-events:none;
+  border-radius:15px;padding:9px 14px;background:var(--gear-ink);color:#fff5df;
+  box-shadow:0 4px 0 #171337;font-size:.9rem;line-height:1.3
+}
+.gear-toast>div{display:flex;align-items:center;gap:8px}
+.gear-toast .gear-icon{width:32px;height:32px;border:0;box-shadow:none;border-radius:8px}
+.modal.bag-modal{
+  width:min(760px,calc(100vw - 28px));padding:15px 19px 18px;max-height:min(83svh,800px);
+  border:2px solid var(--gear-edge);border-radius:20px;color:var(--gear-ink);background:var(--gear-paper);
+  box-shadow:0 4px 0 #c7a576,0 14px 33px #251c4680
+}
+.bag-modal .bag-view h2{margin:0 38px 9px 0;color:var(--gear-ink);font-size:1.3rem;line-height:1.1}
+.bag-modal .bag-view h3{color:var(--gear-ink);font-size:.94rem;margin:0}
+.bag-modal .bag-view p{color:var(--gear-muted);margin:0;line-height:1.33}
+.bag-modal .close-button{
+  color:var(--gear-ink);background:#fff4e4;border-color:var(--gear-edge);box-shadow:none
+}
+.bag-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px
+}
+.bag-tabs{display:flex;align-items:center;gap:6px;min-width:0}
+.bag-modal .bag-tabs button{
+  min-height:35px;padding:4px 11px;white-space:nowrap;border:1px solid var(--gear-edge);
+  border-radius:999px;color:var(--gear-ink);background:#fffdf7;
+  box-shadow:0 2px var(--gear-edge);font-size:.86rem;font-weight:750
+}
+.bag-modal .bag-tabs button[aria-pressed="true"]{
+  border-color:var(--gear-ink);background:var(--gear-ink);color:#ffdfa1;box-shadow:0 2px #1a1437
+}
+.bag-gold{
+  flex:none;padding:3px 9px;border-radius:999px;background:#fff0bf;color:#765018;
+  font-size:.8rem;font-weight:900;white-space:nowrap
+}
+.bag-held-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:6px;
+  margin-bottom:9px
+}
+.bag-modal .bag-item{
+  position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;
+  padding:7px 4px;border:1px solid transparent;background:transparent;color:var(--gear-ink);
+  border-radius:10px;text-align:center;font-size:.85rem;line-height:1.13;overflow-wrap:anywhere
+}
+.bag-modal .bag-item:hover:not(:disabled),.bag-modal .bag-item[aria-pressed="true"]{
+  border-color:#cd9a81;background:#fff1df;color:var(--gear-ink)
+}
+.bag-modal .bag-item .gear-icon{width:47px;height:47px}
+.bag-modal .bag-item small{margin-top:3px;color:var(--gear-muted);font-size:.72rem}
+.bag-modal .bag-item .bag-back-flag{
+  position:absolute;top:4px;left:calc(50% + 8px);z-index:1;background:#ab453b;color:#fff4df;
+  border-radius:999px;padding:2px 4px;font-size:.63rem;font-weight:900
+}
+.bag-held-description{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 7px;align-items:center;
+  padding:7px 9px;background:#fff5e4;border:1px solid #ead9b6;border-radius:10px;
+  margin:7px 0;font-size:.85rem
+}
+.bag-held-description>b,.bag-held-description>p{grid-column:1}
+.bag-held-description>button{grid-column:2;grid-row:1/3}
+.bag-modal .bag-hint{font-size:.81rem}
+.bag-modal .bag-party{
+  background:#fff9ed;border:1px solid #e5d4ac;border-radius:10px;
+  padding:7px 8px;margin:8px 0
+}
+.bag-modal .bag-party>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:4px}
+.bag-modal .bag-member{
+  min-width:0;margin:0;padding:4px 5px;background:#fffdf8;color:var(--gear-ink);border-color:#e6d5b0
+}
+.bag-modal .bag-member-summary{gap:4px}
+.bag-modal :is(.bag-member-summary small,.bag-member-item>span){color:var(--gear-muted);font-size:.72rem}
+.bag-modal .bag-member-summary .pokemon-art{width:31px;height:31px;flex:none}
+.bag-modal .bag-member-summary b{font-size:.85rem;overflow-wrap:anywhere}
+.bag-modal .bag-member-item{flex-wrap:wrap;justify-content:flex-start;gap:4px}
+.bag-modal .bag-member-item .gear-icon{width:18px;height:18px;border:0;box-shadow:none;border-radius:4px}
+.bag-modal :is(.bag-member-item button,.bag-held-description button){
+  min-height:28px;border:1px solid #dec8a3;border-radius:8px;padding:3px 6px;
+  color:var(--gear-ink);background:#fff1d5;font-size:.73rem;font-weight:850
+}
+.bag-modal .bag-return{color:var(--gear-muted);border-color:#c3a476}
+.bag-modal .bag-drop-active{border-color:#ad5b49;background:#ffe8d1}
+.bag-trainer-list{display:grid;margin:0;padding:0;list-style:none}
+.bag-trainer-row{
+  display:grid;grid-template-columns:auto minmax(0,1fr) max-content;align-items:center;gap:9px;
+  padding:8px 0;border-top:1px solid #eadab4;font-size:.85rem
+}
+.bag-trainer-row[data-item-status="Spent"] .gear-icon{background:#e7e5ed;border-color:#a39eb6}
+.bag-trainer-row[data-item-status="Spent"] .item-sprite{opacity:.55}
+.gear-status{
+  padding:3px 8px;border-radius:999px;background:#d8f1e8;color:#1e5c58;
+  font-size:.75rem;font-weight:850;white-space:nowrap
+}
+.bag-trainer-row[data-item-status="Spent"] .gear-status{background:#e8e3ef;color:#594970}
+
+@media(max-width:740px){
+  .trainer-rail{padding-block:4px 6px;gap:5px}
+  .trainer-rail-label,.trainer-rail .trainer-more-wide,.trainer-rail [data-rail-extra]{display:none}
+  .trainer-rail .trainer-more[data-phone-only],.trainer-more-phone{display:inline-flex}
+  .battle-top .trainer-more{margin-inline-start:auto}
+  .trainer-rail .trainer-items{gap:5px}
+  .trainer-rail .relic-hud-icon{width:34px;height:34px;border-radius:9px}
+  .modal-backdrop:has(.bag-modal){padding:0;place-items:end center}
+  .modal.bag-modal{
+    width:100%;max-width:620px;max-height:81svh;padding:9px 10px max(10px,env(safe-area-inset-bottom));
+    border-radius:21px 21px 0 0;box-shadow:0 -4px 15px #2a244447
+  }
+  .bag-modal .bag-view::before{
+    content:"";display:block;margin:0 auto 8px;width:39px;height:4px;border-radius:999px;background:#d9bd88
+  }
+  .bag-modal .bag-view h2{margin-bottom:7px;font-size:1.13rem}
+  .bag-toolbar{gap:4px;margin-bottom:8px}
+  .bag-modal .bag-tabs{gap:4px}
+  .bag-modal .bag-tabs button{min-height:33px;padding:3px 7px;font-size:.76rem}
+  .bag-held-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  .bag-modal .bag-item{font-size:.74rem;padding:4px 1px}
+  .bag-modal .bag-item .gear-icon{width:39px;height:39px}
+  .bag-modal .bag-item small{font-size:.65rem}
+  .bag-modal .bag-party>div{grid-template-columns:minmax(0,1fr)}
+  .bag-modal .bag-member{display:flex;align-items:center;justify-content:space-between;gap:7px}
+  .bag-trainer-row{gap:5px;font-size:.78rem;align-items:start}
+  .bag-trainer-row .gear-icon{width:34px;height:34px}
+  .gear-status{font-size:.67rem;padding:2px 5px}
+  .bag-modal .bag-return{display:none}
+  #app .gear-toast{bottom:clamp(75px,28svh,230px);padding:7px 9px;font-size:.79rem}
+}
+@media(orientation:landscape) and (max-height:510px){
+  .battle-top .trainer-rail{padding-bottom:4px}
+  .battle-top .trainer-rail .relic-hud-icon{width:29px;height:29px;border-radius:8px}
+}
