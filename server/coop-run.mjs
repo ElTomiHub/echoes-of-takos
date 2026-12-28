@@ -220,7 +220,7 @@ export function applyCoopCommand(room,account,command,rng=Math.random){
     recordVote(room,uid,command.node,index=>beginNode(room,index,rng));
   }else if(s.phase==='reward'&&command.action==='reward'){
     requireAction(!Object.hasOwn(room.picks,uid)&&(command.card===null||room.offers[uid].includes(command.card)));
-    if(command.card!==null)s.coop.decks[uid].push(command.card);
+    if(command.card!==null)game.addRewardCard(s.coop.decks[uid],command.card);
     room.picks[uid]=true;
     readyForNextFloor(room);
   }else if(s.phase==='reward'&&command.action==='relic'&&host){

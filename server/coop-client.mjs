@@ -213,7 +213,7 @@ function reward(){
   const choices=me().chosen?'<p>Card choice saved.</p>':'<div class="choices">'+room.cards.map(id=>{
     const card=cards[id];
     return `<article class="panel choice-card"><h3>${escape(card.name)}</h3><p>${card.cost} Energy · ${escape(card.type)}</p>
-      <p>${escape(card.text)}</p>${button('Take '+card.name,'reward',id,'primary')}</article>`;
+      <p>${escape(card.text)}</p>${button(card.upgraded?'Upgrade '+card.name.slice(0,-1):'Take '+card.name,'reward',id,'primary')}</article>`;
   }).join('')+'</div>'+button('Skip card','reward');
   const team=room.relicOffer?`<h2>Shared relic</h2>${room.host===room.uid?
     '<div class="choices">'+room.relicOffer.map(id=>relicCard(id,button('Take '+relics[id].name,'relic',id))).join('')+'</div>'+button('Skip relic','relic'):

@@ -8,6 +8,10 @@ A browser roguelike deckbuilder set in the Takos region. Build your party and fo
 
 Choose **New game**, pick a starter and press **Quick start** to begin with that starter’s saved deck, or its default deck. Use **Next: deck** instead to build your own. Short tips guide the first battle of a new player’s first run. **Hide tips** turns them off on that device.
 
+## Building a team
+
+Each wild family knows an **Echo move**, and several families share the same one. Every Echo move is built to combine with particular starters. In **Wishlist**, a “Suits” label marks the Pokémon that work best with your chosen starter and explains why. Card rewards that repeat a move you own upgrade that copy. You can also upgrade cards at the Poké Mart or train one at a PokéCenter.
+
 ## Accounts and cross-device saves
 
 On the live game, open **Account & run history** and choose **Create account**. Use a username and a password of at least 15 characters. You can add an optional recovery email at registration or from the signed-in account page. Registration is immediate. The game saves your current run, completed runs, Pokédex, and decks. To resume on another device, sign in with the same username and password and select **Continue run**.

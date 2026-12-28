@@ -49,7 +49,7 @@
 | Houndoom | 229 | Fire | 68 | Water | — | Catchable wild / Alpha | Houndour | — | Inferno Crunch |
 | Poochyena | 261 | Dark | 40 | Fight | Psychic | Catchable wild / Alpha | — | — | Crunch |
 | Mightyena | 262 | Dark | 60 | Fight | Psychic | Catchable wild / Alpha | Poochyena | — | Throat Chop |
-| Ralts | 280 | Psychic | 48 | Dark | Fight | Starter | — | Synchronize | Life Dew |
+| Ralts | 280 | Psychic | 54 | Dark | Fight | Starter | — | Synchronize | Life Dew |
 | Kirlia | 281 | Psychic | 68 | Dark | Fight | Starter evolution | Ralts | Synchronize | Healing Wish |
 | Gardevoir | 282 | Psychic | 88 | Dark | Fight | Starter evolution | Kirlia | Synchronize | Lunar Blessing |
 | Shroomish | 285 | Grass | 50 | Fire | Water | Catchable wild / Alpha | — | — | Seed Bomb |
@@ -111,10 +111,10 @@
 | Deino | 633 | Dragon | 56 | Dragon | Fire | Catchable wild / Alpha | — | — | Crunch |
 | Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
 | Hydreigon | 635 | Dark | 106 | Fight | Psychic | Catchable wild / Alpha | Zweilous | — | Triple Barrage |
-| Phantump | 708 | Grass | 54 | Fire | Fight | Starter | — | Haunting Echo | Shadow Claw |
-| Trevenant | 709 | Grass | 80 | Fire | Fight | Starter evolution | Phantump | Haunting Echo | Phantom Grove |
+| Phantump | 708 | Grass | 60 | Fire | Fight | Starter | — | Haunting Echo | Shadow Claw |
+| Trevenant | 709 | Grass | 88 | Fire | Fight | Starter evolution | Phantump | Haunting Echo | Phantom Grove |
 | Ursaluna | 901 | Incolor | 110 | Fight | — | Catchable wild / Alpha | Ursaring | — | Headlong Rush |
-| Varoom | 965 | Steel | 60 | Fire | Grass | Starter | — | Redline | Full Throttle |
+| Varoom | 965 | Steel | 64 | Fire | Grass | Starter | — | Redline | Full Throttle |
 | Revavroom | 966 | Steel | 82 | Fire | Grass | Starter evolution | Varoom | Redline | Spin Out |
 
 Final evolutions in three-stage lines unlock from Act 3 through an evolution milestone or a matching Evolution Stone. Gloom and Kirlia each offer two branches. A starter keeps its passive when it evolves. Pokémon with a set floor window use that same window for wild and Alpha encounters. A caught family has 35% of its usual encounter weight for the remainder of the run.
@@ -128,18 +128,51 @@ Final evolutions in three-stage lines unlock from Act 3 through an evolution mil
 | Moltres | 146 | Fire | 185 | Water | Grass | Legendary raid boss · The Wilds · Floor 13 | — | Flame Body | Sky Burn |
 | Lugia | 249 | Psychic | 265 | Dark | Fight | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Multiscale | Aeroblast |
 | Ho-Oh | 250 | Fire | 250 | Water | Grass | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Regenerator Flame | Sacred Fire |
-| Regirock | 377 | Fight | 255 | Grass | Thunder | Legendary raid boss · Deep Caverns · Floor 26 | — | Fault Sense | Fault Line |
-| Regice | 378 | Water | 240 | Steel | Water | Legendary raid boss · Deep Caverns · Floor 26 | — | Frostmark | Glacial Pulse |
-| Registeel | 379 | Steel | 260 | Fire | Grass | Legendary raid boss · Deep Caverns · Floor 26 | — | Tempered Shell | Lock-On Cannon |
-| Dialga | 483 | Steel | 390 | Fire | Grass | Legendary raid boss · Distortion / Summit · Floor 50 | — | Time Lock | Roar of Time |
-| Palkia | 484 | Water | 380 | Thunder | Fire | Legendary raid boss · Distortion / Summit · Floor 50 | — | Folded Space | Spacial Rend |
-| Giratina | 487 | Dark | 385 | Fight | Psychic | Legendary raid boss · Distortion / Summit · Floor 50 | — | Rift Walker | Shadow Force |
+| Regirock | 377 | Fight | 275 | Grass | Thunder | Legendary raid boss · Deep Caverns · Floor 26 | — | Fault Sense | Fault Line |
+| Regice | 378 | Water | 260 | Steel | Water | Legendary raid boss · Deep Caverns · Floor 26 | — | Frostmark | Glacial Pulse |
+| Registeel | 379 | Steel | 280 | Fire | Grass | Legendary raid boss · Deep Caverns · Floor 26 | — | Tempered Shell | Lock-On Cannon |
+| Dialga | 483 | Steel | 420 | Fire | Grass | Legendary raid boss · Distortion / Summit · Floor 50 | — | Time Lock | Roar of Time |
+| Palkia | 484 | Water | 410 | Thunder | Fire | Legendary raid boss · Distortion / Summit · Floor 50 | — | Folded Space | Spacial Rend |
+| Giratina | 487 | Dark | 415 | Fight | Psychic | Legendary raid boss · Distortion / Summit · Floor 50 | — | Rift Walker | Shadow Force |
 | Darkrai | 491 | Dark | 240 | Fight | Psychic | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Bad Dreams | Dark Void |
-| Cobalion | 638 | Steel | 310 | Fire | Grass | Legendary raid boss · Ancient Ruins · Floor 39 | — | Duelist’s Challenge | Sacred Sword |
-| Terrakion | 639 | Fight | 315 | Water | Thunder | Legendary raid boss · Ancient Ruins · Floor 39 | — | Wind-Up | Faultbreaker |
-| Virizion | 640 | Grass | 295 | Fire | Fight | Legendary raid boss · Ancient Ruins · Floor 39 | — | Verdant Step | Leaf Blade |
+| Cobalion | 638 | Steel | 335 | Fire | Grass | Legendary raid boss · Ancient Ruins · Floor 39 | — | Duelist’s Challenge | Sacred Sword |
+| Terrakion | 639 | Fight | 340 | Water | Thunder | Legendary raid boss · Ancient Ruins · Floor 39 | — | Wind-Up | Faultbreaker |
+| Virizion | 640 | Grass | 320 | Fire | Fight | Legendary raid boss · Ancient Ruins · Floor 39 | — | Verdant Step | Leaf Blade |
 
 Attacks from Cobalion, Terrakion, and Virizion deal 3 extra base damage. Attacks from Dialga, Palkia, and Giratina deal 5 extra.
+
+## Echo moves
+
+Reward-only moves shared by wild families. A new recruit offers its Echo move in the next card reward.
+
+| Move | Type | Energy | Effect | Learned by | Suits |
+| --- | --- | --- | --- | --- | --- |
+| Ember Trail | Fire | 1 | Apply 2 Burn to all enemies. | Slugma, Ponyta, Numel | Growlithe |
+| Flashpoint | Dark | 1 | Deal 8 damage (14 if the target has Burn or Weak). | Houndour, Poochyena, Sableye | Growlithe, Piplup, Zorua |
+| Smokescreen | Incolor | 1 | Apply 1 Weak to all enemies. | Rattata, Whismur, Zubat, Psyduck | Trapinch, Joltik |
+| Helping Hand | Incolor | 1 | Your starter gains 3 Strength this turn. Draw 1 card. | Starly, Teddiursa, Snorlax | Joltik, Varoom, Zorua |
+| Ally Cover | Psychic | 0 | Your starter gains 1 Dodge. Exhaust. | Abra, Bronzor, Baltoy | Zorua, Joltik, Ralts |
+| Soothing Song | Water | 1 | Heal the caster and the other living ally with the lowest HP percentage for 5 HP each. | Shellos, Wooper | Varoom, Phantump |
+| Power Relay | Thunder | 0 | Gain 1 Energy. Draw 1 card. Exhaust. | Voltorb, Electrike, Mareep, Chinchou | Trapinch, Varoom, Phantump |
+| Shelter | Steel | 1 | All living allies gain 3 Damage Reduction until your next turn. | Aron, Mawile, Beldum, Ferroseed | Ralts, Varoom |
+| Follow-Through | Fight | 1 | Deal 8 damage. If the target already has Weak, draw 1 card. | Machop, Makuhita, Mienfoo, Riolu | Trapinch, Piplup, Phantump, Ralts |
+| Answering Roar | Dragon | 1 | Deal 8 damage, or 13 if your starter has attacked this turn. | Bagon, Gible, Deino | Growlithe, Joltik, Piplup |
+| Soothing Spores | Grass | 1 | Apply 1 Weak. Heal the caster and the other living ally with the lowest HP percentage for 4 HP each. | Oddish, Shroomish, Foongus | Trapinch, Varoom |
+
+## Starter moves
+
+Reward-only moves offered once the starter has evolved.
+
+| Move | Type | Energy | Effect | Starter |
+| --- | --- | --- | --- | --- |
+| Inferno | Fire | 1 | Apply 2 Burn to all enemies. | Growlithe |
+| Paralyzing Web | Thunder | 1 | Apply 2 Weak. Draw 1 card. | Joltik |
+| Surf | Water | 2 | Deal 10 damage to all enemies. Heal the caster for 4 HP. Reaches all lanes. | Piplup |
+| Nasty Plot | Dark | 1 | Gain 2 Strength for this battle. Exhaust. | Zorua |
+| Bulldoze Trap | Fight | 2 | Deal 11 damage to all enemies, or 15 if the target has Weak. Reaches all lanes. | Trapinch |
+| Overdrive | Steel | 1 | Take 2 recoil damage. Gain 2 Strength for this battle. Exhaust. | Varoom |
+| Leech Seed | Grass | 1 | Apply 1 Weak. Heal the caster for 6 HP. | Phantump |
+| Wish | Psychic | 1 | Heal all living allies for 5 HP. Draw 1 card. | Ralts |
 
 ## Moves and passives
 
@@ -807,9 +840,9 @@ Evolves into **Revavroom** with an Iron Stone or at an evolution milestone.
 
 **Redline** · The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.
 
-- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 2 recoil damage.
+- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 1 recoil damage.
 - Rev Up (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn. Gain 1 Strength this turn.
-- Metal Claw (1 Energy, Steel) · Deal 6 damage. Gain 1 Damage Reduction until your next turn.
+- Metal Claw (1 Energy, Steel) · Deal 6 damage. Gain 2 Damage Reduction until your next turn.
 - Exhaust Cloud (1 Energy, Dark) · Apply 2 Weak to the target.
 - Gear Grind (1 Energy, Steel) · Deal 4 damage twice.
 - Magnet Rise (0 Energy, Steel) · Gain 1 Dodge. Exhaust.
@@ -821,7 +854,7 @@ Evolves into **Revavroom** with an Iron Stone or at an evolution milestone.
 
 **Redline** (retained from Varoom) · The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.
 
-- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 2 recoil damage.
+- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 1 recoil damage.
 - Torque Slam (1 Energy, Steel) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.
 - **Signature** · Spin Out (2 Energy, Steel) · Deal 16 damage. Apply 2 Weak. Take 3 recoil damage.
 

@@ -82,7 +82,8 @@ test('two and three trainers get individual decks, turns and rewards with no cap
     }
     const first=room.offers[piplup.uid][0];
     command(0,'reward',{card:first});
-    assert.equal(s.coop.decks[piplup.uid].at(-1),first);
+    assert.ok(s.coop.decks[piplup.uid].includes(first));
+    assert.equal(s.coop.decks[piplup.uid].length,game.getDefaultStarterDeck('piplup').length+(cards[first].upgraded?0:1));
     assert.throws(()=>command(0,'reward',{card:null}),/available/);
     assert.equal(s.phase,'reward');
     for(let i=1;i<size;i++)command(i,'reward',{card:null});
