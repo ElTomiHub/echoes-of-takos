@@ -93,7 +93,7 @@ Charge Up (Thunder) · Gain 3 Strength for the next attack.","13","Overcharged T
 Incinerate (Fire) · Deal 13 damage to one ally.
 Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.","Sky Burn (Fire) · Deal 9 damage and apply 2 Burn to all allies.","Heat Wave (Fire) · Deal 6 damage and apply 1 Burn to all allies.
 Incinerate (Fire) · Deal 13 damage to one ally.
-Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.","13","Rebirth Pyre at 50% HP or less · Clear Weak and Burn, restore 15 HP, gain 2 Strength, and unlock Sky Burn.","Sacred Ember (1 Energy, Fire) · Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy."
+Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.","13","Rebirth Pyre at 50% HP or less · Clear Weak and Burn, restore 5 HP, gain 1 Strength, and unlock Sky Burn.","Sacred Ember (1 Energy, Fire) · Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy."
 "Crobat","crobat","169","Dark","86","Grass","","Catchable wild / Alpha","Ancient Ruins · Floors 33–38, Distortion / Summit · Floors 40–49","Golbat","","","","","Wing Attack (1 Energy, Incolor) · Deal 7 damage.
 Air Slash (1 Energy, Incolor) · Deal 9 damage. Reaches all lanes.","Cross Venom (2 Energy, Dark) · Deal 8 damage twice. Apply 1 Weak per connecting strike.","Wing Attack (1 Energy, Incolor) · Deal 7 damage.
 Air Slash (1 Energy, Incolor) · Deal 9 damage. Reaches all lanes.
@@ -350,17 +350,17 @@ Swords Dance (1 Energy, Fight) · Gain 3 Strength this turn.
 Aura Sphere (2 Energy, Fight) · Deal 16 damage ignoring Damage Reduction.","","",""
 "Gallade","gallade","475","Fight","88","Psychic","","Starter evolution","Evolve Kirlia from Act 3 at a milestone or with a Shiny Stone","Kirlia","","Synchronize","Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.","Ralts","Dazzling Gleam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.
 Psycho Cut (1 Energy, Psychic) · Deal 10 damage ignoring Damage Reduction.","Sacred Blade (2 Energy, Fight) · Deal 17 damage, or 22 if the target has Weak.","","","",""
-"Dialga","dialga","483","Steel","290","Fire","Grass","Legendary raid boss","Distortion / Summit · Floor 50","","","Time Lock","Roar of Time holds aside the last card played if it went to the discard pile. That copy returns to the discard pile after one round.","","Iron Head (Steel) · Deal 12 damage to one ally.
+"Dialga","dialga","483","Steel","390","Fire","Grass","Legendary raid boss","Distortion / Summit · Floor 50","","","Time Lock","Roar of Time holds aside the last card played if it went to the discard pile. That copy returns to the discard pile after one round.","","Iron Head (Steel) · Deal 12 damage to one ally.
 Dragon Breath (Dragon) · Deal 12 damage and apply 1 Weak to one ally.
 Time Guard (Steel) · Gain 4 Damage Reduction.","Roar of Time (Dragon) · Deal 16 damage to one ally. Hold aside the last card played for one round if it went to the discard pile.","Iron Head (Steel) · Deal 12 damage to one ally.
 Dragon Breath (Dragon) · Deal 12 damage and apply 1 Weak to one ally.
 Time Guard (Steel) · Gain 4 Damage Reduction.","50","Fractured Time at 50% HP or less · Clear Weak and Burn and unlock Roar of Time.",""
-"Palkia","palkia","484","Water","280","Thunder","Fire","Legendary raid boss","Distortion / Summit · Floor 50","","","Folded Space","Spacial Rend strikes two marked lanes. The safe lane rotates each time the move resolves.","","Aqua Tail (Water) · Deal 13 damage to one ally.
+"Palkia","palkia","484","Water","380","Thunder","Fire","Legendary raid boss","Distortion / Summit · Floor 50","","","Folded Space","Spacial Rend strikes two marked lanes. The safe lane rotates each time the move resolves.","","Aqua Tail (Water) · Deal 13 damage to one ally.
 Dragon Pulse (Dragon) · Deal 14 damage to one ally.
 Aqua Ring (Water) · Restore 5 HP.","Spacial Rend (Dragon) · Deal 14 damage to allies in the two marked lanes. The safe lane changes after each use.","Aqua Tail (Water) · Deal 13 damage to one ally.
 Dragon Pulse (Dragon) · Deal 14 damage to one ally.
 Aqua Ring (Water) · Restore 5 HP.","50","Fractured Space at 50% HP or less · Clear Weak and Burn and unlock Spacial Rend.",""
-"Giratina","giratina","487","Dark","285","Fight","Psychic","Legendary raid boss","Distortion / Summit · Floor 50","","","Rift Walker","Giratina enters a rift for one round before using Shadow Force. Direct attacks deal no HP damage while it is in the rift. Effects such as Weak and Burn still apply.","","Shadow Claw (Dark) · Deal 12 damage to one ally.
+"Giratina","giratina","487","Dark","385","Fight","Psychic","Legendary raid boss","Distortion / Summit · Floor 50","","","Rift Walker","Giratina enters a rift for one round before using Shadow Force. Direct attacks deal no HP damage while it is in the rift. Effects such as Weak and Burn still apply.","","Shadow Claw (Dark) · Deal 12 damage to one ally.
 Dragon Claw (Dragon) · Deal 14 damage to one ally.
 Ominous Wind (Dark) · Apply 1 Weak to all allies.
 Enter the Rift (Dark) · Enter the rift for one round. Block direct attack damage and return with Shadow Force next turn.","Shadow Force (Dark) · Return from the rift and deal 16 damage to one ally.","Shadow Claw (Dark) · Deal 12 damage to one ally.
@@ -436,17 +436,17 @@ Dragon Rush (2 Energy, Dragon) · Deal 15 damage. Apply 1 Weak.","","",""
 Dark Pulse (1 Energy, Dark) · Deal 9 damage. Apply 1 Weak.","Triple Barrage (2 Energy, Dragon) · Deal 7 damage 3 times. Take 2 recoil damage.","Dragon Rage (1 Energy, Dragon) · Deal 9 damage.
 Dark Pulse (1 Energy, Dark) · Deal 9 damage. Apply 1 Weak.
 Triple Barrage (2 Energy, Dragon) · Deal 7 damage 3 times. Take 2 recoil damage.","","",""
-"Cobalion","cobalion","638","Steel","260","Fire","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Duelist’s Challenge","Counter Cut and Sacred Sword target the ally who dealt it the most card damage this turn. If no ally dealt damage, it keeps its original target.","","Iron Head (Steel) · Deal 12 damage to one ally.
+"Cobalion","cobalion","638","Steel","310","Fire","Grass","Legendary raid boss","Ancient Ruins · Floor 39","","","Duelist’s Challenge","Counter Cut and Sacred Sword target the ally who dealt it the most card damage this turn. If no ally dealt damage, it keeps its original target.","","Iron Head (Steel) · Deal 12 damage to one ally.
 Counter Cut (Steel) · Deal 13 damage to the ally who dealt Cobalion the most card damage this turn.
 Quick Guard (Fight) · Gain 4 Damage Reduction.","Sacred Sword (Fight) · Deal 16 damage to the ally who dealt Cobalion the most card damage this turn. Ignore Damage Reduction.","Iron Head (Steel) · Deal 12 damage to one ally.
 Counter Cut (Steel) · Deal 13 damage to the ally who dealt Cobalion the most card damage this turn.
 Quick Guard (Fight) · Gain 4 Damage Reduction.","39","Iron Resolve at 50% HP or less · Clear Weak and Burn and unlock Sacred Sword.","Oathguard (1 Energy, Steel) · Deal 9 damage ignoring Damage Reduction. Apply 1 Weak."
-"Terrakion","terrakion","639","Fight","265","Water","Thunder","Legendary raid boss","Ancient Ruins · Floor 39","","","Wind-Up","Spends every other turn winding up for a heavy blow. When Terrakion has Weak, its Faultbreaker hits only the primary target.","","Wind-Up (Fight) · Prepare a heavy strike for next turn.
+"Terrakion","terrakion","639","Fight","315","Water","Thunder","Legendary raid boss","Ancient Ruins · Floor 39","","","Wind-Up","Spends every other turn winding up for a heavy blow. When Terrakion has Weak, its Faultbreaker hits only the primary target.","","Wind-Up (Fight) · Prepare a heavy strike for next turn.
 Stone Edge (Fight) · Deal 15 damage to one ally.
 Stomp (Incolor) · Deal 14 damage and apply 1 Weak to one ally.","Faultbreaker (Fight) · Deal 16 damage to one ally. If Terrakion has no Weak, deal 5 damage to allies in adjacent lanes.","Wind-Up (Fight) · Prepare a heavy strike for next turn.
 Stone Edge (Fight) · Deal 15 damage to one ally.
 Stomp (Incolor) · Deal 14 damage and apply 1 Weak to one ally.","39","Unbroken Resolve at 50% HP or less · Clear Weak and Burn and unlock Faultbreaker.","Stonebreaker (2 Energy, Fight) · Deal 14 damage to a target and 5 to enemies in adjacent lanes."
-"Virizion","virizion","640","Grass","245","Fire","Fight","Legendary raid boss","Ancient Ruins · Floor 39","","","Verdant Step","Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.","","Magical Leaf (Grass) · Deal 10 damage to one ally.
+"Virizion","virizion","640","Grass","295","Fire","Fight","Legendary raid boss","Ancient Ruins · Floor 39","","","Verdant Step","Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.","","Magical Leaf (Grass) · Deal 10 damage to one ally.
 Double Kick (Fight) · Deal 5 damage twice to one ally.
 Focus Energy (Incolor) · Gain 3 Strength for the next attack.","Leaf Blade (Grass) · Deal 12 damage to one ally, or 17 if Virizion has Dodge.","Magical Leaf (Grass) · Deal 10 damage to one ally.
 Double Kick (Fight) · Deal 5 damage twice to one ally.

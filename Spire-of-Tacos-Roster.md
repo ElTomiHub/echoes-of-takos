@@ -131,13 +131,15 @@ Final evolutions in three-stage lines unlock from Act 3 through an evolution mil
 | Regirock | 377 | Fight | 255 | Grass | Thunder | Legendary raid boss · Deep Caverns · Floor 26 | — | Fault Sense | Fault Line |
 | Regice | 378 | Water | 240 | Steel | Water | Legendary raid boss · Deep Caverns · Floor 26 | — | Frostmark | Glacial Pulse |
 | Registeel | 379 | Steel | 260 | Fire | Grass | Legendary raid boss · Deep Caverns · Floor 26 | — | Tempered Shell | Lock-On Cannon |
-| Dialga | 483 | Steel | 290 | Fire | Grass | Legendary raid boss · Distortion / Summit · Floor 50 | — | Time Lock | Roar of Time |
-| Palkia | 484 | Water | 280 | Thunder | Fire | Legendary raid boss · Distortion / Summit · Floor 50 | — | Folded Space | Spacial Rend |
-| Giratina | 487 | Dark | 285 | Fight | Psychic | Legendary raid boss · Distortion / Summit · Floor 50 | — | Rift Walker | Shadow Force |
+| Dialga | 483 | Steel | 390 | Fire | Grass | Legendary raid boss · Distortion / Summit · Floor 50 | — | Time Lock | Roar of Time |
+| Palkia | 484 | Water | 380 | Thunder | Fire | Legendary raid boss · Distortion / Summit · Floor 50 | — | Folded Space | Spacial Rend |
+| Giratina | 487 | Dark | 385 | Fight | Psychic | Legendary raid boss · Distortion / Summit · Floor 50 | — | Rift Walker | Shadow Force |
 | Darkrai | 491 | Dark | 240 | Fight | Psychic | Legendary raid boss · Former Ancient Ruins raid · Saved encounters only | — | Bad Dreams | Dark Void |
-| Cobalion | 638 | Steel | 260 | Fire | Grass | Legendary raid boss · Ancient Ruins · Floor 39 | — | Duelist’s Challenge | Sacred Sword |
-| Terrakion | 639 | Fight | 265 | Water | Thunder | Legendary raid boss · Ancient Ruins · Floor 39 | — | Wind-Up | Faultbreaker |
-| Virizion | 640 | Grass | 245 | Fire | Fight | Legendary raid boss · Ancient Ruins · Floor 39 | — | Verdant Step | Leaf Blade |
+| Cobalion | 638 | Steel | 310 | Fire | Grass | Legendary raid boss · Ancient Ruins · Floor 39 | — | Duelist’s Challenge | Sacred Sword |
+| Terrakion | 639 | Fight | 315 | Water | Thunder | Legendary raid boss · Ancient Ruins · Floor 39 | — | Wind-Up | Faultbreaker |
+| Virizion | 640 | Grass | 295 | Fire | Fight | Legendary raid boss · Ancient Ruins · Floor 39 | — | Verdant Step | Leaf Blade |
+
+Attacks from Cobalion, Terrakion, and Virizion deal 3 extra base damage. Attacks from Dialga, Palkia, and Giratina deal 5 extra.
 
 ## Moves and passives
 
@@ -369,7 +371,7 @@ Regular encounters in The Wilds.
 - Incinerate (Fire) · Deal 13 damage to one ally.
 - Stoke Flames (Fire) · Gain 2 Strength and 2 Damage Reduction until next turn.
 - **Signature** · Sky Burn (Fire) · Deal 9 damage and apply 2 Burn to all allies.
-- **Mythic Awakening** · Rebirth Pyre at 50% HP or less · Clear Weak and Burn, restore 15 HP, gain 2 Strength, and unlock Sky Burn.
+- **Mythic Awakening** · Rebirth Pyre at 50% HP or less · Clear Weak and Burn, restore 5 HP, gain 1 Strength, and unlock Sky Burn.
 - **Reward technique** · Sacred Ember (1 Energy, Fire) · Deal 10 damage. If the target already has Burn, draw 1 card and gain 1 Energy.
 
 ### Chinchou

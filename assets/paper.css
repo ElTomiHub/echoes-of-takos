@@ -1,0 +1,247 @@
+/* Shared paper design for every run and menu screen outside the map, battle and Trailhead. */
+.paper-screen,.modal:not(.bag-modal){
+  --bg:var(--theme-page);--panel:var(--theme-surface);--surface-soft:var(--theme-alternate);--edge:var(--theme-edge);
+  --text:var(--theme-text);--muted:var(--theme-muted);--gold:var(--theme-gold);--accent:var(--theme-coral);--focus:var(--theme-focus);
+  --shadow:0 3px 0 var(--theme-edge);
+  --trail-ink:var(--theme-text);--trail-cream:var(--theme-page);--trail-surface:var(--theme-surface);--trail-edge:var(--theme-edge);
+  --trail-teal:var(--theme-header);--trail-inset:clamp(12px,3vw,44px);
+  --bag-surface:var(--theme-surface);--bag-inset:var(--theme-alternate);--bag-border:var(--theme-edge);
+  color-scheme:light;color:var(--theme-text);font-family:"Nunito Sans",sans-serif
+}
+[data-theme="moon"] :is(.paper-screen,.modal:not(.bag-modal)){color-scheme:dark}
+.paper-screen{min-height:100svh;background:var(--theme-page)}
+.paper-screen ~ [role="status"]{inset:0 auto auto 0}
+.paper-screen>.layout{min-height:0}
+.paper-screen>.layout>main{width:100%;max-width:1240px;margin:0 auto;padding:clamp(14px,2.4vw,30px) var(--trail-inset) 40px}
+.paper-screen :is(h1,h2,h3),.modal:not(.bag-modal) :is(h1,h2,h3){font-family:"Nunito Sans",sans-serif;letter-spacing:normal;color:var(--theme-text)}
+.paper-screen h1{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:850;line-height:1.1;margin:0 0 10px}
+.paper-screen :focus-visible,.modal:not(.bag-modal) :focus-visible{outline:3px solid var(--theme-focus);outline-offset:2px}
+.paper-screen h1:focus{outline:none}
+:is(.paper-screen,.modal:not(.bag-modal)) .eyebrow{color:var(--theme-gold);letter-spacing:.04em;font-weight:800}
+:is(.paper-screen,.modal:not(.bag-modal)) .muted{color:var(--theme-muted)}
+
+/* Header */
+.paper-header{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-block:10px;color:var(--theme-on-header)}
+.paper-place{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:0;min-width:0;color:inherit}
+.paper-place b{font-size:clamp(1.05rem,2.4vw,1.5rem);font-weight:850;line-height:1.15}
+.paper-place span{font-size:.86rem;font-weight:700}
+.paper-header .map-gold{padding:5px 11px;border-radius:999px;font-size:.88rem}
+.paper-header .map-tools summary,.paper-pill{
+  display:inline-flex;align-items:center;min-height:44px;padding:6px 15px;border-radius:999px;white-space:nowrap;
+  background:var(--theme-page);color:var(--theme-text);font-size:.88rem;font-weight:850;text-decoration:none
+}
+.paper-header .map-tools-menu{z-index:20;width:178px}
+.paper-header .map-tools-menu :is(button,a){min-height:44px;display:flex;align-items:center}
+
+/* Type chips and frames */
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Fire"]{--type-ink:var(--theme-type-fire-ink);--type-frame:var(--theme-type-fire-mark);--type-wash:var(--theme-type-fire-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Water"]{--type-ink:var(--theme-type-water-ink);--type-frame:var(--theme-type-water-mark);--type-wash:var(--theme-type-water-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Grass"]{--type-ink:var(--theme-type-grass-ink);--type-frame:var(--theme-type-grass-mark);--type-wash:var(--theme-type-grass-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Thunder"]{--type-ink:var(--theme-type-thunder-ink);--type-frame:var(--theme-type-thunder-mark);--type-wash:var(--theme-type-thunder-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Psychic"]{--type-ink:var(--theme-type-psychic-ink);--type-frame:var(--theme-type-psychic-mark);--type-wash:var(--theme-type-psychic-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Fight"]{--type-ink:var(--theme-type-fight-ink);--type-frame:var(--theme-type-fight-mark);--type-wash:var(--theme-type-fight-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Steel"]{--type-ink:var(--theme-type-steel-ink);--type-frame:var(--theme-type-steel-mark);--type-wash:var(--theme-type-steel-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Dark"]{--type-ink:var(--theme-type-dark-ink);--type-frame:var(--theme-type-dark-mark);--type-wash:var(--theme-type-dark-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Dragon"]{--type-ink:var(--theme-type-dragon-ink);--type-frame:var(--theme-type-dragon-mark);--type-wash:var(--theme-type-dragon-fill)}
+:is(.paper-screen,.modal:not(.bag-modal),.trailhead .draft-tile) [data-affinity-type="Incolor"]{--type-ink:var(--theme-type-incolor-ink);--type-frame:var(--theme-type-incolor-mark);--type-wash:var(--theme-type-incolor-fill)}
+
+/* Buttons and panels */
+:is(.paper-screen .layout,.modal:not(.bag-modal)) button:not(.game-card,.primary,.text-button,.relic-hud-icon,.dex-tile,.evolution-option){
+  min-height:44px;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface);color:var(--theme-text);font-weight:800;box-shadow:none
+}
+:is(.paper-screen .layout,.modal:not(.bag-modal)) button:not(.game-card,.primary,.text-button,.relic-hud-icon,.dex-tile,.evolution-option):hover:not(:disabled){background:var(--theme-alternate)}
+:is(.paper-screen .layout,.modal:not(.bag-modal)) button.primary,
+:is(.paper-screen .layout,.modal:not(.bag-modal)) button.primary:hover:not(:disabled){
+  min-height:44px;border:0;border-radius:999px;background:var(--theme-coral);color:var(--theme-on-coral);box-shadow:0 3px 0 var(--theme-coral-edge);font-weight:850
+}
+:is(.paper-screen .layout,.modal:not(.bag-modal)) button.text-button{min-height:44px;border:0;background:none;color:var(--theme-text);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+:is(.paper-screen .layout,.modal:not(.bag-modal)) button:not(.game-card,.dex-tile):disabled{opacity:1;background:var(--theme-alternate);color:var(--theme-disabled-ink);box-shadow:none}
+:is(.paper-screen,.modal:not(.bag-modal)) :is(input,select){min-height:44px;background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border);border-radius:10px}
+:is(.paper-screen,.modal:not(.bag-modal)) :is(.relic-card,.mart-item,.recap-panel,.recap-story,.route-companion,.party-member,.record-panel,.pc-member,.dex-totals,.field-journal li){
+  border:1px solid var(--theme-edge);border-radius:16px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 3px 0 var(--theme-edge)
+}
+.modal:not(.bag-modal){background:var(--theme-page);border:1px solid var(--theme-edge);border-radius:20px;box-shadow:0 14px 34px var(--theme-scrim)}
+.modal:not(.bag-modal) p{color:var(--theme-text)}
+.lobby-page{max-width:900px;margin:0 auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.paper-screen .lobby-page p{color:var(--theme-text)}
+.paper-screen :is(.recap-metrics,.recap-totals,.record-metrics)>div{background:var(--theme-alternate);border-color:var(--theme-edge);border-radius:12px}
+.paper-screen :is(.recap-metrics,.recap-totals,.record-metrics) dd{color:var(--theme-text)}
+.paper-screen :is(.recap-metrics,.recap-totals,.record-metrics) dt{color:var(--theme-muted);font-size:.78rem}
+.lobby-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;padding:8px 0;border-bottom:1px solid var(--theme-edge)}
+
+/* Mira's messages */
+:is(.paper-screen,.modal:not(.bag-modal)) .dialogue-frame{
+  --message-ink:var(--theme-text);border:1px solid var(--theme-edge);border-radius:16px;background:var(--theme-surface);box-shadow:0 3px 0 var(--theme-edge);padding:10px 14px
+}
+:is(.paper-screen,.modal:not(.bag-modal)) .dialogue-heading{margin:0;padding:0;border:0;background:none;color:var(--theme-teal);font:850 .92rem/1.2 "Nunito Sans",sans-serif;letter-spacing:0}
+:is(.paper-screen,.modal:not(.bag-modal)) .scene-dialogue p{margin:4px 0 0;color:var(--theme-text)}
+.paper-screen .scene-dialogue{margin:12px auto 16px}
+
+/* Cards */
+:is(.paper-screen,.modal,.trailhead .draft-tile) .game-card.tactile-card:not(.wish-item-face),
+.trailhead .draft-tile>.game-card.tactile-card{
+  --panel:var(--theme-surface);border:1px solid var(--theme-edge);border-top:4px solid var(--type-frame);border-radius:13px;
+  background:var(--theme-surface);color:var(--theme-text);box-shadow:0 3px 0 var(--theme-edge)
+}
+.paper-screen button.game-card.tactile-card:is(:hover,:focus-visible){background:var(--theme-page);border-color:var(--theme-coral)}
+:is(.paper-screen,.modal,.trailhead .draft-tile) .tactile-card:not(.wish-item-face) .cost{
+  border:0;border-radius:50%;clip-path:none;background:var(--theme-dark-bar);color:var(--theme-focus-inverse)
+}
+:is(.paper-screen,.modal,.trailhead .draft-tile) .tactile-card:not(.wish-item-face) :is(.card-name,.card-effect,.card-effect strong){color:var(--theme-text);background:none;text-shadow:none}
+:is(.paper-screen,.modal,.trailhead .draft-tile) .game-card.tactile-card:not(.wish-item-face) .card-art{border:0;background:var(--type-wash);color:var(--type-ink);box-shadow:none}
+:is(.paper-screen,.modal,.trailhead .draft-tile) .tactile-card:not(.wish-item-face) .card-kind{border-color:var(--type-frame);background:var(--theme-surface);color:var(--type-ink);font-size:.62rem}
+:is(.paper-screen,.modal,.trailhead .draft-tile) .game-card.tactile-card:not(.wish-item-face) .card-footer,
+:is(.paper-screen,.modal,.trailhead .draft-tile) .game-card.tactile-card:not(.wish-item-face) .card-footer span{border-color:transparent;background:var(--type-wash);color:var(--theme-text)}
+:is(.paper-screen,.modal) .tactile-card .card-effect{font-size:.84rem;line-height:1.32}
+
+/* Reward */
+.paper-screen .reward-screen{display:grid;grid-template-columns:minmax(240px,.7fr) minmax(0,1.3fr);gap:clamp(16px,3vw,40px);align-items:start;height:auto}
+.paper-screen .reward-offers{grid-template-columns:repeat(3,minmax(0,215px));padding:4px 0}
+.paper-screen .reward-offer .game-card{min-height:262px}
+.paper-screen .reward-offer small{color:var(--theme-muted);font-size:.84rem;font-weight:700}
+.paper-screen .route-companion-info small,.paper-screen .route-companion .route-companion-type{font-size:.78rem}
+
+/* Choices, relics and the mart */
+.paper-screen .choice-screen{width:100%;max-width:1040px;margin:0 auto;text-align:center}
+.paper-screen .choice-screen .intro{color:var(--theme-text)}
+.paper-screen .choice-screen .large-symbol{color:var(--theme-coral)}
+:is(.paper-screen,.modal) .relic-card :is(p,small){color:var(--theme-muted)}
+:is(.paper-screen,.modal) .relic-card p{font-size:.88rem}
+.paper-screen .relic-icon{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--theme-alternate)}
+.paper-screen .relic-card[data-rarity="Boss"]{border-color:var(--theme-coral)}
+.paper-screen .mart-wallet{border:0;border-radius:999px;background:var(--theme-gold-fill);color:var(--theme-gold);font-weight:850}
+.paper-screen .mart-screen>.option-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:720px;margin:10px auto 18px}
+.paper-screen .mart-screen>.option-buttons button{width:100%;margin:0;padding-inline:8px}
+.paper-screen .mart-screen .option-buttons button[aria-pressed="true"]{background:var(--theme-dark-bar);color:var(--theme-on-dark);box-shadow:none}
+.paper-screen .mart-item.evolution-stone{background:var(--theme-surface);border-top:4px solid var(--type-frame)}
+.paper-screen .evolution-stone p{color:var(--theme-muted);font-size:.84rem}
+.paper-screen .party-member{color:var(--theme-text)}
+
+/* Evolution */
+.evolution-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0}
+.evolution-option{
+  display:grid;gap:6px;align-content:start;padding:12px;text-align:center;border:1px solid var(--theme-edge);border-top:4px solid var(--type-frame);
+  border-radius:16px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 3px 0 var(--theme-edge)
+}
+.evolution-option:is(:hover,:focus-visible):not(:disabled){background:var(--type-wash);border-color:var(--type-frame)}
+.evolution-pair{display:flex;align-items:center;justify-content:center;gap:8px}
+.evolution-pair i{font-style:normal;font-size:1.3rem;color:var(--type-ink)}
+.evolution-pair :is(img,.pokemon-art){width:74px;height:74px;min-height:0;object-fit:contain}
+.evolution-option>b{font-size:1.05rem}
+.evolution-hp{justify-self:center;padding:2px 10px;border-radius:999px;background:var(--theme-success-fill);color:var(--theme-success);font-size:.86rem;font-weight:850}
+.evolution-moves{display:grid;gap:6px;text-align:left;font-size:.86rem;font-weight:500;line-height:1.35}
+.evolution-moves strong{display:block}
+.modal:has(.evolution-options){width:min(94vw,1040px);max-width:1040px}
+
+/* Cinematics keep a dark band behind text that sits on the artwork. */
+.paper-screen .cinematic-screen{border-color:var(--theme-edge);background:var(--theme-surface);box-shadow:0 3px 0 var(--theme-edge)}
+.paper-screen .cinematic-copy :is(h1,p:last-child){color:var(--theme-on-dark)}
+.paper-screen .cinematic-copy .eyebrow{color:var(--theme-focus-inverse)}
+.paper-screen .evolution-screen{background:radial-gradient(ellipse at 50% 31%,var(--type-wash),var(--theme-surface) 62%)}
+.paper-screen .evolution-screen h1{color:var(--theme-text)}
+
+/* Results */
+.paper-screen .recap-banner,.paper-screen .run-won .recap-banner{border:1px solid var(--theme-edge);border-radius:18px;background:var(--theme-danger-fill);box-shadow:0 3px 0 var(--theme-edge)}
+.paper-screen .run-won .recap-banner{background:var(--theme-success-fill)}
+.paper-screen .recap-banner .recap-metrics>div{background:var(--theme-surface)}
+.paper-screen :is(.recap-outcome p,.recap-outcome .eyebrow){color:var(--theme-text);font-size:.84rem}
+.paper-screen .recap-portrait{background:var(--theme-surface);border-color:var(--theme-edge)}
+.paper-screen .recap-species-tile{background:var(--theme-alternate);border-color:var(--theme-edge);color:var(--theme-text)}
+.paper-screen .recap-species-tile :is(b,small){font-size:.76rem}
+.paper-screen .route-companion.ko .route-companion-type{color:var(--type-ink)}
+
+/* Records and Pokédex */
+.paper-screen .record-panel{padding:14px 16px;margin-block:0 14px}
+.paper-screen .record-panel h2{margin:0 0 10px;font-size:1.2rem}
+.paper-screen .record-metrics{gap:8px}
+.paper-screen .record-table{color:var(--theme-text)}
+.paper-screen :is(.record-table th,.record-table td){border-color:var(--theme-edge)}
+.paper-screen .record-win{color:var(--theme-success)}.paper-screen .record-loss{color:var(--theme-danger)}
+.paper-screen .dex-totals{color:var(--theme-text);padding:10px 14px}
+.paper-screen .dex-filters label{color:var(--theme-text)}
+.paper-screen .lobby-dex{max-width:1100px}
+.paper-screen .dex-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,124px),1fr));gap:10px}
+.paper-screen .dex-tile{border:1px solid var(--theme-edge);border-radius:16px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 3px 0 var(--theme-edge)}
+.paper-screen .dex-tile.locked{opacity:1;background:var(--theme-alternate);box-shadow:none}
+.paper-screen .dex-tile small{color:var(--theme-muted);font-size:.76rem}
+.paper-screen .dex-lock{color:var(--theme-muted)}
+.paper-screen .health{background:var(--theme-hp-track)}
+
+/* First battle tips and Quick start */
+.battle-tip{
+  display:flex;align-items:center;gap:12px;max-width:min(100%,680px);padding:8px 8px 8px 14px;border:2px solid var(--theme-teal);border-radius:14px;
+  background:var(--theme-surface);color:var(--theme-text)
+}
+.battle-tip p{margin:0;font-size:.92rem;line-height:1.35;text-wrap:pretty}
+.battle-tip b{display:block;color:var(--theme-teal)}
+.battle-tip button{flex:none;min-height:44px;padding:4px 12px;border:1px solid var(--theme-border);border-radius:999px;background:var(--theme-page);color:var(--theme-text);font-size:.84rem;font-weight:800}
+.trail-footer .trail-quick{min-height:44px;padding:6px 18px;border:2px solid var(--theme-on-dark);border-radius:999px;background:transparent;color:var(--theme-on-dark);font-weight:850}
+.trail-footer .trail-quick:hover{background:var(--theme-text)}
+[data-theme="moon"] .trail-footer .trail-quick:hover{background:var(--theme-alternate)}
+
+/* Larger battle art, text and controls */
+@media(min-width:1001px) and (min-height:840px){
+  .battle-redesign .battle-stage .unit-sprite{height:clamp(84px,14svh,150px)}
+  .battle-redesign[data-boss-fight] .battle-stage .allies .unit-sprite{height:clamp(60px,8.6svh,110px)}
+  .battle-redesign .battle-stage .formation .combatant{width:min(214px,70%)}
+  .battle-redesign .battle-stage .unit-plate strong{font-size:.98rem}
+  .battle-redesign .battle-stage .unit-plate .health-label{font-size:.86rem}
+}
+@media(max-width:740px){
+  .paper-screen>.layout>main{padding-top:14px}
+  .paper-header .map-gold{padding-inline:8px}
+  .paper-place span{font-size:.78rem}
+  .paper-screen .reward-screen{grid-template-columns:minmax(0,1fr)}
+  .paper-screen .reward-screen .route-overview{display:contents}
+  .paper-screen .reward-screen .route-companions{order:2}
+  .paper-screen .reward-screen .route-overview>button{order:3;justify-self:start}
+  .paper-screen .reward-offers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;order:1}
+  .paper-screen .reward-offer .tactile-card .card-name{font-size:.82rem;padding:23px 0 0;min-height:52px;overflow-wrap:normal}
+  .paper-screen .mart-screen>.option-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .paper-screen .reward-offer .game-card.tactile-card{min-height:214px}
+  .paper-screen .reward-offer .tactile-card .card-effect{font-size:.76rem}
+  .battle-tip{padding:6px 6px 6px 10px;gap:8px}
+  .battle-tip p{font-size:.82rem}
+  .battle-tip b{display:inline}
+  .battle-redesign .battle-stage .formation .combatant{width:min(132px,84%);max-width:88%}
+  .battle-redesign .battle-stage .unit-plate strong{font-size:.78rem}
+  .battle-redesign .battle-stage .unit-plate .health-label,.battle-redesign .incoming-hp,.battle-redesign .unit-matchup{font-size:.7rem}
+  .battle-redesign .battle-stage .unit-plate>.unit-affinity{width:17px;height:17px}
+  .battle-redesign .battle-stage .unit-plate>.unit-affinity svg{width:11px;height:11px}
+  .battle-redesign .intent-compact-effect{font-size:.7rem}
+  .battle-redesign .battle-hud-actions :is(button,summary){min-width:44px;min-height:44px}
+  .battle-redesign .command-dock .dock-piles button{min-height:44px;font-size:.78rem;padding-inline:9px}
+  .battle-redesign .battle-turn-controls .primary{min-height:44px;font-size:.96rem}
+  .battle-redesign .command-dock .hand .game-card.tactile-card{flex-basis:clamp(98px,28vw,124px);min-height:138px}
+  .battle-redesign .command-dock .hand .game-card .cost{width:21px;height:21px;font-size:.75rem}
+  .battle-redesign .command-dock .hand .game-card .card-name{font-size:.8rem;padding-left:23px}
+  .battle-redesign .command-dock .hand .game-card .card-effect{font-size:.74rem;line-height:1.2;-webkit-line-clamp:3;max-height:3.7em}
+  .battle-redesign .command-dock .hand .game-card .card-footer{font-size:.7rem}
+  .trail-footer .trail-quick{padding-inline:12px}
+}
+
+/* Contrast on small text and fallback symbols */
+.trailhead .art-fallback,:is(.paper-screen,.modal) :is(.art-fallback,.item-sprite-fallback),.gear-icon .item-sprite-fallback{color:var(--theme-text)}
+[data-theme="moon"] #app .item-sprite-fallback{color:var(--theme-text)}
+.paper-screen .choice-screen .large-symbol{color:var(--theme-coral-edge)}
+[data-theme="moon"] .paper-screen .choice-screen .large-symbol{color:var(--theme-coral)}
+.modal .pc-decay{color:var(--theme-danger)}
+.paper-screen .route-companion.ko{opacity:1;background:var(--theme-alternate);box-shadow:none}
+.paper-screen .route-companion.ko :is(img,.health){opacity:.55;filter:grayscale(.7)}
+@media(max-width:740px) and (min-height:760px){
+  .battle-redesign .battle-stage .unit-sprite{height:clamp(46px,8.4svh,78px)}
+}
+@media(max-width:740px) and (max-height:700px){
+  .battle-redesign .battle-stage .unit-sprite{height:clamp(30px,5svh,41px)}
+  .battle-redesign .command-dock .hand .game-card.tactile-card{min-height:112px}
+  .battle-redesign .battle-stage .formation .unit-plate .unit-status:empty{display:none}
+}
+/* Short screens: give boss fights enough room for three allies. */
+@media(max-width:740px) and (max-height:700px){
+  .battle.battle-redesign[data-boss-fight]{grid-template-rows:minmax(470px,1fr) auto}
+}
+@media(min-width:1001px) and (max-height:839px){
+  .battle.battle-redesign[data-boss-fight]{grid-template-rows:minmax(540px,1fr) auto}
+  .battle-redesign[data-boss-fight] .battle-stage .allies .unit-sprite{height:52px}
+  .battle-redesign:not([data-boss-fight]) .battle-stage .unit-sprite{height:clamp(52px,8.4svh,72px)}
+}
