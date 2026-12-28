@@ -1930,7 +1930,7 @@ test('the redesigned home links to the existing destinations and offers Continue
   const account={showStatus(){}};
   const { game, html, click, setState, location } = loadGame('#/',{account});
   assert.doesNotMatch(html(), /<header>|data-action="resume"/);
-  assert.match(html(), /class="home-release">Beta · v0.7<\/span>/);
+  assert.match(html(), /class="home-release">Beta · v0.8<\/span>/);
   assert.match(html(), /<h1 id="home-title">Echoes <span>of Takos<\/span><\/h1>/);
   assert.match(html(), /src="assets\/mira-home\.webp"/);
   assert.match(html(), /class="home-button home-primary"[^>]*data-action="builder"/);
@@ -2396,8 +2396,8 @@ test('pivot moves switch a living side-lane ally into the center for the card co
 test('Marker 26 selects one Regi, awakens at half HP, and awards its Technique', () => {
   const {game,html,setState}=loadGame('#/run');
   for(const [roll,id,maxHp,signature,technique,weakness,resistance] of [
-    [0,'regirock',255,'faultLine','stoneSweep','Grass','Thunder'],[.5,'regice',240,'glacialPulse','frostPierce','Steel','Water'],
-    [.95,'registeel',260,'lockOnCannon','temperedStrike','Fire','Grass']
+    [0,'regirock',275,'faultLine','stoneSweep','Grass','Thunder'],[.5,'regice',260,'glacialPulse','frostPierce','Steel','Water'],
+    [.95,'registeel',280,'lockOnCannon','temperedStrike','Fire','Grass']
   ]){
     const run=cavernFight(game,26,'boss',roll,'piplup');
     const [boss]=run.combat.enemies;
@@ -2425,6 +2425,8 @@ test('Marker 26 selects one Regi, awakens at half HP, and awards its Technique',
     run.combat.hand=['tackle'];
     assert.ok(game.play(run,0));
     assert.equal(run.techniqueOffer,technique);
+    assert.equal(run.phase,'evolution');
+    assert.ok(game.resolveMilestoneEvolution(run,run.party[0].uid));
     assert.equal(run.phase,'relic');
     assert.ok(game.resolveTechnique(run,true));
     assert.ok(run.deck.includes(technique));
@@ -3333,7 +3335,7 @@ test('Varoom is selectable with its Steel matchup, starter deck, and Revavroom e
   assert.match(html(),/<strong>Spin Out<\/strong>/);
   assert.doesNotMatch(html(),/shuffle\/icons\/varoom\.png/);
   const run=game.start('varoom');
-  assert.equal(run.party[0].maxHp,60);
+  assert.equal(run.party[0].maxHp,64);
   assert.ok(run.deck.includes('pokeBall'));
   assert.equal(pokemon.varoom.weakness,'Fire');
   assert.equal(pokemon.varoom.resistance,'Grass');
@@ -3353,24 +3355,24 @@ test('Redline refunds Energy only for actual recoil, once per turn across a relo
   assert.match(html(),/Redline · ready/);
   assert.ok(play('varoomNitroCharge'));
   assert.equal(run.combat.energy,2);
-  assert.equal(actor.hp,58);
+  assert.equal(actor.hp,63);
   setState(run);
   assert.match(html(),/Redline · spent/);
   const resumed=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   resumed.combat.hand=['varoomNitroCharge'];
   assert.ok(game.play(resumed,0));
   assert.equal(resumed.combat.energy,1);
-  assert.equal(resumed.party[0].hp,56);
+  assert.equal(resumed.party[0].hp,62);
   game.endTurn(resumed);
   resumed.combat.hand=['fullThrottle'];
   assert.ok(game.play(resumed,0));
   assert.equal(resumed.combat.energy,2);
-  assert.equal(resumed.party[0].hp,53);
+  assert.equal(resumed.party[0].hp,59);
   assert.equal(resumed.combat.redlineTurn,resumed.combat.turn);
   for(const item of ['heavyDutyBoots','clearAmulet']){
     const protectedRun=itemFixture([],item,'varoom');
     assert.ok(protectedRun.play('varoomNitroCharge'));
-    assert.equal(protectedRun.actor.hp,60,item);
+    assert.equal(protectedRun.actor.hp,64,item);
     assert.equal(protectedRun.run.combat.energy,2,item);
     assert.equal(protectedRun.run.combat.redlineTurn,undefined,item);
   }
@@ -3378,7 +3380,7 @@ test('Redline refunds Energy only for actual recoil, once per turn across a relo
 
 test('selected recoil cards show the Energy refund, or the item that prevents it', () => {
   for(const [item,expected] of [
-    [undefined,/2 HP recoil · Redline \+1 Energy/],
+    [undefined,/1 HP recoil · Redline \+1 Energy/],
     ['heavyDutyBoots',/0 recoil · blocked by Heavy-Duty Boots · no Redline refund/],
     ['clearAmulet',/0 recoil · blocked by Clear Amulet · no Redline refund/]
   ]){
@@ -3431,7 +3433,7 @@ test('normal captures add the full recruit kit before rolling synergy rewards', 
   assert.equal(run.phase,'reward');
   assert.equal(run.party.at(-1).id,'klink');
   assert.deepEqual(Array.from(run.deck),[...existing,...pokemon.klink.deck]);
-  assert.ok(run.reward.includes('klinkMove0')||run.reward.includes('klinkMove2'));
+  assert.ok(run.reward.some(id=>/^klinkMove[02]\+?$/.test(id)));
   game.chooseReward(run);
   assert.equal(run.phase,'map');
   assert.ok(run.party.some(mon=>mon.id==='klink'));
@@ -3831,7 +3833,7 @@ test('Phantump is a Grass starter with a legal deck and a starter-only evolution
   assert.equal(cards.phantumpShadowClaw.cost,1);
   assert.equal(cards.phantumpShadowClaw.type,'Dark');
   assert.equal(cards.phantumpShadowClaw.damage,9);
-  assert.equal(game.start('phantump').party[0].maxHp,54);
+  assert.equal(game.start('phantump').party[0].maxHp,60);
   assert.equal(pokemon.phantump.type,'Grass');
   assert.equal(game.evolvedSpecies({id:'phantump'}),'trevenant');
   assert.equal(game.start('trevenant'),undefined);
@@ -3858,7 +3860,7 @@ test('Haunting Echo recovers one owned attack per turn and supports the three-ca
   assert.ok(game.play(run,0));
   setState(run);
   assert.match(html(),/Haunting Echo · spent/);
-  assert.equal(target.weak,1);
+  assert.equal(target.weak,2);
   assert.deepEqual(Array.from(c.hand),['phantumpShadowClaw']);
   assert.deepEqual(Array.from(c.discard),['phantumpForestsCurse']);
   assert.ok(game.play(run,0));
@@ -3890,7 +3892,7 @@ test('Trevenant retains Haunting Echo and Phantom Grove Weakens only enemies in 
   assert.match(html(),/Phantump evolved into Trevenant!/);
   click('evolution-continue');
   const [evolved]=run.party;
-  assert.equal(evolved.maxHp,80);
+  assert.equal(evolved.maxHp,88);
   assert.equal(evolved.ability,'Haunting Echo');
   assert.ok(run.deck.includes('phantumpHornLeech~phantump'));
   assert.ok(!run.deck.includes('phantumpShadowClaw'));
@@ -4236,4 +4238,199 @@ test('the evolution choice previews HP and new moves without changing the run', 
   assert.match(html(),/New signature · Flare Blitz/);
   assert.equal(run.party[0].id,'growlithe');
   assert.equal(JSON.parse(before).deck.length,run.deck.length);
+});
+
+test('every upgraded card improves its effect and says so in its text', () => {
+  const {cards}=loadGame();
+  let checked=0;
+  for(const id of Object.keys(cards)){
+    const before=cards[id],after=cards[id+'+'];
+    if(!after)continue;
+    checked++;
+    const changed=Object.keys(after).filter(key=>after[key]!==before[key]&&!['name','text','upgraded'].includes(key));
+    assert.ok(changed.length,id);
+    assert.equal(after.name,before.name+'+');
+    for(const key of changed){
+      assert.ok(after[key]>(before[key]??0),id+' '+key);
+      assert.match(after.text,new RegExp('\\b'+after[key]+'\\b'),id+' '+key);
+    }
+    assert.equal(cards[id+'++'],undefined);
+  }
+  assert.ok(checked>400);
+  assert.equal(cards['potion+'],undefined);
+  assert.equal(cards['pokeBall+'],undefined);
+  assert.equal(cards['ember+~mon-1'].ownerId,'mon-1');
+});
+
+test('repeat rewards upgrade the owned copy and the deck keeps its size', () => {
+  const {game,cards}=loadGame(), run=game.start('growlithe');
+  run.phase='reward';
+  run.reward=game.cardRewards(run,()=>.4);
+  const offer=run.reward.find(id=>cards[id].upgraded);
+  assert.ok(offer);
+  const base=offer.replace('+',''),size=run.deck.length,copies=run.deck.filter(id=>id===base).length;
+  game.chooseReward(run,offer);
+  assert.equal(run.deck.length,size);
+  assert.equal(run.deck.filter(id=>id===base).length,copies-1);
+  assert.ok(run.deck.includes(offer));
+});
+
+test('evolved Pokémon are offered earlier moves and a family move they can play and keep', () => {
+  const {game,cards}=loadGame(), run=game.start('growlithe');
+  run.phase='evolution';
+  assert.ok(game.resolveMilestoneEvolution(run,'growlithe'));
+  const pool=Array.from(game.rewardPool(run));
+  assert.ok(pool.includes('growlitheTackle~growlithe'));
+  assert.ok(pool.includes('growlitheMastery~growlithe'));
+  assert.ok(pool.length>=12);
+  assert.equal(game.starterCardAllowed('growlitheMastery','growlithe'),false);
+  assert.ok(!Array.from(game.rewardPool(game.start('growlithe'))).some(id=>id.includes('Mastery')));
+  run.phase='reward';
+  run.reward=['growlitheMastery~growlithe'];
+  game.chooseReward(run,'growlitheMastery~growlithe');
+  assert.ok(run.deck.includes('growlitheMastery~growlithe'));
+  game.chooseNode(run,game.reachableNodes(run)[0],()=>0);
+  assert.equal(game.cardActors(run,cards['growlitheMastery~growlithe']).length,1);
+});
+
+test('evolution keeps an upgraded signature upgraded', () => {
+  const {game}=loadGame(), run=game.start('growlithe');
+  const slot=run.deck.indexOf('flameWheel');
+  assert.ok(game.upgradeDeckCard(run,slot));
+  assert.equal(game.upgradeDeckCard(run,slot),false);
+  run.phase='evolution';
+  game.resolveMilestoneEvolution(run,'growlithe');
+  assert.ok(run.deck.includes('arcanineSignature+~growlithe'));
+});
+
+test('Mart upgrades rise in price during a visit and stock rotates', () => {
+  const {game,setState,html,click}=loadGame('#/run'), run=game.start('growlithe');
+  run.phase='mart';
+  run.gold=160;
+  run.martRelics=[];run.martStones=[];
+  run.martCards=['potion','pokeBall','campSupplies','superPotion','ether','direHit'];
+  setState(run);
+  assert.match(html(),/mart-buy:ether/);
+  assert.doesNotMatch(html(),/mart-buy:smokeBall/);
+  click('mart-section:upgrade');
+  assert.match(html(),/Upgrade · 60 gold/);
+  assert.match(html(),/Damage 5 → 8/);
+  click('mart-upgrade:'+run.deck.indexOf('ember'));
+  assert.equal(run.gold,100);
+  assert.ok(run.deck.includes('ember+'));
+  assert.match(html(),/Upgrade · 90 gold/);
+  click('mart-upgrade:'+run.deck.indexOf('ember'));
+  assert.equal(run.gold,10);
+  assert.equal(game.buyCardUpgrade(run,run.deck.indexOf('growlitheTackle')),false);
+  game.advance(run);
+  assert.equal(game.upgradePrice(run),60);
+  assert.equal(run.martCards,undefined);
+});
+
+test('PokéCenter training upgrades one card instead of resting', () => {
+  const {game,setState,html,click}=loadGame('#/run'), run=game.start('growlithe');
+  run.phase='rest';
+  run.party[0].hp=20;
+  setState(run);
+  click('rest-train');
+  assert.match(html(),/data-action="rest:upgrade-/);
+  click('rest:upgrade-'+run.deck.indexOf('howl'));
+  assert.ok(run.deck.includes('howl+'));
+  assert.equal(run.phase,'map');
+  assert.ok(run.party[0].hp<20+Math.ceil(68*.35));
+});
+
+test('the Region 2 boss now gives an evolution, a Boss relic, and a card reward', () => {
+  const {game}=loadGame(), run=cavernFight(game,26,'boss',0,'growlithe');
+  const [boss]=run.combat.enemies;
+  boss.phaseShifted=true;boss.signaturePending=false;boss.hp=1;boss.reduction=0;
+  run.combat.hand=['growlitheTackle'];
+  assert.ok(game.play(run,0));
+  assert.ok(game.resolveTechnique(run,false)||run.techniqueOffer);
+  assert.equal(run.phase,'evolution');
+  assert.ok(game.resolveMilestoneEvolution(run,run.party[0].uid));
+  assert.equal(run.phase,'relic');
+  game.chooseRelic(run,run.relicOffer.ids[0]);
+  assert.equal(run.phase,'reward');
+  game.chooseReward(run);
+  assert.equal(run.cinematic.id,'ruins');
+});
+
+test('Synchronize guards Ralts once per turn when it weakens an enemy', () => {
+  const {run,actor,play}=itemFixture([],undefined,'ralts');
+  assert.ok(play('raltsDisarmingVoice'));
+  assert.equal(actor.reduction,2);
+  assert.ok(play('raltsDisarmingVoice'));
+  assert.equal(actor.reduction,2);
+  assert.ok(run.combat);
+});
+
+test('each Echo move is shared by several wild families and suits at least two starters or a clear partner', () => {
+  const {game,cards}=loadGame();
+  const echoes=Object.keys(cards).filter(id=>cards[id].echo);
+  assert.equal(echoes.length,11);
+  const covered={};
+  for(const id of echoes){
+    const move=cards[id];
+    assert.ok(move.families.length>=2,id);
+    for(const family of move.families)assert.equal(game.echoMove(family),id);
+    for(const starter of Object.keys(move.suits))covered[starter]=(covered[starter]??0)+1;
+  }
+  for(const starter of ['growlithe','joltik','piplup','zorua','trapinch','varoom','phantump','ralts'])assert.ok(covered[starter]>=3,starter);
+  assert.equal(game.echoMove('garchomp'),game.echoMove('gible'));
+  assert.equal(game.echoMove('growlithe'),undefined);
+  assert.equal(cards.echo_answeringRoar.name+'+',cards['echo_answeringRoar+'].name);
+  assert.match(cards['echo_answeringRoar+'].text,/Deal 11 damage, or 16 if your starter/);
+});
+
+test('a new recruit offers its Echo move, which supports the starter', () => {
+  const {game,run,target,play}=itemFixture([],undefined,'joltik');
+  run.runStarter='joltik';
+  run.combat.captures=[Object.assign(game.makeMon('starly'),{uid:'starly-9'})];
+  target.hp=1;
+  assert.ok(play('joltikSpark'));
+  assert.equal(run.phase,'reward');
+  assert.ok(run.reward.includes('echo_helpingHand~starly-9'));
+  game.chooseReward(run,'echo_helpingHand~starly-9');
+  run.node='wild';
+  game.beginBattle(run,'wild',()=>0);
+  run.combat.hand=['echo_helpingHand~starly-9'];
+  const [joltik]=run.party;
+  assert.ok(game.play(run,0));
+  assert.equal(joltik.tempStrength,3);
+});
+
+test('Answering Roar hits harder after the starter attacks, and Shelter guards the party', () => {
+  const damage=[];
+  for(const starterFirst of [false,true]){
+    const {game,run,target}=itemFixture([],undefined,'growlithe');
+    run.runStarter='growlithe';
+    run.party.push(Object.assign(game.makeMon('gible'),{uid:'gible-1'}),Object.assign(game.makeMon('aron'),{uid:'aron-1'}));
+    run.combat.energy=5;
+    target.hp=target.maxHp=400;
+    if(starterFirst){run.combat.hand=['growlitheTackle'];assert.ok(game.play(run,0));}
+    const before=target.hp;
+    run.combat.hand=['echo_answeringRoar~gible-1'];
+    assert.ok(game.play(run,0));
+    damage.push(before-target.hp);
+    run.combat.hand=['echo_shelter~aron-1'];
+    assert.ok(game.play(run,0));
+    assert.ok(run.party.every(mon=>mon.reduction===3));
+  }
+  assert.ok(damage[1]>damage[0]);
+});
+
+test('the planner puts Pokémon that suit the chosen starter first and explains why', () => {
+  const {game,setState,html,click}=loadGame('#/run/plan');
+  setState(game.fresh());
+  click('planner-entry:starly');
+  setState(game.fresh());
+  assert.doesNotMatch(html(),/Suits Growlithe<\/h3>/);
+  click('planner-entry:slugma');
+  setState(game.fresh());
+  assert.match(html(),/Suits Growlithe<\/h3><p>Ember Trail stacks with Growlithe’s Burn/);
+  assert.match(html(),/Echo move[\s\S]*Ember Trail[\s\S]*Shared by Slugma, Ponyta, Numel/);
+  const order=[...html().matchAll(/data-family="([a-z]+)"/g)].map(match=>match[1]);
+  assert.ok(game.echoMove(order[0]));
+  assert.ok(['slugma','ponyta','numel','houndour','poochyena','sableye','bagon','gible','deino'].includes(order[0]));
 });

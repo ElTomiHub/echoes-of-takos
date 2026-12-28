@@ -245,3 +245,20 @@
   .battle-redesign[data-boss-fight] .battle-stage .allies .unit-sprite{height:52px}
   .battle-redesign:not([data-boss-fight]) .battle-stage .unit-sprite{height:clamp(52px,8.4svh,72px)}
 }
+
+/* Card upgrades */
+:is(.paper-screen,.modal,.trailhead .draft-tile,.battle-redesign .command-dock .hand) .game-card.tactile-card.upgraded-card{border-color:var(--theme-gold);border-top-color:var(--type-frame)}
+.game-card.tactile-card.upgraded-card .card-name{color:var(--theme-gold)!important}
+.paper-screen .reward-offer[data-upgrade] small{color:var(--theme-gold);font-weight:850}
+.upgrade-change{display:block;margin:7px 2px;font-size:.84rem;font-weight:800;color:var(--theme-success);text-align:center}
+.modal:has(.upgrade-stock){width:min(94vw,980px);max-width:980px}
+.modal .upgrade-stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,152px),1fr));gap:12px}
+.modal .upgrade-stock .mart-item{display:flex;flex-direction:column;padding:6px}
+.modal .upgrade-stock .game-card{width:100%;min-height:196px;flex:1}
+.modal .upgrade-stock .upgrade-change{margin-top:7px}
+.paper-screen .mart-screen>.option-buttons{grid-template-columns:repeat(5,minmax(0,1fr));max-width:820px}
+@media(max-width:740px){.paper-screen .mart-screen>.option-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.paper-screen .mart-screen>.option-buttons button:last-child{grid-column:1/-1}}
+.fit-badge{display:block;width:max-content;max-width:100%;justify-self:start;margin-top:3px;padding:1px 8px;border-radius:999px;background:var(--theme-success-fill);color:var(--theme-success)!important;font-weight:850}
+.starter-fit{padding:10px 12px;border:1px solid var(--theme-success);border-radius:12px;background:var(--theme-success-fill)}
+.trailhead .starter-fit :is(h3,p){margin:0;color:var(--theme-success)}
+.capture-move-card .echo-shared{margin-top:5px;font-size:.78rem;font-weight:700}

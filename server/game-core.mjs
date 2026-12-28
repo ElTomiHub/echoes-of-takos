@@ -45,11 +45,42 @@ const cardCatalog={
 };
 const cards=new Proxy(cardCatalog,{
   get(catalog,key){
-    if(typeof key!=='string'||!key.includes('~'))return Reflect.get(catalog,key);
-    const [id,ownerId]=key.split('~');
-    return Object.hasOwn(catalog,id)&&ownerId?{...catalog[id],ownerId,bound:true}:undefined;
+    if(typeof key!=='string'||!/[~+]/.test(key))return Reflect.get(catalog,key);
+    // "ember+" is the upgraded card and "ember~uid" belongs to one teammate.
+    const [name,ownerId]=key.split('~'),upgraded=name.endsWith('+'),id=upgraded?name.slice(0,-1):name;
+    if(!Object.hasOwn(catalog,id)||key.includes('~')&&!ownerId)return undefined;
+    const card=upgraded?upgradedCard(catalog[id]):catalog[id];
+    return card&&(ownerId?{...card,ownerId,bound:true}:card);
   }
 });
+const upgradedCards=new Map();
+function upgradedCard(card){
+  if(!['Attack','Skill','Signature','Alpha','Technique'].includes(card.kind)||card.capture||card.unplayable||card.raidOnly)return undefined;
+  if(!upgradedCards.has(card)){
+    const next={...card,name:card.name+'+',upgraded:true};
+    const change=(key,amount,pattern)=>{
+      const value=card[key]+amount;
+      next[key]=value;
+      next.text=next.text.replace(pattern,match=>match.replace(/\d+/,value));
+    };
+    if(card.damage){
+      const amount=card.hits>2?1:card.hits||card.aoe?2:card.cost>1?4:card.cost?3:2;
+      change('damage',amount,/Deal \d+/);
+      next.text=next.text.replace(/(or |\()(\d+)(?= if (?:the (?:target|caster)|your starter))/g,(match,start,value)=>start+(Number(value)+amount));
+    }else{
+      const steps=[['weak',1,/[Aa]pply \d+ Weak/],['teamWeak',1,/[Aa]pply \d+ Weak/],['burn',1,/[Aa]pply \d+ Burn/],['reduction',2,/\d+ Damage Reduction/],
+        ['heal',3,/\d+ HP/],['healAll',2,/\d+ HP/],['temp',1,/Gain \d+ Strength/],['teamStrength',1,/gain \d+ Strength/],
+        ['strength',1,/Gain \d+ Strength/],['partnerStrength',1,/gains \d+ Strength/],['guardAll',1,/gain \d+ Damage/],['nextTurnStrength',1,/Gain \d+ Strength/]].filter(([key])=>card[key]>0).slice(0,2);
+      for(const step of steps)change(...step);
+      if(!steps.length){
+        next.draw=(card.draw||0)+1;
+        next.text=card.draw?card.text.replace(/[Dd]raw \d+ cards?/,match=>match.slice(0,5)+next.draw+' cards'):card.text+' Draw 1 card.';
+      }
+    }
+    upgradedCards.set(card,next);
+  }
+  return upgradedCards.get(card);
+}
 // These move cards belong to one Pokémon, even when another ally shares its type.
 const partnerMoves={
  growlithe:['ember','growlitheTackle','growlitheLeer','growlitheSidestep','growlitheBrace'],
@@ -120,7 +151,7 @@ const acts=[
   {name:'The Wilds',first:1,last:13,elites:[4,9],shops:[5,10],events:[6,11],rest:12,bosses:['moltres','zapdos','articuno']},
   {name:'Deep Caverns',first:14,last:26,elites:[18,23],shops:[16,20],events:[17,22],rest:25,bosses:['regirock','regice','registeel']},
    {name:'Ancient Ruins',first:27,last:39,elites:[29,33,37],shops:[31,35],events:[30,34],rest:38,bosses:['cobalion','terrakion','virizion']},
-   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45],events:[42,46],rest:49,bosses:['dialga','palkia','giratina']}
+   {name:'Distortion / Summit',first:40,last:50,elites:[43,47],shops:[45,48],events:[42,46],rest:49,bosses:['dialga','palkia','giratina']}
 ];
 const legacyAct={name:'Ember Highlands',first:1,last:12};
 const storyPremise='Professor Mira vanished while studying how Pokémon work together in the Takos region. Follow her field notes and bring her home.';
@@ -998,7 +1029,7 @@ Object.assign(cards,{
 const varoomMoves=['varoomNitroCharge','varoomRevUp','varoomMetalClaw','varoomExhaustCloud',
   'varoomGearGrind','varoomMagnetRise','varoomSteelRoller','varoomFuelInjection'];
 pokemon.varoom={
-  name:'Varoom',number:965,type:'Steel',hp:60,ability:'Redline',abilityType:'Steel',starterOnly:true,
+  name:'Varoom',number:965,type:'Steel',hp:64,ability:'Redline',abilityType:'Steel',starterOnly:true,
   description:'The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.',
   moves:varoomMoves,signature:'fullThrottle',deck:[...varoomMoves,'fullThrottle'],
   starterTemplate:['pokeBall','fullThrottle','varoomNitroCharge','varoomNitroCharge','varoomRevUp','varoomRevUp',
@@ -1006,12 +1037,12 @@ pokemon.varoom={
 };
 const varoomCard={type:'Steel',owner:'varoom',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
 Object.assign(cards,{
-  varoomNitroCharge:{...varoomCard,name:'Nitro Charge',kind:'Attack',damage:7,recoil:2,
-    text:'Deal 7 damage. Take 2 recoil damage.'},
+  varoomNitroCharge:{...varoomCard,name:'Nitro Charge',kind:'Attack',damage:7,recoil:1,
+    text:'Deal 7 damage. Take 1 recoil damage.'},
   varoomRevUp:{...varoomCard,name:'Rev Up',kind:'Skill',reduction:3,temp:1,
     text:'Gain 3 Damage Reduction until your next turn. Gain 1 Strength this turn.'},
-  varoomMetalClaw:{...varoomCard,name:'Metal Claw',kind:'Attack',damage:6,reduction:1,
-    text:'Deal 6 damage. Gain 1 Damage Reduction until your next turn.'},
+  varoomMetalClaw:{...varoomCard,name:'Metal Claw',kind:'Attack',damage:6,reduction:2,
+    text:'Deal 6 damage. Gain 2 Damage Reduction until your next turn.'},
   varoomExhaustCloud:{...varoomCard,name:'Exhaust Cloud',type:'Dark',kind:'Skill',weak:2,
     text:'Apply 2 Weak to the target.'},
   varoomGearGrind:{...varoomCard,name:'Gear Grind',kind:'Attack',damage:4,hits:2,
@@ -1029,7 +1060,7 @@ Object.assign(cards,{
 const phantumpMoves=['phantumpBranchPoke','phantumpAstonish','phantumpForestsCurse','phantumpHornLeech',
   'phantumpGrowth','phantumpWillOWisp','phantumpHollowGuard','phantumpWoodHammer'];
 pokemon.phantump={
-  name:'Phantump',number:708,type:'Grass',hp:54,ability:'Haunting Echo',abilityType:'Grass',starterOnly:true,
+  name:'Phantump',number:708,type:'Grass',hp:60,ability:'Haunting Echo',abilityType:'Grass',starterOnly:true,
   description:'Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.',
   moves:phantumpMoves,signature:'phantumpShadowClaw',deck:[...phantumpMoves,'phantumpShadowClaw'],
   starterTemplate:['pokeBall','phantumpShadowClaw','phantumpBranchPoke','phantumpBranchPoke','phantumpForestsCurse',
@@ -1037,10 +1068,10 @@ pokemon.phantump={
 };
 const phantumpCard={type:'Grass',owner:'phantump',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
 Object.assign(cards,{
-  phantumpBranchPoke:{...phantumpCard,name:'Branch Poke',kind:'Attack',damage:6,text:'Deal 6 damage.'},
+  phantumpBranchPoke:{...phantumpCard,name:'Branch Poke',kind:'Attack',damage:7,text:'Deal 7 damage.'},
   phantumpAstonish:{...phantumpCard,name:'Astonish',type:'Dark',kind:'Attack',damage:5,weak:1,
     text:'Deal 5 damage. Apply 1 Weak.'},
-  phantumpForestsCurse:{...phantumpCard,name:'Forest’s Curse',kind:'Skill',weak:1,text:'Apply 1 Weak to the target.'},
+  phantumpForestsCurse:{...phantumpCard,name:'Forest’s Curse',kind:'Skill',weak:2,text:'Apply 2 Weak to the target.'},
   phantumpHornLeech:{...phantumpCard,name:'Horn Leech',kind:'Attack',damage:8,heal:3,draftPts:2,maxCopies:1,
     text:'Deal 8 damage. Heal the caster for 3 HP.'},
   phantumpGrowth:{...phantumpCard,name:'Growth',kind:'Skill',temp:2,text:'Gain 2 Strength this turn.'},
@@ -1056,8 +1087,8 @@ Object.assign(cards,{
 const raltsMoves=['raltsConfusion','raltsDisarmingVoice','raltsCalmMind','raltsLightScreen',
   'raltsStoredPower','raltsCharm','raltsShadowSneak','raltsPsyshock'];
 pokemon.ralts={
-  name:'Ralts',number:280,type:'Psychic',hp:48,ability:'Synchronize',abilityType:'Psychic',starterOnly:true,
-  description:'Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy.',
+  name:'Ralts',number:280,type:'Psychic',hp:54,ability:'Synchronize',abilityType:'Psychic',starterOnly:true,
+  description:'Once per round, when an enemy applies Weak or Burn to this Pokémon, apply 1 stack of that status back to the enemy. The first time each turn it applies Weak or Burn itself, it gains 2 Damage Reduction.',
   moves:raltsMoves,signature:'raltsLifeDew',deck:[...raltsMoves,'raltsLifeDew'],
   starterTemplate:['pokeBall','raltsLifeDew','raltsConfusion','raltsConfusion','raltsDisarmingVoice',
     'raltsDisarmingVoice','raltsCalmMind','raltsLightScreen','raltsShadowSneak','raltsPsyshock']
@@ -1083,7 +1114,7 @@ Object.assign(cards,{
 const evolvedRoster=[
   ['kirlia','Kirlia',281,'ralts',68,'raltsLightScreen',
     ['Dazzling Gleam',1,{damage:8,weak:1}],['Healing Wish',1,{heal:5,healLowestAlly:true}]],
-  ['trevenant','Trevenant',709,'phantump',80,'phantumpHornLeech',
+  ['trevenant','Trevenant',709,'phantump',88,'phantumpHornLeech',
     ['Shadow Claw',1,{type:'Dark',damage:11}],['Phantom Grove',1,{weak:1,aoe:true}]],
   ['revavroom','Revavroom',966,'varoom',82,'varoomNitroCharge',
     ['Torque Slam',1,{damage:9,reduction:2}],['Spin Out',2,{damage:16,weak:2,recoil:3}]],
@@ -1193,6 +1224,55 @@ function evolvedMoveText(move){
     allLanes&&'Reaches all lanes'
   ].filter(Boolean).join('. ')+'.';
 }
+// One reward-only move per starter, offered once it has evolved.
+const familyMoves={
+  growlithe:['Inferno',1,{burn:2,aoe:true,allLanes:true}],joltik:['Paralyzing Web',1,{weak:2,draw:1}],
+  piplup:['Surf',2,{damage:10,aoe:true,allLanes:true,heal:4}],zorua:['Nasty Plot',1,{strength:2,exhaust:true}],
+  trapinch:['Bulldoze Trap',2,{damage:11,aoe:true,allLanes:true,weakBonus:4}],varoom:['Overdrive',1,{strength:2,recoil:2,exhaust:true}],
+  phantump:['Leech Seed',1,{weak:1,heal:6}],ralts:['Wish',1,{healAll:5,draw:1}]
+};
+for(const [id,[name,cost,effects]] of Object.entries(familyMoves)){
+  const area=effects.aoe&&!effects.damage;
+  const lines=[...evolvedMoveText(area?{...effects,allLanes:false}:effects).slice(0,-1).split('. '),
+    effects.strength&&'Gain '+effects.strength+' Strength for this battle',
+    effects.burnReward&&'If the target already has Burn, draw 1 card and gain 1 Energy'].filter(line=>line&&line!=='Exhaust');
+  if(effects.exhaust)lines.push('Exhaust');
+  cards[id+'Mastery']={name,cost,type:pokemon[id].type,kind:effects.damage?'Attack':'Skill',...effects,owner:id,mastery:true,rosterMove:true,
+    draftPts:2,maxCopies:1,text:lines.join('. ').replace(/ to each (?:survivor|enemy in reach)/,area?' to all enemies':'$&')+'.'};
+}
+// Echo moves are shared by several wild families. Each one is built to combine with particular starters.
+const echoMoves={
+  emberTrail:{name:'Ember Trail',type:'Fire',cost:1,burn:2,aoe:true,allLanes:true,text:'Apply 2 Burn to all enemies.',
+    families:['slugma','ponyta','numel'],suits:{growlithe:'stacks with Growlithe’s Burn, so every foe loses more HP each round'}},
+  flashpoint:{name:'Flashpoint',type:'Dark',cost:1,damage:8,bonus:6,text:'Deal 8 damage (14 if the target has Burn or Weak).',
+    families:['houndour','poochyena','sableye'],suits:{growlithe:'hits harder on foes Growlithe has burned',piplup:'hits harder on foes Piplup has weakened',
+      zorua:'hits harder after Zorua’s Taunt'}},
+  smokescreen:{name:'Smokescreen',type:'Incolor',cost:1,weak:1,aoe:true,allLanes:true,text:'Apply 1 Weak to all enemies.',
+    families:['rattata','whismur','zubat','psyduck'],suits:{trapinch:'sets up Arena Trap on every foe at once',joltik:'softens attacks aimed at Joltik’s low HP'}},
+  helpingHand:{name:'Helping Hand',type:'Incolor',cost:1,partnerStrength:3,draw:1,text:'Your starter gains 3 Strength this turn. Draw 1 card.',
+    families:['starly','teddiursa','snorlax'],suits:{joltik:'adds to each hit of Pin Missile',varoom:'adds to both hits of Gear Grind',zorua:'turns Zorua’s cheap attacks into heavy ones'}},
+  allyCover:{name:'Ally Cover',type:'Psychic',cost:0,partnerDodge:1,exhaust:true,text:'Your starter gains 1 Dodge. Exhaust.',
+    families:['abra','bronzor','baltoy'],suits:{zorua:'keeps Zorua covered once Illusion is spent',joltik:'protects Joltik’s low HP',ralts:'protects Ralts while it sets up'}},
+  soothingSong:{name:'Soothing Song',type:'Water',cost:1,heal:5,healLowestAlly:true,text:'Heal the caster and the other living ally with the lowest HP percentage for 5 HP each.',
+    families:['shellos','wooper'],suits:{varoom:'repairs Varoom’s recoil damage',phantump:'keeps Phantump healthy through long fights'}},
+  powerRelay:{name:'Power Relay',type:'Thunder',cost:0,energy:1,draw:1,exhaust:true,text:'Gain 1 Energy. Draw 1 card. Exhaust.',
+    families:['voltorb','electrike','mareep','chinchou'],suits:{trapinch:'helps pay for Pitfall Slam',varoom:'helps pay for Full Throttle',phantump:'pays for the Attack that Haunting Echo returns'}},
+  shelter:{name:'Shelter',type:'Steel',cost:1,guardAll:3,text:'All living allies gain 3 Damage Reduction until your next turn.',
+    families:['aron','mawile','beldum','ferroseed'],suits:{ralts:'stacks with the Damage Reduction from Synchronize',varoom:'softens attacks while recoil lowers Varoom’s HP'}},
+  followThrough:{name:'Follow-Through',type:'Fight',cost:1,damage:8,drawIfWeak:1,text:'Deal 8 damage. If the target already has Weak, draw 1 card.',
+    families:['machop','makuhita','mienfoo','riolu'],suits:{trapinch:'draws cards on foes Trapinch has weakened',piplup:'draws cards on foes Piplup has weakened',
+      phantump:'draws cards after Forest’s Curse',ralts:'draws cards after Disarming Voice'}},
+  answeringRoar:{name:'Answering Roar',type:'Dragon',cost:1,damage:8,followStarter:5,text:'Deal 8 damage, or 13 if your starter has attacked this turn.',
+    families:['bagon','gible','deino'],suits:{growlithe:'answers Growlithe’s opening attack',joltik:'answers Joltik’s boosted first attack',piplup:'answers Piplup’s 0-cost Aqua Jet'}},
+  sootheSpores:{name:'Soothing Spores',type:'Grass',cost:1,weak:1,heal:4,healLowestAlly:true,
+    text:'Apply 1 Weak. Heal the caster and the other living ally with the lowest HP percentage for 4 HP each.',
+    families:['oddish','shroomish','foongus'],suits:{trapinch:'sets up Arena Trap while healing the team',varoom:'repairs recoil damage while weakening a foe'}}
+};
+const echoByFamily={};
+for(const [id,{families,suits,...move}] of Object.entries(echoMoves)){
+  cards['echo_'+id]={kind:move.damage?'Attack':'Skill',draftPts:2,maxCopies:1,...move,owner:families[0],families,suits,echo:true,rosterMove:true};
+  for(const family of families)echoByFamily[family]='echo_'+id;
+}
 const inheritedMoveIds={};
 for(const [id,name,number,evolvesFrom,hp,carryover,regular,signature,evolvedType] of evolvedRoster){
   const base=pokemon[evolvesFrom],type=evolvedType??base.type;
@@ -1298,31 +1378,31 @@ const legendaryBosses={
   darkrai:{name:'Darkrai',title:'Lord of Deep Shadows',number:491,type:'Dark',hp:240,weakness:'Fight',resistance:'Psychic',
     ability:'Bad Dreams',description:'At the end of your turn, deals 4 direct damage to each living ally with Weak.',
     awakening:'Endless Eclipse',shift:{teamWeak:2},moves:['shadowPulse','nightmareMist','raidFeintAttack'],signature:'darkVoid',technique:'nightfallStrike',signatureInterval:2},
-  regirock:{name:'Regirock',title:'The Faultkeeper',number:377,type:'Fight',hp:255,weakness:'Grass',resistance:'Thunder',
+  regirock:{name:'Regirock',title:'The Faultkeeper',number:377,type:'Fight',hp:275,weakness:'Grass',resistance:'Thunder',
     ability:'Fault Sense',description:'Marks an occupied lane at the start of each turn. Its attacks hit whoever ends the turn in that lane.',
     awakening:'Fractured Seal',shift:{},moves:['regiRockTomb','regiStoneEdge','regiBrace'],signature:'faultLine',technique:'stoneSweep',signatureInterval:2},
-  regice:{name:'Regice',title:'The Frozen Archive',number:378,type:'Water',hp:240,weakness:'Steel',resistance:'Water',
+  regice:{name:'Regice',title:'The Frozen Archive',number:378,type:'Water',hp:260,weakness:'Steel',resistance:'Water',
     ability:'Frostmark',description:'The last ally to lose HP to a single-target attack takes 4 extra base damage from Regice. That ally clears the mark by damaging Regice.',
     awakening:'Shattered Archive',shift:{},moves:['regiIceBeam','regiIcyWind','regiAmnesia'],signature:'glacialPulse',technique:'frostPierce',signatureInterval:2},
-  registeel:{name:'Registeel',title:'The Iron Sentinel',number:379,type:'Steel',hp:260,weakness:'Fire',resistance:'Grass',
+  registeel:{name:'Registeel',title:'The Iron Sentinel',number:379,type:'Steel',hp:280,weakness:'Fire',resistance:'Grass',
     ability:'Tempered Shell',description:'Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.',
      awakening:'Sentinel Overdrive',shift:{},moves:['regiMetalClaw','regiFlashCannon','regiIronDefense'],signature:'lockOnCannon',technique:'temperedStrike',signatureInterval:2},
-   cobalion:{name:'Cobalion',title:'The Duelist',number:638,type:'Steel',hp:310,power:3,weakness:'Fire',resistance:'Grass',
+   cobalion:{name:'Cobalion',title:'The Duelist',number:638,type:'Steel',hp:335,power:3,weakness:'Fire',resistance:'Grass',
      ability:'Duelist’s Challenge',description:'Counter Cut and Sacred Sword target the ally who dealt it the most card damage this turn. If no ally dealt damage, it keeps its original target.',
      awakening:'Iron Resolve',shift:{},moves:['cobalionIronHead','cobalionCounterCut','cobalionGuard'],signature:'cobalionSacredSword',technique:'oathguard',signatureInterval:2},
-   terrakion:{name:'Terrakion',title:'The Heavy Hitter',number:639,type:'Fight',hp:315,power:3,weakness:'Water',resistance:'Thunder',
+   terrakion:{name:'Terrakion',title:'The Heavy Hitter',number:639,type:'Fight',hp:340,power:3,weakness:'Water',resistance:'Thunder',
      ability:'Wind-Up',description:'Spends every other turn winding up for a heavy blow. When Terrakion has Weak, its Faultbreaker hits only the primary target.',
      awakening:'Unbroken Resolve',shift:{},moves:['terrakionWindup','terrakionStoneEdge','terrakionWindup','terrakionStomp'],signature:'terrakionFaultbreaker',technique:'stonebreaker',signatureInterval:4},
-   virizion:{name:'Virizion',title:'The Skirmisher',number:640,type:'Grass',hp:295,power:3,weakness:'Fire',resistance:'Fight',
+   virizion:{name:'Virizion',title:'The Skirmisher',number:640,type:'Grass',hp:320,power:3,weakness:'Fire',resistance:'Fight',
      ability:'Verdant Step',description:'Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.',
      awakening:'Verdant Resolve',shift:{},moves:['virizionMagicalLeaf','virizionDoubleKick','virizionFocus'],signature:'virizionLeafBlade',technique:'viridianStep',signatureInterval:2},
-   dialga:{name:'Dialga',title:'Keeper of Time',number:483,type:'Steel',hp:390,power:5,weakness:'Fire',resistance:'Grass',
+   dialga:{name:'Dialga',title:'Keeper of Time',number:483,type:'Steel',hp:420,power:5,weakness:'Fire',resistance:'Grass',
      ability:'Time Lock',description:'Roar of Time holds aside the last card played if it went to the discard pile. That copy returns to the discard pile after one round.',
      awakening:'Fractured Time',shift:{},moves:['cobalionIronHead','dialgaDragonBreath','dialgaTimeGuard'],signature:'dialgaRoarOfTime',signatureInterval:3},
-   palkia:{name:'Palkia',title:'Keeper of Space',number:484,type:'Water',hp:380,power:5,weakness:'Thunder',resistance:'Fire',
+   palkia:{name:'Palkia',title:'Keeper of Space',number:484,type:'Water',hp:410,power:5,weakness:'Thunder',resistance:'Fire',
      ability:'Folded Space',description:'Spacial Rend strikes two marked lanes. The safe lane rotates each time the move resolves.',
      awakening:'Fractured Space',shift:{},moves:['palkiaAquaTail','palkiaDragonPulse','palkiaAquaRing'],signature:'palkiaSpacialRend',signatureInterval:3},
-   giratina:{name:'Giratina',title:'Keeper of the Distortion',number:487,type:'Dark',hp:385,power:5,weakness:'Fight',resistance:'Psychic',
+   giratina:{name:'Giratina',title:'Keeper of the Distortion',number:487,type:'Dark',hp:415,power:5,weakness:'Fight',resistance:'Psychic',
      ability:'Rift Walker',description:'Giratina enters a rift for one round before using Shadow Force. Direct attacks deal no HP damage while it is in the rift. Effects such as Weak and Burn still apply.',
      awakening:'The Rift Opens',shift:{},moves:['giratinaShadowClaw','giratinaDragonClaw','giratinaOminousWind'],signature:'giratinaShadowForce',signatureInterval:3}
 };
@@ -1513,6 +1593,10 @@ function stockRelics(s,rng=Math.random,excluded=[]){
     const unavailable=[...excluded,...(s.martSold??[])];
     const first=rollRelic(s,rng,unavailable);
     s.martRelics=[first,rollRelic(s,rng,[...unavailable,first])].filter(Boolean);
+    if(isExpedition(s)&&actIndex(s)>=2){
+      const rare=shuffle(relicPool(s,'Rare').filter(id=>!unavailable.includes(id)&&!s.martRelics.includes(id)),rng)[0];
+      if(rare)s.martRelics.push(rare);
+    }
   }
   return s.martRelics;
 }
@@ -1584,7 +1668,7 @@ const retiredStarterCards=new Set(['tackle','leer','brace','sidestep']);
 function starterCardAllowed(cardId,starterId,allowRetired=false){
   if(!allowRetired&&retiredStarterCards.has(cardId))return false;
   const card=cards[cardId], starter=pokemon[starterId];
-  if(!card||!starter||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
+  if(!card||!starter||card.mastery||card.echo||card.upgraded||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
   if(card.owner)return card.owner===starterId;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
@@ -1835,6 +1919,8 @@ function captureHabitats(){
   }
   return habitats;
 }
+// Later regions gain HP to keep pace with card upgrades.
+const regionHpScale=[1,1.2,1.38,1.5];
 function beginBattle(s,type,rng=Math.random) {
   pruneUnavailableCards(s);
   const long=isExpedition(s), act=actIndex(s);
@@ -1877,7 +1963,7 @@ function beginBattle(s,type,rng=Math.random) {
     const alpha=index<alphaCount&&!template.legendary;
     const raidLead=raid&&index===0;
     const support=isSupportEnemy(type,index,count,alpha||template.legendary);
-    const hpScale=cavernAlpha&&alpha?1:1+act*.12;
+    const hpScale=cavernAlpha&&alpha?1:regionHpScale[act];
     const alphaMultiplier=alpha?(cavernAlpha?(s.floor+1===acts[1].elites[0]?1.3:1.55):guardian?1.22:
       raidLead?1.7:type==='boss'?1.55:type==='doubleElite'?1.2:elite?1.4:1.3):1;
     const packMultiplier=long&&elite&&!alpha ? .78 : 1;
@@ -2464,7 +2550,7 @@ function rewardSynergy(id,partners){
     candidate[i][0]&&payoff||candidate[i][1]&&setup).length,0);
 }
 function originalMoveId(key){
-  const [id]=key.split('~');
+  const id=key.split('~')[0].replace(/\+$/,'');
   return inheritedMoveIds[id]??id;
 }
 function deckCardCopies(s,id){
@@ -2478,10 +2564,33 @@ function deckCardCopies(s,id){
     return existing&&(!offered.owner||owners.some(mon=>ownsCard(mon,existing)));
   }).length;
 }
+function upgradedKey(key){
+  const [id,uid]=key.split('~');
+  return id.endsWith('+')?key:id+'+'+(uid?'~'+uid:'');
+}
+function canUpgradeCard(key){
+  return Boolean(cards[key]&&!cards[key].upgraded&&cards[upgradedKey(key)]);
+}
+// A move already in the deck is offered as an upgrade of that copy.
+function repeatUpgrade(s,id){
+  const owners=cards[id].owner?s.party.filter(mon=>living(mon)&&ownsCard(mon,cards[id])):[];
+  const copy=cards[id].owner&&s.deck.find(key=>originalMoveId(key)===originalMoveId(id)&&canUpgradeCard(key)&&owners.some(mon=>ownsCard(mon,cards[key])));
+  return copy?upgradedKey(copy):id;
+}
+function addRewardCard(deck,id){
+  const index=cards[id].upgraded?deck.findIndex(key=>canUpgradeCard(key)&&upgradedKey(key)===id):-1;
+  if(index>=0)deck[index]=id;
+  else deck.push(id);
+}
+function recruitsWelcome(s){
+  return s.party.length<3||hasPortablePc(s)&&pcReserves(s).length<PC_CAPACITY||!s.deck.includes('pokeBall');
+}
 function cardRewards(s,rng,excluded=[]){
   const pool=shuffle(rewardPool(s),rng);
-  const alternatives=pool.filter(id=>!excluded.includes(id));
-  const ordered=alternatives.length>=2?alternatives:[...alternatives,...pool.filter(id=>excluded.includes(id))];
+  const seen=new Set(excluded.map(originalMoveId));
+  const alternatives=pool.filter(id=>!seen.has(originalMoveId(id)));
+  const ordered=alternatives.length>=2?alternatives:[...alternatives,...pool.filter(id=>seen.has(originalMoveId(id)))];
+  const slots=s.coop||recruitsWelcome(s)?2:3;
   const elite=['elite','doubleElite'].includes(s.node);
   const radar=radarReward(s);
   const rareMoves=(elite||radar)?ordered.filter(id=>cards[id].owner&&cards[id].draftPts===2):[];
@@ -2489,16 +2598,18 @@ function cardRewards(s,rng,excluded=[]){
   const recruitMoves=[...new Set(s.combat?.recruitRewardCards??[])].filter(id=>deck.includes(id));
   const rank=ids=>ids.map(id=>({id,score:rewardSynergy(id,deck),recruitScore:rewardSynergy(id,recruitMoves)}))
     .sort((a,b)=>b.recruitScore-a.recruitScore||b.score-a.score);
-  const picks=[];
+  // A new recruit offers its Echo move first.
+  const picks=(s.combat?.recruitEchoes??[]).filter(id=>ordered.includes(id)&&!deckCardCopies(s,id)).slice(0,1);
   for(const id of [...rank(rareMoves.filter(id=>deckCardCopies(s,id)===0)).map(({id})=>id),...rareMoves]){
     if(!picks.includes(id))picks.push(id);
-    if(picks.length===(radar?2:1))break;
+    if(picks.length>=(radar?2:1))break;
   }
-  if(picks.length<2){
+  if(picks.length<slots){
     const synergy=rank(ordered.filter(id=>!picks.includes(id)))[0];
     if(synergy?.score>0)picks.push(synergy.id);
   }
-  return [...picks,...ordered.filter(id=>!picks.includes(id)).slice(0,2-picks.length),'pokeBall'];
+  const offers=[...picks,...ordered.filter(id=>!picks.includes(id)).slice(0,slots-picks.length)].map(id=>repeatUpgrade(s,id));
+  return slots===2?[...offers,'pokeBall']:offers;
 }
 function rollRewards(s,rng=Math.random){
   const elite=['elite','doubleElite'].includes(s.node);
@@ -2516,12 +2627,29 @@ function rollRewards(s,rng=Math.random){
 }
 function rewardPool(s){
   const allies=s.party.filter(living);
-  return Object.keys(cards).filter(id=>{
-    const card=cards[id];
-    if(card.legacyStarterCard)return false;
-    if(card.owner) return allies.some(mon=>mon.id===card.owner);
-    return ['research','potion','campSupplies'].includes(id);
-  });
+  const known=new Set(),pool=[];
+  for(const [id,card] of Object.entries(cardCatalog)){
+    if(card.legacyStarterCard||card.mastery||card.echo)continue;
+    if(card.owner?!allies.some(mon=>mon.id===card.owner):!['research','potion','campSupplies'].includes(id))continue;
+    pool.push(id);
+    if(card.owner)known.add(card.owner+':'+originalMoveId(id));
+  }
+  // Evolved Pokémon can still relearn moves from their earlier forms.
+  for(const mon of allies){
+    const evolved=Boolean(pokemon[mon.id]?.evolvesFrom);
+    for(let form=pokemon[mon.id]?.evolvesFrom;form;form=pokemon[form].evolvesFrom){
+      for(const id of new Set([...pokemon[form].moves,pokemon[form].signature])){
+        const key=mon.id+':'+originalMoveId(id);
+        if(known.has(key))continue;
+        known.add(key);
+        pool.push(id+'~'+mon.uid);
+      }
+    }
+    const family=speciesFamily(mon.id);
+    if(evolved&&cards[family+'Mastery'])pool.push(family+'Mastery~'+mon.uid);
+    if(echoByFamily[family])pool.push(echoByFamily[family]+'~'+mon.uid);
+  }
+  return pool;
 }
 function heal(mon,hp){mon.hp=Math.min(mon.maxHp,mon.hp+hp);}
 function recoverAfterFloor(s,boss=false){
@@ -2568,6 +2696,12 @@ function captureProblem(s,enemy){
   return '';
 }
 const positiveStatus=['dodge','reduction','strength','temp','teamStrength'];
+function starterAlly(s,fallback){
+  return s.party.find(mon=>living(mon)&&mon.uid===s.runStarter)??fallback;
+}
+function starterHasAttacked(s){
+  return s.combat.attackedBy.some(slot=>s.party[slot]&&s.party[slot].uid===s.runStarter);
+}
 function prepareMove(s,card,actor){
   const c=s.combat, key=actor.uid??actor.id;
   const repeat=c.lastPlayed?.name===card.name&&c.lastPlayed.actor===key?Math.min(7,c.lastPlayed.repeat+1):0;
@@ -2678,7 +2812,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     let knockouts=0;
     for(const target of targets){
       const damageValue=card.splashDamage&&target!==enemy?card.splashDamage:moveDamage(card,actor,target);
-      const base=damageValue+(actor.alpha?2:0)+(compoundEyes?2:0);
+      const base=damageValue+(actor.alpha?2:0)+(compoundEyes?2:0)+(card.followStarter&&starterHasAttacked(s)?card.followStarter:0);
       let damage=0;
       const beltBonus=held(actor,'expertBelt')&&typeMatchup(target,card.type)>1?2:0;
       let connectedHits=0;
@@ -2753,6 +2887,13 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     log(s,'Eviolite: '+ally.name+' gains 3 Damage Reduction.');
   }
   if(card.temp) grantTemporaryStrength(actor,card.temp);
+  if(card.partnerStrength||card.partnerDodge){
+    const partner=starterAlly(s,actor);
+    if(card.partnerStrength)grantTemporaryStrength(partner,card.partnerStrength);
+    if(card.partnerDodge)gainDefense(s,partner,'dodge',card.partnerDodge);
+    log(s,card.name+' supports '+partner.name+'.');
+  }
+  if(card.guardAll)for(const member of s.party.filter(living))gainDefense(s,member,'reduction',card.guardAll);
   if(card.nextTurnStrength){
     const pending=c.nextTurnStrength??={};
     const key=actor.uid??actor.id;
@@ -2886,6 +3027,14 @@ function resistEnemyStatus(s,target,status){
   }
   return blockWithPokeDoll(s,target);
 }
+function synchronizeGuard(s,source,target){
+  const c=s.combat;
+  if(!source||(source.passiveId??source.id)!=='ralts'||
+    c.synchronizeGuardTurn===c.turn||!living(source)||!s.party.includes(source)||!c.enemies?.includes(target)||c.roundEnding)return;
+  c.synchronizeGuardTurn=c.turn;
+  gainDefense(s,source,'reduction',2);
+  log(s,'Synchronize grants '+source.name+' 2 Damage Reduction.');
+}
 function synchronizeStatus(s,target,enemy,status){
   const c=s.combat;
   if((target.passiveId??target.id)!=='ralts'||c.synchronizeTurn===c.turn||
@@ -2910,6 +3059,7 @@ function applyBurn(s,target,amount,source,enemyEffect=false){
   if(source&&!enemyEffect)target.burnSource=source.uid;
   log(s,(target.label||target.name)+' gains '+amount+' Burn.');
   if(enemyEffect)synchronizeStatus(s,target,source,'Burn');
+  else synchronizeGuard(s,source,target);
 }
 function applyWeak(s,target,amount,enemyEffect=false,source){
   if(!(amount>0)||!living(target)||(enemyEffect&&resistEnemyStatus(s,target,'Weak')))return;
@@ -2921,6 +3071,7 @@ function applyWeak(s,target,amount,enemyEffect=false,source){
     log(s,'Weak breaks Registeel’s Tempered Shell.');
   }
   if(enemyEffect)synchronizeStatus(s,target,source,'Weak');
+  else synchronizeGuard(s,source,target);
   const c=s.combat;
   const piplup=mon=>living(mon)&&(mon.passiveId??mon.id)==='piplup';
   const outgoing=s.party.includes(source)&&piplup(source)&&c.enemies?.includes(target);
@@ -3273,7 +3424,7 @@ function chooseNode(s,index,rng=Math.random){
         if(id)s.relicEvent={cost:relicEvents[Math.floor(rng()*relicEvents.length)].cost,id};
       }
     }
-    if(type==='mart'){s.martSold=[];stockRelics(s,rng);stockEvolutionStones(s,rng);}
+    if(type==='mart'){s.martSold=[];stockRelics(s,rng);stockEvolutionStones(s,rng);if(!s.coop)stockMartCards(s,rng);}
     if((type==='mart'||type==='rest')&&hasRelic(s,'sootheBell')){
       for(const mon of s.party.filter(living)){
         const before=mon.hp;
@@ -3318,6 +3469,8 @@ function addCapture(s,caught){
   s.party.push(caught);
   s.deck.push(...captureKit(s,caught));
   (s.combat.recruitRewardCards??=[]).push(...pokemon[caught.id].deck);
+  const echo=echoByFamily[speciesFamily(caught.id)];
+  if(echo)(s.combat.recruitEchoes??=[]).push(echo+'~'+caught.uid);
 }
 
 const PC_CAPACITY=3;
@@ -3416,17 +3569,17 @@ function evolvePartyMember(s,memberUid,targetId){
   const alphaMultiplier=mon.alpha?(mon.alphaMultiplier??(mon.maxHp-bonus===Math.ceil(pokemon[base].hp*1.55)?1.55:1.3)):1;
   const maxHp=Math.ceil(evolved.hp*alphaMultiplier)+bonus;
   const hp=Math.min(maxHp,mon.hp+maxHp-mon.maxHp);
-  const bind=cardId=>cardId.split('~')[0]+'~'+memberUid;
+  const bind=(cardId,upgraded=false)=>cardId.split('~')[0]+(upgraded?'+':'')+'~'+memberUid;
   let replaced=false;
   if(hasPortablePc(s)&&mon.alpha&&mon.type!==evolved.type)bindUnassignedAlphaCards(s);
   s.deck=s.deck.flatMap(cardId=>{
     const card=cards[cardId];
-    if(card?.alphaOnly&&card.bound&&ownsCard(mon,card))return [bind(alphaCards[evolved.type])];
+    if(card?.alphaOnly&&card.bound&&ownsCard(mon,card))return [bind(alphaCards[evolved.type],card.upgraded)];
     if(!card||!card.owner||!ownsCard(mon,card))return [cardId];
     if(card.kind!=='Signature')return [bind(cardId)];
     if(replaced)return [];
     replaced=true;
-    return [bind(evolved.signature)];
+    return [bind(evolved.signature,card.upgraded)];
   });
   if(!replaced)s.deck.push(bind(evolved.signature));
   s.deck.push(bind(evolved.moves[1]));
@@ -3464,10 +3617,6 @@ function finishAlphaEncounter(s){
   if(isExpedition(s)&&s.node==='boss')recoverAfterFloor(s,true);
   const bird=s.combat?.enemies.find(mon=>mon.legendary);
   if(bird?.technique&&!s.deck.includes(bird.technique))s.techniqueOffer=bird.technique;
-  if(bird&&isExpedition(s)&&s.node==='boss'&&s.floor+1===acts[1].last){
-    if(!offerRelics(s,shuffle(relicPool(s,'Boss')).slice(0,3),'next-floor','Boss relic'))advance(s);
-    return;
-  }
   if(evolutionCandidates(s).length){s.phase='evolution';return;}
   if(isFinalBattle(s))s.phase='victory';
   else rollRewards(s);
@@ -3547,6 +3696,8 @@ function advance(s){
   delete s.combat;
   delete s.martSold;
   delete s.martCardRemoved;
+  delete s.martUpgrades;
+  delete s.martCards;
   delete s.martStones;
   delete s.martRelics;
   delete s.relicEvent;
@@ -3558,10 +3709,39 @@ const martStock=[
   {id:'campSupplies',price:35},
   {id:'smokeBall',price:40},
   {id:'xAttack',price:45},
-  {id:'superPotion',price:50}
+  {id:'superPotion',price:50},
+  {id:'pokeDoll',price:35},
+  {id:'xDefense',price:40},
+  {id:'direHit',price:55},
+  {id:'ether',price:65}
 ];
+const martStaples=['potion','pokeBall','campSupplies','superPotion'];
+function stockMartCards(s,rng=Math.random){
+  s.martCards??=[...martStaples,...shuffle(martStock.map(item=>item.id).filter(id=>!martStaples.includes(id)),rng).slice(0,2)];
+}
+// Visits saved before stock rotated keep the original six cards.
+function martCards(s){
+  const ids=s.martCards??martStock.slice(0,6).map(item=>item.id);
+  return martStock.filter(item=>ids.includes(item.id));
+}
+const martUpgradePrice=60,martUpgradeStep=30;
+function upgradePrice(s){return martUpgradePrice+martUpgradeStep*(s.martUpgrades??0);}
+function upgradeDeckCard(s,index){
+  if(!Number.isInteger(index)||!canUpgradeCard(s.deck[index]))return false;
+  const before=cards[s.deck[index]].name;
+  s.deck[index]=upgradedKey(s.deck[index]);
+  log(s,'Upgraded '+before+'.');
+  return true;
+}
+function buyCardUpgrade(s,index){
+  const price=upgradePrice(s);
+  if(s.phase!=='mart'||s.coop||s.gold<price||!upgradeDeckCard(s,index))return false;
+  s.gold-=price;
+  s.martUpgrades=(s.martUpgrades??0)+1;
+  return true;
+}
 function buyMartCard(s,id){
-  const item=martStock.find(item=>item.id===id);
+  const item=martCards(s).find(item=>item.id===id);
   if(s.phase!=='mart'||!item||s.gold<item.price||s.martSold?.includes(id))return false;
   s.gold-=item.price;
   (s.martSold??=[]).push(id);
@@ -3618,8 +3798,8 @@ function rerollOffers(s,rng=Math.random){
   log(s,'Vs. Seeker refreshes your options.');
   return true;
 }
-function chooseReward(s,id){if(s.phase!=='reward'||id&&!s.reward.includes(id))return;if(id)s.deck.push(id);advance(s);}
-function rest(s,option){if(s.phase!=='rest')return;if(option==='heal')s.party.filter(p=>!p.ko).forEach(p=>p.hp=Math.min(p.maxHp,p.hp+Math.ceil(p.maxHp*.35)));if(option==='train')s.deck.push('research');advance(s);}
+function chooseReward(s,id){if(s.phase!=='reward'||id&&!s.reward.includes(id))return;if(id)addRewardCard(s.deck,id);advance(s);}
+function rest(s,option){if(s.phase!=='rest')return;if(option==='heal')s.party.filter(p=>!p.ko).forEach(p=>p.hp=Math.min(p.maxHp,p.hp+Math.ceil(p.maxHp*.35)));if(option==='train')s.deck.push('research');if(option?.startsWith('upgrade-')&&!upgradeDeckCard(s,Number(option.slice(8))))return;advance(s);}
 function eventHealing(mon){return Math.min(mon.maxHp-mon.hp,Math.ceil(mon.maxHp*.2));}
 function event(s,option){
   if(s.phase!=='event')return;
@@ -3640,6 +3820,6 @@ function event(s,option){
   advance(s);
 }
 
-return {SAVE_KEY,RAID_AWAKENING_PERCENT,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
+return {echoMove:id=>echoByFamily[speciesFamily(id)],upgradedKey,canUpgradeCard,addRewardCard,martCards,upgradePrice,buyCardUpgrade,upgradeDeckCard,SAVE_KEY,RAID_AWAKENING_PERCENT,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };
