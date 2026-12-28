@@ -1071,10 +1071,10 @@ test('Moltres plays one card per turn, including its all-lane attack and awakene
   run.combat.hand=['growlitheTackle'];
   const before=run.party[0].burn;
   assert.ok(game.play(run,0));
-  assert.equal(bird.hp,103);
+  assert.equal(bird.hp,93);
   assert.equal(bird.weak,0);
   assert.equal(bird.burn,0);
-  assert.equal(bird.strength,2);
+  assert.equal(bird.strength,1);
   assert.equal(run.party[0].burn,before+1);
   assert.equal(game.intent(run,bird).move,'skyBurn');
   assert.match(run.log[0],/Mythic Awakening.*Rebirth Pyre/);
@@ -1339,7 +1339,7 @@ test('the run recap uses run-local damage, knockouts and catches with no sidebar
   assert.match(page,/<dt>Damage dealt<\/dt><dd>5<\/dd>/);
   assert.match(page,/<dt>Pokémon caught<\/dt><dd>1<\/dd>/);
   assert.match(page,/Encounters by species[\s\S]*1 KO · 1 caught/);
-  assert.match(page,/aria-label="Echoes of Takos main menu"/);
+  assert.match(page,/alt="Echoes of Takos main menu"/);
   assert.doesNotMatch(page,/<aside class="sidebar"|<footer|data-action="cancel-run"/);
 });
 
@@ -1432,7 +1432,7 @@ test('Cavern Alphas draw across the catchable roster, with exact bonuses and an 
 function resumeFormerRuinsRaid(game,enemies,id,starter){
   const run=cavernFight(game,39,'boss',0,starter);
   const {hp,signature}=enemies[id];
-  run.combat.enemies=[{...run.combat.enemies[0],...enemies[id],id,maxHp:hp,raidSignature:signature}];
+  run.combat.enemies=[{...run.combat.enemies[0],power:0,...enemies[id],id,maxHp:hp,raidSignature:signature}];
   return game.upgradeSave(JSON.parse(JSON.stringify(run)));
 }
 
@@ -1626,14 +1626,14 @@ test('Virizion grants Dodge on even turns and Leaf Blade loses its bonus when Do
   game.endTurn(run);
   assert.equal(boss.dodge,1);
   boss.phaseShifted=boss.signaturePending=true;
-  assert.equal(game.intent(run,boss).value,17);
+  assert.equal(game.intent(run,boss).value,20);
   const enhanced=game.forecastEnemyTurn(run).party[0].loss;
   const before=boss.hp;
   run.combat.hand=['tackle'];
   assert.ok(game.play(run,0));
   assert.equal(boss.hp,before);
   assert.equal(boss.dodge,0);
-  assert.equal(game.intent(run,boss).value,12);
+  assert.equal(game.intent(run,boss).value,15);
   assert.ok(game.forecastEnemyTurn(run).party[0].loss<enhanced);
   game.endTurn(run);
   assert.equal(boss.dodge,0);
@@ -1930,7 +1930,7 @@ test('the redesigned home links to the existing destinations and offers Continue
   const account={showStatus(){}};
   const { game, html, click, setState, location } = loadGame('#/',{account});
   assert.doesNotMatch(html(), /<header>|data-action="resume"/);
-  assert.match(html(), /class="home-release">Beta · v0.6<\/span>/);
+  assert.match(html(), /class="home-release">Beta · v0.7<\/span>/);
   assert.match(html(), /<h1 id="home-title">Echoes <span>of Takos<\/span><\/h1>/);
   assert.match(html(), /src="assets\/mira-home\.webp"/);
   assert.match(html(), /class="home-button home-primary"[^>]*data-action="builder"/);
@@ -4146,4 +4146,94 @@ test('Wishlist card faces reuse the deck layout and show the owner for same-name
   click('trail-step:builder');
   click('starter-select:trapinch');
   assert.match(html(),/class="trail-header" data-affinity-type="Fight"/);
+});
+
+test('0.7 boss tuning gives the late legendaries more HP and attack power', () => {
+  const {game,enemies}=loadGame();
+  for(const id of ['cobalion','terrakion','virizion'])assert.equal(enemies[id].power,3);
+  for(const id of ['dialga','palkia','giratina']){
+    assert.equal(enemies[id].power,5);
+    assert.ok(enemies[id].hp>=380);
+  }
+  const run=cavernFight(game,50,'boss',0);
+  const [boss]=run.combat.enemies;
+  assert.equal(boss.id,'dialga');
+  assert.equal(boss.power,5);
+  assert.equal(game.intent(run,boss).value,enemies.dialga.power+game.intent({...run,combat:{...run.combat,enemies:[{...boss,power:0}]}},{...boss,power:0}).value);
+  assert.equal(enemies.moltres.power,undefined);
+});
+
+test('battle text matches the number of opponents', () => {
+  const {game}=loadGame(), run=game.start();
+  game.chooseNode(run,0,()=>0);
+  assert.equal(run.combat.enemies.length,1);
+  assert.match(run.log[0],/ approaches!$/);
+});
+
+test('first battle tips follow the turn, and can be hidden for good', () => {
+  const saved={};
+  const storage={getItem:key=>saved[key]??null,setItem:(key,value)=>{saved[key]=value;}};
+  const {game,setState,html,click}=loadGame('#/run',{storage});
+  const run=game.start();
+  run.dex={wins:0,species:{},starterRuns:{growlithe:{runs:1,wins:0,bestFloor:1}}};
+  game.chooseNode(run,0,()=>0);
+  run.combat.hand=['growlitheTackle','pokeBall'];
+  setState(run);
+  assert.match(html(),/class="battle-tip"[\s\S]*Your first battle/);
+  run.combat.enemies[0].hp=5;
+  setState(run);
+  assert.match(html(),/class="battle-tip"[\s\S]*Catch it[\s\S]*75% chance/);
+  run.combat.hand=[];
+  setState(run);
+  assert.match(html(),/class="battle-tip"[\s\S]*End your turn/);
+  click('battle-tips-off');
+  assert.doesNotMatch(html(),/class="battle-tip"/);
+  assert.equal(saved['takos-battle-tips'],'off');
+  const veteran=loadGame('#/run'), later=veteran.game.start();
+  later.dex={wins:0,species:{},starterRuns:{growlithe:{runs:2,wins:0,bestFloor:9}}};
+  veteran.game.chooseNode(later,0,()=>0);
+  veteran.setState(later);
+  assert.doesNotMatch(veteran.html(),/class="battle-tip"/);
+});
+
+test('Quick start begins a run with the selected starter and protects a saved run', () => {
+  const {game,setState,html,click}=loadGame('#/run/new');
+  setState(game.fresh());
+  assert.match(html(),/data-action="quick-start"/);
+  click('starter-select:piplup');
+  click('quick-start');
+  assert.match(html(),/Skip cinematic/);
+  click('cinematic-skip');
+  assert.match(html(),/Mira’s gift/);
+  const busy=loadGame('#/run/new'), run=busy.game.start('joltik');
+  busy.setState(run);
+  busy.click('quick-start');
+  assert.match(busy.html(),/Begin a new journey\?/);
+  assert.equal(run.runStarter,'joltik');
+});
+
+test('the Pokédex lists only obtainable species, plus starters and anything already recorded', () => {
+  const {game,setState,html}=loadGame('#/pokedex');
+  const run=game.fresh();
+  setState(run);
+  assert.match(html(),/0 \/ 103 unlocked/);
+  for(const id of ['growlithe','ralts','gallade','garchomp'])assert.match(html(),new RegExp('dex-entry:'+id+'"'));
+  for(const id of ['drowzee','hypno','klink','klang','klinklang'])assert.doesNotMatch(html(),new RegExp('dex-entry:'+id+'"'));
+  run.dex={wins:0,species:{drowzee:{caught:1,defeated:0,wins:0,alphaCaught:0}},starterRuns:{piplup:{runs:1,wins:0,bestFloor:2}}};
+  setState(run);
+  assert.match(html(),/2 \/ 104 unlocked/);
+  assert.match(html(),/dex-entry:drowzee"/);
+});
+
+test('the evolution choice previews HP and new moves without changing the run', () => {
+  const {game,setState,html}=loadGame('#/run');
+  const run=game.start('growlithe');
+  run.phase='evolution';
+  const before=JSON.stringify(run);
+  setState(run);
+  assert.match(html(),/Growlithe → Arcanine/);
+  assert.match(html(),/Max HP 68 → 92/);
+  assert.match(html(),/New signature · Flare Blitz/);
+  assert.equal(run.party[0].id,'growlithe');
+  assert.equal(JSON.parse(before).deck.length,run.deck.length);
 });

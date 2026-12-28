@@ -1282,7 +1282,7 @@ cards.rocketCurse={name:'Rocket Trouble',type:'Incolor',kind:'Curse',cost:0,unpl
 const legendaryBosses={
   moltres:{name:'Moltres',title:'The Blazing Sovereign',number:146,type:'Fire',hp:185,weakness:'Water',resistance:'Grass',
     ability:'Flame Body',description:'When a single-target attack deals damage to Moltres, apply 1 Burn to its attacker. Triggers once per turn across the party.',
-    awakening:'Rebirth Pyre',shift:{heal:15,strength:2},moves:['heatWave','incinerate','stokeFlames'],signature:'skyBurn',technique:'sacredEmber'},
+    awakening:'Rebirth Pyre',shift:{heal:5,strength:1},moves:['heatWave','incinerate','stokeFlames'],signature:'skyBurn',technique:'sacredEmber'},
   zapdos:{name:'Zapdos',title:'The Stormbringer',number:145,type:'Thunder',hp:175,weakness:'Fight',resistance:'Steel',
     ability:'Static Pressure',description:'Every third card played each turn deals 2 recoil damage to the Pokémon using that card.',
     awakening:'Overcharged Tempest',shift:{dodge:2},moves:['drillPeck','thunderShockwave','chargeUp'],signature:'thunderousRoar',technique:'lightningRod'},
@@ -1307,22 +1307,22 @@ const legendaryBosses={
   registeel:{name:'Registeel',title:'The Iron Sentinel',number:379,type:'Steel',hp:260,weakness:'Fire',resistance:'Grass',
     ability:'Tempered Shell',description:'Starts each turn with 3 extra Damage Reduction if it has fewer than 2 Weak stacks. Reaching 2 Weak immediately strips this protection.',
      awakening:'Sentinel Overdrive',shift:{},moves:['regiMetalClaw','regiFlashCannon','regiIronDefense'],signature:'lockOnCannon',technique:'temperedStrike',signatureInterval:2},
-   cobalion:{name:'Cobalion',title:'The Duelist',number:638,type:'Steel',hp:260,weakness:'Fire',resistance:'Grass',
+   cobalion:{name:'Cobalion',title:'The Duelist',number:638,type:'Steel',hp:310,power:3,weakness:'Fire',resistance:'Grass',
      ability:'Duelist’s Challenge',description:'Counter Cut and Sacred Sword target the ally who dealt it the most card damage this turn. If no ally dealt damage, it keeps its original target.',
      awakening:'Iron Resolve',shift:{},moves:['cobalionIronHead','cobalionCounterCut','cobalionGuard'],signature:'cobalionSacredSword',technique:'oathguard',signatureInterval:2},
-   terrakion:{name:'Terrakion',title:'The Heavy Hitter',number:639,type:'Fight',hp:265,weakness:'Water',resistance:'Thunder',
+   terrakion:{name:'Terrakion',title:'The Heavy Hitter',number:639,type:'Fight',hp:315,power:3,weakness:'Water',resistance:'Thunder',
      ability:'Wind-Up',description:'Spends every other turn winding up for a heavy blow. When Terrakion has Weak, its Faultbreaker hits only the primary target.',
      awakening:'Unbroken Resolve',shift:{},moves:['terrakionWindup','terrakionStoneEdge','terrakionWindup','terrakionStomp'],signature:'terrakionFaultbreaker',technique:'stonebreaker',signatureInterval:4},
-   virizion:{name:'Virizion',title:'The Skirmisher',number:640,type:'Grass',hp:245,weakness:'Fire',resistance:'Fight',
+   virizion:{name:'Virizion',title:'The Skirmisher',number:640,type:'Grass',hp:295,power:3,weakness:'Fire',resistance:'Fight',
      ability:'Verdant Step',description:'Gains 1 Dodge at the start of every even turn if it has none. Leaf Blade deals 5 extra base damage while Virizion has Dodge.',
      awakening:'Verdant Resolve',shift:{},moves:['virizionMagicalLeaf','virizionDoubleKick','virizionFocus'],signature:'virizionLeafBlade',technique:'viridianStep',signatureInterval:2},
-   dialga:{name:'Dialga',title:'Keeper of Time',number:483,type:'Steel',hp:290,weakness:'Fire',resistance:'Grass',
+   dialga:{name:'Dialga',title:'Keeper of Time',number:483,type:'Steel',hp:390,power:5,weakness:'Fire',resistance:'Grass',
      ability:'Time Lock',description:'Roar of Time holds aside the last card played if it went to the discard pile. That copy returns to the discard pile after one round.',
      awakening:'Fractured Time',shift:{},moves:['cobalionIronHead','dialgaDragonBreath','dialgaTimeGuard'],signature:'dialgaRoarOfTime',signatureInterval:3},
-   palkia:{name:'Palkia',title:'Keeper of Space',number:484,type:'Water',hp:280,weakness:'Thunder',resistance:'Fire',
+   palkia:{name:'Palkia',title:'Keeper of Space',number:484,type:'Water',hp:380,power:5,weakness:'Thunder',resistance:'Fire',
      ability:'Folded Space',description:'Spacial Rend strikes two marked lanes. The safe lane rotates each time the move resolves.',
      awakening:'Fractured Space',shift:{},moves:['palkiaAquaTail','palkiaDragonPulse','palkiaAquaRing'],signature:'palkiaSpacialRend',signatureInterval:3},
-   giratina:{name:'Giratina',title:'Keeper of the Distortion',number:487,type:'Dark',hp:285,weakness:'Fight',resistance:'Psychic',
+   giratina:{name:'Giratina',title:'Keeper of the Distortion',number:487,type:'Dark',hp:385,power:5,weakness:'Fight',resistance:'Psychic',
      ability:'Rift Walker',description:'Giratina enters a rift for one round before using Shadow Force. Direct attacks deal no HP damage while it is in the rift. Effects such as Weak and Burn still apply.',
      awakening:'The Rift Opens',shift:{},moves:['giratinaShadowClaw','giratinaDragonClaw','giratinaOminousWind'],signature:'giratinaShadowForce',signatureInterval:3}
 };
@@ -1680,7 +1680,7 @@ function supportAttackDamage(value){
 }
 function enemyCount(floor, encounter, roll=Math.random(),longRun=false) {
   if(encounter==='boss')return longRun?1:3;
-  if(encounter==='doubleElite')return roll<.5?2:3;
+  if(encounter==='doubleElite')return roll<.7?2:3;
   if(encounter==='trainer')return 2;
   if(encounter==='elite')return roll<.18?1:floor>=13&&roll<.65?3:2;
   if(longRun&&floor>=13)return 3;
@@ -1879,14 +1879,14 @@ function beginBattle(s,type,rng=Math.random) {
     const support=isSupportEnemy(type,index,count,alpha||template.legendary);
     const hpScale=cavernAlpha&&alpha?1:1+act*.12;
     const alphaMultiplier=alpha?(cavernAlpha?(s.floor+1===acts[1].elites[0]?1.3:1.55):guardian?1.22:
-      raidLead?1.7:type==='boss'?1.55:elite?1.4:1.3):1;
+      raidLead?1.7:type==='boss'?1.55:type==='doubleElite'?1.2:elite?1.4:1.3):1;
     const packMultiplier=long&&elite&&!alpha ? .78 : 1;
     const bossScale=s.coop&&template.legendary?(s.coop.size===3?1.65:1.25):1;
     const hp=template.legendary?Math.ceil(template.hp*bossScale):Math.ceil(template.hp*hpScale*alphaMultiplier*packMultiplier);
     const pattern=support?template.pattern.map(action=>action.kind==='attack'?{...action,value:supportAttackDamage(action.value)}:action):[...template.pattern];
     if(alpha&&!raidLead)pattern.push({kind:'move',move:alphaCards[template.type]});
     const mon={...template,capturable:template.capturable,id,hp,maxHp:hp,pattern,support,step:0,target:0,
-      power:template.legendary||cavernAlpha&&alpha?0:act+(raid?1:0),
+      power:template.legendary?template.power??0:cavernAlpha&&alpha?0:act+(raid?1:0),
       ...((cavernAlpha||guardian)&&alpha?{captureHpDivisor:2}:{}),
       ...(alpha?{alpha:true,alphaMultiplier:hpScale*alphaMultiplier,label:(raidLead?'Raid ':'Alpha ')+template.name}: {})};
     if(raidLead)mon.raidSignature=template.legendary?template.signature:pokemon[id]?.signature??alphaCards[template.type];
@@ -1913,7 +1913,7 @@ function beginBattle(s,type,rng=Math.random) {
     const exposed=s.party.filter(living).sort((a,b)=>a.hp-b.hp)[0];
     if(exposed){exposed.burn++;log(s,'Cavern steam applies 1 Burn to '+exposed.name+'.');}
   }
-  log(s,pack.map(mon=>mon.label||mon.name).join(', ')+' approach!');
+  log(s,pack.map(mon=>mon.label||mon.name).join(', ')+(pack.length===1?' approaches!':' approach!'));
 }
 function applyOpeningRelics(s,rng){
   const opponents=s.combat.enemies.filter(living);

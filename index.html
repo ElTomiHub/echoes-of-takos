@@ -1790,7 +1790,7 @@ main.home-main{padding:0}
 @media(prefers-reduced-motion:reduce){
   .lobby-home .home-button{transition:none}
 }
-</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"><link rel="stylesheet" href="assets/preview-events.css"><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/boss.css"><script src="server/theme.js" defer></script></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="assets/trailhead.css"><link rel="stylesheet" href="assets/battle.css"><link rel="stylesheet" href="assets/gear.css"><link rel="stylesheet" href="assets/preview-events.css"><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/boss.css"><link rel="stylesheet" href="assets/paper.css"><script src="server/theme.js" defer></script></head><body><div id="app"></div>
 <script src="server/account-config.js"></script>
 <script src="server/account-client.js" data-game-account></script>
 <script type="module">
@@ -2063,8 +2063,19 @@ function outcomeSound(){
   const cue={victory:'victory',reward:'victory',defeat:'defeat'}[state.phase];
   if(cue)playSound(cue);
 }
-const gameRelease='Beta · v0.6';
-function header(){return `<header><a class="brand" href="#/" data-action="home" aria-label="Echoes of Takos main menu" aria-describedby="game-release"><img class="brand-mark" src="assets/takos-emblem.svg" alt="" width="30" height="30"><span>ECHOES <b>OF TAKOS</b></span><span class="release-label" id="game-release">${gameRelease}</span></a><nav>${currentPage()==='run'&&state.phase!=='setup'?button('◇ <span>Journey</span>','map','nav-active'):pageLink('◇ <span>Journey</span>','run','nav-page','resume')}${button('▱ <span>Deck</span> <small>'+state.deck.length+'</small>','deck')}${currentPage()==='run'&&state.phase!=='setup'?'<button class="relic-nav" data-action="relics" aria-label="Bag">▣ <span>Bag</span> <small>'+(state.relics?.length??0)+'</small></button>':''}${pageLink('◉ Pokédex','dex','nav-page','dex')+button('? <span>How to play</span>','help')}</nav><div class="header-meta">${hasActiveRun()?`<span class="header-progress" aria-label="Region ${game.actIndex(state)+1}, Marker ${state.floor+1} of ${game.totalFloors(state)}"><span class="act-name">Act ${game.actIndex(state)+1}</span><span>M${state.floor+1}/${game.totalFloors(state)}</span></span>`:""}<button class="sound-toggle" data-action="sound" aria-pressed="${soundEnabled}">Sound ${soundEnabled?"on":"off"}</button><span class="rank">RANK 01 <b>ROOKIE</b></span><span class="gold">◈ ${state.gold}</span>${hasActiveRun()?'<button type="button" class="cancel-run-top" data-action="cancel-run" aria-label="Cancel run"><span aria-hidden="true">×</span><span>Cancel run</span></button>':''}</div></header>`;}
+const gameRelease='Beta · v0.7';
+function paperHeader(inMenu){
+  const active=hasActiveRun();
+  const region=game.currentAct(state)?.name;
+  const place=inMenu?'Echoes of Takos':region;
+  const actions=inMenu?`${active?pageLink('Continue run','run','paper-pill','resume'):''}${pageLink('Main menu','home','paper-pill','home')}`:
+    active?`<span class="map-gold" aria-label="${state.gold} gold">◈ ${state.gold}</span>${mapTools(false)}`:pageLink('Main menu','home','paper-pill','home');
+  return `<div class="trail-header paper-header">
+    <div class="trail-brand">${pageLink('<img class="brand-mark" src="assets/takos-emblem.svg" width="32" height="32" alt="Echoes of Takos main menu">','home','trail-logo','home')}
+      <p class="paper-place"><b>${place}</b>${!inMenu&&active?`<span>Marker ${state.floor+1} of ${game.totalFloors(state)}</span>`:''}</p></div>
+    <div class="map-header-actions">${actions}</div>
+  </div>`;
+}
 const routeSymbols={
   wild:'<path d="M5 17C1 7 11 5 20 4c0 9-2 16-11 16m-4 1c1-5 5-10 10-12"/>',
   rest:'<path d="M20 6c-2.5-2.5-6-1.6-8 1-2-2.6-5.5-3.5-8-1-2 2-1.9 5.1.2 7.2l7.8 7.7 7.8-7.7C21.9 11.1 22 8 20 6z"/>',
@@ -2223,7 +2234,7 @@ function mapPartyMember(mon){
 }
 function mapTools(journal=true){
   return `<details class="map-tools"><summary>Run menu</summary><div class="map-tools-menu">
-    ${journal?button('Field journal','journal'):''}${button('Deck · '+state.deck.length,'deck')}${themeToggle()}
+    ${journal?button('Field journal','journal'):button('Route map','route')}${button('Deck · '+state.deck.length,'deck')}${themeToggle()}
     <button type="button" data-action="relics" aria-label="Bag">Bag · ${state.relics?.length??0}</button>
     ${pageLink('Pokédex','dex','map-tool-link','dex')}${button('How to play','help')}${button(soundEnabled?'Sound on':'Sound off','sound')}
     ${button('Cancel run','cancel-run')}
@@ -2862,6 +2873,40 @@ function battleHud(c,boss){
     </div>
   </div>`;
 }
+const BATTLE_TIPS_KEY='takos-battle-tips';
+let battleTipsHidden=false;
+function firstExpedition(){
+  const runs=Object.values(state.dex?.starterRuns??{}).reduce((sum,entry)=>sum+recordNumber(entry?.runs),0);
+  return runs<=1&&!state.dex?.wins;
+}
+function battleTipsOff(){
+  if(battleTipsHidden)return true;
+  try{return soundStorage.getItem(BATTLE_TIPS_KEY)==='off';}catch{return false;}
+}
+function hideBattleTips(){
+  battleTipsHidden=true;
+  try{soundStorage.setItem(BATTLE_TIPS_KEY,'off');}catch{}
+}
+function battleTip(forecast){
+  if(state.floor!==0||state.coop||!state.runStarter||!firstExpedition()||battleTipsOff())return;
+  const c=state.combat,foe=c.enemies.find(game.living),ally=state.party.find(game.living);
+  if(!foe||!ally||tapCardIndex!==null||pendingCast||c.researchDiscard)return;
+  const playable=c.hand.map(id=>cards[id]).filter(card=>game.affordableActors(state,card).length);
+  if(c.hand.includes('pokeBall')&&!game.captureProblem(state,foe)&&c.energy>0)
+    return ['Catch it',foe.name+' is weak enough to catch. Play your Poké Ball on it for a '+Math.round(100*game.captureChance(foe,state))+'% chance.'];
+  if(!playable.length)return ['End your turn','You have no more cards to play. Press End turn. You draw a new hand and your Energy refills.'];
+  if(c.cardsPlayed)return ['Keep going','You have '+c.energy+' Energy left. The number on each card is its cost.'];
+  const loss=forecast.party[state.party.indexOf(ally)]?.loss??0;
+  if(c.turn===1)return ['Your first battle',(loss?foe.name+' plans to deal '+loss+' damage. ':'The label above '+foe.name+' shows its next move. ')+
+    'Choose an attack card, then choose '+foe.name+'.'];
+  if(c.turn===2)return ['Plan around the forecast',loss?'The striped part of the HP bar shows the '+loss+' damage coming next. Damage Reduction, Dodge and Weak all lower it.':
+    'No damage is coming this turn, so it is a good time to attack.'];
+  if(c.turn===3&&state.deck.includes('pokeBall'))return ['Build your team','Bring a wild Pokémon to half HP or less, then use a Poké Ball to try to catch it.'];
+}
+function battleTipPanel(forecast){
+  const tip=battleTip(forecast);
+  return tip?`<div class="battle-tip" role="status"><p><b>${tip[0]}</b> ${escapeDeckName(tip[1])}</p>${button('Hide tips','battle-tips-off')}</div>`:'';
+}
 function combat(){
   const c=state.combat;
   const forecast=game.forecastEnemyTurn(state);
@@ -2886,6 +2931,7 @@ function combat(){
   return `<section class="battle battle-redesign"${boss?' data-boss-fight':''}><div class="battlefield" data-act="${act}"${boss?.phaseShifted?' data-boss-awakened':''}>${arenaLandscape(act)}
     <div class="battle-top"${inert}>${battleHud(c,boss)}${trainerItemBar('battle')}</div>
     <div class="battle-notes"${inert}>
+      ${battleTipPanel(forecast)}
       ${boss?bossHealthPanel(boss,c.enemies.indexOf(boss),bossStatus):''}
       ${ward?`<div class="ruins-ward" role="status"><b>✧ Ruins Ward · ${['Upper','Middle','Lower'][ward.lane]}</b><small>${wardDetail}</small></div>`:''}
     </div>
@@ -3301,19 +3347,31 @@ function reward(){
 }
 
 function rest(){return `<section class="choice-screen"><div class="large-symbol">✚</div><h1>Research camp</h1>${sceneMessage('PokéCenter',researchCampNotes[game.actIndex(state)])}${party()}<div class="option-buttons">${button('Rest · heal 35% max HP for every surviving Pokémon','rest:heal','primary')}${button('Study · add Professor’s Notes to your deck','rest:train')}</div><p class="muted">KO’d Pokémon cannot be revived.</p></section>`;}
+function evolutionPreview(mon,id){
+  const copy=JSON.parse(JSON.stringify(state));
+  if(!game.evolvePartyMember(copy,mon.uid,id))return;
+  const after=copy.party.find(member=>member.uid===mon.uid);
+  return {maxHp:after.maxHp,moves:[pokemon[id].moves[1],pokemon[id].signature].map(move=>cards[move])};
+}
 function evolutionChoices(options,action){
-  return options.map(({mon,id})=>{
+  return '<div class="evolution-options">'+options.map(({mon,id})=>{
     const branch=game.evolutionTargets(mon).length>1?'~'+id:'';
-    return button(mon.name+' → '+pokemon[id].name,action+mon.uid+branch,'primary');
-  }).join('');
+    const after=pokemon[id],preview=evolutionPreview(mon,id);
+    return `<button type="button" class="evolution-option" data-action="${action+mon.uid+branch}" data-affinity-type="${after.type}">
+      <span class="evolution-pair" aria-hidden="true">${art(mon.number)}<i>→</i>${art(after.number)}</span>
+      <b>${escapeDeckName(mon.name)} → ${after.name}</b>
+      ${preview?`<span class="evolution-hp">Max HP ${mon.maxHp} → ${preview.maxHp}</span>
+      <span class="evolution-moves">${preview.moves.map((move,i)=>`<span><strong>${i?'New signature':'New move'} · ${move.name}</strong> ${escapeDeckName(move.text)}</span>`).join('')}</span>`:''}
+    </button>`;
+  }).join('')+'</div>';
 }
 function evolutionDialog(stone){
   if(stone){
-    return '<h2>'+stone.name+'</h2><p>Choose a '+stone.type+' teammate to evolve for '+stone.price+' Gold.</p><div class="option-buttons">'+
-      evolutionChoices(game.evolutionOptions(state,stone.type),'stone-confirm:')+button('Cancel','close')+'</div>';
+    return '<h2>'+stone.name+'</h2><p>Choose a '+stone.type+' teammate to evolve for '+stone.price+' Gold.</p>'+
+      evolutionChoices(game.evolutionOptions(state,stone.type),'stone-confirm:')+'<div class="option-buttons">'+button('Cancel','close')+'</div>';
   }
-  return '<h2>Evolution Milestone</h2><p>'+(game.isFinalBattle(state)?'The summit boss is defeated. Choose a teammate to evolve before viewing your victory summary.':'The boss is defeated. Choose a teammate to evolve before taking your reward.')+'</p><div class="option-buttons">'+
-    evolutionChoices(game.evolutionOptions(state),'milestone-evolve:')+button('Skip evolution','milestone-evolve:')+'</div>';
+  return '<h2>Evolution Milestone</h2><p>'+(game.isFinalBattle(state)?'The summit boss is defeated. Choose a teammate to evolve before viewing your victory summary.':'The boss is defeated. Choose a teammate to evolve before taking your reward.')+'</p>'+
+    evolutionChoices(game.evolutionOptions(state),'milestone-evolve:')+'<div class="option-buttons">'+button('Skip evolution','milestone-evolve:')+'</div>';
 }
 function stoneStock(){
   return game.stockEvolutionStones(state).map(stone=>{
@@ -3459,7 +3517,7 @@ function howToPlay(){
     <p>In a co-op expedition, two or three trainers play through Region 1 together. Each trainer has a separate deck, hand, and Energy pool. Choose Ready when you’re done so the party can resolve the enemy turn together.</p>
     <p>Your solo run saves automatically in this browser.</p>`;
 }
-function modal(){if(!overlay)return '';let content='';if(overlay==='battle-log')content=chronicle();else if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal${overlay==='relics'?' bag-modal':''}" role="dialog" aria-modal="true" aria-label="${overlay==='relics'?'Bag':overlay==='battle-log'?'Battle Log':overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
+function modal(){if(!overlay)return '';let content='';if(overlay==='battle-log')content=chronicle();else if(overlay==='relics')content=relicInventory();else if(overlay==='pc')content=portablePcScreen();else if(overlay==='evolution')content=evolutionDialog();else if(overlay.startsWith('stone:'))content=evolutionDialog(game.stockEvolutionStones(state).find(stone=>stone.id===overlay.slice(6)));else if(overlay.startsWith('dex-entry:'))content=dexDetails(overlay.slice(10));else if(overlay.startsWith('wish-card:'))content=wishCardDetail(overlay.slice(10));else if(overlay==='help')content=howToPlay();else if(overlay==='cancel-run')content='<h2>Cancel this run?</h2><p>Your current expedition will end and you’ll return to the main menu.</p><div class="option-buttons">'+button('Cancel run','confirm-cancel','primary')+button('Keep playing','close')+'</div>';else if(overlay==='restart'||overlay==='launch'||overlay==='launch-quick')content=`<h2>Begin a new journey?</h2><p>This replaces the saved run in this browser.</p><div class="option-buttons">${button('Build starter deck','confirm-restart','primary')}${button('Keep playing','close')}</div>`;else if(overlay==='journal')content=fieldJournal();else if(overlay==='route')content='<h2>Expedition route</h2>'+routeMap();else if(overlay==='map')content=`<h2>Your journey</h2><p>Marker ${state.floor+1} of ${game.totalFloors(state)}. Finish this encounter to choose the next route.</p><ol class="floor-list">${floors.map((r,i)=>`<li class="${i===state.floor?'gold':''}">Marker ${i+1} · ${r.map(t=>nodeMeta[t].name).join(' / ')} ${i<state.floor?'✓':''}</li>`).join('')}</ol>`;else{let ids=overlay==='deck'?state.deck:overlay.startsWith('pile:')?state.combat[overlay.split(':')[1]]:[overlay.split(':')[1]];content=`<h2>${overlay==='deck'?'Your deck':overlay.startsWith('pile:')?overlay.split(':')[1]+' pile':cards[ids[0]].name}</h2><div class="deck-grid">${ids.map(id=>card(id)).join('')||'<p>This pile is empty.</p>'}</div>`;}return `<div class="modal-backdrop" data-action="backdrop"><section class="modal${overlay==='relics'?' bag-modal':''}" role="dialog" aria-modal="true" aria-label="${overlay==='relics'?'Bag':overlay==='battle-log'?'Battle Log':overlay==='help'?'How to play':overlay==='pc'?'Portable PC':overlay.startsWith('wish-card:')?'Card details':'Game information'}" tabindex="-1">${button('✕','close','close-button')}${content}</section></div>`;}
 function hasActiveRun(){
   return !['setup','victory','defeat'].includes(state.phase);
 }
@@ -3609,9 +3667,9 @@ function homeMenu(){
         ${developerTools?'':`<a class="home-button home-coop" href="coop.html">${homeIcon('coop')}<span>Co-op</span></a>`}
       </div>
       <nav class="home-shortcuts" aria-label="Expedition resources">
-        ${pageLink(homeIcon('book')+'<span>Takodex</span>','dex','home-button')}
+        ${pageLink(homeIcon('book')+'<span>Pokédex</span>','dex','home-button')}
         ${pageLink(homeIcon('lab')+'<span>Lab</span>','lab','home-button')}
-        ${pageLink(homeIcon('trophy')+'<span>Medals</span>','achievements','home-button')}
+        ${pageLink(homeIcon('trophy')+'<span>Achievements</span>','achievements','home-button')}
         ${account?`<a class="home-button home-account" href="server/account.html" aria-describedby="home-account-status">${homeIcon('account')}<span>Account</span></a>`:''}
       </nav>
       ${account?'<span class="sr-only" id="home-account-status" data-account-status></span>':''}
@@ -3726,7 +3784,7 @@ function mainMenu(){
   if(menuPage==='achievements')return achievementsPage();
   if(menuPage==='lab')return '<section class="lobby-page"><h1>Lab</h1>'+
     miraMessage('Professor Mira’s field log',starterGiftNote)+
-    '<p>Permanent upgrades will be available here in a later update.</p></section>';
+    '<p>The Lab opens in a later update. Your catches and boss wins will unlock new options for your expeditions.</p></section>';
   return homeMenu();
 }
 function render(){
@@ -3777,7 +3835,7 @@ function render(){
   const content=page==='developer'?view:page==='home'?'<main class="home-main">'+view+'</main>':
     trailhead||showingGift||showingMap||showingEvent?'<main class="trail-main">'+view+'</main>':
     inBattle?'<div class="layout battle-layout"><main>'+view+'</main></div>':
-    header()+'<div class="layout '+layout+'"><main>'+items+view+'</main></div>';
+    '<div class="paper-screen" data-screen="'+(inMenu?page:interlude?'interlude':state.phase)+'">'+paperHeader(inMenu)+'<div class="layout '+layout+'"><main>'+items+view+'</main></div></div>';
   const previewButton=developerTools&&page!=='developer'&&!hidePreviewButton?button('Developer','dev-open','dev-launcher'):'';
   $.innerHTML=content+previewButton+modal()+(page==='run'?renderReturnedGear():'')+'<div role="status" class="sr-only">'+notice+'</div>';
   const trailBody=$.querySelector('.trail-body');
@@ -3834,6 +3892,7 @@ $.addEventListener('click',e=>{
     if(action==='boss-awakening-close')dismissBossAwakening();
     return;
   }
+  if(action==='battle-tips-off'){hideBattleTips();render();return;}
   if(handleDeveloperAction(action,arg)||handleMysteryAction(action,arg))return;
   if(isPlanningPage()&&handlePlannerAction(action,arg))return;
   if(action==='records-retry'&&currentPage()==='achievements'){
@@ -3896,7 +3955,7 @@ $.addEventListener('click',e=>{
     playSound('card');
     return;
   }
-  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='battle-log'&&state.phase==='combat'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&(state.dex?.species[arg]?.caught||state.dex?.species[arg]?.evolved))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event'){game.event(state,arg);resetMysterySelection();}else if(action==='mart-buy')game.buyMartCard(state,arg);
+  if(!['play','play-field','tap-cancel','target','swap'].includes(action)){tapCardIndex=null;pendingCast=undefined;}if(action==='menu-page'&&Object.hasOwn(pagePaths,arg))navigatePage(arg);else if(action==='builder')navigatePage('builder');else if(action==='export-progress')exportProgress();else if(action==='starter-select'&&isPlanningPage()&&availableStarters.includes(arg)){selectStarter(arg);}else if(action==='draft-add'){if(game.canAddStarterCard(arg,starter,draft)){draft.push(arg);saveDraft();}}else if(action==='draft-remove'){const slot=draft.indexOf(arg);if(slot>=0){draft.splice(slot,1);saveDraft();}}else if(action==='draft-panel'&&['filters','saved-decks'].includes(arg)){draftPanel=draftPanel===arg?'':arg;}else if(action==='draft-reset'){Object.assign(draftView,{query:'',type:'',kind:'',copies:'',sort:'default'});}else if(action==='deck-slot-save'){saveNamedDeck();}else if(action==='deck-slot-load'){loadNamedDeck();}else if(action==='draft-default'){draft=game.getDefaultStarterDeck(starter);saveDraft();}else if(action==='draft-clear'){draft=[];saveDraft();}else if(action==='launch'&&currentPage()==='planner'&&draft.length){if(!hasActiveRun())launchDraft();else overlay='launch';}else if(action==='quick-start'&&currentPage()==='builder'){if(!hasActiveRun())launchDraft(true);else overlay='launch-quick';}else if(action==='menu'||action==='home')navigatePage('home');else if(action==='resume')navigatePage('run');else if(action==='cancel-run'&&hasActiveRun())overlay='cancel-run';else if(action==='confirm-cancel'){state={...game.fresh(),dex:state.dex};navigatePage('home');}else if(action==='route'||action==='map'){if(state.phase!=='map'||action==='route')overlay='route';}else if(action==='dex')navigatePage('dex');else if(action==='deck'||action==='help'||action==='relics'||action==='battle-log'&&state.phase==='combat'||action==='journal'&&state.phase==='map')overlay=action;else if(action==='dex-entry'&&dexOwned(arg))overlay='dex-entry:'+arg;else if(action==='restart')overlay='restart';else if(action==='confirm-restart'){if(overlay==='launch')launchDraft();else if(overlay==='launch-quick')launchDraft(true);else navigatePage('builder');}else if(action==='close')overlay=null;else if(action==='backdrop'){if(e.target!==el)return;overlay=null;}else if(action==='pile'||action==='inspect')overlay=a;else if(action==='act-preview'&&game.actList(state)[Number(arg)])previewAct=Number(arg);else if(action==='node'&&routeRegionIndex()===game.actIndex(state)){previewAct=null;previewNode=null;swapFrom=null;overlay=null;game.chooseNode(state,Number(arg));playSound('travel');}else if(action==='tap-cancel')cancelTargeting();else if(action==='play'){selectTapCard(Number(arg));}else if(action==='play-field'&&state.phase==='combat'&&tapCardIndex!==null&&game.cardTarget(cards[state.combat.hand[tapCardIndex]])==='field'){beginCast(tapCardIndex);}else if(action==='end'){swapFrom=null;animateEnemyTurn();return;}else if(action==='swap'){if(pendingCast)chooseBattlefieldAlly(Number(arg));else if(tapCardIndex!==null)playTapTarget('ally',Number(arg));else selectSwap(Number(arg));}else if(action==='target'){if(pendingCast)return;else if(tapCardIndex!==null)playTapTarget('enemy',Number(arg));else game.selectEnemy(state,Number(arg));}else if(action==='capture-choice')game.resolveCapture(state,!arg?undefined:/^\d+$/.test(arg)?Number(arg):arg);else if(action==='reward')game.chooseReward(state,arg);else if(action==='rest')game.rest(state,arg);else if(action==='event'){game.event(state,arg);resetMysterySelection();}else if(action==='mart-buy')game.buyMartCard(state,arg);
 else if(action==='take-relic'){
   if(activeStarterGift()&&(activeCinematic()||arg!==selectedStarterGift))return;
   if(game.chooseRelic(state,arg))selectedStarterGift=undefined;
@@ -4619,8 +4678,9 @@ document.addEventListener('keydown',event=>{
 });
 
 
-function launchDraft(){
-  const run=game.start(starter,draft);
+// Quick start uses the saved deck, or the default deck when the saved one is empty.
+function launchDraft(quick=false){
+  const run=game.start(starter,quick&&!draft.length?game.getDefaultStarterDeck(starter):draft);
   if(!run)return;
   state={...run,dex:state.dex};
   martSection='buy';
@@ -5182,6 +5242,7 @@ function runPlanner(){
         ${step===2&&!cardCount?'<small class="trail-launch-hint">Add a card to your deck to begin.</small>':''}
         ${step?pageLink('← Back',step===1?'builder':'deckbuilder','trail-back','trail-step:'+(step===1?'builder':'deckbuilder')):
           pageLink('Cancel','home','trail-back','home')}
+        ${step===0?button('Quick start','quick-start','trail-quick'):''}
         ${step===2?button('Begin ascent','launch','trail-next',!cardCount):
           pageLink(step===0?'Next: deck →':'Next: wishlist →',step===0?'deckbuilder':'planner','trail-next','trail-step:'+(step===0?'deckbuilder':'planner'))}
       </nav>
@@ -5494,14 +5555,19 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeStatus(
 globalThis.addEventListener?.('resize',closeStatus);
 globalThis.addEventListener?.('scroll',closeStatus,true);
 
-const dexIds=[...wildRoster,...evolvedRoster].map(([id])=>id);
-const dexTypes=[...new Set(dexIds.map(id=>pokemon[id].type))];
+const obtainableIds=new Set([...playableStarterIds,...Object.keys(game.captureHabitats())]);
+for(const [id,,,base] of evolvedRoster)if(obtainableIds.has(base))obtainableIds.add(id);
+const dexRoster=[...playableStarterIds,...wildRoster.map(([id])=>id),...evolvedRoster.map(([id])=>id)];
+// Retired species stay visible only for players who already recorded them.
+function dexOwned(id){const entry=state.dex?.species?.[id];return Boolean(entry?.caught||entry?.evolved||state.dex?.starterRuns?.[id]?.runs);}
+function dexList(){return dexRoster.filter(id=>obtainableIds.has(id)||dexOwned(id));}
+const dexTypes=[...new Set(dexRoster.map(id=>pokemon[id].type))];
 const dexView={query:'',type:'',status:''};
 function dexGallery(){
   const totals=Object.values(state.dex?.species??{});
   return '<h1>Pokédex</h1><p>Catch a Pokémon to unlock its moves and stats.</p>'+
-    '<div class="dex-totals"><b>'+dexIds.filter(id=>(state.dex?.species[id]?.caught||state.dex?.species[id]?.evolved)).length+' / '+dexIds.length+' unlocked</b> · '+
-    totals.reduce((n,s)=>n+s.caught,0)+' caught · '+totals.reduce((n,s)=>n+s.defeated,0)+' defeated · '+(state.dex?.wins??0)+' completed runs</div>'+
+    '<div class="dex-totals"><b>'+dexList().filter(dexOwned).length+' / '+dexList().length+' unlocked</b> · '+
+    totals.reduce((n,s)=>n+(s.caught??0),0)+' caught · '+totals.reduce((n,s)=>n+(s.defeated??0),0)+' defeated · '+(state.dex?.wins??0)+' completed runs</div>'+
     '<div class="dex-filters"><label>Find a Pokémon<input id="dex-search" type="search" placeholder="Search by name"></label>'+
     '<label>Type<select id="dex-type"><option value="">All types</option>'+dexTypes.map(type=>'<option>'+type+'</option>').join('')+'</select></label>'+
     '<label>Progress<select id="dex-status"><option value="">All entries</option><option value="caught">Caught</option><option value="locked">Locked</option><option value="alpha">Alpha caught</option></select></label></div>'+
@@ -5509,20 +5575,20 @@ function dexGallery(){
 }
 function dexRows(){
   const query=dexView.query.trim().toLowerCase();
-  return dexIds.filter(id=>{
+  return dexList().filter(id=>{
     const mon=pokemon[id], stats=state.dex?.species[id];
     return mon.name.toLowerCase().includes(query)&&(!dexView.type||mon.type===dexView.type)&&
-      (!dexView.status||(dexView.status==='caught'?stats?.caught:dexView.status==='alpha'?stats?.alphaCaught:!stats?.caught));
+      (!dexView.status||(dexView.status==='caught'?dexOwned(id):dexView.status==='alpha'?stats?.alphaCaught:!dexOwned(id)));
   }).map(id=>{
-    const mon=pokemon[id],stats=state.dex?.species[id],open=Boolean(stats?.caught||stats?.evolved);
+    const mon=pokemon[id],stats=state.dex?.species[id],open=dexOwned(id);
     return '<button class="dex-tile'+(open?'':' locked')+'" data-action="dex-entry:'+id+'" '+(open?'':'aria-disabled="true"')+'>'+
        (open?art(mon.number):'<span class="dex-lock" aria-hidden="true">?</span>')+'<strong>'+mon.name+'</strong><small>'+
-       (open?mon.type+' · '+stats.caught+' caught':'Locked · '+(stats?.defeated??0)+' defeated')+'</small></button>';
+       (open?mon.type+' · '+(stats?.caught?stats.caught+' caught':stats?.evolved?'Evolved':'Starter'):'Locked · '+(stats?.defeated??0)+' defeated')+'</small></button>';
   }).join('')||'<p>No matching Pokémon.</p>';
 }
 function dexDetails(id){
-  const mon=pokemon[id], stats=state.dex?.species[id];
-  if(!mon||!(stats?.caught||stats?.evolved))return '<h2>Entry locked</h2>'+button('Back to Pokédex','close');
+  const mon=pokemon[id], stats={caught:0,defeated:0,wins:0,alphaCaught:0,...state.dex?.species?.[id]};
+  if(!mon||!dexOwned(id))return '<h2>Entry locked</h2>'+button('Back to Pokédex','close');
   const passive=mon.ability?mon:pokemon[mon.evolvesFrom];
   const move=(moveId,label)=>{
     const move=cards[moveId];

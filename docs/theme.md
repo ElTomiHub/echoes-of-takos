@@ -39,6 +39,8 @@ The complete definitions, type tints, atmosphere colors, and component swatches 
 
 The early `theme-color` metadata carries `#1FB5B0` and `#0F0C26` so the browser sees the correct color for its chrome before CSS or the game loads. The standalone Takos emblem defines its own invariant tokens so it works as a favicon. CSS keywords such as `transparent`, `currentColor`, and `none` retain their standard meanings.
 
+[assets/paper.css](../assets/paper.css) applies these tokens to every screen outside the map, battle and Trailhead. New screens render inside `.paper-screen` with the shared header, so they pick up both themes without their own colors.
+
 ## Night art
 
 | Region | Current Moon rendering | Painted night variant |
