@@ -16,6 +16,8 @@ Each wild family knows an **Echo move**, and several families share the same one
 
 Every card shows a drawing of its move. `scripts/draw-move-art.py` creates the drawings in `assets/moves`, and `cardArt()` in `server/game-core.mjs` links moves to them. The 0.9 look lives in `assets/poke.css`, which loads last.
 
+For each release, change the version label in `index.html` and every `?v=` in `index.html`, `coop.html` and `server/account.html` to the same number. This stops browsers from mixing old and new files. A test checks that they match.
+
 ## Accounts and cross-device saves
 
 On the live game, open **Account & run history** and choose **Create account**. Use a username and a password of at least 15 characters. You can add an optional recovery email at registration or from the signed-in account page. Registration is immediate. The game saves your current run, completed runs, Pokédex, and decks. To resume on another device, sign in with the same username and password and select **Continue run**.

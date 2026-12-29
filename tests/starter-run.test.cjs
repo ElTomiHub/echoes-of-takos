@@ -1930,7 +1930,7 @@ test('the redesigned home links to the existing destinations and offers Continue
   const account={showStatus(){}};
   const { game, html, click, setState, location } = loadGame('#/',{account});
   assert.doesNotMatch(html(), /<header>|data-action="resume"/);
-  assert.match(html(), /class="home-release">Beta · v0.9<\/span>/);
+  assert.match(html(), /class="home-release">Beta · v0.9.1<\/span>/);
   assert.match(html(), /<h1 id="home-title">Echoes <span>of Takos<\/span><\/h1>/);
   assert.match(html(), /src="assets\/mira-home\.webp"/);
   assert.match(html(), /class="home-button home-primary"[^>]*data-action="builder"/);
@@ -4558,4 +4558,16 @@ test('the Lab shows progress, locks cards by milestone, and saves the chosen sig
   assert.ok([...store.values()].some(value=>value.includes('lab_guardianFlame')));
   click('lab-tab:shelf');
   assert.match(html(),/15 species/);
+});
+
+test('every page asks for the files of its own release', () => {
+  const root = path.join(__dirname, '..');
+  const version = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/Beta · v([\d.]+)/)[1];
+  for (const page of ['index.html', 'coop.html', 'server/account.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const files = [...html.matchAll(/<(?:link rel="stylesheet" href|script src)="(?!https?:)([^"]+)"/g)].map(match => match[1]);
+    assert.ok(files.length, page);
+    for (const file of files) assert.ok(file.endsWith('?v=' + version), page + ' loads ' + file);
+    if (page !== 'server/account.html') assert.ok(html.includes('game-core.mjs?v=' + version), page + ' maps the rules file');
+  }
 });
