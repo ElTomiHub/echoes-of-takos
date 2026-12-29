@@ -17,9 +17,9 @@ main.trail-main{display:block;min-height:0;padding:0}
   min-height:0;
   background:var(--trail-cream);
   color:var(--trail-ink);
-  font-family:"Nunito Sans",sans-serif;
+  font-family:"M PLUS Rounded 1c",sans-serif;
 }
-.trailhead h1,.trailhead h2,.trailhead h3{font-family:"Nunito Sans",sans-serif;letter-spacing:normal}
+.trailhead h1,.trailhead h2,.trailhead h3{font-family:"M PLUS Rounded 1c",sans-serif;letter-spacing:normal}
 .trailhead h2{font-size:clamp(21px,2.25vw,30px);line-height:1.1}
 .trailhead a:focus-visible,.trailhead button:focus-visible,.trailhead input:focus-visible,.trailhead select:focus-visible{
   outline:3px solid var(--tone-trim-744a9c-focus);outline-offset:2px

@@ -12,6 +12,10 @@ Choose **New game**, pick a starter and press **Quick start** to begin with that
 
 Each wild family knows an **Echo move**, and several families share the same one. Every Echo move is built to combine with particular starters. In **Wishlist**, a “Suits” label marks the Pokémon that work best with your chosen starter and explains why. Card rewards that repeat a move you own upgrade that copy. You can also upgrade cards at the Poké Mart or train one at a PokéCenter.
 
+**Mira’s Lab** offers alternate signature cards for every starter. The first opens after beating the Region 1 boss with that starter, the second after winning a run. Catching 15, 30, 50 and 75 species adds items to the pool for Mira’s starting gift.
+
+Every card shows a drawing of its move. `scripts/draw-move-art.py` creates the drawings in `assets/moves`, and `cardArt()` in `server/game-core.mjs` links moves to them. The 0.9 look lives in `assets/poke.css`, which loads last.
+
 ## Accounts and cross-device saves
 
 On the live game, open **Account & run history** and choose **Create account**. Use a username and a password of at least 15 characters. You can add an optional recovery email at registration or from the signed-in account page. Registration is immediate. The game saves your current run, completed runs, Pokédex, and decks. To resume on another device, sign in with the same username and password and select **Continue run**.

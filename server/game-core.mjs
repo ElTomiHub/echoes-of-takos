@@ -70,7 +70,7 @@ function upgradedCard(card){
     }else{
       const steps=[['weak',1,/[Aa]pply \d+ Weak/],['teamWeak',1,/[Aa]pply \d+ Weak/],['burn',1,/[Aa]pply \d+ Burn/],['reduction',2,/\d+ Damage Reduction/],
         ['heal',3,/\d+ HP/],['healAll',2,/\d+ HP/],['temp',1,/Gain \d+ Strength/],['teamStrength',1,/gain \d+ Strength/],
-        ['strength',1,/Gain \d+ Strength/],['partnerStrength',1,/gains \d+ Strength/],['guardAll',1,/gain \d+ Damage/],['nextTurnStrength',1,/Gain \d+ Strength/]].filter(([key])=>card[key]>0).slice(0,2);
+        ['strength',1,/Gain \d+ Strength/],['partnerStrength',1,/gains \d+ Strength/],['guardAll',1,/gain \d+ Damage/],['healWeakest',2,/\d+ HP/],['nextTurnStrength',1,/Gain \d+ Strength/]].filter(([key])=>card[key]>0).slice(0,2);
       for(const step of steps)change(...step);
       if(!steps.length){
         next.draw=(card.draw||0)+1;
@@ -1111,6 +1111,69 @@ Object.assign(cards,{
     text:'Heal the caster and the other living ally with the lowest HP percentage for 4 HP each.'}
 });
 
+const uniqueMoveArt={'Flame Wheel':'flameWheel','Electro Web':'electroWeb','Bubble Beam':'bubbleBeam','Pitfall Slam':'pitfallSlam','Full Throttle':'fullThrottle','Life Dew':'lifeDew','Guardian Flame':'guardianFlame','Wildfire':'wildfire','Howl':'howl'};
+const moveArtGroups={
+  beam:'Charge Beam|Dragon Breath|Dragon Pulse|Flash Cannon|Frost Breath|Hydro Cannon|Hydro Pump|Ice Beam|Incinerate|Lock-On Cannon|Mud Shot|Psybeam|Roar of Time|Signal Beam|Water Gun',
+  book:'Professor’s Notes',
+  boost:'Bulk Up|Dire Hit|Dragon Dance|Ether|Helping Hand|Wind-Up|X Attack',
+  charge:'Alpha Thunder · Stormbolt|Charge|Charge Up|Discharge|Lightning Rod|Overload|Parabolic Charge|Power Relay|Spark|Thunder Shock|Thunder Shockwave|Thunder Wave|Thunderbolt|Volt Tackle|Wild Spark',
+  claw:'Alpha Dark · Pursuit|Dragon Claw|Fury Swipes|Hone Claws|Metal Claw|Scratch|Shadow Claw|Shadow Sneak|Throat Chop',
+  curse:'Rocket Trouble',
+  dodge:'Agility|Detect|Endeavor|Mirror Step|Quick Attack|Quick Guard|Quick Pivot|Quickstep Finale|Sidestep|U-turn|Viridian Step',
+  drill:'Drill Peck|Gyro Ball|Rapid Spin',
+  ember:'Ember|Ember Dash|Ember Trail|Flashpoint|Sacred Ember|Sacred Fire',
+  engine:'Burnout|Fuel Injection|Nitro Charge|Overdrive|Rev Up',
+  eye:'Foresight',
+  fang:'Bite|Bite Down|Crunch|Fire Fang|Hyper Fang|Inferno Crunch|Super Fang|Thunder Fang',
+  flames:'Alpha Fire · Wildfire|Blazing Pivot|Blazing Spirit|Eruption|Flame Charge|Flare Blitz|Heat Wave|Inferno|Lava Plume|Lava Surge|Magma Storm|Sky Burn|Stoke Flames|Volcanic Eruption',
+  flower:'Alpha Grass · Life Bloom|Petal Blizzard|Petal Dance|Quiver Dance|Sunny Bloom|Sweet Scent|Synthesis',
+  gears:'Gear Grind|Gear Shift|Gear Up|Iron Head|Magnet Rise|Magnetic Crash|Magnetic Rally|Shift Gear|Spin Out|Steel Roller',
+  glare:'Disable|Fake Tears|Leer|Mind Reader|Nasty Plot|Poké Doll|Taunt',
+  heal:'Absorb|Aqua Ring|Camp Supplies|Giga Drain|Leech Life|Mega Drain|Pit Stop|Potion|Recover|Super Potion',
+  ice:'Frost Pierce|Glacial Focus|Glacial Pulse|Ice Shard|Ice Wall|Icy Wind|Sheer Blizzard',
+  leaves:'Growth|Ingrain|Leech Seed|Magical Leaf|Seed Bomb|Wood Hammer',
+  link:'Mind Link',
+  mask:'Borrowed Face',
+  meteor:'Alpha Dragon · Dragonfall|Comet Rush|Draco Impact|Draco Meteor|Dragon Rage|Dragon Rush|Meteor Crush|Outrage',
+  mind:'Alpha Psychic · Mind Crush|Calm Mind|Calm Waters|Confuse Ray|Confusion|Extrasensory|Extrasensory Wave|Focus Energy|Focus Mind|Mind Shatter|Psychic|Psyshock|Psystrike|Stored Power',
+  mist:'Amnesia|Haze|Hypnosis|Mist Veil|Nightmare Mist|Yawn',
+  moon:'Dream Eater|Lunar Blessing|Moonblast|Night Watch|Rest',
+  needles:'Branch Poke|Horn Leech|Peck|Pin Missile',
+  notes:'Soothing Song',
+  orb:'Aura Sphere|Dark Pulse|Discharge Pulse|Electro Ball|Poké Ball|Relic Pulse|Shadow Pulse|Signal Flash',
+  paw:'Pounce',
+  punch:'Alpha Fight · Breakthrough|Arm Thrust|Brick Break|Bullet Punch|Close Combat|Drain Punch|Dynamic Punch|Force Palm|Four-Arm Barrage|Mach Punch|Meteor Mash|Mountain Breaker|Triple Barrage',
+  quake:'Bulldoze|Bulldoze Trap|Burrow|Dig|Earth Power|Earthquake|Earthshatter|Fault Line|Faultbreaker|Magnitude|Mud Bomb|Mud-Slap|Sand Attack|Sinkhole',
+  rift:'Dark Void|Enter the Rift|Gravity Field',
+  roar:'Answering Roar|Boomburst|Disarming Voice|Echoed Voice|Growl|Hyper Voice|Midnight Howl|Roar|Snarl|Sonic Boom|Sound Check|Supersonic|Thunderous Roar|Uproar|Warning Growl',
+  rocks:'Ancient Power|Power Gem|Rock Slide|Rock Tomb|Sand Tomb|Stone Edge|Stone Sweep|Stonebreaker',
+  roots:'Grave Roots',
+  screen:'Beacon Guard|Cotton Guard|Light Screen|Magnetic Guard|Mirror Shot|Static Screen|Time Guard|Wool Barrier',
+  shield:'Ally Cover|Alpha Steel · Iron Wall|Bide|Brace|Guard|Harden|Hollow Guard|Iron Bastion|Iron Defense|Protect|Protect Shell|Shell Smash|Shelter|Withdraw|X Defense',
+  slash:'Air Cutter|Air Slash|Assurance|Cross Chop|Cross Poison|Cross Venom|Dual Chop|Feint Attack|Illusory Strike|Karate Chop|Leaf Blade|Low Sweep|Night Daze|Night Slash|Psycho Cut|Psycut|Pursuit|Slash|Spacial Rend|Sucker Punch',
+  smoke:'Exhaust Cloud|Smoke Ball|Smokescreen',
+  spores:'Clear Smog|Rage Powder|Sleep Powder|Sludge Bomb|Soothing Spores|Spore Cloud|Spore Strike|Stun Spore',
+  stars:'Astral Focus|Charm|Cosmic Power|Dazzling Gleam|Future Sight|Healing Wish|Play Rough|Wish',
+  sword:'Counter Cut|Oathguard|Sacred Blade|Sacred Sword|Swords Dance',
+  tackle:'Belly Drum Slam|Body Slam|Double Hit|Double Kick|Follow-Through|Giga Impact|Headbutt|Headlong Rush|Heavy Metal|Heavy Slam|High Jump Kick|Nightfall Strike|Stomp|Tackle|Take Down|Tempered Strike|Thrash|Torque Slam|Zen Headbutt',
+  wave:'Alpha Water · Riptide|Aqua Jet|Brine|Hydro Volt|Maelstrom|Muddy Water|Psychic Splash|Riptide|Surf|Tidal Surge|Water Pulse|Whirlpool',
+  web:'Nest Guard|Paralyzing Web|Sticky Web|String Shot|Thread Volley',
+  wheel:'Fire Spin|Sunny Flare',
+  whip:'Aqua Tail|Iron Tail|Power Whip|Tail Whip|Vine Whip',
+  wind:'Aeroblast|Alpha Incolor · Second Wind|Gust Burst|Ominous Wind|Silver Gale|Tailwind|Tailwind Rally|Vacuum Wave|Whirlwind',
+  wing:'Aerial Rally|Brave Rally|Rainbow Feather|Recover Wing|Steel Wing|Wing Attack',
+  wisps:'Astonish|Dark Flame|Forest’s Curse|Foul Play|Nightmare|Phantom Grove|Shadow Force|Will-O-Wisp'
+};
+const moveArtByName=Object.fromEntries(Object.entries(moveArtGroups).flatMap(([motif,names])=>names.split('|').map(name=>[name,motif])));
+// Each move has a drawing. Signatures have their own, and the rest share one by kind of move and type.
+function cardArt(card){
+  if(!card)return '';
+  if(['Item'].includes(card.kind))return 'item';
+  const name=card.name.replace(/\+$/,'').replace(/ II$/,'');
+  if(uniqueMoveArt[name])return uniqueMoveArt[name];
+  const motif=moveArtByName[name]??(card.damage?'tackle':card.heal?'heal':card.dodge?'dodge':card.reduction?'shield':'boost');
+  return motif+'-'+card.type.toLowerCase();
+}
 const evolvedRoster=[
   ['kirlia','Kirlia',281,'ralts',68,'raltsLightScreen',
     ['Dazzling Gleam',1,{damage:8,weak:1}],['Healing Wish',1,{heal:5,healLowestAlly:true}]],
@@ -1239,6 +1302,81 @@ for(const [id,[name,cost,effects]] of Object.entries(familyMoves)){
   if(effects.exhaust)lines.push('Exhaust');
   cards[id+'Mastery']={name,cost,type:pokemon[id].type,kind:effects.damage?'Attack':'Skill',...effects,owner:id,mastery:true,rosterMove:true,
     draftPts:2,maxCopies:1,text:lines.join('. ').replace(/ to each (?:survivor|enemy in reach)/,area?' to all enemies':'$&')+'.'};
+}
+
+// Lab signatures are alternate starting signatures. Each has a stronger form that arrives when its starter first evolves.
+const labCardText={
+  guardianFlame:c=>`Deal ${c.damage} damage. All living allies gain ${c.guardAll} Damage Reduction until your next turn.`,
+  wildfire:c=>`Deal ${c.damage} damage. Double the target’s Burn.`,
+  threadVolley:c=>`Deal ${c.damage} damage ${c.hits} times.`,
+  nestGuard:c=>`Apply ${c.weak} Weak to all enemies. All living allies gain ${c.guardAll} Damage Reduction until your next turn.`,
+  iceWall:c=>`Apply ${c.weak} Weak to the target. Gain ${c.reduction} Damage Reduction until your next turn.`,
+  riptide:c=>`Deal ${c.damage} damage to enemies in reach.`,
+  mirrorStep:c=>`Gain 1 Dodge. Draw ${c.draw} card${c.draw===1?'':'s'}. Exhaust.`,
+  borrowedFace:c=>`Deal ${c.damage} damage, plus half the damage of the last Attack a teammate played this turn.`,
+  sinkhole:c=>`Apply ${c.weak} Weak to all enemies.`+(c.temp?` Gain ${c.temp} Strength this turn.`:''),
+  faultLine:c=>`Deal ${c.damage} damage, plus ${c.perWeak} for each Weak on the target.`,
+  pitStop:c=>`Restore ${c.heal} HP to yourself. Gain 1 Energy next turn.`,
+  burnout:c=>`Take ${c.recoil} recoil damage. Gain ${c.strength} Strength for this battle. Exhaust.`,
+  nightWatch:c=>`Apply ${c.weak} Weak. Heal the living ally with the lowest HP percentage for ${c.healWeakest} HP.`,
+  graveRoots:c=>`Return your last ${c.recoverSkills} discarded Skills to your hand.`,
+  mindLink:c=>`All living allies gain ${c.teamStrength} Strength this turn.`,
+  foresight:c=>`Draw ${c.draw} cards, then discard 1 card.`
+};
+const labSignatures={
+  growlithe:[['guardianFlame','Guardian Flame',1,{damage:7,guardAll:2},{damage:12,guardAll:3}],
+    ['wildfire','Wildfire',2,{damage:11,doubleBurn:true},{damage:19,doubleBurn:true}]],
+  joltik:[['threadVolley','Thread Volley',1,{damage:3,hits:3},{damage:5,hits:3}],
+    ['nestGuard','Nest Guard',1,{weak:1,aoe:true,allLanes:true,guardAll:2},{weak:2,aoe:true,allLanes:true,guardAll:3}]],
+  piplup:[['iceWall','Ice Wall',1,{weak:1,reduction:5},{weak:2,reduction:7}],
+    ['riptide','Riptide',2,{damage:10,aoe:true},{damage:15,aoe:true}]],
+  zorua:[['mirrorStep','Mirror Step',0,{dodge:1,draw:1,exhaust:true},{dodge:1,draw:2,exhaust:true}],
+    ['borrowedFace','Borrowed Face',1,{damage:9,borrow:true},{damage:14,borrow:true}]],
+  trapinch:[['sinkhole','Sinkhole',1,{weak:2,aoe:true,allLanes:true,temp:1},{weak:3,aoe:true,allLanes:true,temp:2}],
+    ['faultLine','Fault Line',2,{damage:12,perWeak:2},{damage:17,perWeak:3}]],
+  varoom:[['pitStop','Pit Stop',1,{heal:6,nextTurnEnergy:1},{heal:8,nextTurnEnergy:1}],
+    ['burnout','Burnout',1,{recoil:4,strength:3,exhaust:true},{recoil:4,strength:4,exhaust:true}]],
+  phantump:[['nightWatch','Night Watch',1,{weak:1,healWeakest:4},{weak:1,healWeakest:7}],
+    ['graveRoots','Grave Roots',0,{recoverSkills:2},{recoverSkills:3}]],
+  ralts:[['mindLink','Mind Link',1,{teamStrength:3},{teamStrength:4}],
+    ['foresight','Foresight',1,{draw:4,discardOne:true},{draw:5,discardOne:true}]]
+};
+for(const [owner,options] of Object.entries(labSignatures))for(const [id,name,cost,effects,evolved] of options){
+  const base={type:pokemon[owner].type,kind:'Signature',owner,cost,lab:true,rosterMove:true,draftPts:2,maxCopies:1};
+  cards['lab_'+id]={...base,...effects,name,evolvedLab:'lab_'+id+'_evolved',text:labCardText[id](effects)};
+  cards['lab_'+id+'_evolved']={...base,...effects,...evolved,name:name+' II',labEvolved:true,text:labCardText[id](evolved)};
+}
+// The first card opens after the Region 1 boss falls to that starter, the second after a win with it.
+function labOptions(dex,starterId){
+  const stats=dex?.starterRuns?.[starterId];
+  return (labSignatures[starterId]??[]).map(([id],index)=>({id:'lab_'+id,open:index?(stats?.wins??0)>0:(stats?.bestFloor??0)>13||(stats?.wins??0)>0}));
+}
+function labSignature(dex,starterId){
+  const chosen=dex?.lab?.signatures?.[starterId];
+  return labOptions(dex,starterId).some(option=>option.open&&option.id===chosen)?chosen:pokemon[starterId]?.signature;
+}
+function chooseLabSignature(s,starterId,cardId){
+  if(!pokemon[starterId]||cardId!==pokemon[starterId].signature&&!labOptions(s.dex,starterId).some(option=>option.open&&option.id===cardId))return false;
+  s.dex??={wins:0,species:{}};
+  ((s.dex.lab??={}).signatures??={})[starterId]=cardId;
+  return true;
+}
+function applyLabSignature(s){
+  const from=pokemon[s.runStarter]?.signature,to=labSignature(s.dex,s.runStarter);
+  if(from!==to)s.deck=s.deck.map(id=>id===from?to:id);
+}
+const gearShelf=[
+  {species:15,items:['clearAmulet','airBalloon','amuletCoin']},
+  {species:30,items:['rockyHelmet','covertCloak','pokeFlute']},
+  {species:50,items:['razorClaw','bicycle','eviolite']},
+  {species:75,items:['expertBelt','scrambleSwitch','lightClay']}
+];
+function caughtSpecies(dex){
+  return Object.values(dex?.species??{}).filter(entry=>entry?.caught||entry?.evolved).length;
+}
+function shelfItems(dex){
+  const caught=caughtSpecies(dex);
+  return gearShelf.filter(shelf=>caught>=shelf.species).flatMap(shelf=>shelf.items);
 }
 // Echo moves are shared by several wild families. Each one is built to combine with particular starters.
 const echoMoves={
@@ -1578,7 +1716,10 @@ function offerRelics(s,ids,next,source){
   return true;
 }
 function offerStarterGift(s,rng=Math.random){
-  return offerRelics(s,shuffle(relicPool(s,'Common'),rng).slice(0,3),'map','Starter gift');
+  const common=shuffle(relicPool(s,'Common'),rng);
+  // One of the three gifts comes from Mira's gear shelf once the Lab has stocked it.
+  const shelf=shuffle(shelfItems(s.dex).filter(id=>!hasRelic(s,id)),rng)[0];
+  return offerRelics(s,shelf?[...common.slice(0,2),shelf]:common.slice(0,3),'map','Starter gift');
 }
 function chooseRelic(s,id){
   const offer=s.relicOffer;
@@ -1668,7 +1809,7 @@ const retiredStarterCards=new Set(['tackle','leer','brace','sidestep']);
 function starterCardAllowed(cardId,starterId,allowRetired=false){
   if(!allowRetired&&retiredStarterCards.has(cardId))return false;
   const card=cards[cardId], starter=pokemon[starterId];
-  if(!card||!starter||card.mastery||card.echo||card.upgraded||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
+  if(!card||!starter||card.mastery||card.lab||card.echo||card.upgraded||card.shopOnly||card.alphaOnly||card.unplayable||card.raidOnly||card.legendaryTechnique)return false;
   if(card.owner)return card.owner===starterId;
   return card.type===starter.type||['Incolor','Neutral'].includes(card.type)||['Item','Supporter'].includes(card.kind);
 }
@@ -2045,7 +2186,8 @@ function turnStart(s){
   }
   const energyItems=s.party.filter(mon=>living(mon)&&['lifeOrb','choiceBand','choiceScarf','powerAnklet','laggingTail'].includes(mon.heldRelic));
   const trainers=['townMap','bicycle','machoBrace'].filter(id=>hasRelic(s,id)&&(id==='machoBrace'||c.turn===1));
-  c.turnEnergy=Math.max(0,3+energyItems.length+trainers.length-(c.nextEnergyDrain??0))+(c.whistleEnergy??0);
+  c.turnEnergy=Math.max(0,3+energyItems.length+trainers.length-(c.nextEnergyDrain??0))+(c.whistleEnergy??0)+(c.nextTurnEnergy??0);
+  delete c.nextTurnEnergy;
   for(const id of trainers)activateRelic(s,id);
   delete c.nextEnergyDrain;
   for(const mon of energyItems)activateRelic(s,mon.heldRelic);
@@ -2155,7 +2297,9 @@ function discardResearchCard(s,index){
   const [id]=c.hand.splice(index,1);
   c.discard.push(id);
   delete c.researchDiscard;
-  log(s,'Professor’s Research discards '+cards[id].name+'.');
+  const source=c.discardSource??'Professor’s Research';
+  delete c.discardSource;
+  log(s,source+' discards '+cards[id].name+'.');
   return true;
 }
 function spreadWildAttacks(s,allies){
@@ -2629,7 +2773,7 @@ function rewardPool(s){
   const allies=s.party.filter(living);
   const known=new Set(),pool=[];
   for(const [id,card] of Object.entries(cardCatalog)){
-    if(card.legacyStarterCard||card.mastery||card.echo)continue;
+    if(card.legacyStarterCard||card.mastery||card.echo||card.lab)continue;
     if(card.owner?!allies.some(mon=>mon.id===card.owner):!['research','potion','campSupplies'].includes(id))continue;
     pool.push(id);
     if(card.owner)known.add(card.owner+':'+originalMoveId(id));
@@ -2698,6 +2842,10 @@ function captureProblem(s,enemy){
 const positiveStatus=['dodge','reduction','strength','temp','teamStrength'];
 function starterAlly(s,fallback){
   return s.party.find(mon=>living(mon)&&mon.uid===s.runStarter)??fallback;
+}
+function borrowedDamage(s,actor){
+  const last=s.combat.lastAttack;
+  return last&&last.turn===s.combat.turn&&last.uid!==(actor.uid??actor.id)?Math.floor(last.damage/2):0;
 }
 function starterHasAttacked(s){
   return s.combat.attackedBy.some(slot=>s.party[slot]&&s.party[slot].uid===s.runStarter);
@@ -2812,7 +2960,8 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     let knockouts=0;
     for(const target of targets){
       const damageValue=card.splashDamage&&target!==enemy?card.splashDamage:moveDamage(card,actor,target);
-      const base=damageValue+(actor.alpha?2:0)+(compoundEyes?2:0)+(card.followStarter&&starterHasAttacked(s)?card.followStarter:0);
+      const base=damageValue+(actor.alpha?2:0)+(compoundEyes?2:0)+(card.followStarter&&starterHasAttacked(s)?card.followStarter:0)+
+        (card.perWeak?card.perWeak*(target.weak||0):0)+(card.borrow?borrowedDamage(s,actor):0);
       let damage=0;
       const beltBonus=held(actor,'expertBelt')&&typeMatchup(target,card.type)>1?2:0;
       let connectedHits=0;
@@ -2869,6 +3018,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
       if(actor.hp>before) log(s,actor.name+' restores '+(actor.hp-before)+' HP.');
     }
     if(first) c.attackedBy.push(slot);
+    if(!card.borrow)c.lastAttack={turn:c.turn,uid:actor.uid??actor.id,damage:card.damage*(card.hits||1)};
 
   }
   for(const key of ['dodge','reduction'])gainDefense(s,ally,key,card[key]||0);
@@ -2881,6 +3031,7 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     (card.allLanes||inReach(s.party,s.party.indexOf(actor),c.enemies,index))):[enemy];
   if(!card.damage)for(const target of affected)applyMoveDebuffs(s,target,card,actor);
   if(card.teamWeak)for(const target of c.enemies)applyWeak(s,target,card.teamWeak,false,actor);
+  if(card.doubleBurn&&enemy.burn>0)applyBurn(s,enemy,enemy.burn,actor);
   if(eligibleForEviolite(ally)&&!['Item','Supporter'].includes(card.kind)&&(card.dodge||card.reduction)){
     ally.reduction+=3;
     activateRelic(s,'eviolite');
@@ -2898,6 +3049,12 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
     const pending=c.nextTurnStrength??={};
     const key=actor.uid??actor.id;
     pending[key]=(pending[key]??0)+card.nextTurnStrength;
+  }
+  if(card.nextTurnEnergy)c.nextTurnEnergy=(c.nextTurnEnergy??0)+card.nextTurnEnergy;
+  if(card.healWeakest){
+    const weakest=s.party.filter(living).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0],before=weakest.hp;
+    heal(weakest,card.healWeakest);
+    if(weakest.hp>before)log(s,weakest.name+' restores '+(weakest.hp-before)+' HP.');
   }
   if(card.loseReduction)actor.reduction=Math.max(0,actor.reduction-card.loseReduction);
   if(card.teamStrength) for(const member of s.party.filter(living))grantTemporaryStrength(member,card.teamStrength);
@@ -2947,6 +3104,17 @@ function play(s,index,actorSlot,allySlot,enemySlot,rng=Math.random,onStrike,onRe
   const drawCount=(card.draw||0)+(burnReward?1:0)+weakDraw;
   if(drawCount)draw(s,drawCount);
   if(burnReward)log(s,'Sacred Ember: draw 1 card and gain 1 Energy.');
+  for(let left=card.recoverSkills??0,at=c.discard.length-1;left>0&&at>=0;at--){
+    const recovered=cards[c.discard[at]];
+    if(!recovered||recovered.recoverSkills||moveCategory(recovered)!=='Skill')continue;
+    c.hand.push(c.discard.splice(at,1)[0]);
+    log(s,card.name+' returns '+recovered.name+' to the hand.');
+    left--;
+  }
+  if(card.discardOne&&c.hand.length){
+    c.researchDiscard=true;
+    c.discardSource=card.name;
+  }
   if(c.cardsPlayed%3===0&&living(actor)&&underStaticPressure){
     const loss=takeDamage(actor,2,true,s);
     if(loss)log(s,'Static Pressure deals '+loss+' damage to '+actor.name+'.');
@@ -3579,6 +3747,7 @@ function evolvePartyMember(s,memberUid,targetId){
     if(card.kind!=='Signature')return [bind(cardId)];
     if(replaced)return [];
     replaced=true;
+    if(card.lab)return [bind(card.evolvedLab??cardId.split(/[+~]/)[0],card.upgraded)];
     return [bind(evolved.signature,card.upgraded)];
   });
   if(!replaced)s.deck.push(bind(evolved.signature));
@@ -3820,6 +3989,6 @@ function event(s,option){
   advance(s);
 }
 
-return {echoMove:id=>echoByFamily[speciesFamily(id)],upgradedKey,canUpgradeCard,addRewardCard,martCards,upgradePrice,buyCardUpgrade,upgradeDeckCard,SAVE_KEY,RAID_AWAKENING_PERCENT,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
+return {cardArt,floorsInRun:acts.at(-1).last,labOptions,labSignature,chooseLabSignature,applyLabSignature,gearShelf,caughtSpecies,shelfItems,echoMove:id=>echoByFamily[speciesFamily(id)],upgradedKey,canUpgradeCard,addRewardCard,martCards,upgradePrice,buyCardUpgrade,upgradeDeckCard,SAVE_KEY,RAID_AWAKENING_PERCENT,totalFloors,actList,actIndex,currentAct,plannedBoss,cavernWildCount,isFinalBattle,battleGold,relics,relicPrices,canEquipRelics,equipRelic,offerStarterGift,chooseRelic,stockRelics,buyRelic,relicSellPrice,sellRelic,relicEventCost,relicTradePreview,resolveRelicEvent,shuffle,fresh,makeMon,MAX_STARTER_CARDS,MAX_STARTER_POINTS,getStarterDeckPoints,starterCardAllowed,starterCardProblem,canAddStarterCard,getDefaultStarterDeck,start,recordStarterRun,draw,enemyCount,living,upgradeSave,beginBattle,intent,enemySwapPlan,enemyTarget,lane,ruinsWard,captureHabitats,isRuinsGuardian,inReach,switchAdjacent,selectEnemy,cardActors,cardActor,cardEnergy,affordableActors,hasAllyEffect,attackDamage,typeMatchup,previewAttack,incomingDamage,resolveHit,actForTrainer,cardRewards,deckCardCopies,bossShellClosed,inShadowRift,timeLockCandidate,previewRecoil,hauntingEchoIndex,rewardPool,cardTarget,captureProblem,captureChance,protectedBall,resolveCapture,PC_CAPACITY,PC_HP_LOSS_PERCENT,hasPortablePc,pcReserves,pcFloorLoss,canManagePc,storePartyMember,deployReserve,resolveTechnique,evolutionCandidates,evolutionOptions,evolutionTargets,evolvedSpecies,evolutionStones,stockEvolutionStones,buyEvolutionStone,resolveMilestoneEvolution,evolvePartyMember,play,discardResearchCard,endTurn,forecastEnemyTurn,generateRoute,expeditionRoute,routeLinks,reachableNodes,encounterEvents,encounterScene,relicEventScene,chooseNode,advance,recoverAfterFloor,martStock,buyMartCard,martCardRemovalPrice,removableDeckCard,removeMartCard,canReroll,rerollOffers,chooseReward,rest,eventHealing,event};})();
 
 export { types, pokemon, cards, enemies, floors, acts, storyPremise, expeditionStory, starterGiftNote, expeditionCinematics, researchCampNotes, nodeMeta, wildRoster, playableStarterIds, pokeBallRules, alphaCards, evolvedRoster, relics, relicPrices, matchesMoveType, game };

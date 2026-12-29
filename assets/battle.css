@@ -14,7 +14,7 @@
   --fight-gold:var(--tone-accent-efbc59);
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(395px,1fr) auto;
   min-height:100svh;gap:0;align-items:stretch;background:var(--fight-cream);color:var(--fight-ink);
-  font-family:"Nunito Sans",sans-serif
+  font-family:"M PLUS Rounded 1c",sans-serif
 }
 .battle-layout ~ [role="status"]{inset:0 auto auto 0}
 .battle-redesign .battlefield{

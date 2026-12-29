@@ -6,14 +6,14 @@
   --trail-ink:var(--theme-text);--trail-cream:var(--theme-page);--trail-surface:var(--theme-surface);--trail-edge:var(--theme-edge);
   --trail-teal:var(--theme-header);--trail-inset:clamp(12px,3vw,44px);
   --bag-surface:var(--theme-surface);--bag-inset:var(--theme-alternate);--bag-border:var(--theme-edge);
-  color-scheme:light;color:var(--theme-text);font-family:"Nunito Sans",sans-serif
+  color-scheme:light;color:var(--theme-text);font-family:"M PLUS Rounded 1c",sans-serif
 }
 [data-theme="moon"] :is(.paper-screen,.modal:not(.bag-modal)){color-scheme:dark}
 .paper-screen{min-height:100svh;background:var(--theme-page)}
 .paper-screen ~ [role="status"]{inset:0 auto auto 0}
 .paper-screen>.layout{min-height:0}
 .paper-screen>.layout>main{width:100%;max-width:1240px;margin:0 auto;padding:clamp(14px,2.4vw,30px) var(--trail-inset) 40px}
-.paper-screen :is(h1,h2,h3),.modal:not(.bag-modal) :is(h1,h2,h3){font-family:"Nunito Sans",sans-serif;letter-spacing:normal;color:var(--theme-text)}
+.paper-screen :is(h1,h2,h3),.modal:not(.bag-modal) :is(h1,h2,h3){font-family:"M PLUS Rounded 1c",sans-serif;letter-spacing:normal;color:var(--theme-text)}
 .paper-screen h1{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:850;line-height:1.1;margin:0 0 10px}
 .paper-screen :focus-visible,.modal:not(.bag-modal) :focus-visible{outline:3px solid var(--theme-focus);outline-offset:2px}
 .paper-screen h1:focus{outline:none}
@@ -73,7 +73,7 @@
 :is(.paper-screen,.modal:not(.bag-modal)) .dialogue-frame{
   --message-ink:var(--theme-text);border:1px solid var(--theme-edge);border-radius:16px;background:var(--theme-surface);box-shadow:0 3px 0 var(--theme-edge);padding:10px 14px
 }
-:is(.paper-screen,.modal:not(.bag-modal)) .dialogue-heading{margin:0;padding:0;border:0;background:none;color:var(--theme-teal);font:850 .92rem/1.2 "Nunito Sans",sans-serif;letter-spacing:0}
+:is(.paper-screen,.modal:not(.bag-modal)) .dialogue-heading{margin:0;padding:0;border:0;background:none;color:var(--theme-teal);font:850 .92rem/1.2 "M PLUS Rounded 1c",sans-serif;letter-spacing:0}
 :is(.paper-screen,.modal:not(.bag-modal)) .scene-dialogue p{margin:4px 0 0;color:var(--theme-text)}
 .paper-screen .scene-dialogue{margin:12px auto 16px}
 

@@ -160,13 +160,21 @@ function unit(mon,index,team,hint,targetable,to){
   </${tag}>`;
 }
 
+function cardFace(move,cost=move.cost){
+  const owner=pokemon[move.owner];
+  return `<span class="cost" aria-label="${cost} Energy">${cost}</span><span class="card-name">${escape(move.name)}</span>
+    <span class="card-art"><img class="move-art" src="assets/moves/${game.cardArt(move)}.svg" alt="" decoding="async"><span class="card-kind">${escape(move.kind)}</span></span>
+    <span class="card-effect">${escape(move.text)}</span><span class="card-footer"><span>${escape(owner?.name??move.type)}</span></span>`;
+}
+const cardClass=move=>'game-card tactile-card type-'+move.type.toLowerCase()+(['Signature','Alpha'].includes(move.kind)?' signature-card':'')+(move.upgraded?' upgraded-card':'');
+
 function handCard(id,index,s,actor){
   const move=cards[id];
   const cost=game.cardEnergy(s,move,actor);
   const allowed=game.living(actor)&&!me().ready&&cost<=me().energy&&game.cardActors(s,move).includes(actor);
-  return `<button class="card" type="button" data-action="select" data-value="${index}" data-type="${move.type}"
+  return `<button class="${cardClass(move)}${selected?.index===index?' tap-card-selected':''}${allowed?'':' unplayable'}" type="button" data-action="select" data-value="${index}" data-type="${move.type}"
     aria-pressed="${selected?.index===index}" ${allowed?'':'disabled'}>
-    <span class="card-cost">${cost} Energy · ${escape(move.type)}</span><b>${escape(move.name)}</b><small>${escape(move.text)}</small></button>`;
+    ${cardFace(move,cost)}</button>`;
 }
 
 function battle(){
@@ -212,8 +220,8 @@ function relicCard(id,control){
 function reward(){
   const choices=me().chosen?'<p>Card choice saved.</p>':'<div class="choices">'+room.cards.map(id=>{
     const card=cards[id];
-    return `<article class="panel choice-card"><h3>${escape(card.name)}</h3><p>${card.cost} Energy · ${escape(card.type)}</p>
-      <p>${escape(card.text)}</p>${button(card.upgraded?'Upgrade '+card.name.slice(0,-1):'Take '+card.name,'reward',id,'primary')}</article>`;
+    return `<article class="coop-card"><div class="${cardClass(card)}" data-type="${card.type}">${cardFace(card)}</div>
+      ${button(card.upgraded?'Upgrade '+card.name.slice(0,-1):'Take '+card.name,'reward',id,'primary')}</article>`;
   }).join('')+'</div>'+button('Skip card','reward');
   const team=room.relicOffer?`<h2>Shared relic</h2>${room.host===room.uid?
     '<div class="choices">'+room.relicOffer.map(id=>relicCard(id,button('Take '+relics[id].name,'relic',id))).join('')+'</div>'+button('Skip relic','relic'):
