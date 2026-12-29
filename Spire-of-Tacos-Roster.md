@@ -174,6 +174,29 @@ Reward-only moves offered once the starter has evolved.
 | Leech Seed | Grass | 1 | Apply 1 Weak. Heal the caster for 6 HP. | Phantump |
 | Wish | Psychic | 1 | Heal all living allies for 5 HP. Draw 1 card. | Ralts |
 
+## Lab signatures
+
+Each starter can swap its default signature for one of these before a run. The first opens after the starter beats the Region 1 boss, the second after a win. The card grows into its stronger form the first time the starter evolves.
+
+| Starter | Card | Energy | Effect | After evolving |
+| --- | --- | --- | --- | --- |
+| Growlithe | Guardian Flame | 1 | Deal 7 damage. All living allies gain 2 Damage Reduction until your next turn. | Deal 12 damage. All living allies gain 3 Damage Reduction until your next turn. |
+| Growlithe | Wildfire | 2 | Deal 11 damage. Double the target’s Burn. | Deal 19 damage. Double the target’s Burn. |
+| Joltik | Thread Volley | 1 | Deal 3 damage 3 times. | Deal 5 damage 3 times. |
+| Joltik | Nest Guard | 1 | Apply 1 Weak to all enemies. All living allies gain 2 Damage Reduction until your next turn. | Apply 2 Weak to all enemies. All living allies gain 3 Damage Reduction until your next turn. |
+| Piplup | Ice Wall | 1 | Apply 1 Weak to the target. Gain 5 Damage Reduction until your next turn. | Apply 2 Weak to the target. Gain 7 Damage Reduction until your next turn. |
+| Piplup | Riptide | 2 | Deal 10 damage to enemies in reach. | Deal 15 damage to enemies in reach. |
+| Zorua | Mirror Step | 0 | Gain 1 Dodge. Draw 1 card. Exhaust. | Gain 1 Dodge. Draw 2 cards. Exhaust. |
+| Zorua | Borrowed Face | 1 | Deal 9 damage, plus half the damage of the last Attack a teammate played this turn. | Deal 14 damage, plus half the damage of the last Attack a teammate played this turn. |
+| Trapinch | Sinkhole | 1 | Apply 2 Weak to all enemies. Gain 1 Strength this turn. | Apply 3 Weak to all enemies. Gain 2 Strength this turn. |
+| Trapinch | Fault Line | 2 | Deal 12 damage, plus 2 for each Weak on the target. | Deal 17 damage, plus 3 for each Weak on the target. |
+| Varoom | Pit Stop | 1 | Restore 6 HP to yourself. Gain 1 Energy next turn. | Restore 8 HP to yourself. Gain 1 Energy next turn. |
+| Varoom | Burnout | 1 | Take 4 recoil damage. Gain 3 Strength for this battle. Exhaust. | Take 4 recoil damage. Gain 4 Strength for this battle. Exhaust. |
+| Phantump | Night Watch | 1 | Apply 1 Weak. Heal the living ally with the lowest HP percentage for 4 HP. | Apply 1 Weak. Heal the living ally with the lowest HP percentage for 7 HP. |
+| Phantump | Grave Roots | 0 | Return your last 2 discarded Skills to your hand. | Return your last 3 discarded Skills to your hand. |
+| Ralts | Mind Link | 1 | All living allies gain 3 Strength this turn. | All living allies gain 4 Strength this turn. |
+| Ralts | Foresight | 1 | Draw 4 cards, then discard 1 card. | Draw 5 cards, then discard 1 card. |
+
 ## Moves and passives
 
 ### Rattata

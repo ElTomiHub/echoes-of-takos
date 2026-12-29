@@ -104,14 +104,14 @@ async function checkControls(base) {
   await pageCall(() => localStorage.removeItem('takos-theme'));
   await cdp('Page.reload');
   await until('Boolean(document.querySelector("[data-theme-choice]")) && document.documentElement.dataset.theme==="moon"');
-  assert.equal(await evaluate('document.querySelector(\'meta[name="theme-color"]\').content.toLowerCase()'), '#0f0c26');
+  assert.equal(await evaluate('document.querySelector(\'meta[name="theme-color"]\').content.toLowerCase()'), '#0c1427');
   await pageCall(() => {
     const select = document.querySelector('[data-theme-choice]');
     select.value = 'sun';
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
   assert.equal(await evaluate('localStorage.getItem("takos-theme")'), 'sun');
-  assert.equal(await evaluate('document.querySelector(\'meta[name="theme-color"]\').content.toLowerCase()'), '#1fb5b0');
+  assert.equal(await evaluate('document.querySelector(\'meta[name="theme-color"]\').content.toLowerCase()'), '#2463c9');
   await navigate(base + '/#/','[data-theme-toggle]');
   await select('.home-tools [data-theme-toggle]');
   assert.equal(await evaluate('localStorage.getItem("takos-theme")'), 'moon');

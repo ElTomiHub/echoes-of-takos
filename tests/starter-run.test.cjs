@@ -324,14 +324,14 @@ test('a selected card aims from its linked Pokémon and calls out super-effectiv
 test('Potion and Poké Ball retain their artwork and share the Item seal', () => {
   const { card, cards } = loadGame();
   assert.equal(cards.pokeBall.type,'Incolor');
-  assert.match(card('pokeBall'), /class="card-art"><svg class="energy-symbol poke-ball-symbol"/);
+  assert.match(card('pokeBall'), /class="card-art"><img class="move-art" src="assets\/moves\/item\.svg"[^>]*><svg class="energy-symbol poke-ball-symbol"/);
   const effect=card('pokeBall').match(/<span class="card-effect" title="([^"]+)">([\s\S]*?)<\/span>/);
   assert.match(effect[1],/75% chance below 25% HP/);
   assert.match(effect[1],/Deep Caverns Alpha and Ruins Guardian encounters/);
   assert.equal(effect[2],'Try to catch a weakened Pokémon.<br>Lose this copy for the run if it escapes. <strong>Exhaust</strong> on catch.');
 
-  assert.match(card('potion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
-  assert.match(card('superPotion'), /class="card-art"><svg class="energy-symbol potion-symbol"/);
+  assert.match(card('potion'), /class="card-art"><img class="move-art" src="assets\/moves\/item\.svg"[^>]*><svg class="energy-symbol potion-symbol"/);
+  assert.match(card('superPotion'), /class="card-art"><img class="move-art" src="assets\/moves\/item\.svg"[^>]*><svg class="energy-symbol potion-symbol"/);
   for(const [id,definition] of Object.entries(cards)){
     const seal=/<span class="type-seal" aria-label="Item"><svg class="energy-symbol item-symbol"/;
     if(definition.kind==='Item')assert.match(card(id),seal,id);
@@ -432,7 +432,7 @@ test('the lobby exposes distinct deep links for Pokédex, Lab, and Achievements'
   assert.match(html(),/href="#\/achievements"/);
   click('menu-page:lab');
   assert.equal(location.hash,'#/lab');
-  assert.match(html(),/<h1>Lab<\/h1>/);
+  assert.match(html(),/<h1>Mira’s Lab<\/h1>/);
   visit('#/achievements');
   assert.match(html(),/<h1>Achievements<\/h1>/);
   visit('#/pokedex');
@@ -1930,7 +1930,7 @@ test('the redesigned home links to the existing destinations and offers Continue
   const account={showStatus(){}};
   const { game, html, click, setState, location } = loadGame('#/',{account});
   assert.doesNotMatch(html(), /<header>|data-action="resume"/);
-  assert.match(html(), /class="home-release">Beta · v0.8.2<\/span>/);
+  assert.match(html(), /class="home-release">Beta · v0.9<\/span>/);
   assert.match(html(), /<h1 id="home-title">Echoes <span>of Takos<\/span><\/h1>/);
   assert.match(html(), /src="assets\/mira-home\.webp"/);
   assert.match(html(), /class="home-button home-primary"[^>]*data-action="builder"/);
@@ -2170,8 +2170,8 @@ test('Acts 1 and 2 use their illustrated battlefields and keep each combatant ac
   run.party.push(game.makeMon('ferrothorn'), game.makeMon('aron'));
   game.chooseNode(run, 0, () => 0);
   setState(run);
-  assert.match(html(), /data-act="1"><div class="act-landscape wilds-landscape"/);
-  assert.match(html(), /assets\/the-wilds-clearing\.jpg/);
+  assert.match(html(), /data-act="1"><div class="act-landscape"/);
+  assert.match(html(), /assets\/arena-route\.svg/);
   assert.match(html(), /class="battle-region">The Wilds<\/span>/);
   assert.match(html(), /class="battle-turn-count">Turn 1<\/span>/);
   assert.match(html(), /class="dock-energy" aria-label="3 of 3 Energy"/);
@@ -2181,10 +2181,10 @@ test('Acts 1 and 2 use their illustrated battlefields and keep each combatant ac
   run.node = 'wild';
   game.beginBattle(run, 'wild', () => 0);
   setState(run);
-  assert.match(html(), /data-act="2"><div class="act-landscape cavern-landscape"/);
-  assert.match(html(), /assets\/deep-caverns\.jpg/);
+  assert.match(html(), /data-act="2"><div class="act-landscape"/);
+  assert.match(html(), /assets\/arena-cavern\.svg/);
   assert.equal((html().match(/data-action="swap:\d"/g) ?? []).length, 3);
-  assert.doesNotMatch(html(), /assets\/the-wilds-clearing\.jpg/);
+  assert.doesNotMatch(html(), /assets\/arena-route\.svg/);
 });
 
 test('Region 3 opens with a saved, skippable cinematic and uses its illustrated battlefield', () => {
@@ -2204,7 +2204,7 @@ test('Region 3 opens with a saved, skippable cinematic and uses its illustrated 
   assert.match(html(),/Choose your path[\s\S]*Ancient Ruins/);
   game.beginBattle(run,'wild',()=>0);
   setState(run);
-  assert.match(html(),/data-act="3"><div class="act-landscape ruins-landscape"/);
+  assert.match(html(),/data-act="3"><div class="act-landscape"/);
   assert.match(html(),/Ruins Ward · Middle/);
   assert.match(html(),/\+4 Damage Reduction for Growlithe/);
   assert.equal(html().match(/data-ruins-ward(?=\s|>)/g).length,1);
@@ -4433,4 +4433,129 @@ test('the planner puts Pokémon that suit the chosen starter first and explains 
   const order=[...html().matchAll(/data-family="([a-z]+)"/g)].map(match=>match[1]);
   assert.ok(game.echoMove(order[0]));
   assert.ok(['slugma','ponyta','numel','houndour','poochyena','sableye','bagon','gible','deino'].includes(order[0]));
+});
+
+test('every card points to a drawing that ships with the game', () => {
+  const {game,cards}=loadGame();
+  for(const [id,card] of Object.entries(cards)){
+    if(card.name)assert.ok(fs.existsSync(path.join(__dirname,'..','assets','moves',game.cardArt(card)+'.svg')),id);
+  }
+  assert.equal(game.cardArt(cards['ember+']),game.cardArt(cards.ember));
+});
+
+test('Lab signatures unlock from starter records, replace the default card, and grow on evolution', () => {
+  const {game,cards,pokemon}=loadGame();
+  const run=game.start('growlithe');
+  assert.equal(game.chooseLabSignature(run,'growlithe','lab_guardianFlame'),false);
+  run.dex={wins:0,species:{},starterRuns:{growlithe:{runs:1,wins:0,bestFloor:13}}};
+  assert.deepEqual(Array.from(game.labOptions(run.dex,'growlithe'),option=>option.open),[false,false]);
+  run.dex.starterRuns.growlithe.bestFloor=14;
+  assert.deepEqual(Array.from(game.labOptions(run.dex,'growlithe'),option=>option.open),[true,false]);
+  assert.equal(game.chooseLabSignature(run,'growlithe','lab_wildfire'),false);
+  assert.equal(game.chooseLabSignature(run,'joltik','lab_guardianFlame'),false);
+  assert.ok(game.chooseLabSignature(run,'growlithe','lab_guardianFlame'));
+  game.applyLabSignature(run);
+  assert.ok(run.deck.includes('lab_guardianFlame'));
+  assert.ok(!run.deck.includes('flameWheel'));
+  const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
+  saved.phase='evolution';
+  assert.ok(game.evolvePartyMember(saved,'growlithe'));
+  assert.ok(saved.deck.includes('lab_guardianFlame_evolved~growlithe'));
+  assert.ok(!saved.deck.some(id=>cards[id].name==='Flare Blitz'));
+  assert.ok(game.chooseLabSignature(run,'growlithe',pokemon.growlithe.signature));
+  assert.equal(game.labSignature(run.dex,'growlithe'),'flameWheel');
+  for(const [id,card] of Object.entries(cards)){
+    if(card.lab)assert.equal(game.canAddStarterCard(id,card.owner,[]),false,id);
+  }
+});
+
+function labFight(starterId,cardId,extra=[]){
+  const loaded=loadGame(),{game}=loaded;
+  const run=game.start(starterId);
+  run.party.push(game.makeMon('starly'),game.makeMon('shellos'));
+  run.deck=[cardId,...extra,...run.deck];
+  game.beginBattle(run,'wild',()=>0);
+  const foe=run.combat.enemies[0];
+  Object.assign(foe,{hp:200,maxHp:200,reduction:0,dodge:0,weak:0,burn:0,weakness:null,resistance:null});
+  run.combat.hand=[cardId,...extra];
+  run.combat.energy=9;
+  return {...loaded,run,foe,actor:run.party[0],play:index=>game.play(run,index??0,undefined,undefined,0)};
+}
+
+test('Lab signatures resolve their effects', () => {
+  let f=labFight('growlithe','lab_guardianFlame');
+  assert.ok(f.play());
+  assert.deepEqual(Array.from(f.run.party,mon=>mon.reduction),[2,2,2]);
+  f=labFight('growlithe','lab_wildfire');
+  f.foe.burn=4;
+  assert.ok(f.play());
+  assert.equal(f.foe.burn,8);
+  f=labFight('trapinch','lab_faultLine');
+  assert.ok(f.play());
+  const plain=200-f.foe.hp;
+  f=labFight('trapinch','lab_faultLine');
+  f.foe.weak=3;
+  assert.ok(f.play());
+  assert.ok(200-f.foe.hp>=plain+6);
+  f=labFight('varoom','lab_pitStop');
+  f.actor.hp=20;
+  assert.ok(f.play());
+  assert.equal(f.actor.hp,26);
+  f.game.endTurn(f.run);
+  assert.equal(f.run.combat.energy,4);
+  f=labFight('phantump','lab_nightWatch');
+  f.run.party[1].hp=5;
+  assert.ok(f.play());
+  assert.equal(f.run.party[1].hp,9);
+  assert.equal(f.foe.weak,1);
+  f=labFight('phantump','lab_graveRoots');
+  f.run.combat.discard=['phantumpGrowth','phantumpBranchPoke','phantumpHollowGuard','phantumpForestsCurse'];
+  assert.ok(f.play());
+  assert.ok(['phantumpHollowGuard','phantumpForestsCurse'].every(id=>f.run.combat.hand.includes(id)));
+  assert.ok(!f.run.combat.hand.includes('phantumpGrowth'));
+  f=labFight('ralts','lab_foresight');
+  assert.ok(f.play());
+  assert.equal(f.run.combat.hand.length,4);
+  assert.equal(f.run.combat.researchDiscard,true);
+  assert.ok(f.game.discardResearchCard(f.run,0));
+  assert.equal(f.run.combat.hand.length,3);
+  assert.match(f.run.log[0],/^Foresight discards/);
+  f=labFight('zorua','lab_borrowedFace');
+  f.run.combat.lastAttack={turn:1,uid:'starly',damage:10};
+  assert.ok(f.play());
+  const borrowed=200-f.foe.hp;
+  f=labFight('zorua','lab_borrowedFace');
+  f.run.combat.lastAttack={turn:1,uid:'zorua',damage:10};
+  assert.ok(f.play());
+  assert.ok(borrowed>200-f.foe.hp);
+});
+
+test('the gear shelf adds one unlocked item to Mira’s starting gift', () => {
+  const {game,relics}=loadGame();
+  const run=game.start('piplup');
+  game.offerStarterGift(run,()=>0);
+  assert.ok(run.relicOffer.ids.every(id=>game.relics[id].rarity==='Common'));
+  const species=Object.fromEntries(Array.from({length:15},(_,i)=>['species'+i,{caught:1}]));
+  run.dex={wins:0,species};
+  assert.deepEqual(Array.from(game.shelfItems(run.dex)),['clearAmulet','airBalloon','amuletCoin']);
+  game.offerStarterGift(run,()=>0);
+  assert.equal(run.relicOffer.ids.length,3);
+  assert.equal(run.relicOffer.ids.filter(id=>game.relics[id].rarity==='Uncommon').length,1);
+});
+
+test('the Lab shows progress, locks cards by milestone, and saves the chosen signature', () => {
+  const store=new Map(),storage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)};
+  const {game,html,click,setState,location,visit}=loadGame('#/lab',{storage});
+  const run=game.fresh();
+  run.dex={wins:0,species:{},starterRuns:{growlithe:{runs:2,wins:0,bestFloor:20}}};
+  setState(run);
+  assert.match(html(),/Guardian Flame/);
+  assert.match(html(),/data-action="lab-signature:lab_guardianFlame"/);
+  assert.doesNotMatch(html(),/data-action="lab-signature:lab_wildfire"/);
+  assert.match(html(),/Best: Marker 20 of 50/);
+  click('lab-signature:lab_guardianFlame');
+  assert.match(html(),/data-action="lab-signature:lab_guardianFlame" aria-pressed="true"/);
+  assert.ok([...store.values()].some(value=>value.includes('lab_guardianFlame')));
+  click('lab-tab:shelf');
+  assert.match(html(),/15 species/);
 });

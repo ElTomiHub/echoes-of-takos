@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#2F8FE6",
-  "theme_color": "#1FB5B0",
+  "theme_color": "#2463C9",
   "categories": ["games"],
   "icons": [
     { "src": "assets/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
