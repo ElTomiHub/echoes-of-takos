@@ -947,8 +947,8 @@ Object.assign(cards,{
   joltikAgility:{...joltikCard,name:'Agility',kind:'Skill',cost:0,dodge:1,exhaust:true,text:'Gain 1 Dodge to negate the next attack hit. Exhaust.'},
   joltikChargeBeam:{...joltikCard,name:'Charge Beam',kind:'Attack',cost:1,damage:6,temp:2,draftPts:2,maxCopies:1,text:'Deal 6 damage. Gain 2 Strength this turn.'},
   joltikElectroBall:{...joltikCard,name:'Electro Ball',kind:'Attack',cost:2,damage:13,draw:1,draftPts:2,maxCopies:1,text:'Deal 13 damage. Draw 1 card.'},
-  electroWeb:{...joltikCard,name:'Electro Web',kind:'Signature',cost:1,damage:7,weak:1,aoe:true,allLanes:true,draftPts:2,maxCopies:1,
-    text:'Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.'}
+  electroWeb:{...joltikCard,name:'Electro Web',kind:'Signature',cost:1,damage:6,weak:1,aoe:true,allLanes:true,draftPts:2,maxCopies:1,
+    text:'Deal 6 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.'}
 });
 
 const piplupMoves=['piplupPeck','piplupWaterGun','piplupGuard','piplupAquaRing','piplupIcyWind','piplupProtect','piplupWhirlpool','piplupAquaJet'];
@@ -961,9 +961,9 @@ pokemon.piplup={
 const piplupCard={type:'Water',owner:'piplup',rosterMove:true};
 Object.assign(cards,{
   piplupPeck:{...piplupCard,name:'Peck',type:'Incolor',kind:'Attack',cost:1,damage:6,text:'Deal 6 damage.'},
-  piplupWaterGun:{...piplupCard,name:'Water Gun',kind:'Attack',cost:1,damage:7,text:'Deal 7 damage.'},
+  piplupWaterGun:{...piplupCard,name:'Water Gun',kind:'Attack',cost:1,damage:8,text:'Deal 8 damage.'},
   piplupGuard:{...piplupCard,name:'Guard',kind:'Skill',cost:1,reduction:3,text:'Gain 3 Damage Reduction until your next turn.'},
-  piplupAquaRing:{...piplupCard,name:'Aqua Ring',kind:'Skill',cost:1,heal:4,text:'Restore 4 HP to yourself.'},
+  piplupAquaRing:{...piplupCard,name:'Aqua Ring',kind:'Skill',cost:1,heal:6,text:'Restore 6 HP to yourself.'},
   piplupIcyWind:{...piplupCard,name:'Icy Wind',kind:'Attack',cost:1,damage:5,weak:1,text:'Deal 5 damage. Apply 1 Weak.'},
   piplupProtect:{...piplupCard,name:'Protect',kind:'Skill',cost:1,dodge:1,reduction:2,exhaust:true,text:'Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.'},
   piplupWhirlpool:{...piplupCard,name:'Whirlpool',kind:'Attack',cost:2,damage:6,weak:1,aoe:true,draftPts:2,maxCopies:1,text:'Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.'},
@@ -974,22 +974,22 @@ Object.assign(cards,{
 
 const zoruaMoves=['zoruaScratch','zoruaPursuit','zoruaFeintAttack','zoruaTaunt','zoruaDetect','zoruaHoneClaws','zoruaSnarl','zoruaLowSweep'];
 pokemon.zorua={
-  name:'Zorua',number:570,type:'Dark',hp:48,ability:'Illusion',
+  name:'Zorua',number:570,type:'Dark',hp:56,ability:'Illusion',
   description:'Start each battle with 1 Dodge.',
   moves:zoruaMoves,signature:'illusoryStrike',deck:[...zoruaMoves,'illusoryStrike'],
   starterTemplate:['pokeBall','illusoryStrike','zoruaScratch','zoruaScratch','zoruaPursuit','zoruaPursuit','zoruaFeintAttack','zoruaTaunt','zoruaDetect','zoruaHoneClaws']
 };
 const zoruaCard={type:'Dark',owner:'zorua',rosterMove:true};
 Object.assign(cards,{
-  zoruaScratch:{...zoruaCard,name:'Scratch',type:'Incolor',kind:'Attack',cost:1,damage:6,text:'Deal 6 damage.'},
-  zoruaPursuit:{...zoruaCard,name:'Pursuit',kind:'Attack',cost:1,damage:8,text:'Deal 8 damage.'},
-  zoruaFeintAttack:{...zoruaCard,name:'Feint Attack',kind:'Attack',cost:1,damage:6,ignoreDodge:true,text:'Deal 6 damage. Ignore Dodge.'},
+  zoruaScratch:{...zoruaCard,name:'Scratch',type:'Incolor',kind:'Attack',cost:1,damage:7,text:'Deal 7 damage.'},
+  zoruaPursuit:{...zoruaCard,name:'Pursuit',kind:'Attack',cost:1,damage:9,text:'Deal 9 damage.'},
+  zoruaFeintAttack:{...zoruaCard,name:'Feint Attack',kind:'Attack',cost:1,damage:8,ignoreDodge:true,text:'Deal 8 damage. Ignore Dodge.'},
   zoruaTaunt:{...zoruaCard,name:'Taunt',kind:'Skill',cost:1,weak:2,text:'Apply 2 Weak to the target.'},
   zoruaDetect:{...zoruaCard,name:'Detect',kind:'Skill',cost:1,dodge:1,exhaust:true,text:'Gain 1 Dodge. Exhaust.'},
   zoruaHoneClaws:{...zoruaCard,name:'Hone Claws',kind:'Skill',cost:0,temp:2,text:'Gain 2 Strength this turn.'},
   zoruaSnarl:{...zoruaCard,name:'Snarl',kind:'Attack',cost:2,damage:5,weak:1,aoe:true,text:'Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.'},
   zoruaLowSweep:{...zoruaCard,name:'Low Sweep',type:'Fight',kind:'Attack',cost:1,damage:5,weak:1,text:'Deal 5 damage and apply 1 Weak.'},
-  illusoryStrike:{...zoruaCard,name:'Illusory Strike',kind:'Signature',cost:1,damage:7,dodgeIfEmpty:true,text:'Deal 7 damage. If you have no Dodge, gain 1 Dodge.'}
+  illusoryStrike:{...zoruaCard,name:'Illusory Strike',kind:'Signature',cost:1,damage:9,dodgeIfEmpty:true,text:'Deal 9 damage. If you have no Dodge, gain 1 Dodge.'}
 });
 
 // Older runs already started with Zoroark may still have its original cards in their decks.
@@ -1029,7 +1029,7 @@ Object.assign(cards,{
 const varoomMoves=['varoomNitroCharge','varoomRevUp','varoomMetalClaw','varoomExhaustCloud',
   'varoomGearGrind','varoomMagnetRise','varoomSteelRoller','varoomFuelInjection'];
 pokemon.varoom={
-  name:'Varoom',number:965,type:'Steel',hp:64,ability:'Redline',abilityType:'Steel',starterOnly:true,
+  name:'Varoom',number:965,type:'Steel',hp:70,ability:'Redline',abilityType:'Steel',starterOnly:true,
   description:'The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.',
   moves:varoomMoves,signature:'fullThrottle',deck:[...varoomMoves,'fullThrottle'],
   starterTemplate:['pokeBall','fullThrottle','varoomNitroCharge','varoomNitroCharge','varoomRevUp','varoomRevUp',
@@ -1037,30 +1037,30 @@ pokemon.varoom={
 };
 const varoomCard={type:'Steel',owner:'varoom',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
 Object.assign(cards,{
-  varoomNitroCharge:{...varoomCard,name:'Nitro Charge',kind:'Attack',damage:7,recoil:1,
-    text:'Deal 7 damage. Take 1 recoil damage.'},
+  varoomNitroCharge:{...varoomCard,name:'Nitro Charge',kind:'Attack',damage:8,recoil:1,
+    text:'Deal 8 damage. Take 1 recoil damage.'},
   varoomRevUp:{...varoomCard,name:'Rev Up',kind:'Skill',reduction:3,temp:1,
     text:'Gain 3 Damage Reduction until your next turn. Gain 1 Strength this turn.'},
-  varoomMetalClaw:{...varoomCard,name:'Metal Claw',kind:'Attack',damage:6,reduction:2,
-    text:'Deal 6 damage. Gain 2 Damage Reduction until your next turn.'},
+  varoomMetalClaw:{...varoomCard,name:'Metal Claw',kind:'Attack',damage:7,reduction:2,
+    text:'Deal 7 damage. Gain 2 Damage Reduction until your next turn.'},
   varoomExhaustCloud:{...varoomCard,name:'Exhaust Cloud',type:'Dark',kind:'Skill',weak:2,
     text:'Apply 2 Weak to the target.'},
-  varoomGearGrind:{...varoomCard,name:'Gear Grind',kind:'Attack',damage:4,hits:2,
-    text:'Deal 4 damage twice.'},
+  varoomGearGrind:{...varoomCard,name:'Gear Grind',kind:'Attack',damage:5,hits:2,
+    text:'Deal 5 damage twice.'},
   varoomMagnetRise:{...varoomCard,name:'Magnet Rise',kind:'Skill',cost:0,dodge:1,exhaust:true,draftPts:2,maxCopies:1,
     text:'Gain 1 Dodge. Exhaust.'},
   varoomSteelRoller:{...varoomCard,name:'Steel Roller',kind:'Attack',cost:2,damage:11,weak:1,draftPts:2,maxCopies:1,
     text:'Deal 11 damage. Apply 1 Weak.'},
   varoomFuelInjection:{...varoomCard,name:'Fuel Injection',kind:'Skill',draw:2,exhaust:true,draftPts:2,maxCopies:1,
     text:'Draw 2 cards. Exhaust.'},
-  fullThrottle:{...varoomCard,name:'Full Throttle',kind:'Signature',cost:2,damage:14,recoil:3,draftPts:2,maxCopies:1,
-    text:'Deal 14 damage. Take 3 recoil damage.'}
+  fullThrottle:{...varoomCard,name:'Full Throttle',kind:'Signature',cost:2,damage:16,recoil:3,draftPts:2,maxCopies:1,
+    text:'Deal 16 damage. Take 3 recoil damage.'}
 });
 
 const phantumpMoves=['phantumpBranchPoke','phantumpAstonish','phantumpForestsCurse','phantumpHornLeech',
   'phantumpGrowth','phantumpWillOWisp','phantumpHollowGuard','phantumpWoodHammer'];
 pokemon.phantump={
-  name:'Phantump',number:708,type:'Grass',hp:60,ability:'Haunting Echo',abilityType:'Grass',starterOnly:true,
+  name:'Phantump',number:708,type:'Grass',hp:66,ability:'Haunting Echo',abilityType:'Grass',starterOnly:true,
   description:'Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.',
   moves:phantumpMoves,signature:'phantumpShadowClaw',deck:[...phantumpMoves,'phantumpShadowClaw'],
   starterTemplate:['pokeBall','phantumpShadowClaw','phantumpBranchPoke','phantumpBranchPoke','phantumpForestsCurse',
@@ -1068,16 +1068,16 @@ pokemon.phantump={
 };
 const phantumpCard={type:'Grass',owner:'phantump',rosterMove:true,cost:1,draftPts:1,maxCopies:2};
 Object.assign(cards,{
-  phantumpBranchPoke:{...phantumpCard,name:'Branch Poke',kind:'Attack',damage:7,text:'Deal 7 damage.'},
-  phantumpAstonish:{...phantumpCard,name:'Astonish',type:'Dark',kind:'Attack',damage:5,weak:1,
-    text:'Deal 5 damage. Apply 1 Weak.'},
+  phantumpBranchPoke:{...phantumpCard,name:'Branch Poke',kind:'Attack',damage:8,text:'Deal 8 damage.'},
+  phantumpAstonish:{...phantumpCard,name:'Astonish',type:'Dark',kind:'Attack',damage:7,weak:1,
+    text:'Deal 7 damage. Apply 1 Weak.'},
   phantumpForestsCurse:{...phantumpCard,name:'Forest’s Curse',kind:'Skill',weak:2,text:'Apply 2 Weak to the target.'},
   phantumpHornLeech:{...phantumpCard,name:'Horn Leech',kind:'Attack',damage:8,heal:3,draftPts:2,maxCopies:1,
     text:'Deal 8 damage. Heal the caster for 3 HP.'},
   phantumpGrowth:{...phantumpCard,name:'Growth',kind:'Skill',temp:2,text:'Gain 2 Strength this turn.'},
   phantumpWillOWisp:{...phantumpCard,name:'Will-O-Wisp',type:'Fire',kind:'Skill',burn:2,text:'Apply 2 Burn to the target.'},
-  phantumpHollowGuard:{...phantumpCard,name:'Hollow Guard',type:'Incolor',kind:'Skill',reduction:4,
-    text:'Gain 4 Damage Reduction until your next turn.'},
+  phantumpHollowGuard:{...phantumpCard,name:'Hollow Guard',type:'Incolor',kind:'Skill',reduction:5,
+    text:'Gain 5 Damage Reduction until your next turn.'},
   phantumpWoodHammer:{...phantumpCard,name:'Wood Hammer',kind:'Attack',cost:2,damage:14,recoil:2,draftPts:2,maxCopies:1,
     text:'Deal 14 damage. Take 2 recoil damage.'},
   phantumpShadowClaw:{...phantumpCard,name:'Shadow Claw',type:'Dark',kind:'Signature',damage:9,draftPts:2,maxCopies:1,
@@ -1114,16 +1114,16 @@ Object.assign(cards,{
 const evolvedRoster=[
   ['kirlia','Kirlia',281,'ralts',68,'raltsLightScreen',
     ['Dazzling Gleam',1,{damage:8,weak:1}],['Healing Wish',1,{heal:5,healLowestAlly:true}]],
-  ['trevenant','Trevenant',709,'phantump',88,'phantumpHornLeech',
-    ['Shadow Claw',1,{type:'Dark',damage:11}],['Phantom Grove',1,{weak:1,aoe:true}]],
-  ['revavroom','Revavroom',966,'varoom',82,'varoomNitroCharge',
-    ['Torque Slam',1,{damage:9,reduction:2}],['Spin Out',2,{damage:16,weak:2,recoil:3}]],
-  ['vibrava','Vibrava',329,'trapinch',80,'trapinchSandTomb',
-    ['Dragon Pulse',1,{type:'Dragon',damage:10,pierce:true}],['Earth Power',2,{damage:16,teamWeak:2}]],
-  ["zoroark","Zoroark",571,"zorua",70,"zoruaPursuit",["Night Slash",1,{"damage":10}],["Night Daze",1,{"damage":10,"dodgeIfEmpty":true}]],
-  ["arcanine","Arcanine",59,"growlithe",92,"leer",["Flame Charge",1,{"damage":8,"temp":1}],["Flare Blitz",2,{"damage":18,"burn":3,"recoil":3}]],
-  ["galvantula","Galvantula",596,"joltik",68,"joltikThunderFang",["Signal Beam",1,{"damage":9,"weak":1}],["Sticky Web",1,{"damage":9,"weak":2,"draw":1,"aoe":true,"allLanes":true}]],
-  ["prinplup","Prinplup",394,"piplup",82,"piplupWaterGun",["Metal Claw",1,{"damage":8,"reduction":2}],["Brine",2,{"damage":11,"lowTargetBonus":6,"weak":2}]],
+  ['trevenant','Trevenant',709,'phantump',94,'phantumpHornLeech',
+    ['Shadow Claw',1,{type:'Dark',damage:13}],['Phantom Grove',1,{weak:2,aoe:true}]],
+  ['revavroom','Revavroom',966,'varoom',94,'varoomNitroCharge',
+    ['Torque Slam',1,{damage:11,reduction:2}],['Spin Out',2,{damage:19,weak:2,recoil:3}]],
+  ['vibrava','Vibrava',329,'trapinch',76,'trapinchSandTomb',
+    ['Dragon Pulse',1,{type:'Dragon',damage:10,pierce:true}],['Earth Power',2,{damage:14,teamWeak:2}]],
+  ["zoroark","Zoroark",571,"zorua",86,"zoruaPursuit",["Night Slash",1,{"damage":13}],["Night Daze",1,{"damage":12,"dodgeIfEmpty":true}]],
+  ["arcanine","Arcanine",59,"growlithe",98,"leer",["Flame Charge",1,{"damage":10,"temp":1}],["Flare Blitz",2,{"damage":22,"burn":3,"recoil":3}]],
+  ["galvantula","Galvantula",596,"joltik",68,"joltikThunderFang",["Signal Beam",1,{"damage":9,"weak":1}],["Sticky Web",1,{"damage":7,"weak":2,"draw":1,"aoe":true,"allLanes":true}]],
+  ["prinplup","Prinplup",394,"piplup",86,"piplupWaterGun",["Metal Claw",1,{"damage":8,"reduction":2}],["Brine",2,{"damage":11,"lowTargetBonus":6,"weak":2}]],
   ["magcargo","Magcargo",219,"slugma",62,0,["Shell Smash",1,{"temp":3,"loseReduction":1,"selfWeak":1}],["Eruption",2,{"damage":14,"aoe":true,"allLanes":true,"burn":2}]],
   ["houndoom","Houndoom",229,"houndour",68,1,["Fire Fang",1,{"damage":9,"burn":2}],["Inferno Crunch",2,{"damage":15,"burnWeak":2}]],
   ["golduck","Golduck",55,"psyduck",68,0,["Zen Headbutt",1,{"damage":10}],["Hydro Pump",2,{"damage":16,"draw":1}]],

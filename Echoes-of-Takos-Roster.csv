@@ -34,8 +34,8 @@ Pounce (1 Energy, Incolor) · Deal 6 damage.
 Warning Growl (1 Energy, Incolor) · Apply 2 Weak. Enemy attacks deal 25% less damage.
 Sidestep (1 Energy, Incolor) · Gain 1 Dodge: negate the next attack hit. Exhaust.
 Brace (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn.","Flame Wheel (2 Energy, Fire) · Deal 13 damage. Apply 3 Burn.","","","",""
-"Arcanine","arcanine","59","Fire","92","Water","","Starter evolution","","Growlithe","","Warm heart","Your first attack each turn restores 2 HP.","Growlithe","Leer (1 Energy, Incolor) · Apply 2 Weak. Enemy attacks deal 25% less damage.
-Flame Charge (1 Energy, Fire) · Deal 8 damage. Gain 1 Strength this turn.","Flare Blitz (2 Energy, Fire) · Deal 18 damage. Apply 3 Burn. Take 3 recoil damage.","","","",""
+"Arcanine","arcanine","59","Fire","98","Water","","Starter evolution","","Growlithe","","Warm heart","Your first attack each turn restores 2 HP.","Growlithe","Leer (1 Energy, Incolor) · Apply 2 Weak. Enemy attacks deal 25% less damage.
+Flame Charge (1 Energy, Fire) · Deal 10 damage. Gain 1 Strength this turn.","Flare Blitz (2 Energy, Fire) · Deal 22 damage. Apply 3 Burn. Take 3 recoil damage.","","","",""
 "Abra","abra","63","Psychic","34","Dark","Fight","Catchable wild / Alpha","The Wilds","","Kadabra","","","","Psybeam (1 Energy, Psychic) · Deal 8 damage.
 Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn. Draw 1 card.","Psyshock (2 Energy, Psychic) · Deal 12 damage. Apply 1 Weak.","Psybeam (1 Energy, Psychic) · Deal 8 damage.
 Calm Mind (1 Energy, Psychic) · Gain 2 Strength this turn. Draw 1 card.","","",""
@@ -243,8 +243,8 @@ Dig (1 Energy, Fight) · Gain 1 Dodge. Gain 2 Strength at the start of your next
 Mud-Slap (0 Energy, Fight) · Deal 4 damage. Apply 1 Weak. Exhaust.
 Bide (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn. Draw 1 card.
 Rock Slide (2 Energy, Fight) · Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.","Pitfall Slam (2 Energy, Fight) · Deal 14 damage. Apply 2 Weak.","","","",""
-"Vibrava","vibrava","329","Fight","80","Grass","","Starter evolution","","Trapinch","Flygon","Arena Trap","Attack hits deal 2 extra damage against enemies that already have Weak, before Weakness and Resistance.","Trapinch","Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
-Dragon Pulse (1 Energy, Dragon) · Deal 10 damage. Ignore Damage Reduction.","Earth Power (2 Energy, Fight) · Deal 16 damage. Apply 2 Weak to all living enemies.","","","",""
+"Vibrava","vibrava","329","Fight","76","Grass","","Starter evolution","","Trapinch","Flygon","Arena Trap","Attack hits deal 2 extra damage against enemies that already have Weak, before Weakness and Resistance.","Trapinch","Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
+Dragon Pulse (1 Energy, Dragon) · Deal 10 damage. Ignore Damage Reduction.","Earth Power (2 Energy, Fight) · Deal 14 damage. Apply 2 Weak to all living enemies.","","","",""
 "Flygon","flygon","330","Fight","100","Grass","","Starter evolution","Act 3 onward · evolve Vibrava after a Guardian or boss, or with a Sun Stone","Vibrava","","Arena Trap","Your attacks deal 2 extra damage per hit against enemies that already have Weak.","Trapinch","Dragon Pulse (1 Energy, Dragon) · Deal 10 damage ignoring Damage Reduction.
 Tailwind (1 Energy, Incolor) · Gain 1 Dodge. Exhaust. Draw 1 card.","Dragon Claw (2 Energy, Dragon) · Deal 16 damage, or 22 if the target has Weak.","","","",""
 "Baltoy","baltoy","343","Psychic","58","Dark","Fight","Catchable wild / Alpha","Act 3 · Ancient Ruins","","Claydol","","","","Psybeam (1 Energy, Psychic) · Deal 8 damage. Apply 1 Weak.
@@ -293,14 +293,14 @@ Iron Defense (Steel) · Gain 4 Damage Reduction.","Lock-On Cannon (Steel) · Dea
 Flash Cannon (Steel) · Deal 14 damage to one ally.
 Iron Defense (Steel) · Gain 4 Damage Reduction.","26","Sentinel Overdrive at 50% HP or less · Clear Weak and Burn, then unlock Lock-On Cannon.","Tempered Strike (1 Energy, Steel) · Deal 9 damage. Gain 3 Damage Reduction."
 "Piplup","piplup","393","Water","60","Thunder","","Starter","","","Prinplup","Defiant Pride","The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.","","Peck (1 Energy, Incolor) · Deal 6 damage.
-Water Gun (1 Energy, Water) · Deal 7 damage.
+Water Gun (1 Energy, Water) · Deal 8 damage.
 Guard (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn.
-Aqua Ring (1 Energy, Water) · Restore 4 HP to yourself.
+Aqua Ring (1 Energy, Water) · Restore 6 HP to yourself.
 Icy Wind (1 Energy, Water) · Deal 5 damage. Apply 1 Weak.
 Protect (1 Energy, Incolor) · Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.
 Whirlpool (2 Energy, Water) · Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.
 Aqua Jet (0 Energy, Water) · Deal 5 damage. Exhaust.","Bubble Beam (1 Energy, Water) · Deal 8 damage and apply 2 Weak to the target.","","","",""
-"Prinplup","prinplup","394","Water","82","Thunder","","Starter evolution","","Piplup","Empoleon","Defiant Pride","The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.","Piplup","Water Gun (1 Energy, Water) · Deal 7 damage.
+"Prinplup","prinplup","394","Water","86","Thunder","","Starter evolution","","Piplup","Empoleon","Defiant Pride","The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.","Piplup","Water Gun (1 Energy, Water) · Deal 8 damage.
 Metal Claw (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.","Brine (2 Energy, Water) · Deal 11 damage, or 17 if the target is at 50% HP or less. Apply 2 Weak.","","","",""
 "Empoleon","empoleon","395","Water","106","Thunder","Fire","Starter evolution","Act 3 onward · evolve Prinplup after a Guardian or boss, or with a Water Stone","Prinplup","","Defiant Pride","Draw 1 card when this Pokémon applies Weak to an enemy or a living ally receives Weak. Once per turn while this Pokémon is alive.","Piplup","Metal Claw (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
 Steel Wing (1 Energy, Steel) · Deal 10 damage. Gain 3 Damage Reduction until your next turn.","Hydro Cannon (2 Energy, Water) · Deal 17 damage. Apply 2 Weak. Draw 1 card.","","","",""
@@ -372,16 +372,16 @@ Nightmare Mist (Dark) · Apply 2 Weak to all allies.
 Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","Dark Void (Dark) · Deal 9 damage to all allies. They start their next turn with 1 less Energy.","Shadow Pulse (Dark) · Deal 12 damage, or 17 if the target has Weak.
 Nightmare Mist (Dark) · Apply 2 Weak to all allies.
 Feint Attack (Dark) · Deal 13 damage ignoring Dodge and Damage Reduction.","","Endless Eclipse at 50% HP or less · Clear Weak and Burn, apply 2 Weak to all living allies, and unlock Dark Void.","Nightfall Strike (1 Energy, Dark) · Deal 11 damage, or 18 if the target has Weak or Burn."
-"Zorua","zorua","570","Dark","48","Fight","Psychic","Starter","","","Zoroark","Illusion","Start each battle with 1 Dodge.","","Scratch (1 Energy, Incolor) · Deal 6 damage.
-Pursuit (1 Energy, Dark) · Deal 8 damage.
-Feint Attack (1 Energy, Dark) · Deal 6 damage. Ignore Dodge.
+"Zorua","zorua","570","Dark","56","Fight","Psychic","Starter","","","Zoroark","Illusion","Start each battle with 1 Dodge.","","Scratch (1 Energy, Incolor) · Deal 7 damage.
+Pursuit (1 Energy, Dark) · Deal 9 damage.
+Feint Attack (1 Energy, Dark) · Deal 8 damage. Ignore Dodge.
 Taunt (1 Energy, Dark) · Apply 2 Weak to the target.
 Detect (1 Energy, Incolor) · Gain 1 Dodge. Exhaust.
 Hone Claws (0 Energy, Dark) · Gain 2 Strength this turn.
 Snarl (2 Energy, Dark) · Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.
-Low Sweep (1 Energy, Fight) · Deal 5 damage and apply 1 Weak.","Illusory Strike (1 Energy, Dark) · Deal 7 damage. If you have no Dodge, gain 1 Dodge.","","","",""
-"Zoroark","zoroark","571","Dark","70","Fight","Psychic","Starter evolution","","Zorua","","Illusion","Start each battle with 1 Dodge.","Zorua","Pursuit (1 Energy, Dark) · Deal 8 damage.
-Night Slash (1 Energy, Dark) · Deal 10 damage.","Night Daze (1 Energy, Dark) · Deal 10 damage. If you have no Dodge, gain 1 Dodge.","","","",""
+Low Sweep (1 Energy, Fight) · Deal 5 damage and apply 1 Weak.","Illusory Strike (1 Energy, Dark) · Deal 9 damage. If you have no Dodge, gain 1 Dodge.","","","",""
+"Zoroark","zoroark","571","Dark","86","Fight","Psychic","Starter evolution","","Zorua","","Illusion","Start each battle with 1 Dodge.","Zorua","Pursuit (1 Energy, Dark) · Deal 9 damage.
+Night Slash (1 Energy, Dark) · Deal 13 damage.","Night Daze (1 Energy, Dark) · Deal 12 damage. If you have no Dodge, gain 1 Dodge.","","","",""
 "Foongus","foongus","590","Grass","50","Fire","Water","Catchable wild / Alpha","Deep Caverns","","Amoonguss","","","","Giga Drain (1 Energy, Grass) · Deal 7 damage. Heal the caster for 4 HP.
 Stun Spore (1 Energy, Grass) · Apply 2 Weak.","Spore Cloud (2 Energy, Grass) · Apply 2 Weak to each survivor. Heal all living allies for 4 HP. Reaches all lanes.","Giga Drain (1 Energy, Grass) · Deal 7 damage. Heal the caster for 4 HP.
 Stun Spore (1 Energy, Grass) · Apply 2 Weak.
@@ -397,9 +397,9 @@ Pin Missile (1 Energy, Grass) · Deal 3 damage twice.
 String Shot (1 Energy, Grass) · Apply 2 Weak to the target.
 Agility (0 Energy, Thunder) · Gain 1 Dodge to negate the next attack hit. Exhaust.
 Charge Beam (1 Energy, Thunder) · Deal 6 damage. Gain 2 Strength this turn.
-Electro Ball (2 Energy, Thunder) · Deal 13 damage. Draw 1 card.","Electro Web (1 Energy, Thunder) · Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.","","","",""
+Electro Ball (2 Energy, Thunder) · Deal 13 damage. Draw 1 card.","Electro Web (1 Energy, Thunder) · Deal 6 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.","","","",""
 "Galvantula","galvantula","596","Thunder","68","Fight","","Starter evolution","","Joltik","","Compound Eyes","Grass passive. Your first attack each turn deals 2 extra damage per hit and ignores target Damage Reduction.","Joltik","Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
-Signal Beam (1 Energy, Thunder) · Deal 9 damage. Apply 1 Weak.","Sticky Web (1 Energy, Thunder) · Deal 9 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.","","","",""
+Signal Beam (1 Energy, Thunder) · Deal 9 damage. Apply 1 Weak.","Sticky Web (1 Energy, Thunder) · Deal 7 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.","","","",""
 "Ferroseed","ferroseed","597","Grass","50","Fire","Grass","Catchable wild / Alpha","The Wilds","","Ferrothorn","","","","Pin Missile (1 Energy, Grass) · Deal 4 damage twice.
 Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.","Gyro Ball (2 Energy, Grass) · Deal 13 damage. Gain 2 Damage Reduction this turn.","Pin Missile (1 Energy, Grass) · Deal 4 damage twice.
 Ingrain (1 Energy, Grass) · Heal 5 HP. Gain 1 Damage Reduction this turn.","","",""
@@ -451,27 +451,27 @@ Double Kick (Fight) · Deal 5 damage twice to one ally.
 Focus Energy (Incolor) · Gain 3 Strength for the next attack.","Leaf Blade (Grass) · Deal 12 damage to one ally, or 17 if Virizion has Dodge.","Magical Leaf (Grass) · Deal 10 damage to one ally.
 Double Kick (Fight) · Deal 5 damage twice to one ally.
 Focus Energy (Incolor) · Gain 3 Strength for the next attack.","39","Verdant Resolve at 50% HP or less · Clear Weak and Burn and unlock Leaf Blade.","Viridian Step (1 Energy, Grass) · Gain 1 Dodge. Draw 1 card."
-"Phantump","phantump","708","Grass","60","Fire","Fight","Starter","Starter selection","","Trevenant","Haunting Echo","Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.","","Branch Poke (1 Energy, Grass) · Deal 7 damage.
-Astonish (1 Energy, Dark) · Deal 5 damage. Apply 1 Weak.
+"Phantump","phantump","708","Grass","66","Fire","Fight","Starter","Starter selection","","Trevenant","Haunting Echo","Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.","","Branch Poke (1 Energy, Grass) · Deal 8 damage.
+Astonish (1 Energy, Dark) · Deal 7 damage. Apply 1 Weak.
 Forest’s Curse (1 Energy, Grass) · Apply 2 Weak to the target.
 Horn Leech (1 Energy, Grass) · Deal 8 damage. Heal the caster for 3 HP.
 Growth (1 Energy, Grass) · Gain 2 Strength this turn.
 Will-O-Wisp (1 Energy, Fire) · Apply 2 Burn to the target.
-Hollow Guard (1 Energy, Incolor) · Gain 4 Damage Reduction until your next turn.
+Hollow Guard (1 Energy, Incolor) · Gain 5 Damage Reduction until your next turn.
 Wood Hammer (2 Energy, Grass) · Deal 14 damage. Take 2 recoil damage.","Shadow Claw (1 Energy, Dark) · Deal 9 damage.","","","",""
-"Trevenant","trevenant","709","Grass","88","Fire","Fight","Starter evolution","Evolve Phantump during a run via an evolution milestone or Leaf Stone","Phantump","","Haunting Echo","Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.","Phantump","Horn Leech (1 Energy, Grass) · Deal 8 damage. Heal the caster for 3 HP.
-Shadow Claw (1 Energy, Dark) · Deal 11 damage.","Phantom Grove (1 Energy, Grass) · Apply 1 Weak to each enemy in reach.","","","",""
+"Trevenant","trevenant","709","Grass","94","Fire","Fight","Starter evolution","Evolve Phantump during a run via an evolution milestone or Leaf Stone","Phantump","","Haunting Echo","Once per turn, when this Pokémon plays a Skill, return its most recently discarded Attack to your hand.","Phantump","Horn Leech (1 Energy, Grass) · Deal 8 damage. Heal the caster for 3 HP.
+Shadow Claw (1 Energy, Dark) · Deal 13 damage.","Phantom Grove (1 Energy, Grass) · Apply 2 Weak to each enemy in reach.","","","",""
 "Ursaluna","ursaluna","901","Incolor","110","Fight","","Catchable wild / Alpha","Distortion / Summit · Floors 40–49","Ursaring","","","","","Slash (1 Energy, Incolor) · Deal 8 damage.
 Bulldoze (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.","Headlong Rush (2 Energy, Fight) · Deal 20 damage. Take 3 recoil damage.","Slash (1 Energy, Incolor) · Deal 8 damage.
 Bulldoze (1 Energy, Fight) · Deal 9 damage. Apply 1 Weak.
 Headlong Rush (2 Energy, Fight) · Deal 20 damage. Take 3 recoil damage.","","",""
-"Varoom","varoom","965","Steel","64","Fire","Grass","Starter","","","Revavroom","Redline","The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.","","Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 1 recoil damage.
+"Varoom","varoom","965","Steel","70","Fire","Grass","Starter","","","Revavroom","Redline","The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.","","Nitro Charge (1 Energy, Steel) · Deal 8 damage. Take 1 recoil damage.
 Rev Up (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn. Gain 1 Strength this turn.
-Metal Claw (1 Energy, Steel) · Deal 6 damage. Gain 2 Damage Reduction until your next turn.
+Metal Claw (1 Energy, Steel) · Deal 7 damage. Gain 2 Damage Reduction until your next turn.
 Exhaust Cloud (1 Energy, Dark) · Apply 2 Weak to the target.
-Gear Grind (1 Energy, Steel) · Deal 4 damage twice.
+Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
 Magnet Rise (0 Energy, Steel) · Gain 1 Dodge. Exhaust.
 Steel Roller (2 Energy, Steel) · Deal 11 damage. Apply 1 Weak.
-Fuel Injection (1 Energy, Steel) · Draw 2 cards. Exhaust.","Full Throttle (2 Energy, Steel) · Deal 14 damage. Take 3 recoil damage.","","","",""
-"Revavroom","revavroom","966","Steel","82","Fire","Grass","Starter evolution","","Varoom","","Redline","The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.","Varoom","Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 1 recoil damage.
-Torque Slam (1 Energy, Steel) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.","Spin Out (2 Energy, Steel) · Deal 16 damage. Apply 2 Weak. Take 3 recoil damage.","","","",""
+Fuel Injection (1 Energy, Steel) · Draw 2 cards. Exhaust.","Full Throttle (2 Energy, Steel) · Deal 16 damage. Take 3 recoil damage.","","","",""
+"Revavroom","revavroom","966","Steel","94","Fire","Grass","Starter evolution","","Varoom","","Redline","The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.","Varoom","Nitro Charge (1 Energy, Steel) · Deal 8 damage. Take 1 recoil damage.
+Torque Slam (1 Energy, Steel) · Deal 11 damage. Gain 2 Damage Reduction until your next turn.","Spin Out (2 Energy, Steel) · Deal 19 damage. Apply 2 Weak. Take 3 recoil damage.","","","",""

@@ -586,8 +586,8 @@ test('A Sun Stone keeps Trapinch’s linked cards and gives Vibrava both evolved
   run.gold=145;
   assert.ok(game.buyEvolutionStone(run,'sunStone'));
   assert.equal(run.gold,0);
-  assert.equal(mon.hp,64);
-  assert.equal(mon.maxHp,80);
+  assert.equal(mon.hp,60);
+  assert.equal(mon.maxHp,76);
   assert.equal(mon.ability,'Arena Trap');
   assert.equal(mon.uid,uid);
   assert.equal(mon.speciesId,'vibrava');
@@ -601,13 +601,13 @@ test('A Sun Stone keeps Trapinch’s linked cards and gives Vibrava both evolved
   run.combat.hand=['vibravaSignature~'+uid,'vibravaMove~'+uid];
   assert.equal(game.cardActor(run,cards['vibravaSignature~'+uid]),mon);
   assert.ok(game.play(run,0,0,undefined,0));
-  assert.equal(target.hp,80);
+  assert.equal(target.hp,83);
   assert.equal(target.weak,2);
   assert.equal(allyOfTarget.hp,100);
   assert.equal(allyOfTarget.weak,2);
   target.reduction=99;
   assert.ok(game.play(run,0,0,undefined,0));
-  assert.equal(target.hp,68);
+  assert.equal(target.hp,71);
   const saved=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   assert.equal(saved.party[0].ability,'Arena Trap');
   assert.equal(saved.party[0].uid,uid);
@@ -1455,7 +1455,7 @@ test('A saved Ho-Oh raid heals unless hit by Water and enters Sacred Ash once', 
   boss.burn=2; boss.weak=2;
   run.combat.hand=['piplupWaterGun'];
   assert.ok(game.play(run,0));
-  assert.equal(boss.hp,138);
+  assert.equal(boss.hp,136);
   assert.equal(boss.burn,0);
   assert.equal(boss.weak,0);
   assert.equal(game.intent(run,boss,false).move,'raidSacredFire');
@@ -1930,7 +1930,7 @@ test('the redesigned home links to the existing destinations and offers Continue
   const account={showStatus(){}};
   const { game, html, click, setState, location } = loadGame('#/',{account});
   assert.doesNotMatch(html(), /<header>|data-action="resume"/);
-  assert.match(html(), /class="home-release">Beta · v0.8<\/span>/);
+  assert.match(html(), /class="home-release">Beta · v0.8.1<\/span>/);
   assert.match(html(), /<h1 id="home-title">Echoes <span>of Takos<\/span><\/h1>/);
   assert.match(html(), /src="assets\/mira-home\.webp"/);
   assert.match(html(), /class="home-button home-primary"[^>]*data-action="builder"/);
@@ -2871,7 +2871,7 @@ test('STAB adds 25% damage per hit before rounding and reduction, with no bonus 
   assert.equal(target.hp,164);
   actor.hp=30;
   assert.ok(play('piplupAquaRing'));
-  assert.equal(actor.hp,34);
+  assert.equal(actor.hp,36);
   assert.equal(run.phase,'combat');
 });
 
@@ -3220,7 +3220,7 @@ test('victory items honor survivor and Alpha conditions, and Lucky Egg HP persis
   const saved=f.game.upgradeSave(JSON.parse(JSON.stringify(f.run)));
   saved.phase='evolution';
   assert.ok(f.game.evolvePartyMember(saved,saved.party[0].uid));
-  assert.equal(saved.party[0].maxHp,94);
+  assert.equal(saved.party[0].maxHp,100);
   const lost=itemFixture(['dowsingMachine','luckyEgg']);
   const fallen=lost.game.makeMon('piplup');
   fallen.hp=0;
@@ -3285,7 +3285,7 @@ test('Expert Belt increases the opening strike only when the move matches weakne
   run.combat.hand=['piplupWaterGun','piplupPeck'];
   const hp=enemy.hp;
   assert.equal(game.play(run,0),true);
-  assert.equal(hp-enemy.hp,15);
+  assert.equal(hp-enemy.hp,17);
   const activation=run.relicActivations.expertBelt;
   assert.ok(activation>0);
   assert.equal(game.play(run,0),true);
@@ -3335,7 +3335,7 @@ test('Varoom is selectable with its Steel matchup, starter deck, and Revavroom e
   assert.match(html(),/<strong>Spin Out<\/strong>/);
   assert.doesNotMatch(html(),/shuffle\/icons\/varoom\.png/);
   const run=game.start('varoom');
-  assert.equal(run.party[0].maxHp,64);
+  assert.equal(run.party[0].maxHp,70);
   assert.ok(run.deck.includes('pokeBall'));
   assert.equal(pokemon.varoom.weakness,'Fire');
   assert.equal(pokemon.varoom.resistance,'Grass');
@@ -3355,24 +3355,24 @@ test('Redline refunds Energy only for actual recoil, once per turn across a relo
   assert.match(html(),/Redline · ready/);
   assert.ok(play('varoomNitroCharge'));
   assert.equal(run.combat.energy,2);
-  assert.equal(actor.hp,63);
+  assert.equal(actor.hp,69);
   setState(run);
   assert.match(html(),/Redline · spent/);
   const resumed=game.upgradeSave(JSON.parse(JSON.stringify(run)));
   resumed.combat.hand=['varoomNitroCharge'];
   assert.ok(game.play(resumed,0));
   assert.equal(resumed.combat.energy,1);
-  assert.equal(resumed.party[0].hp,62);
+  assert.equal(resumed.party[0].hp,68);
   game.endTurn(resumed);
   resumed.combat.hand=['fullThrottle'];
   assert.ok(game.play(resumed,0));
   assert.equal(resumed.combat.energy,2);
-  assert.equal(resumed.party[0].hp,59);
+  assert.equal(resumed.party[0].hp,65);
   assert.equal(resumed.combat.redlineTurn,resumed.combat.turn);
   for(const item of ['heavyDutyBoots','clearAmulet']){
     const protectedRun=itemFixture([],item,'varoom');
     assert.ok(protectedRun.play('varoomNitroCharge'));
-    assert.equal(protectedRun.actor.hp,64,item);
+    assert.equal(protectedRun.actor.hp,70,item);
     assert.equal(protectedRun.run.combat.energy,2,item);
     assert.equal(protectedRun.run.combat.redlineTurn,undefined,item);
   }
@@ -3833,7 +3833,7 @@ test('Phantump is a Grass starter with a legal deck and a starter-only evolution
   assert.equal(cards.phantumpShadowClaw.cost,1);
   assert.equal(cards.phantumpShadowClaw.type,'Dark');
   assert.equal(cards.phantumpShadowClaw.damage,9);
-  assert.equal(game.start('phantump').party[0].maxHp,60);
+  assert.equal(game.start('phantump').party[0].maxHp,66);
   assert.equal(pokemon.phantump.type,'Grass');
   assert.equal(game.evolvedSpecies({id:'phantump'}),'trevenant');
   assert.equal(game.start('trevenant'),undefined);
@@ -3892,7 +3892,7 @@ test('Trevenant retains Haunting Echo and Phantom Grove Weakens only enemies in 
   assert.match(html(),/Phantump evolved into Trevenant!/);
   click('evolution-continue');
   const [evolved]=run.party;
-  assert.equal(evolved.maxHp,88);
+  assert.equal(evolved.maxHp,94);
   assert.equal(evolved.ability,'Haunting Echo');
   assert.ok(run.deck.includes('phantumpHornLeech~phantump'));
   assert.ok(!run.deck.includes('phantumpShadowClaw'));
@@ -3909,7 +3909,7 @@ test('Trevenant retains Haunting Echo and Phantom Grove Weakens only enemies in 
   run.combat.hand=[signature];
   run.combat.discard=[echoAttack];
   assert.ok(game.play(run,0,1));
-  assert.deepEqual(Array.from(run.combat.enemies,x=>x.weak),[1,1,0]);
+  assert.deepEqual(Array.from(run.combat.enemies,x=>x.weak),[2,2,0]);
   assert.deepEqual(Array.from(run.combat.hand),[echoAttack]);
   setState(run);
   assert.match(html(),/Haunting Echo · spent/);
@@ -3931,7 +3931,7 @@ test('Iron Stone reveals Revavroom and keeps its deck and Redline intact', () =>
   assert.match(html(),/Evolution Stones/);
   const [evolved]=run.party;
   assert.equal(evolved.id,'revavroom');
-  assert.equal(evolved.maxHp,82);
+  assert.equal(evolved.maxHp,94);
   assert.equal(evolved.ability,'Redline');
   assert.equal(evolved.weakness,'Fire');
   assert.equal(evolved.resistance,'Grass');
@@ -3944,10 +3944,10 @@ test('Iron Stone reveals Revavroom and keeps its deck and Redline intact', () =>
   target.hp=target.maxHp=100;
   run.combat.hand=['revavroomSignature~varoom'];
   assert.ok(game.play(run,0));
-  assert.equal(evolved.hp,79);
+  assert.equal(evolved.hp,91);
   assert.equal(run.combat.energy,2);
   assert.equal(target.weak,2);
-  assert.equal(cards.revavroomSignature.damage,16);
+  assert.equal(cards.revavroomSignature.damage,19);
 });
 
 test('reduced motion reveals the selected stone evolution immediately', () => {
@@ -3999,7 +3999,7 @@ test('Zorua is the Dark starter and the original five choices show Gen 5 sprites
   click('cinematic-skip');
   assert.match(html(),/Mira’s gift/);
   const run=game.start('zorua');
-  assert.equal(run.party[0].maxHp,48);
+  assert.equal(run.party[0].maxHp,56);
   assert.equal(game.typeMatchup(run.party[0],'Fight'),1.5);
   assert.equal(game.typeMatchup(run.party[0],'Psychic'),.75);
 });
@@ -4018,7 +4018,7 @@ test('Illusion starts each battle with one Dodge and Illusory Strike replenishes
   enemy.pattern=[{kind:'attack',value:8}];
   const hp=enemy.hp;
   assert.equal(game.play(run,0,0,1,0),true);
-  assert.equal(hp-enemy.hp,8);
+  assert.equal(hp-enemy.hp,11);
   assert.equal(holder.dodge,1);
   game.endTurn(run);
   assert.equal(run.combat.turn,2);
@@ -4046,13 +4046,13 @@ test('Zorua can evolve and keep Illusion and its owned deck', () => {
   assert.equal(game.buyEvolutionStone(run,'duskStone'),true);
   assert.equal(holder.id,'zoroark');
   assert.equal(holder.uid,'zorua');
-  assert.equal(holder.maxHp,70);
-  assert.equal(holder.hp,62);
+  assert.equal(holder.maxHp,86);
+  assert.equal(holder.hp,70);
   assert.equal(holder.ability,'Illusion');
   assert.ok(run.deck.includes('zoruaPursuit~zorua'));
   assert.ok(run.deck.includes('zoroarkMove~zorua'));
   assert.ok(run.deck.includes('zoroarkSignature~zorua'));
-  assert.equal(cards.zoroarkSignature.damage,10);
+  assert.equal(cards.zoroarkSignature.damage,12);
   assert.equal(cards.zoroarkSignature.dodgeIfEmpty,true);
   assert.ok(!run.deck.includes('illusoryStrike'));
   assert.ok(!game.rewardPool(run).includes('nightDaze'));
@@ -4234,7 +4234,7 @@ test('the evolution choice previews HP and new moves without changing the run', 
   const before=JSON.stringify(run);
   setState(run);
   assert.match(html(),/Growlithe → Arcanine/);
-  assert.match(html(),/Max HP 68 → 92/);
+  assert.match(html(),/Max HP 68 → 98/);
   assert.match(html(),/New signature · Flare Blitz/);
   assert.equal(run.party[0].id,'growlithe');
   assert.equal(JSON.parse(before).deck.length,run.deck.length);

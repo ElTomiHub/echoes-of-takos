@@ -18,7 +18,7 @@
 | Psyduck | 54 | Water | 46 | Thunder | — | Catchable wild / Alpha | — | — | Psychic Splash |
 | Golduck | 55 | Water | 68 | Thunder | — | Catchable wild / Alpha | Psyduck | — | Hydro Pump |
 | Growlithe | 58 | Fire | 68 | Water | — | Starter | — | Warm heart | Flame Wheel |
-| Arcanine | 59 | Fire | 92 | Water | — | Starter evolution | Growlithe | Warm heart | Flare Blitz |
+| Arcanine | 59 | Fire | 98 | Water | — | Starter evolution | Growlithe | Warm heart | Flare Blitz |
 | Abra | 63 | Psychic | 34 | Dark | Fight | Catchable wild / Alpha | — | — | Psyshock |
 | Kadabra | 64 | Psychic | 52 | Dark | Fight | Catchable wild / Alpha | Abra | — | Psychic |
 | Alakazam | 65 | Psychic | 76 | Dark | Fight | Catchable wild / Alpha | Kadabra | — | Psystrike |
@@ -69,7 +69,7 @@
 | Numel | 322 | Fire | 56 | Water | Grass | Catchable wild / Alpha | — | — | Lava Surge |
 | Camerupt | 323 | Fire | 84 | Water | Grass | Catchable wild / Alpha | Numel | — | Volcanic Eruption |
 | Trapinch | 328 | Fight | 56 | Grass | — | Starter | — | Arena Trap | Pitfall Slam |
-| Vibrava | 329 | Fight | 80 | Grass | — | Starter evolution | Trapinch | Arena Trap | Earth Power |
+| Vibrava | 329 | Fight | 76 | Grass | — | Starter evolution | Trapinch | Arena Trap | Earth Power |
 | Flygon | 330 | Fight | 100 | Grass | — | Starter evolution | Vibrava | Arena Trap | Dragon Claw |
 | Baltoy | 343 | Psychic | 58 | Dark | Fight | Catchable wild / Alpha | — | — | Relic Pulse |
 | Claydol | 344 | Psychic | 86 | Dark | Fight | Catchable wild / Alpha | Baltoy | — | Ancient Power |
@@ -80,7 +80,7 @@
 | Metang | 375 | Steel | 80 | Fight | Psychic | Catchable wild / Alpha | Beldum | — | Meteor Mash |
 | Metagross | 376 | Steel | 100 | Fight | Psychic | Catchable wild / Alpha | Metang | — | Meteor Crush |
 | Piplup | 393 | Water | 60 | Thunder | — | Starter | — | Defiant Pride | Bubble Beam |
-| Prinplup | 394 | Water | 82 | Thunder | — | Starter evolution | Piplup | Defiant Pride | Brine |
+| Prinplup | 394 | Water | 86 | Thunder | — | Starter evolution | Piplup | Defiant Pride | Brine |
 | Empoleon | 395 | Water | 106 | Thunder | Fire | Starter evolution | Prinplup | Defiant Pride | Hydro Cannon |
 | Starly | 396 | Incolor | 40 | Thunder | — | Catchable wild / Alpha | — | — | Tailwind Rally |
 | Staravia | 397 | Incolor | 62 | Thunder | — | Catchable wild / Alpha | Starly | — | Aerial Rally |
@@ -95,8 +95,8 @@
 | Riolu | 447 | Fight | 48 | Psychic | Dark | Catchable wild / Alpha | — | — | Vacuum Wave |
 | Lucario | 448 | Fight | 76 | Psychic | Dark | Catchable wild / Alpha | Riolu | — | Aura Sphere |
 | Gallade | 475 | Fight | 88 | Psychic | — | Starter evolution | Kirlia | Synchronize | Sacred Blade |
-| Zorua | 570 | Dark | 48 | Fight | Psychic | Starter | — | Illusion | Illusory Strike |
-| Zoroark | 571 | Dark | 70 | Fight | Psychic | Starter evolution | Zorua | Illusion | Night Daze |
+| Zorua | 570 | Dark | 56 | Fight | Psychic | Starter | — | Illusion | Illusory Strike |
+| Zoroark | 571 | Dark | 86 | Fight | Psychic | Starter evolution | Zorua | Illusion | Night Daze |
 | Foongus | 590 | Grass | 50 | Fire | Water | Catchable wild / Alpha | — | — | Spore Cloud |
 | Amoonguss | 591 | Grass | 78 | Fire | Water | Catchable wild / Alpha | Foongus | — | Rage Powder |
 | Joltik | 595 | Thunder | 48 | Fight | — | Starter | — | Compound Eyes | Electro Web |
@@ -111,11 +111,11 @@
 | Deino | 633 | Dragon | 56 | Dragon | Fire | Catchable wild / Alpha | — | — | Crunch |
 | Zweilous | 634 | Dragon | 82 | Dragon | Fire | Catchable wild / Alpha | Deino | — | Dragon Rush |
 | Hydreigon | 635 | Dark | 106 | Fight | Psychic | Catchable wild / Alpha | Zweilous | — | Triple Barrage |
-| Phantump | 708 | Grass | 60 | Fire | Fight | Starter | — | Haunting Echo | Shadow Claw |
-| Trevenant | 709 | Grass | 88 | Fire | Fight | Starter evolution | Phantump | Haunting Echo | Phantom Grove |
+| Phantump | 708 | Grass | 66 | Fire | Fight | Starter | — | Haunting Echo | Shadow Claw |
+| Trevenant | 709 | Grass | 94 | Fire | Fight | Starter evolution | Phantump | Haunting Echo | Phantom Grove |
 | Ursaluna | 901 | Incolor | 110 | Fight | — | Catchable wild / Alpha | Ursaring | — | Headlong Rush |
-| Varoom | 965 | Steel | 64 | Fire | Grass | Starter | — | Redline | Full Throttle |
-| Revavroom | 966 | Steel | 82 | Fire | Grass | Starter evolution | Varoom | Redline | Spin Out |
+| Varoom | 965 | Steel | 70 | Fire | Grass | Starter | — | Redline | Full Throttle |
+| Revavroom | 966 | Steel | 94 | Fire | Grass | Starter evolution | Varoom | Redline | Spin Out |
 
 Final evolutions in three-stage lines unlock from Act 3 through an evolution milestone or a matching Evolution Stone. Gloom and Kirlia each offer two branches. A starter keeps its passive when it evolves. Pokémon with a set floor window use that same window for wild and Alpha encounters. A caught family has 35% of its usual encounter weight for the remainder of the run.
 
@@ -278,8 +278,8 @@ Evolves into **Arcanine**.
 **Warm heart** (retained from Growlithe) · Your first attack each turn restores 2 HP.
 
 - Leer (1 Energy, Incolor) · Apply 2 Weak. Enemy attacks deal 25% less damage.
-- Flame Charge (1 Energy, Fire) · Deal 8 damage. Gain 1 Strength this turn.
-- **Signature** · Flare Blitz (2 Energy, Fire) · Deal 18 damage. Apply 3 Burn. Take 3 recoil damage.
+- Flame Charge (1 Energy, Fire) · Deal 10 damage. Gain 1 Strength this turn.
+- **Signature** · Flare Blitz (2 Energy, Fire) · Deal 22 damage. Apply 3 Burn. Take 3 recoil damage.
 
 ### Abra
 
@@ -678,9 +678,9 @@ Evolves into **Prinplup**.
 **Defiant Pride** · The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.
 
 - Peck (1 Energy, Incolor) · Deal 6 damage.
-- Water Gun (1 Energy, Water) · Deal 7 damage.
+- Water Gun (1 Energy, Water) · Deal 8 damage.
 - Guard (1 Energy, Incolor) · Gain 3 Damage Reduction until your next turn.
-- Aqua Ring (1 Energy, Water) · Restore 4 HP to yourself.
+- Aqua Ring (1 Energy, Water) · Restore 6 HP to yourself.
 - Icy Wind (1 Energy, Water) · Deal 5 damage. Apply 1 Weak.
 - Protect (1 Energy, Incolor) · Gain 1 Dodge. Gain 2 Damage Reduction until your next turn. Exhaust.
 - Whirlpool (2 Energy, Water) · Deal 6 damage to enemies in reach. Apply 1 Weak to each survivor hit.
@@ -691,7 +691,7 @@ Evolves into **Prinplup**.
 
 **Defiant Pride** (retained from Piplup) · The first time each turn a living ally receives Weak, draw 1 card while Piplup is alive.
 
-- Water Gun (1 Energy, Water) · Deal 7 damage.
+- Water Gun (1 Energy, Water) · Deal 8 damage.
 - Metal Claw (1 Energy, Steel) · Deal 8 damage. Gain 2 Damage Reduction until your next turn.
 - **Signature** · Brine (2 Energy, Water) · Deal 11 damage, or 17 if the target is at 50% HP or less. Apply 2 Weak.
 
@@ -794,23 +794,23 @@ Evolves into **Zoroark**.
 
 **Illusion** · Start each battle with 1 Dodge.
 
-- Scratch (1 Energy, Incolor) · Deal 6 damage.
-- Pursuit (1 Energy, Dark) · Deal 8 damage.
-- Feint Attack (1 Energy, Dark) · Deal 6 damage. Ignore Dodge.
+- Scratch (1 Energy, Incolor) · Deal 7 damage.
+- Pursuit (1 Energy, Dark) · Deal 9 damage.
+- Feint Attack (1 Energy, Dark) · Deal 8 damage. Ignore Dodge.
 - Taunt (1 Energy, Dark) · Apply 2 Weak to the target.
 - Detect (1 Energy, Incolor) · Gain 1 Dodge. Exhaust.
 - Hone Claws (0 Energy, Dark) · Gain 2 Strength this turn.
 - Snarl (2 Energy, Dark) · Deal 5 damage to enemies in reach and apply 1 Weak to each survivor.
 - Low Sweep (1 Energy, Fight) · Deal 5 damage and apply 1 Weak.
-- **Signature** · Illusory Strike (1 Energy, Dark) · Deal 7 damage. If you have no Dodge, gain 1 Dodge.
+- **Signature** · Illusory Strike (1 Energy, Dark) · Deal 9 damage. If you have no Dodge, gain 1 Dodge.
 
 ### Zoroark
 
 **Illusion** (retained from Zorua) · Start each battle with 1 Dodge.
 
-- Pursuit (1 Energy, Dark) · Deal 8 damage.
-- Night Slash (1 Energy, Dark) · Deal 10 damage.
-- **Signature** · Night Daze (1 Energy, Dark) · Deal 10 damage. If you have no Dodge, gain 1 Dodge.
+- Pursuit (1 Energy, Dark) · Deal 9 damage.
+- Night Slash (1 Energy, Dark) · Deal 13 damage.
+- **Signature** · Night Daze (1 Energy, Dark) · Deal 12 damage. If you have no Dodge, gain 1 Dodge.
 
 ### Trapinch
 
@@ -831,7 +831,7 @@ Evolves into **Vibrava** with a Sun Stone or at an evolution milestone.
 
 - Sand Tomb (1 Energy, Fight) · Deal 6 damage. Apply 1 Weak.
 - Dragon Pulse (1 Energy, Dragon) · Deal 10 damage. Ignore Damage Reduction.
-- **Signature** · Earth Power (2 Energy, Fight) · Deal 16 damage. Apply 2 Weak to all living enemies.
+- **Signature** · Earth Power (2 Energy, Fight) · Deal 14 damage. Apply 2 Weak to all living enemies.
 
 
 ### Varoom
@@ -840,23 +840,23 @@ Evolves into **Revavroom** with an Iron Stone or at an evolution milestone.
 
 **Redline** · The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.
 
-- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 1 recoil damage.
+- Nitro Charge (1 Energy, Steel) · Deal 8 damage. Take 1 recoil damage.
 - Rev Up (1 Energy, Steel) · Gain 3 Damage Reduction until your next turn. Gain 1 Strength this turn.
-- Metal Claw (1 Energy, Steel) · Deal 6 damage. Gain 2 Damage Reduction until your next turn.
+- Metal Claw (1 Energy, Steel) · Deal 7 damage. Gain 2 Damage Reduction until your next turn.
 - Exhaust Cloud (1 Energy, Dark) · Apply 2 Weak to the target.
-- Gear Grind (1 Energy, Steel) · Deal 4 damage twice.
+- Gear Grind (1 Energy, Steel) · Deal 5 damage twice.
 - Magnet Rise (0 Energy, Steel) · Gain 1 Dodge. Exhaust.
 - Steel Roller (2 Energy, Steel) · Deal 11 damage. Apply 1 Weak.
 - Fuel Injection (1 Energy, Steel) · Draw 2 cards. Exhaust.
-- **Signature** · Full Throttle (2 Energy, Steel) · Deal 14 damage. Take 3 recoil damage.
+- **Signature** · Full Throttle (2 Energy, Steel) · Deal 16 damage. Take 3 recoil damage.
 
 ### Revavroom
 
 **Redline** (retained from Varoom) · The first time each turn this Pokémon takes recoil damage from its own card, gain 1 Energy.
 
-- Nitro Charge (1 Energy, Steel) · Deal 7 damage. Take 1 recoil damage.
-- Torque Slam (1 Energy, Steel) · Deal 9 damage. Gain 2 Damage Reduction until your next turn.
-- **Signature** · Spin Out (2 Energy, Steel) · Deal 16 damage. Apply 2 Weak. Take 3 recoil damage.
+- Nitro Charge (1 Energy, Steel) · Deal 8 damage. Take 1 recoil damage.
+- Torque Slam (1 Energy, Steel) · Deal 11 damage. Gain 2 Damage Reduction until your next turn.
+- **Signature** · Spin Out (2 Energy, Steel) · Deal 19 damage. Apply 2 Weak. Take 3 recoil damage.
 
 ### Foongus
 
@@ -892,7 +892,7 @@ Evolves into **Galvantula**.
 - Agility (0 Energy, Thunder) · Gain 1 Dodge to negate the next attack hit. Exhaust.
 - Charge Beam (1 Energy, Thunder) · Deal 6 damage. Gain 2 Strength this turn.
 - Electro Ball (2 Energy, Thunder) · Deal 13 damage. Draw 1 card.
-- **Signature** · Electro Web (1 Energy, Thunder) · Deal 7 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.
+- **Signature** · Electro Web (1 Energy, Thunder) · Deal 6 damage to all enemies and apply 1 Weak to each survivor. Reaches all lanes.
 
 ### Galvantula
 
@@ -900,7 +900,7 @@ Evolves into **Galvantula**.
 
 - Thunder Fang (1 Energy, Thunder) · Deal 8 damage and apply 1 Weak.
 - Signal Beam (1 Energy, Thunder) · Deal 9 damage. Apply 1 Weak.
-- **Signature** · Sticky Web (1 Energy, Thunder) · Deal 9 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.
+- **Signature** · Sticky Web (1 Energy, Thunder) · Deal 7 damage to all enemies. Apply 2 Weak to each survivor. Draw 1 card. Reaches all lanes.
 
 ### Ferroseed
 
